@@ -1,16 +1,13 @@
- <div align="center">
+<div align="center">
 
-# ♻️ BIKIA
-
-### <span style="color:#70E1A1">Every Material Has Value.</span>
+# ♻️ Bikia
+### Every Material Has Value.
 
 **Turning surplus into opportunity. Building a more sustainable future.**
 
-[![Sustainability](https://img.shields.io/badge/SUSTAINABILITY-70E1A1?style=for-the-badge&logo=leaflet&logoColor=102820)](https://github.com/)
-[![Circular Economy](https://img.shields.io/badge/CIRCULAR_ECONOMY-244C3B?style=for-the-badge&logoColor=white)](https://github.com/)
-[![Material Reuse](https://img.shields.io/badge/MATERIAL_REUSE-B8DCC9?style=for-the-badge&logoColor=102820)](https://github.com/)
-
----
+![Sustainability](https://img.shields.io/badge/SUSTAINABILITY-70E1A1?style=for-the-badge&logoColor=102820)
+![Circular Economy](https://img.shields.io/badge/CIRCULAR_ECONOMY-244C3B?style=for-the-badge&logoColor=FFFFFF)
+![Material Reuse](https://img.shields.io/badge/MATERIAL_REUSE-B8DCC9?style=for-the-badge&logoColor=102820)
 
 </div>
 

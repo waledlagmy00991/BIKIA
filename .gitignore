@@ -1,8 +1,7 @@
-node_modules
-# Keep environment variables out of version control
-.env
-
-/src/generated/prisma
-prisma.txt
-explainForThem.js
-Docs/
+node_modules/
+.next/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+*.log

@@ -1,0 +1,198 @@
+/* Home page. Colours come from the project's tokens (--bg, --ink, --mut, --neon ...) in app/globals.css. */
+
+.home {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+/* ---- hero: one photograph, text on a darkened left side ---- */
+.hero {
+    /* the hero is a dark photograph in both themes, so its text always uses the dark-theme colours */
+    --ink: #eef0ea;
+    --mut: #9aa39a;
+    --neon: #68A854;
+    --neon-soft: #8fe05e;
+    --line: rgba(255, 255, 255, .09);
+    color: var(--ink);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(100svh, 900px);
+    overflow: hidden;
+}
+
+.hero picture {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+}
+
+.photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+    animation: reveal 1.6s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* darkens the photo just enough for white text, heaviest where the text sits */
+.shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(8, 11, 8, .9) 0%, rgba(8, 11, 8, .62) 46%, rgba(8, 11, 8, .2) 100%),
+        linear-gradient(180deg, rgba(8, 11, 8, .55) 0%, transparent 28%, transparent 70%, rgba(11, 13, 11, 1) 100%);
+}
+
+
+
+
+
+
+
+
+.copy {
+    width: 100%;
+    max-width: 780px;
+    padding: 120px clamp(20px, 5vw, 64px) clamp(56px, 11vh, 120px);
+}
+
+.copy > * {
+    animation: rise .8s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.copy > :nth-child(2) { animation-delay: .12s; }
+.copy > :nth-child(3) { animation-delay: .24s; }
+.copy > :nth-child(4) { animation-delay: .36s; }
+
+.eyebrow {
+    margin: 0 0 18px;
+    color: var(--neon-soft);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+.title {
+    margin: 0;
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -.02em;
+}
+
+.title span {
+    color: var(--neon-soft);
+    white-space: nowrap; /* "Into Value." always stays together on one line */
+}
+
+.lead {
+    max-width: 52ch;
+    margin: 24px 0 0;
+    color: #cfd4cb;
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.6;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 36px;
+}
+
+.primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 28px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--neon-soft);
+    color: #0b0d0b;
+    transition: background .2s;
+}
+
+.primary:hover {
+    background: var(--neon);
+}
+
+/* Login: the shared FlairButton (same hover animation), sized to match the primary */
+.secondary {
+    --btn-padding: 0 28px;
+    --btn-font: 16px;
+    --btn-radius: 10px;
+    --btn-bg: rgba(8, 11, 8, .3);
+    --btn-line: rgba(255, 255, 255, .3);
+    --btn-ink: var(--ink);
+    min-height: 52px
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.note a:focus-visible,
+.footer a:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 3px;
+}
+
+/* light theme: the photo still fades into the page, but only over its last few percent so the hero text keeps its dark backdrop */
+:global([data-theme="light"]) .shade {
+    background:
+        linear-gradient(90deg, rgba(8, 11, 8, .9) 0%, rgba(8, 11, 8, .62) 46%, rgba(8, 11, 8, .2) 100%),
+        linear-gradient(180deg, rgba(8, 11, 8, .55) 0%, transparent 28%, transparent 80%, rgba(8, 11, 8, .5) 93%, var(--bg) 100%);
+}
+
+/* Arabic (RTL): the text block sits on the right, so the dark side of the shade mirrors to the right */
+:global([dir="rtl"]) .shade {
+    background:
+        linear-gradient(270deg, rgba(8, 11, 8, .9) 0%, rgba(8, 11, 8, .62) 46%, rgba(8, 11, 8, .2) 100%),
+        linear-gradient(180deg, rgba(8, 11, 8, .55) 0%, transparent 28%, transparent 70%, rgba(11, 13, 11, 1) 100%);
+}
+
+:global([dir="rtl"][data-theme="light"]) .shade {
+    background:
+        linear-gradient(270deg, rgba(8, 11, 8, .9) 0%, rgba(8, 11, 8, .62) 46%, rgba(8, 11, 8, .2) 100%),
+        linear-gradient(180deg, rgba(8, 11, 8, .55) 0%, transparent 28%, transparent 80%, rgba(8, 11, 8, .5) 93%, var(--bg) 100%);
+}
+
+/* ---- phones: text sits lower, the photo is darkened evenly so it stays readable ---- */
+@media (max-width: 640px) {
+    .shade {
+        background: linear-gradient(180deg, rgba(8, 11, 8, .6) 0%, rgba(8, 11, 8, .5) 30%, rgba(8, 11, 8, .82) 70%, rgba(11, 13, 11, 1) 100%);
+    }
+
+    :global([dir="rtl"]) .shade {
+        background: linear-gradient(180deg, rgba(8, 11, 8, .6) 0%, rgba(8, 11, 8, .5) 30%, rgba(8, 11, 8, .82) 70%, rgba(11, 13, 11, 1) 100%);
+    }
+
+    :global([data-theme="light"]) .shade,
+    :global([dir="rtl"][data-theme="light"]) .shade {
+        background: linear-gradient(180deg, rgba(8, 11, 8, .6) 0%, rgba(8, 11, 8, .5) 30%, rgba(8, 11, 8, .82) 80%, rgba(8, 11, 8, .55) 94%, var(--bg) 100%);
+    }
+
+    .actions > * { flex: 1 1 100%; }
+}
+
+/* a phone held sideways is short: don't force a full-screen hero */
+@media (max-height: 520px) and (orientation: landscape) {
+    .hero { min-height: 560px; }
+    .copy { padding-top: 96px; }
+    .title { font-size: clamp(34px, 6vw, 52px); }
+}
+
+/* ---- motion ---- */
+@keyframes reveal { from { opacity: 0; transform: scale(1.05); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .photo, .copy > * { animation: none; }
+}

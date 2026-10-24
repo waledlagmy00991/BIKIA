@@ -1,0 +1,117 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  
+}
+
+
+// company model
+
+model Company {
+  id                String   @id @default(uuid()) @db.Uuid
+  name               String
+  email              String   @unique
+  createdAt          DateTime @default(now()) 
+  updatedAt          DateTime @updatedAt 
+  verificationStatus VerificationStatus @default(NOT_SUBMITTED)
+  status             String   @default("unverified")
+  description        String?
+  phone              String
+  country            String
+  city               String
+  street             String
+  users             User[]  @relation("UserCompany")
+  invitations Invitation[]
+
+}
+
+// user model
+model User{
+  id  String  @id @default(uuid()) @db.Uuid
+  name    String
+  email   String  @unique
+  password  String
+  createdAt DateTime @default(now()) 
+  phone   String @unique
+  updatedAt    DateTime @updatedAt 
+  status  UserStatus @default(PENDING)
+  resetPasswordToken      String?   @unique
+  resetPasswordExpiresAt  DateTime?
+  passwordChangedAt       DateTime?
+  
+  company  Company  @relation("UserCompany",fields: [CompanyId], references: [id] , onDelete: Cascade)
+  CompanyId String  @db.Uuid
+ 
+  roles    Role[] 
+  invitationsSent Invitation[] @relation("InvitationSender")
+
+}
+
+//Roles
+model Role{
+  id String @id @default(uuid()) @db.Uuid
+  name   RoleName
+  description String?
+  createdAt DateTime @default(now()) 
+  updatedAt DateTime @updatedAt 
+  
+  user User[]
+  invitations Invitation[]
+  
+}
+
+
+
+model Invitation{
+  id String @id @default(uuid()) @db.Uuid
+  email String
+  token String  @unique
+  status  InvitationStatus @default( PENDING)
+  expiresAt DateTime
+  acceptedAt DateTime?
+  createdAt DateTime @default(now())
+
+  // company 
+  companyId String @db.Uuid
+  company  Company @relation(fields: [companyId] , references: [id] , onDelete: Cascade)
+
+  //user 
+   invitedById String @db.Uuid
+   invitedBy   User   @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+
+   //Role 
+   roleId String @db.Uuid
+   role   Role   @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+   @@index([email])
+   @@index([companyId, status])
+}  
+
+enum VerificationStatus {
+  NOT_SUBMITTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
+enum RoleName {
+  BUYER
+  SELLER
+  ADMIN
+  OWNER
+}

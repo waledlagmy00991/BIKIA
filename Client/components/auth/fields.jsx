@@ -4,21 +4,16 @@ import Link from 'next/link';
 import { PASSWORD_RULES } from '@/lib/auth/auth-schema';
 import { DIAL_CODES } from '@/lib/auth/dial-codes';
 
-/* Shared field building blocks for the account forms; they reuse the sign-in markup so every form looks the same. */
-
-/** Wraps an inline SVG so it sits inside the input's left edge. It is decorative, so it is hidden from screen readers. */
 const Icon = ({ children }) => (
   <span className="lf-ic" aria-hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">{children}</svg>
   </span>
 );
 
-/** The reserved error line under a field, kept in place even when empty so a message never shifts the layout. */
 const FieldError = ({ id, error }) => (
   <span id={`${id}-err`} className={error ? 'lf-err' : 'lf-err is-empty'} aria-live="polite" title={error || undefined}>{error ?? '\u00a0'}</span>
 );
 
-/** An email input. `hint` is optional helper text that disappears when there is an error to show instead. */
 export function EmailField({ id, label, value, onChange, onBlur, error, disabled, inputRef, hint, name = 'email' }) {
   const desc = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
   return (
@@ -27,7 +22,7 @@ export function EmailField({ id, label, value, onChange, onBlur, error, disabled
       <div className="lf-input">
         <Icon><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></Icon>
         <input ref={inputRef} id={id} name={name} type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false}
-          placeholder="you@company.com" disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
+          placeholder="email@gmail.com" disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
           aria-invalid={!!error} aria-describedby={desc} />
       </div>
       {error ? (
@@ -41,7 +36,6 @@ export function EmailField({ id, label, value, onChange, onBlur, error, disabled
   );
 }
 
-/** Small outline icons for the registration fields (same stroke style as the existing e-mail and lock icons). */
 const FIELD_ICONS = {
   company: <><path d="M3 21h18" /><path d="M5 21V7l8-4v18" /><path d="M19 21V11l-6-4" /><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
@@ -52,7 +46,6 @@ const FIELD_ICONS = {
   road: <><path d="M4 20 8 4M20 20 16 4" /><path d="M12 5v2M12 11v2M12 17v2" /></>,
 };
 
-/** A plain labelled text input with an icon, used for company, name and phone fields. */
 export function TextField({ id, label, value, onChange, onBlur, error, disabled, inputRef, name, icon = 'user', type = 'text', inputMode, autoComplete, placeholder, autoCapitalize }) {
   return (
     <div className="lf-field">
@@ -78,7 +71,6 @@ const splitPhone = (value) => {
   return { dial, rest: digits.slice(dial.length - 1) };
 };
 
-/** A phone input with a searchable country-code button on the left; the value is always "+<code><digits>". */
 export function PhoneField({ id, label, value, onChange, onBlur, error, disabled, inputRef }) {
   const { dial, rest } = splitPhone(value);
   const [open, setOpen] = useState(false);
@@ -144,7 +136,6 @@ export function PhoneField({ id, label, value, onChange, onBlur, error, disabled
   );
 }
 
-/** A labelled multi-line text input, used for the company description. */
 export function TextAreaField({ id, label, value, onChange, onBlur, error, disabled, inputRef, name, rows = 3, placeholder }) {
   return (
     <div className="lf-field">
@@ -157,7 +148,6 @@ export function TextAreaField({ id, label, value, onChange, onBlur, error, disab
   );
 }
 
-/** A labelled dropdown with an icon, used for the account type (buyer / seller). `options` is a list of { value, label }. */
 export function SelectField({ id, label, value, onChange, onBlur, error, disabled, inputRef, name, icon = 'user', options, placeholder }) {
   return (
     <div className="lf-field">
@@ -178,10 +168,10 @@ export function SelectField({ id, label, value, onChange, onBlur, error, disable
   );
 }
 
-/** A password input with a Show/Hide toggle and, when `rules` is set, a live checklist of the requirements. */
 export function PasswordField({ id, label, value, onChange, onBlur, error, disabled, inputRef, autoComplete, rules }) {
   const [show, setShow] = useState(false);
-  // aria-describedby ties the input to its error and its rules, so screen readers read them with the field
+  // aria-describedby ties the input to its error and its rules,
+  // so screen readers read them with the field
   const desc = [error && `${id}-err`, rules && `${id}-rules`].filter(Boolean).join(' ') || undefined;
   return (
     <div className="lf-field">
@@ -215,11 +205,7 @@ export const MailIcon = () => (
 export const AlertIcon = () => (
   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
 );
-export const LockIcon = () => (
-  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-);
 
-/** "Back to sign in": a plain anchor with `onBack` inside the 3D scene, otherwise a normal Next Link. */
 export const backClick = (onBack) => onBack
   ? (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); onBack(); }
   : undefined;

@@ -11,13 +11,11 @@ export async function POST(req) {
     const ip = rateLimit(`register:ip:${clientIp(req)}`, 10, 15 * 60_000);
     if (!ip.ok) return tooMany(ip);
 
-    const parsed = registerSchema.safeParse(await readJson(req)); // validated again here; the browser's checks are only a convenience
+    const parsed = registerSchema.safeParse(await readJson(req)); 
     if (!parsed.success) return NextResponse.json({ error: 'Please check the form and try again.', fields: fieldErrors(parsed.error.issues) }, { status: 400 });
-
     const em = rateLimit(`register:email:${parsed.data.email.toLowerCase()}`, 5, 60 * 60_000);
     if (!em.ok) return tooMany(em);
 
-    // fail before touching the backend: otherwise an account could be created and the sign-in cookie then fail to sign
     const cfg = sessionConfigIssue();
     if (cfg) return NextResponse.json({ error: cfg.error }, { status: cfg.status });
 

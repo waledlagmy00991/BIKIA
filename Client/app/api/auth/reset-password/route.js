@@ -16,10 +16,14 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Please check the form and try again.', fields }, { status: 400 });
     }
 
-    // the backend verifies the token, hashes and stores the new password, and burns the token so it cannot be reused
+    // the backend verifies the token, stores the new password, and burns it so it cannot be reused
     const r = await confirmPasswordReset(parsed.data.token, parsed.data.password);
     if (!r.ok) {
-      return NextResponse.json({ error: r.error, ...('code' in r && r.code ? { code: r.code } : {}), ...(r.field ? { fields: { [r.field]: r.error } } : {}) }, { status: r.status });
+      return NextResponse.json({
+        error: r.error,
+        ...('code' in r && r.code ? { code: r.code } : {}),
+        ...(r.field ? { fields: { [r.field]: r.error } } : {})
+      }, { status: r.status });
     }
     return NextResponse.json({ ok: true });
   } catch {

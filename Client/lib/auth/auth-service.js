@@ -1,9 +1,5 @@
-
-
-/*
- * Browser-side helpers that call our own API routes. They never throw: every function resolves to { ok: true, ... } on success
- * or { ok: false, error, fields?, code? } on failure, so the forms can show the message without try/catch of their own.
- */
+/* Browser-side helpers for our own API routes: they never throw, so forms need no try/catch.
+ * Success: { ok: true, ... }; failure: { ok: false, error, fields?, code? }. */
 
 /** Signs in with { email, password, remember }. */
 export async function signIn(input) {
@@ -25,7 +21,7 @@ export async function signIn(input) {
 
 /* ---- account creation and password recovery ---- */
 
-// Sends JSON and normalises every outcome (success, server error, network failure) into the shape described above.
+// Sends JSON and normalises success, server error and network failure into the shape above.
 async function post(url, body) {
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -37,7 +33,7 @@ async function post(url, body) {
   }
 }
 
-/** Creates an account from the seven registration fields. On success `next` says where to go: 'dashboard' or 'verify' (check your email). */
+/** Creates an account from the seven registration fields; `next` is 'dashboard' or 'verify'. */
 export const registerAccount = (i) => post('/api/auth/register', i);
 export const requestPasswordReset = (i) => post('/api/auth/forgot-password', i);
 export const resetPassword = (i) => post('/api/auth/reset-password', i);

@@ -24,11 +24,9 @@ export const sceneState = {
 export function setFinalState() {
   Object.assign(sceneState, { approach: 1, lift: 1, hoist: 0, door: 1, lock: 0, trolley: 0, camX: 0, pull: 0, yaw: 0, side: 0 });
 }
-/** snap straight to the long-side pose (account wall facing the camera), no door/turn animation: used when a page opens directly on Create Account / Forgot Password */
 export function setSideState() {
   Object.assign(sceneState, { approach: 1, lift: 1, hoist: 0, door: 0, lock: 1, trolley: 0, camX: 0, pull: 0, yaw: SIDE_YAW, side: 1, focus: 0 });
 }
-/** reset to the pre-intro state */
 export function resetScene() {
   Object.assign(sceneState, { approach: 0, lift: 0, hoist: 0, door: 0, lock: 0, trolley: 0, camX: 0, pull: 0, yaw: 0, side: 0, focus: 0, skipping: false });
 }
@@ -51,11 +49,6 @@ export function playIntro(onDone) {
   s.tl = tl;
 }
 
-/**
- * Intro for a page that opened straight on Create Account / Forgot Password: the container rises and turns on its rope to show
- * its long side, but the doors never open (there is no sign-in form to reveal). Lands exactly on the long-side pose.
- * `onShow` fires when the container reaches its viewing angle so the form fades in with the turn, not after it.
- */
 export function playIntroToSide(onShow, onDone) {
   const s = sceneState;
   const tl = gsap.timeline({ onComplete: () => { s.yaw = SIDE_YAW; s.side = 1; s.lock = 1; s.door = 0; s.tl = null; onDone(); } });
@@ -69,7 +62,6 @@ export function playIntroToSide(onShow, onDone) {
   s.tl = tl;
 }
 
-/** skip to the intro end pose */
 export function skipIntro(onDone) {
   const s = sceneState;
   if (s.skipping) return; // repeated taps are ignored: one skip, one completion
@@ -84,7 +76,6 @@ export function skipIntro(onDone) {
   });
 }
 
-/** skip the long-side intro: smoothly settle onto the long-side pose (account wall) without opening the doors */
 export function skipIntroToSide(onDone) {
   const s = sceneState;
   if (s.skipping) return;
@@ -119,18 +110,12 @@ export function playExit(onCover, onDone) {
 /* end exit */
 
 /* start side view */
-/** container turn that shows its long side: exactly 90 degrees (radians, like every rotation here). The turn tweens end on this exact value. */
 export const SIDE_YAW = Math.PI / 2;
 
-/**
- * login -> long side. Same stages as before (doors shut with a rebound and a slam, cam-lock folds in, the hung container twists on
- * its rope and settles), each tightened: the doors no longer crawl in on a slow ease, the turn starts as soon as they are shut, and
- * `onShow` fires when the container reaches its viewing angle so the form appears while it settles rather than after.
- */
 export function playToSide(onShow, onDone) {
   const s = sceneState;
   s.tl?.kill();
-  // land on the exact commanded values (interpolation can leave a tween an ulp short): yaw is precisely SIDE_YAW
+  // land on the exact commanded values (a tween can stop an ulp short): yaw is precisely SIDE_YAW
   const tl = gsap.timeline({ onComplete: () => { s.yaw = SIDE_YAW; s.side = 1; s.tl = null; onDone(); } });
   tl    .to(s, { door: 0, duration: 0.55, ease: 'power2.in' }, 0)                     // doors swing shut
     .to(s, { lock: 1, duration: 0.3, ease: 'power2.inOut' }, 0.3)                   // cam-lock folds in as they close
@@ -143,7 +128,6 @@ export function playToSide(onShow, onDone) {
   s.tl = tl;
 }
 
-/** long side -> login: the form fades, the container turns back, the cam-lock unfolds and the doors open */
 export function playToFront(onShow, onDone, delay = 0.1) {
   const s = sceneState;
   s.tl?.kill();

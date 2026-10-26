@@ -6,10 +6,11 @@ export const loginSchema = z.object({
   remember: z.boolean().default(false),
 });
 
-/* ---- account creation + password recovery (shared by the forms and the API routes, so both validate identically) ---- */
+/* ---- account creation + password recovery: one schema for the forms and the API routes ---- */
 const email = z.string().trim().min(1, 'Enter your email address.').max(254, 'That email address is too long.').email('Enter a valid email address.');
 
-/** Same 8-character floor as sign-in, plus a letter and a number. Unicode-aware so non-Latin passwords work. */
+/** Same 8-character floor as sign-in, plus a letter and a number.
+ *  Unicode-aware so non-Latin passwords work. */
 export const newPassword = z.string()
   .min(8, 'Password must be at least 8 characters.')
   .max(128, 'Password must be 128 characters or fewer.')
@@ -25,14 +26,11 @@ export const PASSWORD_RULES = [
 const matching = (d) => d.password === d.confirmPassword;
 const mismatch = { path: ['confirmPassword'], message: 'Passwords do not match.' };
 
-/** A required piece of free text (company, first name, last name): trimmed, not empty, not absurdly long. */
+/** A required piece of free text: trimmed, not empty, not absurdly long. */
 const requiredText = (what, max) => z.string().trim().min(1, `Enter your ${what}.`).max(max, `That ${what} is too long.`);
 
-/**
- * International phone numbers: a leading "+", the country code, then the number (E.164: at most 15 digits).
- * Spaces, dots, dashes and brackets are accepted so people can type the number the way they read it, e.g. "+20 (100) 123-4567".
- * Returns the cleaned form ("+201001234567"), or null if the input is not a plausible international number.
- */
+/** International phone numbers: a leading "+", country code, then number (E.164, max 15 digits).
+ *  Dots, dashes and brackets are tolerated; returns the cleaned form or null if implausible. */
 export function normalizePhone(input) {
   const text = String(input ?? '').trim();
   if (!/^\+[\d\s().-]+$/.test(text)) return null;
@@ -45,11 +43,8 @@ export function normalizePhone(input) {
   return `+${digits}`;
 }
 
-/**
- * Egyptian local numbers (country code 20): 10 digits starting with "1".
- * People often type the trunk "0" first ("01…", 11 digits), so that leading zero is accepted and ignored.
- * Returns the 10-digit local part ("1012345678"), or null if it does not look like an Egyptian number.
- */
+/** Egyptian local numbers: 10 digits starting with "1"; a leading trunk "0" is ignored.
+ *  Returns the 10-digit local part ("1012345678"), or null if it does not look Egyptian. */
 function egyptianLocal(local) {
   const trimmed = local.startsWith('0') ? local.slice(1) : local;
   return /^1\d{9}$/.test(trimmed) ? trimmed : null;
@@ -77,7 +72,7 @@ export const registerSchema = z.object({
   phone: z.string().trim().min(1, 'Enter your phone number.').refine((v) => normalizePhone(v) !== null, PHONE_HINT).transform((v) => normalizePhone(v)),
   password: newPassword,
   confirmPassword: z.string().min(1, 'Confirm your password.'),
-  // company details (step 2): name, contact e-mail and phone, and the address. Street and description are optional.
+  // company details (step 2): name, contact details and address; street and description optional.
   companyName: requiredText('company name', 120),
   companyEmail: email,
   companyPhone: z.string().trim().min(1, 'Enter a company phone number.').refine((v) => normalizePhone(v) !== null, PHONE_HINT).transform((v) => normalizePhone(v)),

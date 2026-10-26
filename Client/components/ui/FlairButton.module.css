@@ -1,4 +1,4 @@
-/* start flair button */
+/* start flair */
 
 .button {
   position: relative;
@@ -8,11 +8,11 @@
   padding: var(--btn-padding, 0.75rem 1.15rem);
   border: 1px solid var(--btn-line, var(--line));
   border-radius: var(--btn-radius, 12px);
-  background: var(--btn-bg, rgba(10, 12, 11, 0.6));
+  background: var(--btn-bg, var(--btn-bg-default, rgba(10, 12, 11, 0.6)));
   color: var(--btn-ink, var(--ink));
   font-family: inherit;
   font-size: var(--btn-font, 15px);
-  font-weight: 600;
+  font-weight: var(--btn-weight, 600);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
@@ -74,30 +74,34 @@
   width: 170%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background-color: #68A854;
+  background: var(--flair, #68A854);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
+/* start hover */
 @media (hover: hover) {
   .button:hover {
-    color: var(--bg);
+    color: #0b0d0b;
   }
 
   .button:hover .label {
     transition: color 0.15s cubic-bezier(0.77, 0, 0.175, 1);
   }
 }
+/* end hover */
 
-/* touch */
+/* start touch */
 @media (hover: none) {
   .button:active:not(:disabled) {
-    background: #68A854;
+    background: var(--flair, #68A854);
     border-color: rgba(104, 168, 84, 0.6);
-    color: var(--bg);
+    color: #0b0d0b;
   }
 }
+/* end touch */
 
+/* start reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .flair {
     display: none;
@@ -108,3 +112,5 @@
     color: var(--ink);
   }
 }
+/* end reduced motion */
+/* end flair */

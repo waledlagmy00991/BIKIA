@@ -1,14 +1,8 @@
 import { safeEqual } from './safe-equal';
 import { backendDownIssue, loginConfigIssue } from './config';
 
-/**
- * Checks an email and password. Returns { ok: true, subject } or { ok: false, status, error }.
- *
- * Where the answer comes from, in order of preference:
- *   1. AUTH_BACKEND_URL: the real user service. We send it { email, password } and expect { subject } back, or 401.
- *   2. The development mock (AUTH_DEV_MOCK=true), which exists only outside production and only for logging in.
- * If neither is available, config.js turns that into a clear "not set up" message.
- */
+/** Checks an email and password: { ok: true, subject } or { ok: false, status, error }. Uses
+ *  AUTH_BACKEND_URL, then the dev mock (never in production); else "not set up". */
 export async function verifyCredentials({ email, password }) {
   const cfg = loginConfigIssue();
   if (cfg) return { ok: false, status: 501, error: cfg.error };
@@ -22,7 +16,7 @@ export async function verifyCredentials({ email, password }) {
         body: JSON.stringify({ email, password }),
         cache: 'no-store', // never reuse a cached answer for a login
       });
-      // "Unknown user" and "wrong password" get the same message, so the form cannot be used to find out who has an account.
+      // "Unknown user" and "wrong password" get one message, so the form cannot probe for accounts.
       if (r.status === 401 || r.status === 403) return { ok: false, status: 401, error: 'Incorrect email or password.' };
       if (!r.ok) return { ok: false, status: 502, error: 'Authentication service unavailable.' };
       const data = await r.json();

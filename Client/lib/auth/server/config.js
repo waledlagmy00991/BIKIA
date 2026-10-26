@@ -1,8 +1,5 @@
-/**
- * Central place that decides whether authentication is usable and what to tell the caller when it is not.
- * Development: the message names the missing setting and how to fix it. Production: the message is generic
- * (no variable names leak to visitors) and the specifics go to the server log instead.
- */
+/** Decides whether authentication is usable and what to tell the caller when it is not.
+ *  Dev: names the missing setting and how to fix it; prod: generic message, details to the log. */
 const isProd = () => process.env.NODE_ENV === 'production';
 
 function issue(status, what, devHint, prodLog) {
@@ -10,7 +7,7 @@ function issue(status, what, devHint, prodLog) {
   return { status, error: isProd() ? `${what} is temporarily unavailable. Please try again later.` : devHint };
 }
 
-/** the session cookie can only be signed with a real secret; every flow that starts a session needs it */
+/** the session cookie can only be signed with a real secret, which every session flow needs */
 export function sessionConfigIssue() {
   const s = process.env.AUTH_SESSION_SECRET;
   if (s && s.length >= 32) return null;

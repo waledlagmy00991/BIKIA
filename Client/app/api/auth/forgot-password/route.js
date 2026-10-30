@@ -5,7 +5,6 @@ import { clientIp, rateLimit } from '@/lib/auth/server/rate-limit';
 import { fieldErrors, GENERIC_ERROR, readJson, tooMany } from '@/lib/auth/server/http';
 import { endpointConfigIssue } from '@/lib/auth/server/config';
 
-/** Where the e-mailed link points. AUTH_APP_URL is required in production: a Host header is attacker-controlled and must not decide where reset links go. */
 function resetUrlBase(req) {
   const configured = process.env.AUTH_APP_URL?.trim().replace(/\/+$/, '');
   if (configured) return `${configured}/reset-password`;
@@ -20,8 +19,6 @@ export async function POST(req) {
 
     const parsed = forgotSchema.safeParse(await readJson(req));
     if (!parsed.success) return NextResponse.json({ error: 'Enter a valid email address.', fields: fieldErrors(parsed.error.issues) }, { status: 400 });
-
-    // per-address limit stops mailbombing a victim; over the limit we still answer the same way (no oracle)
     const em = rateLimit(`forgot:email:${parsed.data.email.toLowerCase()}`, 3, 60 * 60_000);
     if (!em.ok) return NextResponse.json({ ok: true });
 

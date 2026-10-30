@@ -1,8 +1,4 @@
-/**
- * Every country and its international dialling code, used by the phone fields' country picker.
- * `name` is the English country name, `code` the dial prefix ("+20"). Sorted alphabetically so the list reads tidily.
- * Data only — no logic here.
- */
+/** Every country and its dialling code for the country picker, sorted alphabetically. */
 export const DIAL_CODES = [
   { name: 'Afghanistan', code: '+93' },
   { name: 'Albania', code: '+355' },

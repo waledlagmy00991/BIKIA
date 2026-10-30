@@ -1,5 +1,9 @@
 /* start tokens */
-:root {
+
+:root,
+[data-theme="dark"],
+.stage.is-3d {
+    color-scheme: dark;
     --bg: #0b0d0b;
     --card: #121614;
     --line: rgba(255, 255, 255, .09);
@@ -8,7 +12,84 @@
     --g: #7fb35a;
     --neon: #68A854;
     --neon-soft: #8fe05e;
-    --err: #ff8f7a
+    --err: #ff8f7a;
+    --ink-strong: #fff;
+    --ink-soft: #c6cbc2;
+    --icon: #7c857c;
+    --ph: #6f786f;
+    --panel-a: #131713;
+    --panel-b: #0a0d0a;
+    --card-border: rgba(0, 0, 0, .55);
+    --card-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05),
+        inset 0 0 0 9px rgba(0, 0, 0, .32),
+        inset 0 20px 46px rgba(0, 0, 0, .62),
+        inset 0 -16px 38px rgba(0, 0, 0, .55),
+        inset 0 0 64px rgba(0, 0, 0, .4);
+    --field-bg: var(--field-bg);
+    --field-bg-focus: var(--field-bg-focus);
+    --field-bg-soft: rgba(255, 255, 255, .04);
+    --field-line: rgba(255, 255, 255, .1);
+    --field-line-hover: rgba(255, 255, 255, .2);
+    --menu-bg: #0d1211;
+    --autofill: #0d1012;
+    --err-ink: #ffb3a3;
+    --spin: rgba(238, 242, 240, .3);
+    --brand-stroke: #eaffd8;
+    --brand-glow: rgba(111, 207, 63, .75);
+    --btn-bg-default: rgba(10, 12, 11, .6);
+    --dock-bg: #10281b;
+    --dock-line: rgba(196, 242, 90, .16);
+    --dock-shadow: 0 24px 44px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05);
+    --chip-bg: rgba(16, 40, 27, .82);
+    --chip-line: rgba(196, 242, 90, .16);
+    --logo-filter: brightness(2.5) saturate(1.15);
+    --scroll-track: #0e110e;
+    --scroll-thumb: rgba(104, 168, 84, .5);
+    --nav-h: 72px;
+    /* height of the fixed navbar */
+    --flair: #68A854
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f5ef;
+    --card: #ffffff;
+    --line: rgba(20, 32, 20, .12);
+    --ink: #142014;
+    --mut: #556255;
+    --g: #4a8a2a;
+    --neon: #3d7d25;
+    --neon-soft: #2f6f1c;
+    --err: #c2371f;
+    --ink-strong: #0f180f;
+    --ink-soft: #2f3b2f;
+    --icon: #697569;
+    --ph: #849084;
+    --panel-a: #ffffff;
+    --panel-b: #eef2ea;
+    --card-border: rgba(20, 32, 20, .14);
+    --card-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 24px 60px rgba(30, 50, 25, .18);
+    --field-bg: rgba(255, 255, 255, .9);
+    --field-bg-focus: #ffffff;
+    --field-bg-soft: rgba(20, 32, 20, .04);
+    --field-line: rgba(20, 32, 20, .18);
+    --field-line-hover: rgba(20, 32, 20, .34);
+    --menu-bg: #ffffff;
+    --autofill: #ffffff;
+    --err-ink: #a82d17;
+    --spin: rgba(20, 32, 20, .2);
+    --brand-stroke: #3d7d25;
+    --brand-glow: rgba(61, 125, 37, .35);
+    --btn-bg-default: rgba(255, 255, 255, .75);
+    --dock-bg: #0f3b26;
+    --dock-line: rgba(255, 255, 255, .06);
+    --dock-shadow: 0 24px 40px -18px rgba(15, 59, 38, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
+    --chip-bg: rgba(255, 255, 255, .86);
+    --chip-line: rgba(20, 32, 20, .1);
+    --logo-filter: none;
+    --scroll-track: #e7ebe2;
+    --scroll-thumb: rgba(61, 125, 37, .45);
+    --flair: linear-gradient(180deg, #cff77a, #98e442)
 }
 
 * {
@@ -23,6 +104,98 @@ body {
     color: var(--ink);
     font-family: "Helvetica Neue", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased
+}
+
+@property --scroll-track {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent
+}
+
+@property --scroll-thumb {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent
+}
+
+html {
+    scrollbar-width: auto;
+    scrollbar-color: var(--neon-soft) var(--scroll-track);
+    transition: --scroll-track .4s ease, --scroll-thumb .4s ease, scrollbar-color .4s ease
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px
+}
+
+::-webkit-scrollbar-track {
+    background: var(--scroll-track)
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border: 2px solid var(--scroll-track);
+    border-radius: 999px
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--neon)
+}
+
+html:has(header[data-surface="clear"]) {
+    --scroll-track: transparent;
+    --scroll-thumb: transparent;
+    scrollbar-color: transparent transparent;
+    scrollbar-width: none
+}
+
+html:has(header[data-surface="clear"])::-webkit-scrollbar {
+    width: 0;
+    height: 0
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal
+}
+
+.route-load {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--bg)
+}
+
+.route-load .brand,
+.route-load .brand-mark {
+    width: min(180px, 34vw);
+    opacity: .9
+}
+
+.route-load video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+[id] {
+    scroll-margin-top: calc(var(--nav-h) + 8px)
+        /* anchors clear the fixed navbar */
+}
+
+html[lang="ar"] body {
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Helvetica Neue", system-ui, -apple-system, sans-serif
+}
+
+html[lang="ar"] * {
+    letter-spacing: 0 !important
 }
 
 /* end tokens */
@@ -92,7 +265,8 @@ body {
     inset: 0;
     pointer-events: none;
     z-index: 1;
-    background: linear-gradient(90deg, rgba(5, 7, 6, .55) 0%, rgba(5, 7, 6, .22) 30%, transparent 58%), radial-gradient(120% 90% at 60% 50%, transparent 60%, rgba(0, 0, 0, .3))
+    background: linear-gradient(90deg, rgba(5, 7, 6, .55) 0%, rgba(5, 7, 6, .22) 30%, transparent 58%),
+        radial-gradient(120% 90% at 60% 50%, transparent 60%, rgba(0, 0, 0, .3))
 }
 
 /* end stage */
@@ -113,10 +287,21 @@ body {
     background: url("/images/bikia-onecolor.svg") center / contain no-repeat
 }
 
+/* Arabic swaps in its own wordmark; every context picks its own colour, same as the Latin one */
+html[lang="ar"] .brand-mark {
+    aspect-ratio: 2 / 1;
+    zoom: 1.15;
+    background-image: url("/images/bikia-ar.png")
+}
+
+html[lang="ar"] .brand-run { display: none }
+html[lang="ar"] .brand-run-ar { display: block }
+
 /* end brand */
 
 /* start brand light */
-.brand-run {
+.brand-run,
+.brand-run-ar {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -125,12 +310,30 @@ body {
     pointer-events: none
 }
 
+.brand-run-ar { display: none }
+
 .brand-run path {
-    stroke: #eaffd8;
+    stroke: var(--brand-stroke);
     stroke-width: 5;
     stroke-dasharray: 15 85;
-    filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px rgba(111, 207, 63, .75));
+    filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px var(--brand-glow));
     animation: bikia-run 4s linear infinite
+}
+
+/* the Arabic run chases the traced letter edges at its own slow lap */
+.brand-run-ar path {
+    stroke: var(--brand-stroke);
+    stroke-width: 10;
+    stroke-dasharray: 3 7;
+    filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 12px var(--brand-glow));
+    animation: bikia-run 18s linear infinite
+}
+
+/* the running light keeps the dark mode's pale green on light theme as well */
+[data-theme="light"] .brand-run path,
+[data-theme="light"] .brand-run-ar path {
+    stroke: #eaffd8;
+    filter: drop-shadow(0 0 5px #68A854) drop-shadow(0 0 12px rgba(111, 207, 63, .75))
 }
 
 /* seamless loop */
@@ -181,12 +384,12 @@ body {
 
 .hero h1 .hl {
     display: block;
-    color: #fff
+    color: var(--ink-strong)
 }
 
 .hero h1 .hl2 {
     display: block;
-    color: #68A854
+    color: var(--neon)
 }
 
 /* end hero */
@@ -221,9 +424,9 @@ body {
     overflow-y: auto;
     padding: 26px 24px 22px;
     border-radius: 4px;
-    background: radial-gradient(130% 90% at 50% -10%, rgba(111, 207, 63, .08), transparent 62%), linear-gradient(180deg, #131713, #0a0d0a);
-    border: 1px solid rgba(0, 0, 0, .55);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 0 0 9px rgba(0, 0, 0, .32), inset 0 20px 46px rgba(0, 0, 0, .62), inset 0 -16px 38px rgba(0, 0, 0, .55), inset 0 0 64px rgba(0, 0, 0, .4);
+    background: radial-gradient(130% 90% at 50% -10%, rgba(111, 207, 63, .08), transparent 62%), linear-gradient(180deg, var(--panel-a), var(--panel-b));
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
     transform: translateY(8px);
     transition: transform 1s cubic-bezier(.2, .7, .2, 1)
 }
@@ -238,7 +441,7 @@ body {
 .lf-panel {
     position: relative;
     width: 340px;
-    padding: 20px 8px 12px
+    padding: 14px 8px 12px
 }
 
 .lf-panel .lf {
@@ -264,7 +467,8 @@ body {
     margin: 0;
     font-size: 26px;
     font-weight: 600;
-    text-align: center
+    text-align: center;
+    color: var(--ink-strong)
 }
 
 .lf-sub {
@@ -297,7 +501,7 @@ body {
     transform: translateY(-50%);
     width: 18px;
     height: 18px;
-    color: #7c857c;
+    color: var(--icon);
     pointer-events: none;
     display: grid;
     place-items: center;
@@ -323,8 +527,8 @@ body {
     height: 46px;
     padding: 0 14px 0 42px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, .1);
-    background: rgba(10, 14, 12, .55);
+    border: 1px solid var(--field-line);
+    background: var(--field-bg);
     color: var(--ink);
     font: inherit;
     font-size: 17px;
@@ -332,7 +536,6 @@ body {
     transition: border-color .2s, box-shadow .2s, background .2s
 }
 
-/* the multi-line description: no leading icon, so it starts at the left padding and grows with the text */
 .lf-textarea {
     height: auto;
     min-height: 84px;
@@ -343,18 +546,18 @@ body {
 
 .lf input::placeholder,
 .lf-textarea::placeholder {
-    color: #6f786f
+    color: var(--ph)
 }
 
 .lf input:hover,
 .lf-textarea:hover {
-    border-color: rgba(255, 255, 255, .2)
+    border-color: var(--field-line-hover)
 }
 
 .lf input:focus-visible,
 .lf-textarea:focus-visible {
     border-color: var(--neon);
-    background: rgba(10, 14, 12, .72);
+    background: var(--field-bg-focus);
     box-shadow: 0 0 0 3px rgba(111, 207, 63, .22)
 }
 
@@ -372,13 +575,13 @@ body {
 .lf input:-webkit-autofill:hover,
 .lf input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--ink);
-    box-shadow: 0 0 0 1000px #0d1012 inset;
+    box-shadow: 0 0 0 1000px var(--autofill) inset;
     caret-color: var(--ink);
     transition: background-color 999999s ease-in-out 0s
 }
 
 /* start phone */
-/* a small country-code button sits inside the field, then the number itself */
+
 .lf-phone {
     display: flex;
     flex-wrap: nowrap;
@@ -386,18 +589,18 @@ body {
     height: 46px;
     padding-left: 10px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, .1);
-    background: rgba(10, 14, 12, .55);
+    border: 1px solid var(--field-line);
+    background: var(--field-bg);
     transition: border-color .2s, box-shadow .2s, background .2s
 }
 
 .lf-phone:hover {
-    border-color: rgba(255, 255, 255, .2)
+    border-color: var(--field-line-hover)
 }
 
 .lf-phone:focus-within {
     border-color: var(--neon);
-    background: rgba(10, 14, 12, .72);
+    background: var(--field-bg-focus);
     box-shadow: 0 0 0 3px rgba(111, 207, 63, .22)
 }
 
@@ -405,8 +608,6 @@ body {
     border-color: var(--err)
 }
 
-/* on the container's wall the generic tall-input rule would stretch the number out of its box,
-   so the phone field and its parts are pinned back to the field's own height */
 .lf-side .lf-phone,
 .lf-side .lf-phone input[type=tel] {
     height: 60px
@@ -441,7 +642,7 @@ body {
 }
 
 .lf-dial-caret {
-    color: #7c857c;
+    color: var(--icon);
     display: grid;
     place-items: center
 }
@@ -464,7 +665,7 @@ body {
 }
 
 .lf-phone input::placeholder {
-    color: #6f786f
+    color: var(--ph)
 }
 
 .lf-phone .lf-dial:disabled,
@@ -476,12 +677,11 @@ body {
 .lf-phone input:-webkit-autofill:hover,
 .lf-phone input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--ink);
-    box-shadow: 0 0 0 1000px #0d1012 inset;
+    box-shadow: 0 0 0 1000px var(--autofill) inset;
     caret-color: var(--ink);
     transition: background-color 999999s ease-in-out 0s
 }
 
-/* the searchable country list that drops under the field */
 .lf-country {
     position: absolute;
     left: 0;
@@ -491,7 +691,7 @@ body {
     padding: 8px;
     border-radius: 12px;
     border: 1px solid var(--line);
-    background: #0d1211;
+    background: var(--menu-bg);
     box-shadow: 0 18px 40px rgba(0, 0, 0, .5)
 }
 
@@ -501,8 +701,8 @@ body {
     margin-bottom: 6px;
     padding: 0 12px;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .04);
+    border: 1px solid var(--field-line);
+    background: var(--field-bg-soft);
     color: var(--ink);
     font: inherit;
     font-size: 15px;
@@ -560,8 +760,8 @@ body {
     height: 46px;
     padding: 0 40px 0 42px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, .1);
-    background: rgba(10, 14, 12, .55);
+    border: 1px solid var(--field-line);
+    background: var(--field-bg);
     color: var(--ink);
     font: inherit;
     font-size: 17px;
@@ -573,12 +773,12 @@ body {
 }
 
 .lf-select select:hover {
-    border-color: rgba(255, 255, 255, .2)
+    border-color: var(--field-line-hover)
 }
 
 .lf-select select:focus-visible {
     border-color: var(--neon);
-    background: rgba(10, 14, 12, .72);
+    background: var(--field-bg-focus);
     box-shadow: 0 0 0 3px rgba(111, 207, 63, .22)
 }
 
@@ -590,14 +790,13 @@ body {
     opacity: .6
 }
 
-/* the placeholder option reads like a placeholder until a real value is chosen */
 .lf-select select[data-empty] {
-    color: #6f786f
+    color: var(--ph)
 }
 
 .lf-select select option {
     color: var(--ink);
-    background: #0d1211
+    background: var(--menu-bg)
 }
 
 .lf-select-caret {
@@ -605,7 +804,7 @@ body {
     right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: #7c857c;
+    color: var(--icon);
     pointer-events: none;
     display: grid;
     place-items: center;
@@ -664,8 +863,29 @@ body {
     border-radius: 8px;
     background: rgba(255, 120, 90, .1);
     border: 1px solid rgba(255, 120, 90, .35);
-    color: #ffb3a3;
+    color: var(--err-ink);
     font-size: 14px
+}
+
+/* Arabic (RTL) sign-in form: mirrors the physical left/right offsets above; nothing applies in LTR */
+.lf[dir=rtl] .lf-ic {
+    left: auto;
+    right: 13px
+}
+
+.lf[dir=rtl] input[type=email],
+.lf[dir=rtl] input[type=text],
+.lf[dir=rtl] input[type=password] {
+    padding: 0 42px 0 14px
+}
+
+.lf[dir=rtl] .lf-pw input {
+    padding-left: 64px
+}
+
+.lf[dir=rtl] .lf-pw button {
+    right: auto;
+    left: 6px
 }
 
 .lf-row {
@@ -681,7 +901,7 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #c6cbc2;
+    color: var(--ink-soft);
     min-height: 32px
 }
 
@@ -718,7 +938,7 @@ body {
 .lf-signup {
     margin: 10px 0 0;
     text-align: center;
-    color: #c6cbc2;
+    color: var(--ink-soft);
     font-size: 14px
 }
 
@@ -739,8 +959,8 @@ body {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    border: 2px solid rgba(238, 242, 240, .3);
-    border-top-color: #eef2f0;
+    border: 2px solid var(--spin);
+    border-top-color: var(--ink);
     animation: sp .8s linear infinite
 }
 
@@ -757,7 +977,7 @@ body {
     position: absolute;
     right: 20px;
     bottom: 20px;
-    z-index: 3
+    z-index: 30
 }
 
 .skip-wrap button {
@@ -768,163 +988,10 @@ body {
 
 /* end overlays */
 
-/* =====================================================================
-   Loading / transition cover: a line-art worker clears scrap while the ground scrolls past him
-   (see components/ui/LoadingWorker.jsx), then the cover fades away. Shown while the loading bus
-   reports work (see lib/loading/loading-bus.js).
-   ===================================================================== */
-/* start loading */
-.lw-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    display: grid;
-    place-items: center;
-    background:
-        radial-gradient(120% 90% at 50% 4%, rgba(104, 168, 84, .28), rgba(104, 168, 84, 0) 56%),
-        linear-gradient(180deg, #16210f 0%, #0b0d0b 74%);
-    opacity: 1;
-    pointer-events: none;
-    transition: opacity .65s ease
-}
-
-.lw-overlay.is-off {
-    opacity: 0
-}
-
-.lw-svg {
-    width: 100%;
-    height: 100%;
-    pointer-events: none
-}
-
-/* the worker: filled clothes and skin with a light outline, limbs as soft strokes */
-.lw-cloth-fill {
-    fill: #2c372e;
-    stroke: #c6cfc0;
-    stroke-width: 5;
-    stroke-linejoin: round
-}
-
-.lw-skin-fill {
-    fill: #cdd4c8;
-    stroke: #10140f;
-    stroke-width: 4
-}
-
-.lw-helmet {
-    fill: #3c4a34;
-    stroke: #c6cfc0;
-    stroke-width: 5;
-    stroke-linejoin: round
-}
-
-.lw-stripe {
-    fill: none;
-    stroke: var(--neon);
-    stroke-width: 6;
-    stroke-linecap: round
-}
-
-.lw-arm,
-.lw-leg {
-    fill: none;
-    stroke: #46523f;
-    stroke-linecap: round;
-    stroke-linejoin: round
-}
-
-.lw-arm {
-    stroke-width: 17
-}
-
-.lw-leg {
-    stroke-width: 20
-}
-
-.lw-shin {
-    stroke-width: 15
-}
-
-.lw-boot {
-    fill: #232a24;
-    stroke: #8b948a;
-    stroke-width: 3;
-    stroke-linejoin: round
-}
-
-.lw-glove {
-    fill: var(--neon);
-    stroke: #0b0d0b;
-    stroke-width: 2
-}
-
-.lw-eye {
-    fill: #10140f
-}
-
-.lw-brow,
-.lw-nose,
-.lw-ear {
-    fill: none;
-    stroke: #10140f;
-    stroke-width: 3;
-    stroke-linecap: round
-}
-
-/* scrap pieces: filled metal with a light outline */
-.lw-metal {
-    fill: #334036;
-    stroke: #9aa39a;
-    stroke-width: 3;
-    stroke-linejoin: round
-}
-
-.lw-metal-line {
-    fill: none;
-    stroke: #9aa39a;
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-linejoin: round
-}
-
-.lw-ground {
-    stroke: #39413a;
-    stroke-width: 4
-}
-
-.lw-exclaim {
-    fill: var(--neon)
-}
-
-/* the only clickable part: a clear target over the worker for the tap reaction */
-.lw-hit {
-    fill: transparent;
-    pointer-events: all;
-    cursor: pointer
-}
-
-/* start loading responsive */
-/* mobile: the worker is small, so drop the tap target to avoid accidental taps */
-@media (max-width: 640px) {
-    .lw-hit {
-        display: none
-    }
-}
-
-/* reduced motion: the cover does not cross-fade, it simply leaves */
-@media (prefers-reduced-motion: reduce) {
-    .lw-overlay {
-        transition: none
-    }
-}
-/* end loading responsive */
-/* end loading */
-
 /* start dashboard */
 .dash {
     min-height: 100dvh;
-    padding: 28px clamp(20px, 5vw, 64px);
+    padding: calc(var(--nav-h) + 40px) clamp(20px, 5vw, 64px) 28px;
     animation: fi 1s ease
 }
 
@@ -996,7 +1063,7 @@ body {
     align-items: center
 }
 
-.login-inner > .lf {
+.login-inner>.lf {
     width: 100%;
     max-width: 380px;
     flex-shrink: 0
@@ -1031,7 +1098,6 @@ body {
     line-height: 1.1
 }
 
-/* compact (phone): full-screen card with no photo background; it scrolls only if a very short screen still overflows */
 .stage.is-compact .photo-bg,
 .stage.is-compact .vignette {
     display: none
@@ -1061,7 +1127,7 @@ body {
 /* end static panel */
 
 /* start flat layout */
-/* fit the whole form on one screen; the pieces shrink with the viewport height so it stops scrolling */
+
 .stage.is-compact .login-card .login-inner {
     height: 100%;
     min-height: 0;
@@ -1125,7 +1191,7 @@ body {
 }
 
 /* start flat create account */
-/* hide the big marketing heading so the longer form fits */
+
 .stage.is-compact .login-card.is-account .hero-static h1,
 .stage.is-compact .login-card.is-account .hero-static .brand-tag {
     display: none
@@ -1148,7 +1214,6 @@ body {
     margin-bottom: 0
 }
 
-/* the error line is always present (see fields.jsx), so a message never shifts the layout; it clips instead of wrapping */
 .stage.is-compact .login-card.is-account .lf-register .lf-field .lf-err {
     white-space: nowrap;
     overflow: hidden;
@@ -1157,7 +1222,6 @@ body {
     line-height: 1.15
 }
 
-/* the reserved error lines add height, so the controls shrink a little more on short screens */
 .stage.is-compact .login-card.is-account .lf-register input[type=email],
 .stage.is-compact .login-card.is-account .lf-register input[type=text],
 .stage.is-compact .login-card.is-account .lf-register input[type=tel],
@@ -1171,7 +1235,6 @@ body {
     margin-bottom: clamp(2px, .5vh, 5px)
 }
 
-/* shrink every field icon and input padding so the typed text stays visible in the narrow cells */
 .stage.is-compact .login-card.is-account .lf-register .lf-field .lf-ic,
 .stage.is-compact .login-card.is-account .lf-register .lf-field .lf-ic svg {
     width: 14px;
@@ -1202,7 +1265,6 @@ body {
     min-height: clamp(56px, 10vh, 84px)
 }
 
-/* the phone cell is narrow, so the number, the dial button and the country list all shrink */
 .stage.is-compact .login-card.is-account .lf-register .lf-phone {
     padding-left: 8px
 }
@@ -1238,7 +1300,6 @@ body {
     right: 8px
 }
 
-/* the two password cells are narrow too, so their icon, text and Show/Hide button shrink */
 .stage.is-compact .login-card.is-account .lf-register .lf-pw .lf-ic,
 .stage.is-compact .login-card.is-account .lf-register .lf-pw .lf-ic svg {
     width: 14px;
@@ -1285,7 +1346,6 @@ body {
     font-size: 13px
 }
 
-/* step 2 (company): many fields, so it is packed into pairs and tightened to stay on screen */
 .stage.is-compact .login-card.is-account .lf-register:has(.lf-textarea) .lf-field label {
     margin-bottom: 2px;
     font-size: 13px
@@ -1326,76 +1386,23 @@ body {
     padding-top: 8px
 }
 
-/* pairs: country + city on one row; the company name and the phone each get their own full row */
 .stage.is-compact .login-card.is-account .lf-register .lf-fields:has(.lf-textarea)>.lf-field:has(input[name="country-name"]),
 .stage.is-compact .login-card.is-account .lf-register .lf-fields:has(.lf-textarea)>.lf-field:has(input[name="address-level2"]) {
     flex: 0 0 calc(50% - 8px)
 }
+
 /* end flat create account */
 /* end flat layout */
 
-/* start responsive */
 
-/* mobile */
-@media (max-width:768px) {
-    .hero-brand {
-        margin-bottom: 16px
-    }
-
-    .brand-mark {
-        width: 156px
-    }
-
-    .hero h1 {
-        font-size: 30px;
-        line-height: 1.06
-    }
-
-    .vignette {
-        background: linear-gradient(180deg, rgba(5, 7, 6, .6) 0%, transparent 40%)
-    }
-
-    .login-card {
-        padding: 20px 18px
-    }
-
-    /* safe area */
-    .skip-wrap {
-        bottom: max(20px, env(safe-area-inset-bottom))
-    }
-}
-
-/* short screen */
-@media (max-height:760px) and (min-width:769px) {
-    .hero-brand {
-        margin-bottom: 20px
-    }
-}
-
-/* reduced motion */
-@media (prefers-reduced-motion:reduce) {
-    * {
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important
-    }
-}
-/* end responsive */
-
-/* =====================================================================
-   Additions: account screens, tablet/phone refinements
-   ===================================================================== */
-
-/* ---- sign-in form: notices ---- */
+/* start notices */
 .lf-sub.is-ok {
     color: var(--neon-soft)
 }
 
-/* the heading must sit clear of the neon tube above it, so the top padding is a little smaller than the original 20px */
-.lf-panel {
-    padding: 14px 8px 12px
-}
+/* end notices */
 
-/* ---- shared by the account screens ---- */
+/* start account fields */
 .lf-hint {
     display: block;
     margin-top: 5px;
@@ -1457,7 +1464,7 @@ body {
 }
 
 .lf-done-ic.is-warn {
-    color: #ffb3a3;
+    color: var(--err-ink);
     background: rgba(255, 120, 90, .1);
     border-color: rgba(255, 120, 90, .35)
 }
@@ -1527,135 +1534,33 @@ body {
     width: 100%
 }
 
-/* ---- account pages (/register, /forgot-password, /reset-password) ---- */
-.auth-page {
-    position: relative;
-    min-height: 100dvh;
-    display: grid;
-    place-items: center;
-    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    isolation: isolate
-}
+/* end account fields */
 
-.auth-page .photo-bg,
-.auth-page .vignette {
-    position: fixed
-}
-
-.auth-card {
-    position: relative;
-    z-index: 2;
-    width: min(460px, 100%);
-    padding: 28px 28px 24px;
-    border-radius: 4px;
-    background: radial-gradient(130% 90% at 50% -10%, rgba(111, 207, 63, .08), transparent 62%), linear-gradient(180deg, #131713, #0a0d0a);
-    border: 1px solid rgba(0, 0, 0, .55);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 0 0 9px rgba(0, 0, 0, .32), inset 0 20px 46px rgba(0, 0, 0, .62), inset 0 -16px 38px rgba(0, 0, 0, .55), inset 0 0 64px rgba(0, 0, 0, .4);
-    animation: auth-in .55s cubic-bezier(.2, .7, .2, 1) both
-}
-
-@keyframes auth-in {
-    from {
-        opacity: 0;
-        transform: translateY(10px)
-    }
-}
-
-.auth-brand {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 18px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-    border-radius: 6px
-}
-
-.auth-brand:focus-visible {
-    outline: 2px solid var(--neon);
-    outline-offset: 4px
-}
-
-.auth-brand .brand {
-    align-items: center;
-    text-align: center
-}
-
-.auth-brand .brand-mark {
-    width: 150px
-}
-
-.auth-card .lf {
-    animation: auth-in .45s .05s cubic-bezier(.2, .7, .2, 1) both
-}
-
-.auth-card .lf-signup {
-    margin-top: 16px
-}
-
-/* ---- dashboard header wraps on narrow screens ---- */
+/* start dashboard wrap */
 .dash header {
     flex-wrap: wrap;
     gap: 12px
 }
 
-/* ---- touch devices in the flat (non-3D) layouts: 44px targets ---- */
+/* end dashboard wrap */
+
+/* start touch */
 @media (pointer: coarse) {
 
     .stage.is-compact .lf a,
-    .auth-card .lf a,
     .stage.is-compact .lf-check {
         min-height: 44px
     }
 
-    .stage.is-compact .lf-pw button,
-    .auth-card .lf-pw button {
+    .stage.is-compact .lf-pw button {
         height: 40px;
         top: 3px
     }
 }
 
-/* ---- phones: account pages become flat full-screen layouts like the compact sign-in ---- */
-@media (max-width: 640px) {
-    .auth-page {
-        align-items: start;
-        background: radial-gradient(130% 70% at 50% -10%, rgba(111, 207, 63, .08), transparent 62%), linear-gradient(180deg, #131713, #0a0d0a)
-    }
+/* end touch */
 
-    .auth-page .photo-bg,
-    .auth-page .vignette {
-        display: none
-    }
-
-    .auth-card {
-        padding: 8px 4px 16px;
-        background: none;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-        align-self: center
-    }
-
-    .auth-brand .brand-mark {
-        width: clamp(110px, 18vh, 150px)
-    }
-}
-
-/* ---- reset-password card on tablets: keep the roomier card ---- */
-@media (min-width: 641px) and (min-height: 521px) {
-    .auth-card {
-        padding: 36px 40px 30px
-    }
-
-    .auth-card .lf h2 {
-        font-size: 28px
-    }
-
-    .auth-brand .brand-mark {
-        width: 180px
-    }
-}
-
-/* ---- phones held sideways: use the width instead of stacking everything ---- */
+/* start mobile landscape */
 @media (max-height: 520px) and (orientation: landscape) {
     .stage.is-compact .login-inner {
         flex-direction: row;
@@ -1704,28 +1609,11 @@ body {
     .stage.is-compact .lf-submit {
         height: 44px
     }
-
-
-    .auth-page {
-        align-items: start
-    }
-
-    .auth-card {
-        align-self: center;
-        padding: 18px 28px 20px
-    }
-
-    .auth-brand {
-        margin-bottom: 12px;
-        padding-bottom: 12px
-    }
-
-    .auth-brand .brand-mark {
-        width: 96px
-    }
 }
 
-/* keep focused inputs clear of the on-screen keyboard when the page scrolls to reveal them */
+/* end mobile landscape */
+
+/* start anchor panel */
 .lf input {
     scroll-margin-block: 96px
 }
@@ -1734,13 +1622,6 @@ body {
     text-decoration: none
 }
 
-
-/* =====================================================================
-   Welcome heading vs. the interior neon tube
-   The panel used to be centred on the door, so any error message made it taller, moved its top edge up and
-   pushed the heading into the tube. It now hangs from a fixed top edge (same resting position as before):
-   each field keeps a reserved error line and form-level errors take the subtitle's place, so nothing above moves.
-   ===================================================================== */
 .lf-anchor {
     position: relative;
     width: 340px;
@@ -1753,7 +1634,6 @@ body {
     top: -198px
 }
 
-/* on the door panel the error sits on its own reserved line under the field, so it never shifts what is around it */
 .lf-panel .lf-err {
     margin-top: 2px;
     font-size: 12px;
@@ -1764,7 +1644,6 @@ body {
     display: none
 }
 
-/* tighten the stack on the door so the "New to Bikia?" link sits higher; the heading above the fields never moves */
 .lf-panel .lf-field {
     margin-bottom: 5px
 }
@@ -1783,12 +1662,9 @@ body {
     font-size: 12.5px;
     line-height: 1.35
 }
+/* end anchor panel */
 
-/* ---- Skip intro: tablets / touch screens that play the 3D intro (wider than the flat layout's 768px) ---- */
-.skip-wrap {
-    z-index: 30
-}
-
+/* start skip intro */
 .skip-wrap button {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent
@@ -1798,6 +1674,7 @@ body {
     display: none
 }
 
+/* start touch tablet */
 @media (pointer: coarse) and (min-width: 901px) {
     .skip-wrap {
         right: max(28px, env(safe-area-inset-right));
@@ -1822,12 +1699,9 @@ body {
     }
 }
 
+/* end touch tablet */
+/* end skip intro */
 
-/* =====================================================================
-   Account forms on the container's long side wall (Create Account / Forgot password)
-   The form sits directly on the corrugated wall, like the sign-in form on the door: no plate, no border, no rivets,
-   just a soft darkening behind it so the text stays readable against the container.
-   ===================================================================== */
 /* start side */
 .lf-side-anchor {
     position: relative;
@@ -1848,7 +1722,7 @@ body {
     align-items: center;
     justify-content: center;
     background: radial-gradient(120% 90% at 50% 50%, rgba(6, 9, 6, .5), rgba(6, 9, 6, 0) 72%);
-    /* hidden: fully unpainted (not merely transparent); visibility flips after the fade out, immediately on the way in */
+
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -1868,9 +1742,6 @@ body {
     animation: none
 }
 
-/* two columns on the wall: the heading block (`.lf-rail`) on the left, the fields on the right.
-   Each column is centred independently, so a validation message growing the fields column can never
-   shift the "Create Account" heading. */
 .lf-side form.lf {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.6fr);
@@ -1960,28 +1831,22 @@ body {
     margin: 0 0 16px
 }
 
-/* confirmation / error views fill the plate with one centred message */
 .lf-side>.lf.lf-done {
     display: block;
     max-width: 560px;
     margin: 0 auto
 }
+
 /* end side */
 
-
-/* =====================================================================
-   Phone login background: the supplied sunset scrap-yard photo, phones only
-   (same condition as the existing phone layout: narrow, or a phone held sideways). Tablets and desktop keep their photo.
-   Only a darkening gradient sits on top, heavier behind the heading and the form, so text and inputs stay readable.
-   ===================================================================== */
-@media (max-width: 768px), (max-height: 520px) and (pointer: coarse) {
+/* start mobile photo */
+@media (max-width: 768px),
+(max-height: 520px) and (pointer: coarse) {
     .stage.is-compact .photo-bg {
         display: block;
         pointer-events: none
     }
 
-    /* not tied to .is-compact: that class is added after hydration, and the first paint on a phone must already use this image
-       (otherwise the 1.1 MB desktop photo is downloaded and flashed first) */
     .stage .photo-bg::before {
         background: url(/images/mobile-login-bg.jpg) center / cover no-repeat;
         background-image: image-set(url(/images/mobile-login-bg.webp) type("image/webp"), url(/images/mobile-login-bg.jpg) type("image/jpeg"));
@@ -1997,13 +1862,16 @@ body {
     }
 }
 
-/* landscape (phone held sideways): nudge the background crop so the yard stays centred */
+/* end mobile photo */
+
+/* start short photo */
 @media (max-height: 520px) and (pointer: coarse) {
     .stage .photo-bg::before {
         background-position: center 62%
     }
 }
 
+/* end short photo */
 
 /* start home link */
 .home-link {
@@ -2016,7 +1884,7 @@ body {
     gap: 8px;
     min-height: 44px;
     padding: 0 6px;
-    color: #c6cbc2;
+    color: var(--ink-soft);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: .1em;
@@ -2039,26 +1907,21 @@ body {
     opacity: 0;
     pointer-events: none
 }
+
 /* end home link */
 
-
-/* smooth in-page scrolling (the Home page's "Explore BIKIA" button), but not for people who prefer reduced motion */
+/* start motion */
 @media (prefers-reduced-motion: no-preference) {
     html {
         scroll-behavior: smooth
     }
 }
 
-
-/* =====================================================================
-   Create Account: two steps
-   Step 1 (account): First, Last, Email, I am a, Phone, Password, Confirm, then Next.
-   Step 2 (company): Company Name, Company Email, Company Phone, Country, City, Street, Description, then Back / Create Account.
-   ===================================================================== */
+/* end motion */
 
 /* start register */
 /* start wall register */
-/* on the container wall: heading column on the left, three columns of fields on the right */
+
 .lf-side:has(.lf-register) {
     padding-inline: 20px 44px
 }
@@ -2093,7 +1956,6 @@ body {
     font-size: 14px
 }
 
-/* on the wall the reserved empty error lines are hidden again, so the packed container layout is unchanged */
 .lf-side .lf-err.is-empty {
     display: none
 }
@@ -2112,14 +1974,12 @@ body {
     grid-column: span 2
 }
 
-/* step 2: the description is a full-width block, and the two buttons share the last row */
 .lf-side form.lf-register .lf-fields>.lf-field:has(.lf-textarea),
 .lf-side form.lf-register .lf-fields>.lf-pw-pair,
 .lf-side form.lf-register .lf-fields>.lf-step-actions {
     grid-column: 1 / -1
 }
 
-/* password and confirm sit side by side, each taking half of the full row */
 .lf-pw-pair {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2139,7 +1999,6 @@ body {
     margin-bottom: 0
 }
 
-/* step 2 on the wall: many fields, so they are packed tighter; :has() matches only while step 2 is shown */
 .lf-side .lf-register:has(.lf-textarea) .lf-fields {
     grid-template-columns: repeat(15, minmax(0, 1fr));
     column-gap: 14px;
@@ -2150,7 +2009,6 @@ body {
     margin-bottom: 10px
 }
 
-/* company name (60%) beside the phone (40%); e-mail, address and description take full rows */
 .lf-side .lf-register:has(.lf-textarea) .lf-fields>.lf-field:has(input[name="organization"]) {
     grid-column: span 9
 }
@@ -2169,7 +2027,6 @@ body {
     grid-column: span 5
 }
 
-/* the company step is tall, so it packs tighter and the container's vertical padding is trimmed */
 .lf-side:has(.lf-textarea) {
     padding-top: 16px;
     padding-bottom: 16px
@@ -2213,7 +2070,6 @@ body {
     margin: 0
 }
 
-/* "form" and "button" keep this override specific enough to beat the merged :is() rule above */
 .lf-side form.lf-register .lf-fields>button.lf-submit {
     grid-column: 1 / -1;
     align-self: end;
@@ -2237,14 +2093,13 @@ body {
 }
 
 /* end wall register */
+
 /* start flat register */
-/* a wider card; first and last name sit side by side and everything else is full width */
-.auth-card:has(.lf-register),
+
 .login-card.is-account {
     width: min(580px, 100%)
 }
 
-.auth-card .lf-register .lf-fields,
 .login-card.is-account .lf-register .lf-fields {
     display: flex;
     flex-wrap: wrap;
@@ -2252,28 +2107,21 @@ body {
     column-gap: 16px
 }
 
-.auth-card .lf-register .lf-fields>*,
 .login-card.is-account .lf-register .lf-fields>* {
     flex: 0 0 100%;
     min-width: 0
 }
 
-/* let the inputs shrink inside their half-width flex cells instead of forcing the row to wrap */
-.auth-card .lf-register .lf-field input,
-.auth-card .lf-register .lf-field select,
 .login-card.is-account .lf-register .lf-field input,
 .login-card.is-account .lf-register .lf-field select {
     min-width: 0
 }
 
-.auth-card .lf-register .lf-fields>.lf-field:has(input[name="given-name"]),
-.auth-card .lf-register .lf-fields>.lf-field:has(input[name="family-name"]),
 .login-card.is-account .lf-register .lf-fields>.lf-field:has(input[name="given-name"]),
 .login-card.is-account .lf-register .lf-fields>.lf-field:has(input[name="family-name"]) {
     flex: 0 0 calc(50% - 8px)
 }
 
-/* step 1: the phone (65%) sits beside "I am a" (35%) on the same row */
 .login-card.is-account .lf-register .lf-fields:not(:has(.lf-textarea))>.lf-field:has(.lf-phone) {
     flex: 0 0 calc(65% - 8px)
 }
@@ -2282,43 +2130,34 @@ body {
     flex: 0 0 calc(35% - 8px)
 }
 
-/* keep the heading and tagline on one line, and pin "Already have an account?" to the bottom */
 .login-card.is-account .lf-register .lf-intro h2 br,
-.login-card.is-account .lf-register .lf-intro .lf-sub br,
-.auth-card .lf-register .lf-intro h2 br,
-.auth-card .lf-register .lf-intro .lf-sub br {
+.login-card.is-account .lf-register .lf-intro .lf-sub br {
     display: none
 }
 
-.login-card.is-account .lf-register,
-.auth-card .lf-register {
+.login-card.is-account .lf-register {
     display: flex;
     flex-direction: column
 }
 
-.login-card.is-account .lf-register .lf-rail,
-.auth-card .lf-register .lf-rail {
+.login-card.is-account .lf-register .lf-rail {
     display: contents
 }
 
-.login-card.is-account .lf-register .lf-intro,
-.auth-card .lf-register .lf-intro {
+.login-card.is-account .lf-register .lf-intro {
     order: 1
 }
 
-.login-card.is-account .lf-register .lf-fields,
-.auth-card .lf-register .lf-fields {
+.login-card.is-account .lf-register .lf-fields {
     order: 2
 }
 
-.login-card.is-account .lf-register .lf-signup,
-.auth-card .lf-register .lf-signup {
+.login-card.is-account .lf-register .lf-signup {
     order: 3;
     margin-top: auto;
     padding-top: 18px
 }
 
-/* let the register form fill the card so the sign-in line can reach the bottom of the screen */
 .login-card.is-account:has(.lf-register) .login-inner {
     height: 100%;
     justify-content: flex-start
@@ -2327,5 +2166,71 @@ body {
 .login-card.is-account:has(.lf-register) .login-inner>.lf-register {
     flex: 1 1 auto
 }
+
 /* end flat register */
 /* end register */
+
+/* start light theme */
+
+[data-theme="light"] .stage:not(.is-3d) .photo-bg::after {
+    background: linear-gradient(180deg, rgba(243, 245, 239, .78), rgba(243, 245, 239, .88))
+}
+
+[data-theme="light"] .stage:not(.is-3d) .vignette {
+    background: none
+}
+
+/* end light theme */
+
+
+/* start responsive */
+/* start mobile */
+@media (max-width:768px) {
+    .hero-brand {
+        margin-bottom: 16px
+    }
+
+    .brand-mark {
+        width: 156px
+    }
+
+    .hero h1 {
+        font-size: 30px;
+        line-height: 1.06
+    }
+
+    .vignette {
+        background: linear-gradient(180deg, rgba(5, 7, 6, .6) 0%, transparent 40%)
+    }
+
+    .login-card {
+        padding: 20px 18px
+    }
+
+    /* safe area */
+    .skip-wrap {
+        bottom: max(20px, env(safe-area-inset-bottom))
+    }
+}
+
+/* end mobile */
+
+/* start short screen */
+@media (max-height:760px) and (min-width:769px) {
+    .hero-brand {
+        margin-bottom: 20px
+    }
+}
+
+/* end short screen */
+
+/* start reduced motion */
+@media (prefers-reduced-motion:reduce) {
+    * {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important
+    }
+}
+
+/* end reduced motion */
+/* end responsive */

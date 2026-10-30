@@ -1,8 +1,5 @@
-/**
- * Small in-memory sliding-window limiter for the account endpoints (register / forgot password / reset password).
- * It is per server instance. If the app runs on several instances or serverless, back this with a shared
- * store (e.g. Redis) or enforce limits at the gateway as well; the call sites do not need to change.
- */
+/** Small in-memory sliding-window limiter for the account endpoints. Per server instance only.
+ *  With several instances or serverless, back it with a shared store (e.g. Redis) or a gateway. */
 const hits = new Map();
 let lastSweep = 0;
 
@@ -22,7 +19,7 @@ export function rateLimit(key, max, windowMs) {
   return { ok: true };
 }
 
-/** Client address. x-forwarded-for is only trustworthy behind a proxy that sets/overwrites it (Vercel, nginx, etc.). */
+/** Client address; x-forwarded-for is only trustworthy behind a proxy that sets it. */
 export function clientIp(req) {
   const xff = req.headers.get('x-forwarded-for');
   return (xff ? xff.split(',')[0].trim() : req.headers.get('x-real-ip')) || 'unknown';

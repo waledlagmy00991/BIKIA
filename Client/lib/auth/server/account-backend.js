@@ -1,12 +1,8 @@
 
 import { backendDownIssue, endpointConfigIssue } from './config';
 
-/**
- * Server-side account operations. Like login (AUTH_BACKEND_URL), the app does not own the user table:
- * it validates, rate-limits and forwards to the real backend, which hashes passwords, stores users,
- * issues single-use reset tokens and sends the e-mail. If an endpoint is not configured the operation
- * fails honestly (501) instead of pretending to succeed. See README for the exact contract.
- */
+/** Server-side account operations: the app validates, rate-limits and forwards to the backend,
+ *  which hashes passwords and issues reset tokens; unconfigured endpoints fail with 501. */
 
 const NOT_CONFIGURED = (what, env) => ({ ok: false, status: 501, error: endpointConfigIssue(what, env).error });
 const unavailable = (what) => ({ ok: false, status: 502, error: backendDownIssue(what).error });
@@ -36,7 +32,7 @@ export async function registerAccount(data) {
   const url = process.env.AUTH_REGISTER_URL;
   if (!url) return NOT_CONFIGURED('Account creation', 'AUTH_REGISTER_URL');
   // Contract: the backend receives the account and company details together with the credentials.
-  // `password`/`confirmPassword` are dropped (the backend never needs the confirmation); phones are already normalised (+<digits>).
+  // `password`/`confirmPassword` are dropped; phones are already normalised (+<digits>).
   const { confirmPassword, ...payload } = data;
   const r = await post(url, payload);
   if (!r) return unavailable('Account creation');
@@ -50,7 +46,7 @@ export async function registerAccount(data) {
 
 /* ---- request a reset link ---- */
 
-/** Success is identical whether or not the address is registered, so the response cannot be used to probe for accounts. */
+/** Success is identical whether or not the address is registered, so it cannot probe accounts. */
 export async function requestPasswordReset(email, resetUrlBase) {
   const url = process.env.AUTH_PASSWORD_RESET_REQUEST_URL;
   if (!url) return NOT_CONFIGURED('Password reset', 'AUTH_PASSWORD_RESET_REQUEST_URL');

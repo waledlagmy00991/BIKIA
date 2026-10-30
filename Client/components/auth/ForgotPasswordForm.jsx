@@ -5,11 +5,8 @@ import { requestPasswordReset } from '@/lib/auth/auth-service';
 import FlairButton from '@/components/ui/FlairButton';
 import { BackLink, backClick, EmailField, MailIcon } from './fields';
 
-/**
- * Asks for the email address and requests a reset link. Whatever happens to the address, the confirmation screen says the same
- * thing ("if an account exists..."), so this form cannot be used to find out who has an account.
- * `onBack` is given when the form lives inside the 3D scene (see fields.jsx, BackLink).
- */
+/** Requests a reset link; the reply is identical whether or not the address exists, so this form
+ * cannot reveal who has an account. `onBack` is passed inside the 3D scene (see fields.jsx). */
 export default function ForgotPasswordForm({ onBack }) {
   const id = useId();
   const [email, setEmail] = useState('');

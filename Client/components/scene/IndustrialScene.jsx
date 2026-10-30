@@ -1,71 +1,47 @@
 'use client';
-/**
- * The 3D scene: a tower crane lowers a shipping container in front of an industrial yard photo.
- * The login form sits on the container's open door; Create Account and Forgot Password sit on its long side wall.
- *
- * Everything that animates reads its numbers from `sceneState` (lib/animation/scene-state.js). GSAP timelines change those
- * numbers; the components here only read them every frame (useFrame) and move the meshes. So no React re-render is needed
- * while the animation plays, and the animation code never has to know about the 3D objects.
- *
- * Layout of this file, top to bottom: camera/framing constants, shared geometry and materials, small helpers, the procedural
- * metal texture, the crane, the hanging load (trolley, ropes, spreader), the container, the camera rig, and the exported <Canvas>.
- */
+/* 3D login scene: crane + container. Animation values come from sceneState. */
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Html, Lightformer } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import { sceneState } from '@/lib/animation/scene-state';
-import LoginForm from '@/components/login/LoginForm';
+import LoginForm from '@/components/auth/LoginForm';
 import { RegisterFormBody } from '@/components/auth/RegisterForm';
 import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
+import ResetPasswordForm from '@/components/auth/ResetPasswordForm';
 
-// Vertical field of view in degrees, and tan(FOV/2): the camera rig uses it to turn a distance into a visible width/height.
 const FOV = 38, TAN = Math.tan((FOV / 2) * Math.PI / 180);
-// long-side framing: wanted closeness, max share of the screen width the turned container may take, its apparent length in world units
-// (7.3: the 6-unit body plus corner castings, enlarged by perspective because the near wall is closer than the container's centre),
-// and a pan toward centre (the hero text that offsets the login composition is hidden in this view)
-const SIDE_ZOOM = 1.55, SIDE_FIT = 1.04, SIDE_WIDTH = 7.3, SIDE_PAN = 0, SIDE_LOOK_Y = 2.6; // closer, centred long-side framing so the account wall reads clearly (still keeps the whole container in frame)
-
-// how much closer the camera sits on the sign-in view, so the door form fills more of the frame
+const SIDE_ZOOM = 1.55, SIDE_FIT = 1.04, SIDE_WIDTH = 7.3, SIDE_PAN = 0, SIDE_LOOK_Y = 2.6;
 const LOGIN_ZOOM = 1.15;
-// how far the container slides across on the sign-in view, as a fraction of the visible width (positive = right)
 const LOGIN_SHIFT = -0.13;
 
 /* start geometry */
-// One shared 1x1x1 box and one shared cylinder are reused for almost every part. Each mesh gets its real size from `scale`,
-// which keeps GPU memory small and means a single material change updates every part that uses it.
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
 const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 8);
 const steel = new THREE.MeshStandardMaterial({ color: '#4a5155', metalness: 0.7, roughness: 0.5 });
 const darkSteel = new THREE.MeshStandardMaterial({ color: '#2c3134', metalness: 0.75, roughness: 0.45 });
 const paint = new THREE.MeshStandardMaterial({ color: '#8b6d2c', metalness: 0.35, roughness: 0.7 });
 const cableMat = new THREE.MeshStandardMaterial({ color: '#8d9194', metalness: 0.95, roughness: 0.28 });
+/* end geometry */
 
 /* start helpers */
-/** Position, rotation and length that make a unit-height cylinder run from point a to point b (used for beams, ropes and slings). */
 function segment(a, b) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
   const d = B.clone().sub(A), len = d.length();
   const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
   return { pos: A.add(B).multiplyScalar(0.5).toArray(), quat, len };
 }
-/** A beam, rope or pipe between two points; `t` is its thickness. */
 function Seg({ a, b, t = 0.12, m = steel, round = false, cast = true }) {
   const { pos, quat, len } = segment(a, b);
   return <mesh geometry={round ? unitCyl : unitBox} material={m} position={pos} quaternion={quat} scale={[t, len, t]} castShadow={cast} receiveShadow />;
 }
-/** A box at position p with size s. */
 function Bx({ p, s, m = steel }) {
   return <mesh geometry={unitBox} material={m} position={p} scale={s} castShadow receiveShadow />;
 }
+/* end helpers */
 
 /* start flicker */
-/** A repeatable "random" number in [0,1) for a given input, so the flicker pattern is the same on every visit. */
 function hash1(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
-/**
- * Brightness (0..1) of the neon tube at time t: a constant mains hum, occasional stuttering bursts, and rare dips and dropouts,
- * which is what makes it read as an old fluorescent tube rather than a steady lamp.
- */
 function neonFlicker(t) {
   let v = 0.94 + 0.06 * Math.sin(t * 71.0); // mains hum
   const burst = Math.sin(t * 0.7) * Math.sin(t * 1.9 + 1.3);
@@ -76,12 +52,12 @@ function neonFlicker(t) {
   else if (r < 0.17) v *= 0.7; // slight dip
   return Math.max(0, v);
 }
+/* end flicker */
 
 /* start metal texture */
-// The container's paint is drawn at start-up on a 2D canvas (ribs, wear, rust, scratches) instead of loading an image file.
-// A small seeded generator keeps the pattern identical every time.
+// Paint (ribs, wear, rust, scratches) is drawn on a seeded 2D canvas, identical every time.
 function rng(seed) { return () => ((seed = (seed + 0x6d2b79f5) | 0), (Math.imul(seed ^ (seed >>> 15), 1 | seed) >>> 0) / 4294967296); }
-/** Draws the corrugated, weathered metal. With `bump` set it draws the matching height map in grey instead of the colour. */
+/** Draws corrugated weathered metal; with `bump` set, the matching height map in grey instead. */
 function paintMetal(base, seed, bump) {
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d'), R = rng(seed);
@@ -113,10 +89,10 @@ function paintMetal(base, seed, bump) {
   if (!bump) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+/* end metal texture */
 
 /* start crane */
-// Heights and rope lengths in world units: the jib's height, where the load hangs from, how far the rope can pay out,
-// how much it shortens when lifting, how far the hoist pulls it up on exit, and how far below the spreader the container hangs.
+// World-unit constants: jib height, load pivot, rope payout, lift/hoist raises, spreader drop.
 const JIB_Y = 8.2, PIVOT_Y = 7.35, ROPE_MAX = 2.7, ROPE_LIFT = 0.9, HOIST_RAISE = 1.5, BOX_DROP = 3.3;
 
 function CraneStructure() {
@@ -155,15 +131,10 @@ function CraneStructure() {
     </group>
   );
 }
+/* end crane */
 
 /* start load */
-/**
- * Everything that hangs from the crane: the trolley, the two ropes, the spreader and the container.
- *
- * The nesting matters. `hang` swings like a pendulum (rotation around the z axis), and `load` inside it holds the spreader, slings
- * and container and is the part that twists about the rope (rotation.y = sceneState.yaw). Because the slings and the container
- * are children of `load`, turning it turns all of them together, so nothing can look detached while the container rotates.
- */
+/** `hang` swings like a pendulum; `load` twists about the rope so all turn together. */
 function HangingLoad({ formVisible, interactive, onAuthenticated, portal, ...side }) {
   const trolley = useRef(null), hang = useRef(null), load = useRef(null);
   const r1 = useRef(null), r2 = useRef(null);
@@ -174,23 +145,23 @@ function HangingLoad({ formVisible, interactive, onAuthenticated, portal, ...sid
     const s = sceneState, p = ph.current, dt = Math.min(delta, 1 / 30);
     if (dt <= 0) return;
     p.t += dt;
-    // How fast the trolley is accelerating drives the swing: when it speeds up the load lags behind, like a real hanging weight.
+    // Trolley acceleration drives the swing: when it speeds up the load lags behind, like a weight.
     const x = s.trolley, v = (x - p.x) / dt;
     p.a += (((v - p.v) / dt) - p.a) * Math.min(1, dt * 8); p.x = x; p.v = v;
-    // The hoist shortens the rope when lifting and on exit; L is the full pendulum length (rope plus the drop to the container).
+    // The hoist shortens the rope when lifting and on exit; L = rope plus the drop to the container.
     const ropeLen = Math.max(ROPE_MAX - ROPE_LIFT * s.lift - HOIST_RAISE * s.hoist, 0.25), L = ropeLen + BOX_DROP;
-    // the long-side view steadies the load (tag lines taut): the idle sway and wobble fade out as `side` goes 0 -> 1 and return with it,
-    // so the form on the wall stays level and the container's world yaw is exactly the commanded yaw
+    // The long-side view steadies the load: sway and wobble fade as `side` goes 0 -> 1 (and return),
+    // keeping the wall form level and the container's yaw exactly as commanded.
     const calm = 1 - s.side;
     let idle = 0;
     if (!s.reduced) {
-      // A damped pendulum, stepped twice per frame for stability. `phi` is the swing angle; the clamp keeps it from ever swinging wildly.
+      // A damped pendulum stepped twice per frame for stability; the clamp keeps swings tame.
       for (let i = 0; i < 2; i++) {
         const h = dt / 2, acc = -(9.81 / L) * p.phi - 0.35 * p.w - p.a / L;
         p.w += acc * h; p.phi += p.w * h;
       }
       p.phi = THREE.MathUtils.clamp(p.phi, -0.3, 0.3);
-      // A slow, constant left-right sway so the load is never perfectly still while the person is looking at the form.
+      // Slow constant sway so the load is never perfectly still while the person reads the form.
       idle = 0.05 * Math.sin(p.t * 0.7);
       hang.current.rotation.x = 0.004 * Math.sin(p.t * 0.41 + 1) * calm;
       hang.current.rotation.y = 0.006 * Math.sin(p.t * 0.33) * calm;
@@ -222,9 +193,10 @@ function HangingLoad({ formVisible, interactive, onAuthenticated, portal, ...sid
     </>
   );
 }
+/* end load */
 
 /* start cam-lock */
-/** One of the two door locking bars' handles. It folds in (rotates 90 degrees) as sceneState.lock goes from 0 to 1. */
+/** Handle of a door locking bar; folds in 90 degrees as sceneState.lock goes from 0 to 1. */
 function HandleLock({ side }) {
   const g = useRef(null);
   useFrame(() => { if (g.current) g.current.rotation.y = (1 - sceneState.lock) * side * (Math.PI / 2); });
@@ -238,20 +210,14 @@ function HandleLock({ side }) {
     </group>
   );
 }
+/* end cam-lock */
 
 /* start container */
-/**
- * The shipping container: 6 units long (z axis), 2.44 wide, 2.6 high, built from thin boxes so the inside is really hollow.
- * Local axes: the door end is at +z (it faces the camera at the start); the long walls are at x = +-1.22.
- * Two forms are mounted on it with drei's <Html transform>, which places real DOM elements inside the 3D scene:
- *   - the login form on the inside of the open door, and
- *   - the Create Account / Forgot Password form on the outside of the long wall at x = -1.26.
- * They are children of the container, so they move and turn with it.
- */
-function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, onNavigate, sideForm, sideVisible, onSideBack, onAccountDone }) {
+/** Hollow container: 6 long (z), 2.44 wide, 2.6 high; door end +z; <Html> forms are children. */
+function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, lang, onNavigate, sideForm, sideVisible, onSideBack, onAccountDone }) {
   const left = useRef(null), right = useRef(null), glow = useRef(null);
   const flick = useRef(0);
-  // Materials are built once. `mk(rx, ry)` makes a painted-metal material whose texture repeats rx x ry times across the surface.
+  // Built once; `mk(rx, ry)` repeats the painted-metal texture rx x ry across the surface.
   const T = useMemo(() => {
     const mk = (rx, ry) => {
       const map = paintMetal('#4a6338', 3, false), bump = paintMetal('#fff', 3, true);
@@ -266,23 +232,23 @@ function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, 
       neon: new THREE.MeshStandardMaterial({ color: '#0d1608', emissive: new THREE.Color('#6FCF3F'), emissiveIntensity: 2.6, roughness: 0.4, metalness: 0 }),
     };
   }, []);
-  // Textures live in GPU memory and are not freed automatically, so release them when the container unmounts.
+  // Textures live in GPU memory and are not freed automatically; release them on unmount.
   useEffect(() => () => { for (const m of [T.wall, T.door, T.inner, T.neon]) { m.map?.dispose(); m.bumpMap?.dispose(); m.dispose(); } }, [T]);
 
   useFrame((_, delta) => {
     const s = sceneState, d = s.door;
-    // sceneState.door runs 0 (shut) to 1 (open); each door swings about 109 degrees (1.9 rad) on its hinge
+    // sceneState.door runs 0 (shut) to 1 (open); each door swings 1.9 rad on its hinge.
     left.current.rotation.y = -d * 1.9; right.current.rotation.y = d * 1.9;
-    // The neon only flickers (and the light only glows) while the doors are open; with reduced motion it stays steady.
+    // Neon flickers and the light glows only while the doors are open; reduced motion stays steady.
     let f = 1;
     if (!s.reduced && d > 0.01) { flick.current += delta; f = neonFlicker(flick.current); }
     T.neon.emissiveIntensity = 2.6 * f;
     glow.current.intensity = 2.0 * d * f;
   });
 
-  // The eight corner castings of a real container, placed at the corners of the box.
+  // The eight corner castings of a real container.
   const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x * 1.2, y * 1.28, z * 2.96])));
-  // One door leaf with its locking bars and handles. side = +1 is hinged on the left, -1 on the right.
+  // One door leaf with locking bars and handles; side = +1 hinges left, -1 right.
   const Door = ({ side }) => (
     <group ref={side === 1 ? left : right} position={[-side * 1.2, 0, 3.07]}>
       <mesh geometry={unitBox} material={T.door} position={[side * 0.6, 0, 0]} scale={[1.2, 2.5, 0.07]} castShadow receiveShadow />
@@ -316,27 +282,28 @@ function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, 
       {[-1, 1].map((x) => <Bx key={x} p={[x * 1.2, 0, 3]} s={[0.14, 2.6, 0.14]} m={darkSteel} />)}
       {[-1, 1].map((y) => <Bx key={y} p={[0, y * 1.3, 3]} s={[2.44, 0.14, 0.14]} m={darkSteel} />)}
       <Door side={1} /><Door side={-1} />
-      {/* login form: drei's <Html transform> puts the DOM form on the open door, and `occlude` hides it behind the door leaves */}
+      {/* login form: drei's <Html transform> on the open door; `occlude` hides it behind the leaves */}
       <group position={[0, 0, 2.9]}>
         <Html transform occlude={[left, right]} portal={portal} distanceFactor={2.4} zIndexRange={[10, 0]} position={[0, 0, 0.08]}>
-          {/* zero-height anchor: the panel hangs from a fixed top edge, so an error message can never push the heading up into the neon tube */}
+          {/* zero-height anchor: the panel hangs from a fixed top edge, so errors can't push the heading */}
           <div className="lf-anchor">
             <div className="lf-panel" inert={!interactive}
               style={{ opacity: formVisible ? 1 : 0, visibility: formVisible ? 'visible' : 'hidden', pointerEvents: interactive ? 'auto' : 'none',
-                // hidden panels stop being painted/composited (visibility flips after the fade out, immediately on the way in)
+                // hidden panels stop being painted (visibility flips after fade-out, instantly on the way in)
                 transition: `opacity .35s ease, visibility 0s linear ${formVisible ? '0s' : '.35s'}` }}>
-              <LoginForm onAuthenticated={onAuthenticated} onNavigate={onNavigate} />
+              <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={onNavigate} />
             </div>
           </div>
         </Html>
       </group>
-      {/* account forms on the long outer wall (x = -1.26 faces the camera after the twist), so they turn with the container */}
+      {/* account forms on the long outer wall, turning with the container; x = -1.26 faces camera */}
       <group position={[-1.275, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
         <Html transform portal={portal} distanceFactor={2.0} zIndexRange={[10, 0]}>
           <div className="lf-side-anchor">
             <div className={`lf-side ${sideVisible ? 'is-on' : ''}`} inert={!sideVisible}>
               {sideForm === 'register' && <RegisterFormBody onBack={onSideBack} onDone={() => onAccountDone?.()} />}
               {sideForm === 'forgot' && <ForgotPasswordForm onBack={onSideBack} />}
+              {sideForm === 'reset' && <ResetPasswordForm onBack={onSideBack} />}
             </div>
           </div>
         </Html>
@@ -344,32 +311,27 @@ function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, 
     </group>
   );
 }
+/* end container */
 
 /* start camera */
-/**
- * Moves the camera every frame from sceneState. The camera never rotates freely; it always looks at one point (lookX, lookY).
- *   approach: 0 = far away at the start, 1 = in the normal viewing position.
- *   pull:     pulls back for the sign-in exit animation.
- *   side:     0 = login framing, 1 = long-side framing (closer, centred, level) used for Create Account / Forgot Password.
- * `wide` is true for landscape screens; tall (portrait) screens move the camera back so the container still fits.
- */
+/** Camera looks at one point (lookX, lookY): approach 0 far->1 normal, pull, side, wide. */
 function CameraRig() {
   const { camera, size } = useThree();
   useFrame(() => {
     const s = sceneState, aspect = size.width / size.height;
     const wide = aspect > 1.3;
-    // Distance at the normal viewing position: 10.4 on wide screens; on tall screens far enough that the door end fits the width.
+    // Normal viewing distance: 10.4 wide; on tall screens, far enough for the door end to fit.
     const ready = wide ? 10.4 : Math.max(10.4, 2.9 / (aspect * 2 * TAN));
     const base = THREE.MathUtils.lerp(wide ? 22 : 26, ready, s.approach) + s.pull * (wide ? 5 : 8);
-    // long-side view: move closer so the container fills more of the screen, but never so close that its turned length
-    // (about SIDE_WIDTH world units) would not fit the visible width. Login framing (side = 0) is exactly as before.
+    // Long-side view: move closer so the container fills the screen, but never so close that its
+    // turned length (SIDE_WIDTH units) would not fit the visible width. Login framing is unchanged.
     const k = Math.min(SIDE_ZOOM, (SIDE_FIT * 2 * base * TAN * aspect) / SIDE_WIDTH), z = (k - 1) * s.side;
-    // extra closeness on the sign-in view only (fades out as the container turns); the long-side framing is untouched
+    // Extra closeness on the sign-in view only, fading out as the container turns; long-side stays.
     const loginIn = 1 + (LOGIN_ZOOM - 1) * (1 - s.side);
     const dist = base / (1 + z) / loginIn;
-    // the visible width at the container's distance; offsets are fractions of it so they scale with the screen
+    // Visible width at the container's distance; offsets are fractions of it, so they scale.
     const visW = 2 * dist * TAN * aspect;
-    // slide the container across on the sign-in view, fading out as it turns so the long-side framing stays centred
+    // Slide the container across on the sign-in view, fading as it turns so long-side stays centred.
     const shiftX = wide ? LOGIN_SHIFT * visW * (1 - s.side) : 0;
     const lookX = shiftX + s.camX + (wide ? s.side * SIDE_PAN * visW : 0);
     // sign-in looks up at the open door; the long-side view lowers the gaze to the container's centre
@@ -380,9 +342,10 @@ function CameraRig() {
   });
   return null;
 }
+/* end camera */
 
 /* start lighting */
-/** Overcast daylight: a sky/ground fill, one sun-like directional light that casts the soft shadows, and a small generated environment for reflections on the metal. */
+/** Overcast daylight: sky/ground fill, a sun-like light with soft shadows, env for reflections. */
 function Lighting() {
   return (
     <>
@@ -399,11 +362,12 @@ function Lighting() {
     </>
   );
 }
+/* end lighting */
 
 /* start root */
-/** The canvas. `onReady` tells the page the scene exists so the intro can start; everything else is passed down to the container's forms. */
+/** The canvas; `onReady` signals the scene exists so the intro can start; rest goes to forms. */
 export default function IndustrialScene({ onReady, ...form }) {
-  // Render at up to 1.75x pixel density (1.25x on small screens) for sharp edges without overworking weaker GPUs.
+  // Render at up to 1.75x pixel density (1.25x on small screens) for sharp edges on weak GPUs.
   const dpr = useMemo(() => [1, window.innerWidth < 768 ? 1.25 : 1.75], []);
   return (
     <Canvas shadows="soft" dpr={dpr} camera={{ fov: FOV, near: 0.1, far: 500, position: [0, 4, 16] }}
@@ -416,3 +380,4 @@ export default function IndustrialScene({ onReady, ...form }) {
     </Canvas>
   );
 }
+/* end root */

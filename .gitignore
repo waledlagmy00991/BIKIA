@@ -1,7 +1,32 @@
-node_modules
-# Keep environment variables out of version control
-.env
 
+# frontend-pr
+node_modules/
+.next/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+# main - Dependencies
+node_modules/
+
+# Generated Prisma Client
+/src/generated/prisma/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+coverage/
+
+# Logs
+npm-debug.log*
+
+# Project files
 /src/generated/prisma
 prisma.txt
 explainForThem.js

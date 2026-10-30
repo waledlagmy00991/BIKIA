@@ -7,11 +7,8 @@ import styles from './FlairButton.module.css';
 
 gsap.registerPlugin(useGSAP);
 
-/**
- * The project's standard button. It renders a <button>, or an <a> when an `href` is given, and adds the "flair" hover effect:
- * a green circle that grows out of the point where the mouse enters and follows the pointer, then shrinks back out through
- * the side it leaves from. Any other props (onClick, disabled, type...) are passed straight to the element.
- */
+/** The standard button: a <button>, or an <a> when `href` is given, plus a green "flair" circle
+    that grows from the pointer's entry point, follows it, and exits the side it leaves from. */
 export default function FlairButton(props) {
   const buttonRef = useRef(null);
   const flairRef = useRef(null);
@@ -23,11 +20,11 @@ export default function FlairButton(props) {
       if (!button || !flair) return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // no hover animation for people who asked for less motion
 
-      // quickSetters are gsap's fastest way to update a value many times a second (here: on every mouse move)
+      // quickSetters are gsap's fastest way to update a value per frame (here: on every mouse move)
       const xSet = gsap.quickSetter(flair, 'xPercent');
       const ySet = gsap.quickSetter(flair, 'yPercent');
 
-      // Where is the pointer inside the button, as a 0-100 percentage on each axis? The flair circle is positioned with it.
+      // Where is the pointer inside the button, as a 0-100 percentage on each axis; the flair uses it.
       const getXY = (e) => {
         const { left, top, width, height } = button.getBoundingClientRect();
         const xt = gsap.utils.pipe(

@@ -9,14 +9,15 @@ import LoginForm from './LoginForm';
 import BikiaLogo from '@/components/brand/BikiaLogo';
 import RegisterForm from '@/components/auth/RegisterForm';
 import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
+import ResetPasswordForm from '@/components/auth/ResetPasswordForm';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
 
 const IndustrialScene = dynamic(() => import('../scene/IndustrialScene'), { ssr: false });
 
-// The three screens that live on the container, and the URL each one owns. `/` is the Home page, which is a separate route.
-const PATH = { login: '/login', register: '/register', forgot: '/forgot-password' };
-const TITLE = { login: 'Sign in · Bikia', register: 'Create account · Bikia', forgot: 'Forgot password · Bikia' };
-// Which screen a URL belongs to, or null when it is not one of ours (e.g. the user pressed Back to the Home page).
-const viewFromPath = (p) => (p.startsWith('/login') ? 'login' : p.startsWith('/register') ? 'register' : p.startsWith('/forgot-password') ? 'forgot' : null);
+/* start views */
+const PATH = { login: '/login', register: '/register', forgot: '/forgot-password', reset: '/reset-password' };
+const TITLE = { login: 'Sign in · Bikia', register: 'Create account · Bikia', forgot: 'Forgot password · Bikia', reset: 'Reset password · Bikia' };
+const viewFromPath = (p) => (p.startsWith('/login') ? 'login' : p.startsWith('/register') ? 'register' : p.startsWith('/forgot-password') ? 'forgot' : p.startsWith('/reset-password') ? 'reset' : null);
 /* end views */
 
 /* start webgl */
@@ -24,21 +25,9 @@ const hasWebGL = () => { try { const c = document.createElement('canvas'); retur
 /* end webgl */
 
 /* start component */
-/**
- * The page behind /login, /register and /forgot-password: the 3D scene on wide screens, a flat layout on phones and small tablets.
- *
- * Two pieces of state describe what is happening:
- *   - `view`  is the screen the URL is on (login, register or forgot).
- *   - `stage` is what the container is doing about it: login | toSide (turning away) | side | toFront (turning back).
- * `request()` records the screen someone wants (and updates the URL); `sync()` then plays the matching GSAP timeline. Only one
- * transition runs at a time and it always ends on the latest request, so rapid clicks or the Back button cannot leave the
- * container half-turned.
- *
- * The 3D scene is used only where it makes sense: wide screens that support WebGL and have not asked for reduced motion.
- * Everywhere else the same screens are shown as ordinary flat pages (see `containerForms`).
- */
 export default function LoginExperience({ initialView = 'login' }) {
   const router = useRouter();
+  const { lang, dir, t } = usePreferences(); // the site-wide language (set by the navbar switch, stored in a cookie)
   const portal = useRef(null), ready = useRef(false), reduced = useRef(false), skipTapped = useRef(false);
   const [mode, setMode] = useState('pending');
   const [phase, setPhase] = useState('loading');
@@ -52,9 +41,10 @@ export default function LoginExperience({ initialView = 'login' }) {
   const [reducedMo, setReducedMo] = useState(false);
   const wanted = useRef(initialView), shown = useRef('login'), busy = useRef(false);
   const phaseRef = useRef('loading'), cfRef = useRef(false);
-  // a page opened straight on Create Account / Forgot Password shows its wall immediately (no door-shut + turn on first arrival)
+  // a page opened straight on Create Account / Forgot Password shows its wall immediately
+  // (no door-shut + turn on the first arrival)
   const instantSide = useRef(initialView !== 'login');
-  // the container shows the account forms only where the 3D scene runs (wide screens, WebGL, motion allowed);
+  // the container shows the account forms only where the 3D scene runs (wide screens, WebGL);
   // everywhere else the existing flat pages are used exactly as before
   const containerForms = mode === 'webgl' && !reducedMo;
 
@@ -93,7 +83,8 @@ export default function LoginExperience({ initialView = 'login' }) {
     ready.current = true;
     if (reduced.current) { setFinalState(); setPhase('ready'); return; }
     setPhase('intro');
-    // a page opened straight on an account screen rises, turns to its long side and shows the form; otherwise the usual door intro
+    // a page opened straight on an account screen rises, turns to its long side and shows the form;
+    // otherwise the usual door intro
     if (instantSide.current) {
       playIntroToSide(
         () => { setSideForm(wanted.current); shown.current = wanted.current; setStage('side'); }, // form fades in as the wall faces the camera
@@ -104,7 +95,6 @@ export default function LoginExperience({ initialView = 'login' }) {
 
   const onAuthenticated = useCallback(() => {
     setPhase('exiting');
-    // fade the form out
     setTimeout(() => setFormHidden(true), mode === 'webgl' && !reduced.current ? 120 : 0);
     if (mode !== 'webgl' || reduced.current) { setCovered(true); setTimeout(() => router.push('/dashboard'), 700); return; }
     playExit(() => setCovered(true), () => router.push('/dashboard'));
@@ -120,7 +110,8 @@ export default function LoginExperience({ initialView = 'login' }) {
   }, []);
 
   /* start view changes */
-  // one place moves the container: it only ever runs one transition at a time and always ends on the latest request
+  // one place moves the container: it only ever runs one transition at a time
+  // and always ends on the latest request
   const sync = useCallback(() => {
     if (busy.current || !cfRef.current || phaseRef.current !== 'ready') return;
     const target = wanted.current, from = shown.current;
@@ -150,9 +141,9 @@ export default function LoginExperience({ initialView = 'login' }) {
     wanted.current = target;
     setView(target);
     if (push && window.location.pathname !== PATH[target]) window.history.pushState({ bikia: target }, '', PATH[target]);
-    document.title = TITLE[target];
+    document.title = target === 'login' ? t('login.docTitle') : TITLE[target];
     sync();
-  }, [sync]);
+  }, [sync, t]);
 
   useEffect(() => { phaseRef.current = phase; cfRef.current = containerForms; sync(); }, [phase, containerForms, sync]);
 
@@ -172,24 +163,27 @@ export default function LoginExperience({ initialView = 'login' }) {
   /* end scene callbacks */
 
   /* start render */
-  // reduced motion / compact / no WebGL: the account forms live in the same sign-in card as the login form, so
+  // reduced motion / compact / no WebGL: account forms share the login form's sign-in card, so
   // signing up looks and sits exactly like signing in instead of a separate bolted-on card
   const showForm = phase === 'ready';
   const loginStage = stage === 'login' && (view === 'login' || !containerForms); // login form + hero belong to the front view only
   const fallbackAccount = !containerForms && mode !== 'pending' && view !== 'login';
   const sceneFormVisible = !formHidden && (phase === 'ready' || phase === 'exiting');
+  // is-3d: the dark cinematic scene keeps its dark look in both themes.
+  // The scene layout stays LTR in both languages (it is a 3D composition); the sign-in form and the
+  // hero text set their own direction. Only the sign-in form is translated; the account forms are still English.
   return (
-    <main className={`stage ${compact ? 'is-compact' : ''}`}>
+    <main lang={lang} dir="ltr" className={`stage ${compact ? 'is-compact' : ''} ${mode === 'static' ? '' : 'is-3d'}`}>
       {/* start background */}
       <div className="photo-bg" aria-hidden />
-      {/* a way back to the Home page that does not touch the scene (it is a plain link, rendered outside the canvas) */}
+      {/* way back to Home that does not touch the scene (a plain link, outside the canvas) */}
       <Link href="/" className={`home-link ${phase === 'exiting' || covered ? 'is-hidden' : ''}`}>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-        Home
+        {t('login.home')}
       </Link>
       {mode === 'webgl' && (
         <div className="canvas-wrap">
-          <IndustrialScene onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal}
+          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal}
             onNavigate={containerForms ? (to) => request(to, true) : undefined}
             sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => router.push('/dashboard')} />
           {/* portal node for drei <Html> */}
@@ -201,13 +195,13 @@ export default function LoginExperience({ initialView = 'login' }) {
 
       {/* start hero */}
       {mode === 'webgl' && (
-        <section className={`hero ${phase === 'ready' && loginStage ? '' : 'is-hidden'}`}>
+        <section dir={dir} className={`hero ${phase === 'ready' && loginStage ? '' : 'is-hidden'}`}>
           <div className="hero-brand">
-            <BikiaLogo tagline="Circular Economy Marketplace" />
+            <BikiaLogo tagline={t('login.tagline')} />
           </div>
           <h1>
-            <span className="hl">From Waste</span>
-            <span className="hl2">to New Value.</span>
+            <span className="hl">{t('login.hl1')}</span>
+            <span className="hl2">{t('login.hl2')}</span>
           </h1>
         </section>
       )}
@@ -218,19 +212,21 @@ export default function LoginExperience({ initialView = 'login' }) {
         <div className={`login-anchor login-static ${showForm ? 'is-in' : ''} ${phase === 'exiting' ? 'is-out' : ''}`} inert={!showForm}>
           <div className={`login-card${fallbackAccount ? ' is-account' : ''}`}>
             <div className="login-inner">
-              <section className="hero hero-static">
+              <section dir={dir} className="hero hero-static">
                 <div className="hero-brand">
-                  <BikiaLogo tagline="Circular Economy Marketplace" />
+                  <BikiaLogo tagline={t('login.tagline')} />
                 </div>
                 <h1>
-                  <span className="hl">From Waste</span>
-                  <span className="hl2">to New Value.</span>
+                  <span className="hl">{t('login.hl1')}</span>
+                  <span className="hl2">{t('login.hl2')}</span>
                 </h1>
               </section>
-              {(view === 'register' || view === 'forgot') && !containerForms ? (
-                view === 'register' ? <RegisterForm onBack={() => request('login', true)} /> : <ForgotPasswordForm onBack={() => request('login', true)} />
+              {(view === 'register' || view === 'forgot' || view === 'reset') && !containerForms ? (
+                view === 'register' ? <RegisterForm onBack={() => request('login', true)} />
+                  : view === 'reset' ? <ResetPasswordForm onBack={() => request('login', true)} />
+                    : <ForgotPasswordForm onBack={() => request('login', true)} />
               ) : (
-                <LoginForm onAuthenticated={onAuthenticated} onNavigate={fallbackAccount ? (to) => request(to, true) : undefined} />
+                <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={fallbackAccount ? (to) => request(to, true) : undefined} />
               )}
             </div>
           </div>
@@ -239,13 +235,14 @@ export default function LoginExperience({ initialView = 'login' }) {
 
       {phase === 'intro' && !skipped && (
         <div className="skip-wrap">
-          <FlairButton onClick={onSkipIntro}>Skip intro<svg className="skip-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 6 6 6-6 6M13 6l6 6-6 6" /></svg></FlairButton>
+          <FlairButton onClick={onSkipIntro}>{t('login.skip')}<svg className="skip-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 6 6 6-6 6M13 6l6 6-6 6" /></svg></FlairButton>
         </div>
       )}
-      <div className={`boot ${phase === 'loading' ? '' : 'is-gone'}`} aria-hidden={phase !== 'loading'}><span>Bikia</span><i /></div>
-      <div className={`cover ${covered ? 'is-on' : ''}`} aria-hidden><span>Preparing your workspace…</span></div>
+      <div className={`boot ${phase === 'loading' ? '' : 'is-gone'}`} aria-hidden={phase !== 'loading'}><span>{t('login.boot')}</span><i /></div>
+      <div className={`cover ${covered ? 'is-on' : ''}`} aria-hidden><span>{t('login.cover')}</span></div>
       {/* end fallback + overlays */}
     </main>
   );
 }
+/* end render */
 /* end component */

@@ -214,7 +214,7 @@ function HandleLock({ side }) {
 
 /* start container */
 /** Hollow container: 6 long (z), 2.44 wide, 2.6 high; door end +z; <Html> forms are children. */
-function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, onNavigate, sideForm, sideVisible, onSideBack, onAccountDone }) {
+function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, lang, onNavigate, sideForm, sideVisible, onSideBack, onAccountDone }) {
   const left = useRef(null), right = useRef(null), glow = useRef(null);
   const flick = useRef(0);
   // Built once; `mk(rx, ry)` repeats the painted-metal texture rx x ry across the surface.
@@ -291,7 +291,7 @@ function ShippingContainer({ formVisible, interactive, onAuthenticated, portal, 
               style={{ opacity: formVisible ? 1 : 0, visibility: formVisible ? 'visible' : 'hidden', pointerEvents: interactive ? 'auto' : 'none',
                 // hidden panels stop being painted (visibility flips after fade-out, instantly on the way in)
                 transition: `opacity .35s ease, visibility 0s linear ${formVisible ? '0s' : '.35s'}` }}>
-              <LoginForm onAuthenticated={onAuthenticated} onNavigate={onNavigate} />
+              <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={onNavigate} />
             </div>
           </div>
         </Html>

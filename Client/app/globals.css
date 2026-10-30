@@ -867,6 +867,27 @@ html[lang="ar"] .brand-run-ar { display: block }
     font-size: 14px
 }
 
+/* Arabic (RTL) sign-in form: mirrors the physical left/right offsets above; nothing applies in LTR */
+.lf[dir=rtl] .lf-ic {
+    left: auto;
+    right: 13px
+}
+
+.lf[dir=rtl] input[type=email],
+.lf[dir=rtl] input[type=text],
+.lf[dir=rtl] input[type=password] {
+    padding: 0 42px 0 14px
+}
+
+.lf[dir=rtl] .lf-pw input {
+    padding-left: 64px
+}
+
+.lf[dir=rtl] .lf-pw button {
+    right: auto;
+    left: 6px
+}
+
 .lf-row {
     display: flex;
     justify-content: space-between;

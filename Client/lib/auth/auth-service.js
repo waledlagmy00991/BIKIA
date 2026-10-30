@@ -11,11 +11,11 @@ export async function signIn(input) {
     });
     if (res.ok) return { ok: true };
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401) return { ok: false, error: data.error ?? 'Incorrect email or password.' };
-    if (res.status === 501) return { ok: false, error: data.error ?? 'Authentication is not configured.' };
-    return { ok: false, error: data.error ?? 'Something went wrong. Please try again.' };
+    if (res.status === 401) return { ok: false, status: 401, error: data.error ?? 'Incorrect email or password.' };
+    if (res.status === 501) return { ok: false, status: 501, error: data.error ?? 'Authentication is not configured.' };
+    return { ok: false, status: res.status, error: data.error ?? 'Something went wrong. Please try again.' };
   } catch {
-    return { ok: false, error: 'Network error. Check your connection and try again.' };
+    return { ok: false, network: true, error: 'Network error. Check your connection and try again.' };
   }
 }
 

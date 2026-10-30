@@ -10,6 +10,7 @@ import BikiaLogo from '@/components/brand/BikiaLogo';
 import RegisterForm from '@/components/auth/RegisterForm';
 import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
 import ResetPasswordForm from '@/components/auth/ResetPasswordForm';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
 
 const IndustrialScene = dynamic(() => import('../scene/IndustrialScene'), { ssr: false });
 
@@ -26,6 +27,7 @@ const hasWebGL = () => { try { const c = document.createElement('canvas'); retur
 /* start component */
 export default function LoginExperience({ initialView = 'login' }) {
   const router = useRouter();
+  const { lang, dir, t } = usePreferences(); // the site-wide language (set by the navbar switch, stored in a cookie)
   const portal = useRef(null), ready = useRef(false), reduced = useRef(false), skipTapped = useRef(false);
   const [mode, setMode] = useState('pending');
   const [phase, setPhase] = useState('loading');
@@ -139,9 +141,9 @@ export default function LoginExperience({ initialView = 'login' }) {
     wanted.current = target;
     setView(target);
     if (push && window.location.pathname !== PATH[target]) window.history.pushState({ bikia: target }, '', PATH[target]);
-    document.title = TITLE[target];
+    document.title = target === 'login' ? t('login.docTitle') : TITLE[target];
     sync();
-  }, [sync]);
+  }, [sync, t]);
 
   useEffect(() => { phaseRef.current = phase; cfRef.current = containerForms; sync(); }, [phase, containerForms, sync]);
 
@@ -168,19 +170,20 @@ export default function LoginExperience({ initialView = 'login' }) {
   const fallbackAccount = !containerForms && mode !== 'pending' && view !== 'login';
   const sceneFormVisible = !formHidden && (phase === 'ready' || phase === 'exiting');
   // is-3d: the dark cinematic scene keeps its dark look in both themes.
-  // The forms are not translated yet, so this screen stays English / LTR.
+  // The scene layout stays LTR in both languages (it is a 3D composition); the sign-in form and the
+  // hero text set their own direction. Only the sign-in form is translated; the account forms are still English.
   return (
-    <main lang="en" dir="ltr" className={`stage ${compact ? 'is-compact' : ''} ${mode === 'static' ? '' : 'is-3d'}`}>
+    <main lang={lang} dir="ltr" className={`stage ${compact ? 'is-compact' : ''} ${mode === 'static' ? '' : 'is-3d'}`}>
       {/* start background */}
       <div className="photo-bg" aria-hidden />
       {/* way back to Home that does not touch the scene (a plain link, outside the canvas) */}
       <Link href="/" className={`home-link ${phase === 'exiting' || covered ? 'is-hidden' : ''}`}>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-        Home
+        {t('login.home')}
       </Link>
       {mode === 'webgl' && (
         <div className="canvas-wrap">
-          <IndustrialScene onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal}
+          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal}
             onNavigate={containerForms ? (to) => request(to, true) : undefined}
             sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => router.push('/dashboard')} />
           {/* portal node for drei <Html> */}
@@ -192,13 +195,13 @@ export default function LoginExperience({ initialView = 'login' }) {
 
       {/* start hero */}
       {mode === 'webgl' && (
-        <section className={`hero ${phase === 'ready' && loginStage ? '' : 'is-hidden'}`}>
+        <section dir={dir} className={`hero ${phase === 'ready' && loginStage ? '' : 'is-hidden'}`}>
           <div className="hero-brand">
-            <BikiaLogo tagline="Circular Economy Marketplace" />
+            <BikiaLogo tagline={t('login.tagline')} />
           </div>
           <h1>
-            <span className="hl">From Waste</span>
-            <span className="hl2">to New Value.</span>
+            <span className="hl">{t('login.hl1')}</span>
+            <span className="hl2">{t('login.hl2')}</span>
           </h1>
         </section>
       )}
@@ -209,13 +212,13 @@ export default function LoginExperience({ initialView = 'login' }) {
         <div className={`login-anchor login-static ${showForm ? 'is-in' : ''} ${phase === 'exiting' ? 'is-out' : ''}`} inert={!showForm}>
           <div className={`login-card${fallbackAccount ? ' is-account' : ''}`}>
             <div className="login-inner">
-              <section className="hero hero-static">
+              <section dir={dir} className="hero hero-static">
                 <div className="hero-brand">
-                  <BikiaLogo tagline="Circular Economy Marketplace" />
+                  <BikiaLogo tagline={t('login.tagline')} />
                 </div>
                 <h1>
-                  <span className="hl">From Waste</span>
-                  <span className="hl2">to New Value.</span>
+                  <span className="hl">{t('login.hl1')}</span>
+                  <span className="hl2">{t('login.hl2')}</span>
                 </h1>
               </section>
               {(view === 'register' || view === 'forgot' || view === 'reset') && !containerForms ? (
@@ -223,7 +226,7 @@ export default function LoginExperience({ initialView = 'login' }) {
                   : view === 'reset' ? <ResetPasswordForm onBack={() => request('login', true)} />
                     : <ForgotPasswordForm onBack={() => request('login', true)} />
               ) : (
-                <LoginForm onAuthenticated={onAuthenticated} onNavigate={fallbackAccount ? (to) => request(to, true) : undefined} />
+                <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={fallbackAccount ? (to) => request(to, true) : undefined} />
               )}
             </div>
           </div>
@@ -232,11 +235,11 @@ export default function LoginExperience({ initialView = 'login' }) {
 
       {phase === 'intro' && !skipped && (
         <div className="skip-wrap">
-          <FlairButton onClick={onSkipIntro}>Skip intro<svg className="skip-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 6 6 6-6 6M13 6l6 6-6 6" /></svg></FlairButton>
+          <FlairButton onClick={onSkipIntro}>{t('login.skip')}<svg className="skip-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 6 6 6-6 6M13 6l6 6-6 6" /></svg></FlairButton>
         </div>
       )}
-      <div className={`boot ${phase === 'loading' ? '' : 'is-gone'}`} aria-hidden={phase !== 'loading'}><span>Bikia</span><i /></div>
-      <div className={`cover ${covered ? 'is-on' : ''}`} aria-hidden><span>Preparing your workspace…</span></div>
+      <div className={`boot ${phase === 'loading' ? '' : 'is-gone'}`} aria-hidden={phase !== 'loading'}><span>{t('login.boot')}</span><i /></div>
+      <div className={`cover ${covered ? 'is-on' : ''}`} aria-hidden><span>{t('login.cover')}</span></div>
       {/* end fallback + overlays */}
     </main>
   );

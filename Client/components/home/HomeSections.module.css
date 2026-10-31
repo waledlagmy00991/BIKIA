@@ -554,6 +554,7 @@
 /* end footer */
 
 /* start tablet */
+/* tablet and small desktop: width up to 1000px */
 @media (max-width: 1000px) {
     .matGrid { grid-template-columns: repeat(2, 1fr); }
     .steps { grid-template-columns: repeat(2, 1fr); row-gap: 40px; }
@@ -569,6 +570,7 @@
 /* end tablet */
 
 /* start mobile */
+/* mobile: width up to 620px */
 @media (max-width: 620px) {
     .matGrid { grid-template-columns: 1fr; }
     .steps { grid-template-columns: 1fr; row-gap: 28px; justify-items: stretch; }
@@ -588,6 +590,7 @@
 /* end mobile */
 
 /* start reduced motion */
+/* reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
     .reveal[data-armed] { opacity: 1; transform: none; transition: none; }
     .blob, .ctaOrb, .emptyOrb { animation: none; }

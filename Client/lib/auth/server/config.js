@@ -1,5 +1,4 @@
-/** Decides whether authentication is usable and what to tell the caller when it is not.
- *  Dev: names the missing setting and how to fix it; prod: generic message, details to the log. */
+/** Tells whether auth is usable; dev gets setup hints, prod gets a generic message. */
 const isProd = () => process.env.NODE_ENV === 'production';
 
 function issue(status, what, devHint, prodLog) {

@@ -20,22 +20,20 @@ export function verifySessionToken(token) {
   if (!token) return null;
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
-  // Recomputed and compared in constant time, so timing reveals nothing about the signature.
   if (!safeEqual(sig, sign(payload))) return null;
   try {
     const { sub, exp, role } = JSON.parse(Buffer.from(payload, 'base64url').toString());
-    // guest sessions no longer exist: a leftover cookie from that feature must not count as signed in
-    if (role === 'guest') return null;
+    if (role === 'guest') return null; // leftover from the removed guest feature
     return typeof exp === 'number' && exp > Date.now() ? { sub } : null;
   } catch { return null; }
 }
 
 export function sessionCookieOptions(remember) {
   return {
-    httpOnly: true,                                  // page scripts can never read the cookie (limits the damage of an XSS bug)
-    sameSite: 'lax',                                 // not sent on cross-site POSTs, which blocks most CSRF attacks
-    secure: process.env.NODE_ENV === 'production',   // HTTPS only in production (plain http://localhost still works in development)
+    httpOnly: true,                                  // hides the cookie from scripts, so an XSS bug cannot steal it
+    sameSite: 'lax',                                 // not sent on cross-site POSTs: blocks most CSRF
+    secure: process.env.NODE_ENV === 'production',   // HTTPS only in production; plain localhost still works
     path: '/',
-    ...(remember ? { maxAge: 30 * 86400 } : {}),     // no maxAge = a session cookie that ends when the browser closes
+    ...(remember ? { maxAge: 30 * 86400 } : {}),     // without maxAge the cookie ends when the browser closes
   };
 }

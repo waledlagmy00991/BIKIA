@@ -30,7 +30,7 @@
     color: var(--dock-ink);
     box-shadow: var(--dock-shadow);
     --logo-filter: brightness(2.5) saturate(1.15); /* the logo sits on a dark bar */
-    /* colour eases where the surface still flips; the blur is scroll-driven and must not lag */
+    /* colour eases; the blur is scroll-driven and must not lag */
     transition: color .35s ease, background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
 }
 
@@ -66,12 +66,12 @@
     filter: var(--logo-filter);
 }
 
-/* the Arabic wordmark reads a little smaller, so the navbar one gets its own lift */
+/* Arabic wordmark sits a little smaller */
 :global(html[lang="ar"]) .logo :global(.brand-mark) {
     zoom: 1.25;
 }
 
-/* reserves the scrollbar width on its physical side while the bar is clear over the hero */
+/* reserve the scrollbar width while the bar is clear */
 .bar[data-surface='clear'] {
     padding-right: var(--sbw, 15px);
 }
@@ -145,7 +145,7 @@
     outline-offset: 3px;
 }
 
-/* icons ease their glow and text shadow whenever the surface or the theme changes */
+/* icon glow follows surface and theme */
 .navLink svg,
 .bubble svg { transition: filter .35s ease; }
 
@@ -211,6 +211,7 @@
 /* end login */
 
 /* start tablet login */
+/* tablet and below: width up to 859px */
 @media (max-width: 859px) {
     .navLogin {
         display: none;
@@ -258,6 +259,7 @@
 .bubble:focus-visible .tipEnd { transform: translateY(0); }
 
 /* start touch */
+/* touch devices without hover */
 @media (hover: none) { .tip { display: none; } }
 /* end touch */
 
@@ -388,6 +390,7 @@
 .sheetAccount { display: none; }
 
 /* start tablet sheet */
+/* tablet and below: width up to 859px */
 @media (max-width: 859px) {
     .nav,
     .wideOnly { display: none; }
@@ -497,6 +500,7 @@
 /* end tablet sheet */
 
 /* start small mobile */
+/* small phones: width up to 380px */
 @media (max-width: 380px) {
     .logo :global(.brand-mark) { width: 68px; }
     .langSwitch { width: 68px; }
@@ -512,10 +516,10 @@
 /* end small mobile */
 
 /* start bar tint */
-/* the panel rides --bar-fade, so the bar tints with the scroll instead of flipping */
+/* the panel rides --bar-fade with the scroll */
 .bar[data-surface="clear"],
 .bar[data-surface="glass"] {
-    background: transparent; /* the tint itself sits on the ::before, where opacity can ramp it */
+    background: transparent; /* the tint sits on ::before so opacity can ramp it */
     box-shadow: none; /* same for the shadow */
     -webkit-backdrop-filter: blur(calc(var(--bar-fade, 0) * 14px)) saturate(calc(1 + var(--bar-fade, 0) * .35));
     backdrop-filter: blur(calc(var(--bar-fade, 0) * 14px)) saturate(calc(1 + var(--bar-fade, 0) * .35));
@@ -536,7 +540,7 @@
 .bar[data-surface="clear"] { border-block-end-color: transparent; }
 .bar[data-surface="glass"] { border-block-end-color: var(--glass-line); }
 
-/* light: the light glass palette applies from the first step, so nothing swaps at the flip */
+/* light glass applies from the start: nothing swaps at the flip */
 :global([data-theme="light"]) .bar[data-surface="clear"],
 :global([data-theme="light"]) .bar[data-surface="glass"] {
     --glass-bg: rgba(255, 255, 255, .6);
@@ -735,6 +739,7 @@
 /* end sheet notifs */
 
 /* start tablet notifs */
+/* tablet and below: width up to 859px */
 @media (max-width: 859px) {
     .sheetLink[aria-expanded="true"] .sheetChevron { transform: rotate(180deg); }
     .sheetNotif[data-open] { display: block; padding: 0 4px 8px; }
@@ -745,6 +750,7 @@
 /* end tablet notifs */
 
 /* start reduced motion */
+/* reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
     .bar, .bar::before, .navLink, .navLink::after, .navLink svg, .navLink span, .bubble, .bubble svg, .langThumb, .panel, .sheet, .sheetChevron { transition: none; }
 }

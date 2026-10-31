@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 
-/** Counts up once on scroll into view; the server-rendered default is what reduced motion shows.
- *  Numbers follow the language: Western digits for English, Arabic-Indic for Arabic. */
+/** Counts up once in view; reduced motion keeps the server-rendered value.
+ *  Digits follow the language: Western for English, Arabic-Indic for Arabic. */
 export default function CountUp({ value, unit, duration = 1600 }) {
   const { lang } = usePreferences();
   const ref = useRef(null);

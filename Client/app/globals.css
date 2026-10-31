@@ -25,8 +25,6 @@
         inset 0 20px 46px rgba(0, 0, 0, .62),
         inset 0 -16px 38px rgba(0, 0, 0, .55),
         inset 0 0 64px rgba(0, 0, 0, .4);
-    --field-bg: var(--field-bg);
-    --field-bg-focus: var(--field-bg-focus);
     --field-bg-soft: rgba(255, 255, 255, .04);
     --field-line: rgba(255, 255, 255, .1);
     --field-line-hover: rgba(255, 255, 255, .2);
@@ -40,8 +38,6 @@
     --dock-bg: #10281b;
     --dock-line: rgba(196, 242, 90, .16);
     --dock-shadow: 0 24px 44px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05);
-    --chip-bg: rgba(16, 40, 27, .82);
-    --chip-line: rgba(196, 242, 90, .16);
     --logo-filter: brightness(2.5) saturate(1.15);
     --scroll-track: #0e110e;
     --scroll-thumb: rgba(104, 168, 84, .5);
@@ -84,8 +80,6 @@
     --dock-bg: #0f3b26;
     --dock-line: rgba(255, 255, 255, .06);
     --dock-shadow: 0 24px 40px -18px rgba(15, 59, 38, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
-    --chip-bg: rgba(255, 255, 255, .86);
-    --chip-line: rgba(20, 32, 20, .1);
     --logo-filter: none;
     --scroll-track: #e7ebe2;
     --scroll-thumb: rgba(61, 125, 37, .45);
@@ -287,7 +281,7 @@ html[lang="ar"] * {
     background: url("/images/bikia-onecolor.svg") center / contain no-repeat
 }
 
-/* Arabic swaps in its own wordmark; every context picks its own colour, same as the Latin one */
+/* Arabic wordmark; colour set per context */
 html[lang="ar"] .brand-mark {
     aspect-ratio: 2 / 1;
     zoom: 1.15;
@@ -320,7 +314,7 @@ html[lang="ar"] .brand-run-ar { display: block }
     animation: bikia-run 4s linear infinite
 }
 
-/* the Arabic run chases the traced letter edges at its own slow lap */
+/* Arabic run chases the traced edges */
 .brand-run-ar path {
     stroke: var(--brand-stroke);
     stroke-width: 10;
@@ -329,7 +323,7 @@ html[lang="ar"] .brand-run-ar { display: block }
     animation: bikia-run 18s linear infinite
 }
 
-/* the running light keeps the dark mode's pale green on light theme as well */
+/* keeps the pale green in light theme */
 [data-theme="light"] .brand-run path,
 [data-theme="light"] .brand-run-ar path {
     stroke: #eaffd8;
@@ -496,7 +490,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 .lf-ic {
     position: absolute;
-    left: 13px;
+    inset-inline-start: 13px;
     top: 50%;
     transform: translateY(-50%);
     width: 18px;
@@ -525,7 +519,8 @@ html[lang="ar"] .brand-run-ar { display: block }
 .lf-textarea {
     width: 100%;
     height: 46px;
-    padding: 0 14px 0 42px;
+    padding-block: 0;
+    padding-inline: 42px 14px;
     border-radius: 10px;
     border: 1px solid var(--field-line);
     background: var(--field-bg);
@@ -587,7 +582,7 @@ html[lang="ar"] .brand-run-ar { display: block }
     flex-wrap: nowrap;
     align-items: center;
     height: 46px;
-    padding-left: 10px;
+    padding-inline-start: 10px;
     border-radius: 10px;
     border: 1px solid var(--field-line);
     background: var(--field-bg);
@@ -614,7 +609,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 .lf-side .lf-phone {
-    padding-left: 14px
+    padding-inline-start: 14px
 }
 
 .lf-side .lf-phone input[type=tel] {
@@ -636,7 +631,8 @@ html[lang="ar"] .brand-run-ar { display: block }
     color: var(--ink);
     font: inherit;
     font-size: 17px;
-    padding: 0 6px 0 4px;
+    padding-block: 0;
+    padding-inline: 4px 6px;
     cursor: pointer;
     outline: none
 }
@@ -655,7 +651,8 @@ html[lang="ar"] .brand-run-ar { display: block }
     flex: 1;
     min-width: 0;
     height: 100%;
-    padding: 0 14px 0 12px;
+    padding-block: 0;
+    padding-inline: 12px 14px;
     border: 0;
     background: none;
     color: var(--ink);
@@ -758,7 +755,8 @@ html[lang="ar"] .brand-run-ar { display: block }
 .lf-select select {
     width: 100%;
     height: 46px;
-    padding: 0 40px 0 42px;
+    padding-block: 0;
+    padding-inline: 42px 40px;
     border-radius: 10px;
     border: 1px solid var(--field-line);
     background: var(--field-bg);
@@ -801,7 +799,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 .lf-select-caret {
     position: absolute;
-    right: 12px;
+    inset-inline-end: 12px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--icon);
@@ -818,12 +816,12 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end select */
 
 .lf-pw input {
-    padding-right: 64px
+    padding-inline-end: 64px
 }
 
 .lf-pw button {
     position: absolute;
-    right: 6px;
+    inset-inline-end: 6px;
     top: 5px;
     height: 36px;
     padding: 0 8px;
@@ -850,6 +848,15 @@ html[lang="ar"] .brand-run-ar { display: block }
     outline-offset: 2px
 }
 
+/* physical spacing: input rules outrank these; tel is forced ltr */
+.lf[dir=rtl] .lf-phone input {
+    padding: 0 12px 0 14px
+}
+
+.lf[dir=rtl] .lf-pw input {
+    padding-inline-end: 64px
+}
+
 .lf-err {
     display: block;
     margin-top: 5px;
@@ -865,27 +872,6 @@ html[lang="ar"] .brand-run-ar { display: block }
     border: 1px solid rgba(255, 120, 90, .35);
     color: var(--err-ink);
     font-size: 14px
-}
-
-/* Arabic (RTL) sign-in form: mirrors the physical left/right offsets above; nothing applies in LTR */
-.lf[dir=rtl] .lf-ic {
-    left: auto;
-    right: 13px
-}
-
-.lf[dir=rtl] input[type=email],
-.lf[dir=rtl] input[type=text],
-.lf[dir=rtl] input[type=password] {
-    padding: 0 42px 0 14px
-}
-
-.lf[dir=rtl] .lf-pw input {
-    padding-left: 64px
-}
-
-.lf[dir=rtl] .lf-pw button {
-    right: auto;
-    left: 6px
 }
 
 .lf-row {
@@ -999,13 +985,6 @@ html[lang="ar"] .brand-run-ar { display: block }
     from {
         opacity: 0
     }
-}
-
-.dash header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 48px
 }
 
 .dash h1 {
@@ -1242,12 +1221,11 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-field .lf-ic {
-    left: 8px
+    inset-inline-start: 8px
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-field input {
-    padding-left: 26px;
-    padding-right: 12px;
+    padding-inline: 26px 12px;
     font-size: 14px
 }
 
@@ -1266,27 +1244,35 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-phone {
-    padding-left: 8px
+    padding-inline-start: 8px
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-phone .lf-dial {
     gap: 2px;
-    padding: 0 4px 0 2px;
+    padding-block: 0;
+    padding-inline: 2px 4px;
     font-size: 14px
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-phone input {
-    padding: 0 8px 0 5px;
+    padding-block: 0;
+    padding-inline: 5px 8px;
     font-size: 14px
 }
 
+/* tel inputs are ltr: keep physical padding */
+.stage.is-compact .login-card.is-account .lf-register[dir=rtl] .lf-phone input {
+    padding: 0 5px 0 8px
+}
+
 .stage.is-compact .login-card.is-account .lf-register .lf-select select {
-    padding: 0 28px 0 24px;
+    padding-block: 0;
+    padding-inline: 24px 28px;
     font-size: 12px
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-select .lf-ic {
-    left: 7px;
+    inset-inline-start: 7px;
     width: 14px;
     height: 14px
 }
@@ -1297,7 +1283,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-select-caret {
-    right: 8px
+    inset-inline-end: 8px
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-pw .lf-ic,
@@ -1311,13 +1297,14 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-pw input {
-    padding: 0 38px 0 12px;
+    padding-block: 0;
+    padding-inline: 12px 38px;
     font-size: 12px
 }
 
 .stage.is-compact .login-card.is-account .lf-register .lf-pw button {
     top: 50%;
-    right: 2px;
+    inset-inline-end: 2px;
     height: 26px;
     padding: 0 4px;
     transform: translateY(-50%);
@@ -1403,13 +1390,6 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end notices */
 
 /* start account fields */
-.lf-hint {
-    display: block;
-    margin-top: 5px;
-    color: var(--mut);
-    font-size: 13px
-}
-
 .lf-gap {
     margin-top: 6px
 }
@@ -1430,7 +1410,7 @@ html[lang="ar"] .brand-run-ar { display: block }
     display: inline-block;
     width: 8px;
     height: 8px;
-    margin-right: 6px;
+    margin-inline-end: 6px;
     border-radius: 50%;
     border: 1px solid currentColor
 }
@@ -1536,15 +1516,8 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 /* end account fields */
 
-/* start dashboard wrap */
-.dash header {
-    flex-wrap: wrap;
-    gap: 12px
-}
-
-/* end dashboard wrap */
-
 /* start touch */
+/* touch devices (coarse pointer) */
 @media (pointer: coarse) {
 
     .stage.is-compact .lf a,
@@ -1561,6 +1534,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end touch */
 
 /* start mobile landscape */
+/* phone landscape: height up to 520px */
 @media (max-height: 520px) and (orientation: landscape) {
     .stage.is-compact .login-inner {
         flex-direction: row;
@@ -1675,6 +1649,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 /* start touch tablet */
+/* touch tablets: width 901px and up */
 @media (pointer: coarse) and (min-width: 901px) {
     .skip-wrap {
         right: max(28px, env(safe-area-inset-right));
@@ -1760,7 +1735,7 @@ html[lang="ar"] .brand-run-ar { display: block }
     margin: 0;
     font-size: 46px;
     line-height: 1.1;
-    text-align: left
+    text-align: start
 }
 
 .lf-side .lf-intro .lf-sub {
@@ -1768,13 +1743,13 @@ html[lang="ar"] .brand-run-ar { display: block }
     font-size: 21px;
     line-height: 1.55;
     color: #dbe2d6;
-    text-align: left;
+    text-align: start;
     max-width: 52ch
 }
 
 .lf-side .lf-signup {
     margin: 20px 0 0;
-    text-align: left;
+    text-align: start;
     font-size: 17px;
     white-space: nowrap
 }
@@ -1785,7 +1760,7 @@ html[lang="ar"] .brand-run-ar { display: block }
     grid-template-columns: 1fr 1fr;
     column-gap: 22px;
     align-content: center;
-    padding-left: 52px
+    padding-inline-start: 52px
 }
 
 .lf-side .lf-fields>[role=alert],
@@ -1840,6 +1815,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end side */
 
 /* start mobile photo */
+/* phones: width up to 768px, or short touch screens */
 @media (max-width: 768px),
 (max-height: 520px) and (pointer: coarse) {
     .stage.is-compact .photo-bg {
@@ -1865,6 +1841,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end mobile photo */
 
 /* start short photo */
+/* short touch screens: height up to 520px */
 @media (max-height: 520px) and (pointer: coarse) {
     .stage .photo-bg::before {
         background-position: center 62%
@@ -1910,7 +1887,45 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 /* end home link */
 
+/* start auth language */
+/* no navbar on auth pages: the switch carries its own accent tokens */
+.auth-lang {
+    --lime-a: #cff77a;
+    --lime-b: #98e442;
+    --lime-ink: #0c2417;
+    --dock-accent: linear-gradient(180deg, var(--lime-a), var(--lime-b));
+    --dock-accent-ink: var(--lime-ink);
+    --dock-accent-glow: rgba(152, 228, 66, .55);
+    --dock-ink: #eaf3e4;
+    --dock-mut: rgba(234, 243, 228, .74);
+    --tint: rgba(255, 255, 255, .1);
+    --tint-soft: rgba(255, 255, 255, .09);
+    position: absolute;
+    z-index: 6;
+    top: max(18px, env(safe-area-inset-top));
+    right: max(22px, env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    transition: opacity .4s
+}
+
+.auth-lang.is-hidden {
+    opacity: 0;
+    pointer-events: none
+}
+
+/* light theme: dark switch */
+[data-theme="light"] .stage:not(.is-3d) .auth-lang {
+    --dock-ink: #142014;
+    --dock-mut: rgba(20, 32, 20, .68);
+    --dock-accent-ink: #eaf3e4;
+    --tint-soft: rgba(20, 32, 20, .08)
+}
+
+/* end auth language */
+
 /* start motion */
+/* users without a reduced-motion preference */
 @media (prefers-reduced-motion: no-preference) {
     html {
         scroll-behavior: smooth
@@ -1963,7 +1978,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 .lf-side .lf-register .lf-fields {
     grid-template-columns: minmax(0, .82fr) minmax(0, .82fr) minmax(0, 1.36fr);
     column-gap: 16px;
-    padding-left: 36px
+    padding-inline-start: 36px
 }
 
 .lf-side .lf-register .lf-fields>.lf-field {
@@ -2048,7 +2063,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 }
 
 .lf-side .lf-register:has(.lf-textarea) .lf-phone {
-    padding-left: 12px
+    padding-inline-start: 12px
 }
 
 .lf-side .lf-register:has(.lf-textarea) .lf-phone .lf-dial {
@@ -2185,6 +2200,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 /* start responsive */
 /* start mobile */
+/* mobile: width up to 768px */
 @media (max-width:768px) {
     .hero-brand {
         margin-bottom: 16px
@@ -2216,6 +2232,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end mobile */
 
 /* start short screen */
+/* short desktop windows: height up to 760px */
 @media (max-height:760px) and (min-width:769px) {
     .hero-brand {
         margin-bottom: 20px
@@ -2225,6 +2242,7 @@ html[lang="ar"] .brand-run-ar { display: block }
 /* end short screen */
 
 /* start reduced motion */
+/* reduced-motion preference */
 @media (prefers-reduced-motion:reduce) {
     * {
         transition-duration: .01ms !important;

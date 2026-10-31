@@ -99,9 +99,9 @@ export function NotificationsMenu({ open, onToggle, items = [] }) {
 
 /** Profile menu row: a link when the destination exists, otherwise a disabled row tagged "Soon". */
 export function ProfileRow({ item, active, onNavigate, className = styles.menuItem, tagClass = styles.soon, iconClass }) {
-  const { t } = usePreferences();
   const icon = iconClass ? <span className={iconClass}><Icon name={item.icon} /></span> : <Icon name={item.icon} size={18} />;
-  const content = (<>{icon}<span>{t(item.labelKey)}</span></>);
+  const { t } = usePreferences();
+  const content = (<>{icon}<span>{t(item.labelKey)}</span></>); // derived from `t`: it must stay after the hook
   if (item.href) {
     return (
       <Link href={item.href} role="menuitem" className={className} aria-current={active ? 'page' : undefined} onClick={onNavigate}>{content}</Link>

@@ -80,6 +80,7 @@
 }
 
 /* start hover */
+/* devices with hover */
 @media (hover: hover) {
   .button:hover {
     color: #0b0d0b;
@@ -92,6 +93,7 @@
 /* end hover */
 
 /* start touch */
+/* touch devices without hover */
 @media (hover: none) {
   .button:active:not(:disabled) {
     background: var(--flair, #68A854);
@@ -102,6 +104,7 @@
 /* end touch */
 
 /* start reduced motion */
+/* reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   .flair {
     display: none;

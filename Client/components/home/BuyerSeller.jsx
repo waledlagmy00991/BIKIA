@@ -5,7 +5,7 @@ import HomeIcon from './homeIcons';
 import styles from './BuyerSeller.module.css';
 
 /* start config */
-// Step copy lives in lib/i18n/dictionaries.js ('h.bs.*'). Add or reorder steps here.
+// copy lives in lib/i18n/dictionaries.js ('h.bs.*'); add or reorder steps here
 const ROLES = {
   buyer: { icon: 'search', steps: [{ id: 'b1', icon: 'search' }, { id: 'b2', icon: 'weight' }, { id: 'b3', icon: 'truck' }] },
   seller: { icon: 'upload', steps: [{ id: 's1', icon: 'upload' }, { id: 's2', icon: 'users' }, { id: 's3', icon: 'check' }] },
@@ -13,8 +13,8 @@ const ROLES = {
 const ORDER = ['buyer', 'seller'];
 /* end config */
 
-/* Interactive role tabs: both panels share one grid cell so switching never shifts the page, and
-   the hidden panel leaves the a11y tree. Motion is CSS-only and off for reduced motion. */
+/* Role tabs: both panels share one grid cell so switching never shifts the page, and the hidden
+   panel leaves the a11y tree. Motion is CSS-only and off for reduced motion. */
 export default function BuyerSeller({ images }) {
   const { t } = usePreferences();
   const [role, setRole] = useState('buyer');
@@ -29,7 +29,7 @@ export default function BuyerSeller({ images }) {
   };
 
   return (
-    <div className={styles.wrap} data-role={role}>
+    <div className={styles.wrap}>
       <div className={styles.left}>
         <p className={styles.eyebrow}>{t('h.bs.eyebrow')}</p>
         <h2 className={styles.title}>{t('h.bs.title')}</h2>
@@ -55,7 +55,7 @@ export default function BuyerSeller({ images }) {
           ))}
         </div>
 
-        {/* both panels share one grid cell: the taller sets the height, so the page never shifts */}
+        {/* the taller panel sets the height, so the page never shifts */}
         <div className={styles.panels}>
           {ORDER.map((r) => (
             <ol
@@ -82,7 +82,7 @@ export default function BuyerSeller({ images }) {
         <p className={styles.note}>{t('h.bs.note')}</p>
       </div>
 
-      {/* the two role images side by side; the selected role is in focus, the other one steps back */}
+      {/* the selected role is in focus, the other one steps back */}
       <div className={styles.visuals}>
         {ORDER.map((r) => (
           <figure key={r} className={styles.shot} data-active={role === r || undefined} data-role={r}>

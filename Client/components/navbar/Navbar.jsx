@@ -34,6 +34,8 @@ export default function Navbar({ authenticated = false }) {
   const burgerRef = useRef(null);
 
   const clearOnTop = CLEAR_ON_TOP_ROUTES.includes(pathname);
+  // derived from the hooks above (clearOnTop + scrolled): it must stay after them
+  const surface = clearOnTop ? (scrolled ? 'glass' : 'clear') : 'solid';
 
   // measure the scrollbar once: the space reserved while the hero holds the top must match it exactly
   useEffect(() => {
@@ -122,15 +124,14 @@ export default function Navbar({ authenticated = false }) {
     return () => io.disconnect();
   }, [pathname]);
 
-  if (AUTH_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null;
-
   const isActive = (id) => {
     if (id === 'home') return pathname === '/' && !aboutInView;
     if (id === 'about') return pathname === '/' && aboutInView;
     return pathname === `/${id}` || pathname.startsWith(`/${id}/`);
   };
   const close = () => setOpen(false);
-  const surface = clearOnTop ? (scrolled ? 'glass' : 'clear') : 'solid';
+
+  if (AUTH_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null;
 
   return (
     <>

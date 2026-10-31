@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * Creates .env.development.local for local development if it does not exist yet.
- * Next.js loads that file ONLY for `next dev`, never for `next build` / `next start`, so none of these
- * development values (the generated secret, the localhost URLs) can leak into a production run.
- * An existing file is never overwritten; only a missing/too-short AUTH_SESSION_SECRET is appended.
+ * Creates .env.development.local if missing. Next.js loads it only for `next dev`, so these
+ * development values cannot leak into production. An existing file is never overwritten; only a
+ * missing or too-short AUTH_SESSION_SECRET is appended.
  */
 import fs from 'node:fs';
 import path from 'node:path';

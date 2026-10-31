@@ -6,11 +6,10 @@ export const loginSchema = z.object({
   remember: z.boolean().default(false),
 });
 
-/* ---- account creation + password recovery: one schema for the forms and the API routes ---- */
+/* shared schemas: the forms and the API routes validate with the same rules */
 const email = z.string().trim().min(1, 'Enter your email address.').max(254, 'That email address is too long.').email('Enter a valid email address.');
 
-/** Same 8-character floor as sign-in, plus a letter and a number.
- *  Unicode-aware so non-Latin passwords work. */
+/** At least 8 characters with a letter and a number (Unicode-aware). */
 export const newPassword = z.string()
   .min(8, 'Password must be at least 8 characters.')
   .max(128, 'Password must be 128 characters or fewer.')
@@ -23,14 +22,20 @@ export const PASSWORD_RULES = [
   { id: 'number', label: 'A number', test: (p) => /\p{N}/u.test(p) },
 ];
 
-const matching = (d) => d.password === d.confirmPassword;
 const mismatch = { path: ['confirmPassword'], message: 'Passwords do not match.' };
+const matching = (d) => d.password === d.confirmPassword;
 
-/** A required piece of free text: trimmed, not empty, not absurdly long. */
+/** Required free text: trimmed, non-empty, length-capped. */
 const requiredText = (what, max) => z.string().trim().min(1, `Enter your ${what}.`).max(max, `That ${what} is too long.`);
 
-/** International phone numbers: a leading "+", country code, then number (E.164, max 15 digits).
- *  Dots, dashes and brackets are tolerated; returns the cleaned form or null if implausible. */
+/** First message per field, in the order the issues came; `keys` keeps only those fields. */
+export function firstErrors(issues, keys) {
+  const out = {};
+  for (const i of issues) { const k = i.path[0]; if (!keys || keys.includes(k)) out[k] ??= i.message; }
+  return out;
+}
+
+/** International phone (E.164): returns the cleaned form, or null if it looks invalid. */
 export function normalizePhone(input) {
   const text = String(input ?? '').trim();
   if (!/^\+[\d\s().-]+$/.test(text)) return null;
@@ -43,8 +48,7 @@ export function normalizePhone(input) {
   return `+${digits}`;
 }
 
-/** Egyptian local numbers: 10 digits starting with "1"; a leading trunk "0" is ignored.
- *  Returns the 10-digit local part ("1012345678"), or null if it does not look Egyptian. */
+/** Egyptian local number: 10 digits starting with "1", or null. */
 function egyptianLocal(local) {
   const trimmed = local.startsWith('0') ? local.slice(1) : local;
   return /^1\d{9}$/.test(trimmed) ? trimmed : null;
@@ -52,7 +56,7 @@ function egyptianLocal(local) {
 
 export const PHONE_HINT = 'Enter a valid phone number with country code, for example +20 100 123 4567.';
 
-/** The account roles a person can pick when signing up: buyers source scrap, sellers list it. */
+/** The roles offered at sign-up. */
 export const ACCOUNT_TYPES = [
   { value: 'buyer', label: 'Buyer — I want to source scrap' },
   { value: 'seller', label: 'Seller — I want to list scrap' },
@@ -72,7 +76,7 @@ export const registerSchema = z.object({
   phone: z.string().trim().min(1, 'Enter your phone number.').refine((v) => normalizePhone(v) !== null, PHONE_HINT).transform((v) => normalizePhone(v)),
   password: newPassword,
   confirmPassword: z.string().min(1, 'Confirm your password.'),
-  // company details (step 2): name, contact details and address; street and description optional.
+  // step 2: company details; street and description are optional
   companyName: requiredText('company name', 120),
   companyEmail: email,
   companyPhone: z.string().trim().min(1, 'Enter a company phone number.').refine((v) => normalizePhone(v) !== null, PHONE_HINT).transform((v) => normalizePhone(v)),
@@ -84,7 +88,7 @@ export const registerSchema = z.object({
 
 export const forgotSchema = z.object({ email });
 
-/** token is opaque to the app; only its shape is checked before it is forwarded to the backend */
+/** the token is opaque; only its shape is checked here */
 export const resetSchema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{20,512}$/, 'This reset link is not valid.'),
   password: newPassword,

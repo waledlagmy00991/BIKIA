@@ -5,8 +5,8 @@ import { COOKIE_MAX_AGE, DIRS, LANG_COOKIE, THEME_COOKIE, normalizeLang } from '
 import { translate } from '@/lib/i18n/dictionaries';
 
 /* start context */
-/* The one place that owns the theme and language (do not add a second provider): cookies drive
-   the server render, an inline script sets data-theme before paint, and CSS draws the switch. */
+/* The one place that owns theme and language (do not add a second provider):
+   cookies drive the server render, an inline head script sets data-theme before paint. */
 const Ctx = createContext(null);
 
 const writeCookie = (name, value) => {
@@ -52,7 +52,7 @@ export function PreferencesProvider({ initialLang, initialTheme, children }) {
     root.dir = DIRS[value];
     writeCookie(LANG_COOKIE, value);
     setLangState(value);
-    router.refresh(); // Server Components (Home, Dashboard) re-render in the new language
+    router.refresh(); // Server Components re-render in the new language
   }, [router]);
 
   const value = useMemo(() => ({

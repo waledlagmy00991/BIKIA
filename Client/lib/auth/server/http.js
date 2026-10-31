@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-// These endpoints only receive a few short fields; anything bigger is refused before it is parsed.
+// these endpoints only take a few short fields
 const MAX_BODY = 8 * 1024;
 
 /** Parse a small JSON body; null when it is missing, malformed or oversized. */
@@ -11,7 +11,7 @@ export async function readJson(req) {
   } catch { return null; }
 }
 
-/** The answer for a rate-limited request (HTTP 429), with a Retry-After header for the client. */
+/** HTTP 429 with Retry-After. */
 export function tooMany(l) {
   return NextResponse.json(
     { error: 'Too many attempts. Please wait a moment and try again.', retryAfter: l.retryAfter },
@@ -23,7 +23,7 @@ export function tooMany(l) {
 export function fieldErrors(issues) {
   const out = {};
   for (const i of issues) {
-    if (!i.path.length) { out.form ??= 'Invalid request.'; continue; } // whole-body problems: never echo parser internals
+    if (!i.path.length) { out.form ??= 'Invalid request.'; continue; } // never echo parser internals
     out[String(i.path[0])] ??= i.message;
   }
   return out;

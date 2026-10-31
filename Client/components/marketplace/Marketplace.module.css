@@ -195,6 +195,7 @@
 /* end clear */
 
 /* start mobile */
+/* mobile: width up to 520px */
 @media (max-width: 520px) {
     .search button { padding: 0 16px; }
 }

@@ -1,16 +1,18 @@
 'use client';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { resetSchema } from '@/lib/auth/auth-schema';
+import { firstErrors, resetSchema } from '@/lib/auth/auth-schema';
 import { resetPassword } from '@/lib/auth/auth-service';
+import { translate } from '@/lib/i18n/dictionaries';
+import { localizeFields, localizeMessage } from '@/lib/i18n/auth-messages';
+import { DIRS } from '@/lib/i18n/config';
 import FlairButton from '@/components/ui/FlairButton';
 import { AlertIcon, BackLink, backClick, CheckIcon, PasswordField } from './fields';
 
 // the order focus jumps to the first invalid field
 const ORDER = ['password', 'confirmPassword'];
 
-/* The emailed link is read once and kept in memory: the address bar is cleaned right away, but this
-   form can remount (the 3D container swaps to the flat card) and sees no URL; a later link wins. */
+/* the emailed token stays in memory, because the form can remount after the URL is cleaned */
 let linked = null;
 const readLinkToken = () => {
   const t = new URLSearchParams(window.location.search).get('token');
@@ -18,9 +20,9 @@ const readLinkToken = () => {
   return linked;
 };
 
-/** The page from the reset-email link, laid out like ForgotPasswordForm. The token is read once,
-    kept only in memory, removed from the address bar, and never logged; the server validates it. */
-export default function ResetPasswordForm({ onBack }) {
+/** The reset-password screen; the token is kept in memory and validated by the server. */
+export default function ResetPasswordForm({ onBack, lang = 'en' }) {
+  const dir = DIRS[lang] ?? 'ltr';
   const id = useId();
   // read from the e-mailed link once, then removed from the address bar/history
   const [token, setToken] = useState(null);
@@ -33,10 +35,9 @@ export default function ResetPasswordForm({ onBack }) {
   const [status, setStatus] = useState('idle'); // idle | loading | done | invalid
   const refs = { password: useRef(null), confirmPassword: useRef(null) };
   const doneRef = useRef(null);
-  const busy = status === 'loading';
+  const busy = status === 'loading'; // derived from `status`: it must stay after the hooks
 
-  // Runs once in the browser: take the token out of the URL, then replace the URL
-  // so it stays out of history and screenshots.
+  // take the token out of the URL so it stays out of history
   useEffect(() => {
     const t = readLinkToken();
     if (t) { setToken(t); window.history.replaceState(null, '', window.location.pathname); }
@@ -45,13 +46,13 @@ export default function ResetPasswordForm({ onBack }) {
 
   const local = useMemo(() => {
     const r = resetSchema.safeParse({ token: token ?? 'x'.repeat(32), ...v });
-    const out = {};
-    if (!r.success) for (const i of r.error.issues) { const k = i.path[0]; if (ORDER.includes(k)) out[k] ??= i.message; }
+    const out = r.success ? {} : firstErrors(r.error.issues, ORDER);
     if (!v.confirmPassword && !submitted) delete out.confirmPassword;
     return out;
   }, [v, token, submitted]);
 
-  const shown = (k) => server[k] ?? (touched[k] || submitted ? local[k] : undefined);
+  const t = (key) => translate(lang, key);
+  const shown = (k) => localizeMessage(lang, server[k] ?? ((touched[k] || submitted) ? local[k] : undefined));
   const set = (k) => (val) => { setV((p) => ({ ...p, [k]: val })); setServer((p) => ({ ...p, [k]: undefined })); setFormError(null); };
   const blur = (k) => () => setTouched((p) => ({ ...p, [k]: true }));
   // the link is spent (used or refused), so it must not be handed out again by a later remount
@@ -66,60 +67,60 @@ export default function ResetPasswordForm({ onBack }) {
     setFormError(null); setStatus('loading');
     const r = await resetPassword({ token, ...v });
     if (r.ok) { dropToken(); setV({ password: '', confirmPassword: '' }); setStatus('done'); setTimeout(() => doneRef.current?.focus(), 0); return; }
-    // The link is expired, used or wrong: show the "link not valid" screen, not a field error.
+    // expired, used or wrong link: show the "link not valid" screen, not a field error
     if (r.code === 'INVALID_TOKEN') { dropToken(); setStatus('invalid'); setTimeout(() => doneRef.current?.focus(), 0); return; }
     setStatus('idle');
     const f = r.fields ?? {};
-    setServer(f);
+    setServer(localizeFields(lang, f));
     const first = ORDER.find((k) => f[k]);
-    if (first) refs[first].current?.focus(); else setFormError(r.error);
+    if (first) refs[first].current?.focus(); else setFormError(localizeMessage(lang, r.error));
   }
 
-  if (!checked) return <div className="lf lf-done"><div className="lf-wait"><span className="spin" aria-hidden /></div></div>;
+  if (!checked) return <div className="lf lf-done" dir={dir} lang={lang}><div className="lf-wait"><span className="spin" aria-hidden /></div></div>;
 
   if (status === 'done') {
     return (
-      <div className="lf lf-done" role="status">
+      <div className="lf lf-done" dir={dir} lang={lang} role="status">
         <div className="lf-done-ic"><CheckIcon /></div>
-        <h2 ref={doneRef} tabIndex={-1}>Password updated</h2>
-        <p className="lf-sub">Your password has been changed. Sign in with your new password.</p>
-        <div className="lf-actions"><FlairButton href="/login?reset=1" className="lf-submit" onClick={backClick(onBack)}>Back to sign in</FlairButton></div>
+        <h2 ref={doneRef} tabIndex={-1}>{t('reset.doneTitle')}</h2>
+        <p className="lf-sub">{t('reset.doneText')}</p>
+        <div className="lf-actions"><FlairButton href="/login?reset=1" className="lf-submit" onClick={backClick(onBack)}>{t('auth.backToSignIn')}</FlairButton></div>
       </div>
     );
   }
 
   if (status === 'invalid' || !token) {
     return (
-      <div className="lf lf-done" role="alert">
+      <div className="lf lf-done" dir={dir} lang={lang} role="alert">
         <div className="lf-done-ic is-warn"><AlertIcon /></div>
-        <h2 ref={doneRef} tabIndex={-1}>Link not valid</h2>
-        <p className="lf-sub">This reset link is invalid, has expired, or has already been used. Request a new one to continue. If you opened it from your email, use the link in the message again.</p>
+        <h2 ref={doneRef} tabIndex={-1}>{t('reset.invalidTitle')}</h2>
+        <p className="lf-sub">{t('reset.invalidText')}</p>
         <div className="lf-actions">
-          <FlairButton href="/forgot-password" className="lf-submit">Request a new link</FlairButton>
-          <Link href="/login" className="lf-linkbtn">Back to sign in</Link>
+          <FlairButton href="/forgot-password" className="lf-submit">{t('reset.requestNew')}</FlairButton>
+          <Link href="/login" className="lf-linkbtn">{t('auth.backToSignIn')}</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="lf" aria-labelledby={`${id}-h`} aria-busy={busy}>
+    <form onSubmit={submit} noValidate className="lf" dir={dir} lang={lang} aria-labelledby={`${id}-h`} aria-busy={busy}>
       <div className="lf-rail">
         <div className="lf-intro">
-          <h2 id={`${id}-h`}>Set a new password</h2>
-          <p className="lf-sub">Choose a new password for your account.</p>
+          <h2 id={`${id}-h`}>{t('reset.title')}</h2>
+          <p className="lf-sub">{t('reset.sub')}</p>
         </div>
-        <p className="lf-signup">Remembered it? <BackLink onBack={onBack}>Back to sign in</BackLink></p>
+        <p className="lf-signup">{t('forgot.remembered')} <BackLink onBack={onBack}>{t('auth.backToSignIn')}</BackLink></p>
       </div>
 
       <div className="lf-fields">
         <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>{formError}</div>
 
-        <PasswordField id={`${id}-p`} label="New password" value={v.password} onChange={set('password')} onBlur={blur('password')} error={shown('password')} disabled={busy} inputRef={refs.password} autoComplete="new-password" rules />
-        <PasswordField id={`${id}-c`} label="Confirm new password" value={v.confirmPassword} onChange={set('confirmPassword')} onBlur={blur('confirmPassword')} error={shown('confirmPassword')} disabled={busy} inputRef={refs.confirmPassword} autoComplete="new-password" />
+        <PasswordField id={`${id}-p`} label={t('reset.newPassword')} value={v.password} onChange={set('password')} onBlur={blur('password')} error={shown('password')} disabled={busy} inputRef={refs.password} autoComplete="new-password" rules lang={lang} />
+        <PasswordField id={`${id}-c`} label={t('reset.confirmNew')} value={v.confirmPassword} onChange={set('confirmPassword')} onBlur={blur('confirmPassword')} error={shown('confirmPassword')} disabled={busy} inputRef={refs.confirmPassword} autoComplete="new-password" lang={lang} />
 
         <FlairButton type="submit" className="lf-submit lf-gap" disabled={busy}>
-          {busy ? <><span className="spin" aria-hidden /> Updating…</> : 'Update Password'}
+          {busy ? <><span className="spin" aria-hidden /> {t('reset.updating')}</> : t('reset.update')}
         </FlairButton>
       </div>
     </form>

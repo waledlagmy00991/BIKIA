@@ -2,24 +2,29 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { forgotSchema } from '@/lib/auth/auth-schema';
 import { requestPasswordReset } from '@/lib/auth/auth-service';
+import { translate } from '@/lib/i18n/dictionaries';
+import { localizeMessage } from '@/lib/i18n/auth-messages';
+import { DIRS } from '@/lib/i18n/config';
 import FlairButton from '@/components/ui/FlairButton';
 import { BackLink, backClick, EmailField, MailIcon } from './fields';
 
-/** Requests a reset link; the reply is identical whether or not the address exists, so this form
- * cannot reveal who has an account. `onBack` is passed inside the 3D scene (see fields.jsx). */
-export default function ForgotPasswordForm({ onBack }) {
+/** Requests a reset link; the reply never reveals whether the address exists. */
+export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
+  const dir = DIRS[lang] ?? 'ltr';
   const id = useId();
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
   const [formError, setFormError] = useState(null);
   const [status, setStatus] = useState('idle'); // idle | loading | sent
   const emailRef = useRef(null), doneRef = useRef(null);
-  const busy = status === 'loading';
+  const busy = status === 'loading'; // derived from `status`: it must stay after the hooks
 
   const local = useMemo(() => {
     const r = forgotSchema.safeParse({ email });
-    return r.success ? undefined : r.error.issues[0]?.message;
-  }, [email]);
+    return r.success ? undefined : localizeMessage(lang, r.error.issues[0]?.message);
+  }, [email, lang]);
+
+  const t = (key) => translate(lang, key);
 
   async function submit(e) {
     e.preventDefault();
@@ -30,41 +35,41 @@ export default function ForgotPasswordForm({ onBack }) {
     const r = await requestPasswordReset({ email });
     if (r.ok) { setStatus('sent'); setTimeout(() => doneRef.current?.focus(), 0); return; }
     setStatus('idle');
-    if (r.fields?.email) { setFormError(null); emailRef.current?.focus(); } else setFormError(r.error);
+    if (r.fields?.email) { setFormError(localizeMessage(lang, r.fields.email)); emailRef.current?.focus(); } else setFormError(localizeMessage(lang, r.error));
   }
 
   if (status === 'sent') {
     return (
-      <div className="lf lf-done" role="status">
+      <div className="lf lf-done" dir={dir} lang={lang} role="status">
         <div className="lf-done-ic"><MailIcon /></div>
-        <h2 ref={doneRef} tabIndex={-1}>Check your email</h2>
+        <h2 ref={doneRef} tabIndex={-1}>{t('forgot.sentTitle')}</h2>
         {/* deliberately the same wording whether or not the address has an account */}
-        <p className="lf-sub">If an account exists for <b>{email.trim()}</b>, we&apos;ve sent a link to reset your password. The link works once and expires soon, so use it right away. Check your spam folder if it doesn&apos;t arrive.</p>
+        <p className="lf-sub">{t('forgot.sentText1')} <b>{email.trim()}</b>{lang === 'ar' ? '، ' : ', '}{t('forgot.sentText2')}</p>
         <div className="lf-actions">
-          <FlairButton href="/login" className="lf-submit" onClick={backClick(onBack)}>Back to sign in</FlairButton>
-          <button type="button" className="lf-linkbtn" onClick={() => { setStatus('idle'); setEmail(''); setTouched(false); }}>Use a different email</button>
+          <FlairButton href="/login" className="lf-submit" onClick={backClick(onBack)}>{t('auth.backToSignIn')}</FlairButton>
+          <button type="button" className="lf-linkbtn" onClick={() => { setStatus('idle'); setEmail(''); setTouched(false); }}>{t('forgot.otherEmail')}</button>
         </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="lf" aria-labelledby={`${id}-h`} aria-busy={busy}>
+    <form onSubmit={submit} noValidate className="lf" dir={dir} lang={lang} aria-labelledby={`${id}-h`} aria-busy={busy}>
       <div className="lf-rail">
         <div className="lf-intro">
-          <h2 id={`${id}-h`}>Forgot Password?</h2>
-          <p className="lf-sub">Enter the email you registered with and we&apos;ll send you a link to reset your password.</p>
+          <h2 id={`${id}-h`}>{t('forgot.title')}</h2>
+          <p className="lf-sub">{t('forgot.sub')}</p>
         </div>
-        <p className="lf-signup">Remembered it? <BackLink onBack={onBack}>Back to sign in</BackLink></p>
+        <p className="lf-signup">{t('forgot.remembered')} <BackLink onBack={onBack}>{t('auth.backToSignIn')}</BackLink></p>
       </div>
 
       <div className="lf-fields">
         <div role="alert" aria-live="assertive" className={formError ? 'lf-alert' : 'sr-only'}>{formError}</div>
 
-        <EmailField id={`${id}-e`} label="Email" value={email} onChange={(v) => { setEmail(v); setFormError(null); }} onBlur={() => setTouched(true)} error={touched ? local : undefined} disabled={busy} inputRef={emailRef} />
+        <EmailField id={`${id}-e`} label={t('forgot.email')} value={email} onChange={(v) => { setEmail(v); setFormError(null); }} onBlur={() => setTouched(true)} error={touched ? local : undefined} disabled={busy} inputRef={emailRef} />
 
         <FlairButton type="submit" className="lf-submit lf-gap" disabled={busy}>
-          {busy ? <><span className="spin" aria-hidden /> Sending…</> : 'Send Reset Link'}
+          {busy ? <><span className="spin" aria-hidden /> {t('forgot.sending')}</> : t('forgot.send')}
         </FlairButton>
       </div>
     </form>

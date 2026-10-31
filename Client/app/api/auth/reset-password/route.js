@@ -16,7 +16,7 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Please check the form and try again.', fields }, { status: 400 });
     }
 
-    // the backend verifies the token, stores the new password, and burns it so it cannot be reused
+    // the backend checks the token, stores the new password and burns the token
     const r = await confirmPasswordReset(parsed.data.token, parsed.data.password);
     if (!r.ok) {
       return NextResponse.json({

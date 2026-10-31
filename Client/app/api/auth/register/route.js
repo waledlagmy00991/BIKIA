@@ -11,7 +11,7 @@ export async function POST(req) {
     const ip = rateLimit(`register:ip:${clientIp(req)}`, 10, 15 * 60_000);
     if (!ip.ok) return tooMany(ip);
 
-    const parsed = registerSchema.safeParse(await readJson(req)); 
+    const parsed = registerSchema.safeParse(await readJson(req));
     if (!parsed.success) return NextResponse.json({ error: 'Please check the form and try again.', fields: fieldErrors(parsed.error.issues) }, { status: 400 });
     const em = rateLimit(`register:email:${parsed.data.email.toLowerCase()}`, 5, 60 * 60_000);
     if (!em.ok) return tooMany(em);
@@ -23,7 +23,7 @@ export async function POST(req) {
     if (!r.ok) return NextResponse.json({ error: r.error, ...(r.field ? { fields: { [r.field]: r.error } } : {}) }, { status: r.status });
     if (r.kind === 'verify') return NextResponse.json({ ok: true, next: 'verify' }, { status: 201 });
 
-    // the backend really created the account: sign the new user in through the normal session mechanism
+    // the backend really created the account: sign the new user in
     const res = NextResponse.json({ ok: true, next: 'dashboard' }, { status: 201 });
     res.cookies.set(SESSION_COOKIE, createSessionToken(r.subject, false), sessionCookieOptions(false));
     return res;

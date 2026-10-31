@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * `npm run dev`: prepares local env, starts the dev auth backend (:4100) and `next dev` together.
- * Development only. It refuses to run with NODE_ENV=production.
+ * `npm run dev`: prepares local env, then runs the dev auth backend (:4100) and `next dev` together.
+ * Refuses to run with NODE_ENV=production.
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -17,10 +17,11 @@ if (state !== 'ok') console.log(`[dev] .env.development.local ${state === 'creat
 // the seed account comes from the same file Next reads, so the form's demo credentials always match
 const env = Object.fromEntries(fs.readFileSync(DEV_ENV, 'utf8').split('\n').filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
 
+const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
+
 const inUse = (port) => new Promise((ok) => { const s = net.createServer(); s.once('error', () => ok(true)); s.once('listening', () => s.close(() => ok(false))); s.listen(port, '127.0.0.1'); });
 if (await inUse(4100)) { console.error('[dev] port 4100 is already in use (is another dev backend running?). Stop it, then retry.'); process.exit(1); }
 
-const nextBin = createRequire(import.meta.url).resolve('next/dist/bin/next');
 const kids = [
   spawn(process.execPath, ['scripts/dev-auth-backend.mjs'], { stdio: 'inherit', env: { ...process.env, DEV_SEED_EMAIL: env.DEV_SEED_EMAIL, DEV_SEED_PASSWORD: env.DEV_SEED_PASSWORD } }),
   spawn(process.execPath, [nextBin, 'dev', ...process.argv.slice(2)], { stdio: 'inherit' }),

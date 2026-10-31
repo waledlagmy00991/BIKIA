@@ -1,8 +1,7 @@
 
 import { backendDownIssue, endpointConfigIssue } from './config';
 
-/** Server-side account operations: the app validates, rate-limits and forwards to the backend,
- *  which hashes passwords and issues reset tokens; unconfigured endpoints fail with 501. */
+/** Server-side account operations forwarded to the backend (501 when not configured). */
 
 const NOT_CONFIGURED = (what, env) => ({ ok: false, status: 501, error: endpointConfigIssue(what, env).error });
 const unavailable = (what) => ({ ok: false, status: 502, error: backendDownIssue(what).error });
@@ -31,8 +30,7 @@ const message = (d, fallback) =>
 export async function registerAccount(data) {
   const url = process.env.AUTH_REGISTER_URL;
   if (!url) return NOT_CONFIGURED('Account creation', 'AUTH_REGISTER_URL');
-  // Contract: the backend receives the account and company details together with the credentials.
-  // `password`/`confirmPassword` are dropped; phones are already normalised (+<digits>).
+  // the backend gets the details plus credentials; phones are already normalised
   const { confirmPassword, ...payload } = data;
   const r = await post(url, payload);
   if (!r) return unavailable('Account creation');

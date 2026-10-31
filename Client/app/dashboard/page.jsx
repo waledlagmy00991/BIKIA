@@ -2,11 +2,11 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/server/guard';
 import { getT } from '@/lib/i18n/server';
 
-// Always render per request: what this page shows depends on the visitor's session cookie.
+// Rendered per request: what it shows depends on the session cookie.
 export const dynamic = 'force-dynamic';
 
 export default async function Dashboard() {
-  // Checked on the server, so nobody without a valid signed cookie ever receives this page.
+  // Checked on the server: no valid session, no page.
   const session = await getSession();
   if (!session) redirect('/login');
 

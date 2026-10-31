@@ -11,8 +11,8 @@ export const sceneState = {
   trolley: 0,  // along the jib
   camX: 0,     // pan offset
   pull: 0,     // pull-back on exit
-  yaw: 0,      // container twist about its rope: 0 = door end to camera, SIDE_YAW = long side to camera
-  side: 0,     // 0 login framing -> 1 long-side framing (camera moves closer while the container turns)
+  yaw: 0,      // container twist: 0 = door end to camera, SIDE_YAW = long side to camera
+  side: 0,     // 0 login framing -> 1 long-side framing
   focus: 0,    // 1 while typing
   reduced: false,
   skipping: false, // a skip is already in flight
@@ -57,7 +57,7 @@ export function playIntroToSide(onShow, onDone) {
     .to(s, { yaw: SIDE_YAW, duration: 2.4, ease: 'power2.inOut' }, 1.0)   // the container turns on its rope
     .to(s, { side: 1, duration: 2.4, ease: 'power2.inOut' }, 1.0)         // camera comes closer with the turn
     .to(s, { lock: 1, duration: 0.5, ease: 'power2.inOut' }, 1.0)         // cam-lock folds in
-    .call(onShow, undefined, 2.9)                                         // form fades in as the wall faces the camera
+    .call(onShow, undefined, 2.9)                                         // form fades in
     .to(s, { approach: 1, duration: 2.2, ease: 'power2.inOut' }, 1.4);
   s.tl = tl;
 }
@@ -68,7 +68,7 @@ export function skipIntro(onDone) {
   s.skipping = true;
   s.tl?.kill();
   gsap.killTweensOf(s); // nothing else may keep driving the pose while it settles
-  // every field lands on the same pose setFinalState() uses, so crane, doors, camera and form agree
+  // same pose as setFinalState(), so crane, doors, camera and form agree
   s.tl = gsap.to(s, {
     approach: 1, lift: 1, door: 1, trolley: 0, hoist: 0, lock: 0, camX: 0, pull: 0, yaw: 0, side: 0, focus: 0,
     duration: 1.1, ease: 'power2.inOut',
@@ -94,9 +94,9 @@ export function skipIntroToSide(onDone) {
 export function playExit(onCover, onDone) {
   const s = sceneState;
   const tl = gsap.timeline({ onComplete: onDone });
-  tl    .to(s, { door: 0, duration: 1.0, ease: 'power3.in' }, 0)      // doors swing shut, accelerating into the frame
+  tl.to(s, { door: 0, duration: 1.0, ease: 'power3.in' }, 0)      // doors swing shut, gaining speed
     .to(s, { door: 0.14, duration: 0.18, ease: 'power2.out' }, 1.0) // doors rebound
-    .to(s, { door: 0, duration: 0.26, ease: 'power4.in' }, 2.2)  // slam shut
+    .to(s, { door: 0, duration: 0.26, ease: 'power4.in' }, 1.18)  // slam right after the rebound, no pause
     .to(s, { lock: 1, duration: 0.45, ease: 'power2.inOut' }, 1.5)  // cam-lock folds in
     .to(s, { hoist: 1, duration: 1.9, ease: 'power2.inOut' }, 2.2)  // locked box rises
     .to(s, { pull: 1, duration: 3.2, ease: 'power2.inOut' }, 0)
@@ -115,9 +115,9 @@ export const SIDE_YAW = Math.PI / 2;
 export function playToSide(onShow, onDone) {
   const s = sceneState;
   s.tl?.kill();
-  // land on the exact commanded values (a tween can stop an ulp short): yaw is precisely SIDE_YAW
+  // a tween can stop an ulp short, so land exactly on SIDE_YAW
   const tl = gsap.timeline({ onComplete: () => { s.yaw = SIDE_YAW; s.side = 1; s.tl = null; onDone(); } });
-  tl    .to(s, { door: 0, duration: 0.55, ease: 'power2.in' }, 0)                     // doors swing shut
+  tl.to(s, { door: 0, duration: 0.55, ease: 'power2.in' }, 0)                     // doors swing shut
     .to(s, { lock: 1, duration: 0.3, ease: 'power2.inOut' }, 0.3)                   // cam-lock folds in as they close
     .to(s, { door: 0.1, duration: 0.07, ease: 'power2.out' }, 0.55)                 // rebound
     .to(s, { door: 0, duration: 0.1, ease: 'power4.in' }, 0.62)                     // slam shut
@@ -131,13 +131,13 @@ export function playToSide(onShow, onDone) {
 export function playToFront(onShow, onDone, delay = 0.1) {
   const s = sceneState;
   s.tl?.kill();
-  const tl = gsap.timeline({ delay, onComplete: () => { s.yaw = 0; s.side = 0; s.tl = null; onDone(); } }); // exactly the login orientation again
-  tl    .to(s, { yaw: -0.03, duration: 1.1, ease: 'power2.inOut' }, 0)
+  const tl = gsap.timeline({ delay, onComplete: () => { s.yaw = 0; s.side = 0; s.tl = null; onDone(); } }); // login orientation
+  tl.to(s, { yaw: -0.03, duration: 1.1, ease: 'power2.inOut' }, 0)
     .to(s, { side: 0, duration: 1.1, ease: 'power2.inOut' }, 0)
     .to(s, { yaw: 0, duration: 0.35, ease: 'sine.inOut' }, 1.1)
     .to(s, { lock: 0, duration: 0.3, ease: 'power2.inOut' }, 1.0)
     .to(s, { door: 1, duration: 0.95, ease: 'power2.inOut' }, 1.2)
-    .call(onShow, undefined, 1.85);                                                 // login form + hero return as the doors finish opening
+    .call(onShow, undefined, 1.85);                                                 // login form + hero return as the doors open
   s.tl = tl;
 }
 /* end side view */

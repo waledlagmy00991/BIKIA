@@ -1,39 +1,27 @@
 'use client';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { loginSchema } from '@/lib/auth/auth-schema';
+import { firstErrors, loginSchema } from '@/lib/auth/auth-schema';
 import { signIn } from '@/lib/auth/auth-service';
 import { translate } from '@/lib/i18n/dictionaries';
+import { localizeMessage } from '@/lib/i18n/auth-messages';
 import { DIRS } from '@/lib/i18n/config';
 import { setFocus } from '@/lib/animation/scene-state';
 import FlairButton from '@/components/ui/FlairButton';
+import { FIELD_ICONS, Icon, isModifiedClick } from './fields';
 
 /* start constants */
 
 const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === 'true';
 const EMPTY = { email: '', password: '', remember: false };
-// the shared schema's (English) messages -> translation keys, so the schema and API stay untouched
-const SCHEMA_KEYS = {
-  'Enter your email address.': 'login.err.emailRequired',
-  'Enter a valid email address.': 'login.err.emailInvalid',
-  'Enter your password.': 'login.err.passRequired',
-  'Use at least 8 characters.': 'login.err.passShort',
-};
 /* end constants */
 
 /* start component */
 
-/** The sign-in form, for the 3D container and the flat phone layout. `onAuthenticated` runs
- * after sign-in; `onNavigate` (3D only) turns the container instead of loading a new page. */
+/** The sign-in form for the 3D container and the flat layout. `onAuthenticated` runs after
+ * sign-in; `onNavigate` (3D only) turns the container instead of loading a page. */
 export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) {
-  // `lang` arrives as a prop: in the 3D scene this form lives in a separate React root (drei <Html>),
-  // where the preferences context is not available.
-  const t = (key) => translate(lang, key);
+  // lang comes as a prop: the 3D scene renders this form outside the preferences context
   const dir = DIRS[lang] ?? 'ltr';
-  // in the 3D scene these links turn the container instead of loading a page; modified clicks
-  // (new tab etc.) still follow the href
-  const nav = (to) => onNavigate
-    ? (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); onNavigate(to); }
-    : undefined;
   /* start state */
   const id = useId();
   const [v, setV] = useState(EMPTY);
@@ -47,32 +35,33 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
   // readOnly until tapped (blocks autofill)
   const [editing, setEditing] = useState(null);
   const emailRef = useRef(null), passRef = useRef(null);
-  const busy = status !== 'idle';
   const inFlight = useRef(false); // synchronous guard: two quick submits can't both start a request
+  const busy = status !== 'idle'; // derived from `status`: it must stay after the hooks
   /* end state */
 
-  useEffect(() => { setV(EMPTY); setTouched({}); setSubmitted(false); }, []);
-
-  // Same schema the API uses, so browser and server agree.
-  // Errors appear once a field is left or submit was attempted.
-  const local = useMemo(() => { const r = loginSchema.safeParse(v); const out = {}; if (!r.success) for (const i of r.error.issues) { const k = i.path[0]; out[k] ??= i.message; } return out; }, [v]);
-  // English keeps the schema's own text; other languages look the message up
-  const msg = (m) => (m && lang !== 'en' && SCHEMA_KEYS[m] ? t(SCHEMA_KEYS[m]) : m);
-  const shownError = (k) => msg(errors[k] ?? (touched[k] || submitted ? local[k] : undefined));
-  // sign-in failures: English shows the server's text as before; other languages map the failure kind
-  const authMessage = (res) => lang === 'en' ? res.error
-    : res.network ? t('login.err.network')
-    : res.status === 401 ? t('login.err.invalid')
-    : res.status === 501 ? t('login.err.notConfigured')
-    : res.status === 502 ? t('login.err.unavailable')
-    : t('login.err.generic');
-  const blurField = (k) => () => setTouched((p) => ({ ...p, [k]: true }));
-
-  // From a completed password reset (/login?reset=1): confirm it. The screen can remount while
-  // it picks its layout, so the address bar is only tidied on interaction (dismissNotice).
+  // /login?reset=1 confirms the reset; the URL is tidied on the next interaction
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('reset') === '1') setNotice(true);
   }, []);
+  // same schema as the API; errors appear after a field is left or on submit
+  const local = useMemo(() => { const r = loginSchema.safeParse(v); return r.success ? {} : firstErrors(r.error.issues); }, [v]);
+
+  const t = (key) => translate(lang, key);
+  // in the 3D scene links turn the container; modified clicks still follow the href
+  const nav = (to) => onNavigate
+    ? (e) => { if (isModifiedClick(e)) return; e.preventDefault(); onNavigate(to); }
+    : undefined;
+  // English keeps the schema's own text; other languages look the message up
+  const msg = (m) => localizeMessage(lang, m);
+  const shownError = (k) => msg(errors[k] ?? (touched[k] || submitted ? local[k] : undefined));
+  // sign-in failures: English shows the server's text as before; other languages map the failure kind
+  const authMessage = (res) => lang === 'en' ? res.error
+    : res.network ? t('auth.err.network')
+    : res.status === 401 ? t('login.err.invalid')
+    : res.status === 501 ? t('login.err.notConfigured')
+    : res.status === 502 ? t('login.err.unavailable')
+    : t('auth.err.generic');
+  const blurField = (k) => () => setTouched((p) => ({ ...p, [k]: true }));
   const dismissNotice = () => { setNotice(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); };
 
   /* start submit */
@@ -83,18 +72,14 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
     setSubmitted(true);
     const parsed = loginSchema.safeParse(v);
     if (!parsed.success) {
-      const f = {};
-      for (const i of parsed.error.issues) { const k = i.path[0]; f[k] ??= i.message; }
-      setErrors(f); setFormError(null);
+      setErrors(firstErrors(parsed.error.issues)); setFormError(null);
       (f.email ? emailRef : passRef).current?.focus();
       return;
     }
     setErrors({}); setFormError(null); setStatus('loading');
     inFlight.current = true;
     const res = await signIn(parsed.data);
-    // The typed values stay in place on success and on failure. (They used to be reset here on
-    // success while `submitted` was still true, which blanked the fields and flashed the
-    // "Enter your email / password" errors during the exit animation.)
+    // keep the typed values: resetting them flashed validation errors during the exit animation
     if (res.ok) { setStatus('success'); onAuthenticated(); } // exit animation trigger; the page unmounts on navigation
     else { inFlight.current = false; setStatus('idle'); setFormError(authMessage(res)); passRef.current?.select(); }
   }
@@ -115,9 +100,7 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
       <div className="lf-field">
         <label htmlFor={`${id}-e`}>{t('login.email')}</label>
         <div className="lf-input">
-          <span className="lf-ic" aria-hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
-          </span>
+          <Icon>{FIELD_ICONS.mail}</Icon>
           <input ref={emailRef} id={`${id}-e`} type="email" autoComplete="email" inputMode="email" placeholder="demo@example.com" disabled={busy}
             readOnly={editing !== 'email'} onFocus={() => setEditing('email')} onBlur={blurField('email')}
             value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} aria-invalid={!!shownError('email')} aria-describedby={shownError('email') ? `${id}-ee` : undefined} />
@@ -131,9 +114,7 @@ export default function LoginForm({ onAuthenticated, onNavigate, lang = 'en' }) 
       <div className="lf-field">
         <label htmlFor={`${id}-p`}>{t('login.password')}</label>
         <div className="lf-pw">
-          <span className="lf-ic" aria-hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-          </span>
+          <Icon>{FIELD_ICONS.lock}</Icon>
           <input ref={passRef} id={`${id}-p`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" disabled={busy}
             readOnly={editing !== 'password'} onFocus={() => setEditing('password')} onBlur={blurField('password')}
             value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} aria-invalid={!!shownError('password')} aria-describedby={shownError('password') ? `${id}-pe` : undefined} />

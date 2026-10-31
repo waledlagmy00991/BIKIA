@@ -1,5 +1,4 @@
-/* Browser-side helpers for our own API routes: they never throw, so forms need no try/catch.
- * Success: { ok: true, ... }; failure: { ok: false, error, fields?, code? }. */
+/* Browser helpers for our API routes: they never throw, so forms need no try/catch. */
 
 /** Signs in with { email, password, remember }. */
 export async function signIn(input) {

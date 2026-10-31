@@ -3,8 +3,8 @@ import BikiaLogo from '@/components/brand/BikiaLogo';
 import { getT } from '@/lib/i18n/server';
 import styles from './HomeSections.module.css';
 
-// Only real pages are linked: no contact details or social accounts exist in the project, so none
-// are shown; add a "Contact" column / social icons here when real details exist.
+// Only real pages are linked: the project has no contact details or social accounts,
+// so add those columns here when real details exist.
 const COLUMNS = [
   { title: 'h.foot.explore', links: [{ href: '/', label: 'nav.home' }, { href: '/#about', label: 'nav.about' }] },
   { title: 'h.foot.market', links: [{ href: '/listings', label: 'nav.listings' }, { href: '/auctions', label: 'nav.auctions' }] },

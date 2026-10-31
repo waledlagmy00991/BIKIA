@@ -7,6 +7,7 @@ import { killTimelines, playExit, playIntro, playIntroToSide, playToFront, playT
 import FlairButton from '@/components/ui/FlairButton';
 import LoginForm from './LoginForm';
 import BikiaLogo from '@/components/brand/BikiaLogo';
+import LanguageSwitch from '@/components/navbar/LanguageSwitch';
 import RegisterForm from '@/components/auth/RegisterForm';
 import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
 import ResetPasswordForm from '@/components/auth/ResetPasswordForm';
@@ -16,7 +17,7 @@ const IndustrialScene = dynamic(() => import('../scene/IndustrialScene'), { ssr:
 
 /* start views */
 const PATH = { login: '/login', register: '/register', forgot: '/forgot-password', reset: '/reset-password' };
-const TITLE = { login: 'Sign in · Bikia', register: 'Create account · Bikia', forgot: 'Forgot password · Bikia', reset: 'Reset password · Bikia' };
+const TITLE_KEY = { login: 'login.docTitle', register: 'register.docTitle', forgot: 'forgot.docTitle', reset: 'reset.docTitle' };
 const viewFromPath = (p) => (p.startsWith('/login') ? 'login' : p.startsWith('/register') ? 'register' : p.startsWith('/forgot-password') ? 'forgot' : p.startsWith('/reset-password') ? 'reset' : null);
 /* end views */
 
@@ -41,11 +42,9 @@ export default function LoginExperience({ initialView = 'login' }) {
   const [reducedMo, setReducedMo] = useState(false);
   const wanted = useRef(initialView), shown = useRef('login'), busy = useRef(false);
   const phaseRef = useRef('loading'), cfRef = useRef(false);
-  // a page opened straight on Create Account / Forgot Password shows its wall immediately
-  // (no door-shut + turn on the first arrival)
+  // opened directly on an account screen: show its wall without the door intro
   const instantSide = useRef(initialView !== 'login');
-  // the container shows the account forms only where the 3D scene runs (wide screens, WebGL);
-  // everywhere else the existing flat pages are used exactly as before
+  // account forms live in the 3D container; every other layout keeps the flat pages
   const containerForms = mode === 'webgl' && !reducedMo;
 
   /* start effects */
@@ -83,8 +82,7 @@ export default function LoginExperience({ initialView = 'login' }) {
     ready.current = true;
     if (reduced.current) { setFinalState(); setPhase('ready'); return; }
     setPhase('intro');
-    // a page opened straight on an account screen rises, turns to its long side and shows the form;
-    // otherwise the usual door intro
+    // direct account screens rise and turn to the wall; other views use the door intro
     if (instantSide.current) {
       playIntroToSide(
         () => { setSideForm(wanted.current); shown.current = wanted.current; setStage('side'); }, // form fades in as the wall faces the camera
@@ -96,8 +94,10 @@ export default function LoginExperience({ initialView = 'login' }) {
   const onAuthenticated = useCallback(() => {
     setPhase('exiting');
     setTimeout(() => setFormHidden(true), mode === 'webgl' && !reduced.current ? 120 : 0);
-    if (mode !== 'webgl' || reduced.current) { setCovered(true); setTimeout(() => router.push('/dashboard'), 700); return; }
-    playExit(() => setCovered(true), () => router.push('/dashboard'));
+    // push + refresh: the root layout (and with it Navbar's `authenticated`) is re-rendered server-side
+    const goDashboard = () => { router.push('/dashboard'); router.refresh(); };
+    if (mode !== 'webgl' || reduced.current) { setCovered(true); setTimeout(goDashboard, 700); return; }
+    playExit(() => setCovered(true), goDashboard);
   }, [mode, router]);
 
   const onSkipIntro = useCallback(() => {
@@ -110,8 +110,7 @@ export default function LoginExperience({ initialView = 'login' }) {
   }, []);
 
   /* start view changes */
-  // one place moves the container: it only ever runs one transition at a time
-  // and always ends on the latest request
+  // one transition at a time, always ending on the latest request
   const sync = useCallback(() => {
     if (busy.current || !cfRef.current || phaseRef.current !== 'ready') return;
     const target = wanted.current, from = shown.current;
@@ -119,7 +118,7 @@ export default function LoginExperience({ initialView = 'login' }) {
     busy.current = true; shown.current = target;
     const finish = () => { busy.current = false; sync(); };
     if (from === 'login') {                                   // login -> long side
-      if (instantSide.current) {                              // arrived directly on an account page: skip the door-shut + turn, show the wall at once
+      if (instantSide.current) {                              // arrived on an account page: skip the turn
         instantSide.current = false;
         setSideForm(target); shown.current = target;
         setSideState();
@@ -127,7 +126,7 @@ export default function LoginExperience({ initialView = 'login' }) {
         return;
       }
       setSideForm(target); setStage('toSide');
-      playToSide(() => setStage('side'), finish);               // the form is revealed at the viewing angle, the sequence ends a moment later
+      playToSide(() => setStage('side'), finish);               // reveal the form, then finish
     } else if (target === 'login') {                          // long side -> login
       setStage('toFront');
       playToFront(() => { setStage('login'); setSideForm(null); }, finish);
@@ -141,13 +140,13 @@ export default function LoginExperience({ initialView = 'login' }) {
     wanted.current = target;
     setView(target);
     if (push && window.location.pathname !== PATH[target]) window.history.pushState({ bikia: target }, '', PATH[target]);
-    document.title = target === 'login' ? t('login.docTitle') : TITLE[target];
+    document.title = t(TITLE_KEY[target]);
     sync();
   }, [sync, t]);
 
   useEffect(() => { phaseRef.current = phase; cfRef.current = containerForms; sync(); }, [phase, containerForms, sync]);
 
-  // browser Back/Forward and Esc move the container exactly like the on-screen links
+  // Back/Forward and Esc move the container like the on-screen links
   useEffect(() => {
     if (!containerForms) return;
     const onPop = () => {
@@ -163,15 +162,12 @@ export default function LoginExperience({ initialView = 'login' }) {
   /* end scene callbacks */
 
   /* start render */
-  // reduced motion / compact / no WebGL: account forms share the login form's sign-in card, so
-  // signing up looks and sits exactly like signing in instead of a separate bolted-on card
+  // without the 3D scene, account forms reuse the sign-in card
   const showForm = phase === 'ready';
   const loginStage = stage === 'login' && (view === 'login' || !containerForms); // login form + hero belong to the front view only
   const fallbackAccount = !containerForms && mode !== 'pending' && view !== 'login';
   const sceneFormVisible = !formHidden && (phase === 'ready' || phase === 'exiting');
-  // is-3d: the dark cinematic scene keeps its dark look in both themes.
-  // The scene layout stays LTR in both languages (it is a 3D composition); the sign-in form and the
-  // hero text set their own direction. Only the sign-in form is translated; the account forms are still English.
+  // the 3D scene keeps its dark look and stays LTR; forms and hero set their own direction
   return (
     <main lang={lang} dir="ltr" className={`stage ${compact ? 'is-compact' : ''} ${mode === 'static' ? '' : 'is-3d'}`}>
       {/* start background */}
@@ -181,11 +177,15 @@ export default function LoginExperience({ initialView = 'login' }) {
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
         {t('login.home')}
       </Link>
+      {/* language switch: the navbar is hidden on the account pages, so this page carries its own */}
+      <div className={`auth-lang ${phase === 'exiting' || covered ? 'is-hidden' : ''}`}>
+        <LanguageSwitch />
+      </div>
       {mode === 'webgl' && (
         <div className="canvas-wrap">
           <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal}
             onNavigate={containerForms ? (to) => request(to, true) : undefined}
-            sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => router.push('/dashboard')} />
+            sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => { router.push('/dashboard'); router.refresh(); }} />
           {/* portal node for drei <Html> */}
           <div ref={portal} className="html-portal" />
         </div>
@@ -222,9 +222,9 @@ export default function LoginExperience({ initialView = 'login' }) {
                 </h1>
               </section>
               {(view === 'register' || view === 'forgot' || view === 'reset') && !containerForms ? (
-                view === 'register' ? <RegisterForm onBack={() => request('login', true)} />
-                  : view === 'reset' ? <ResetPasswordForm onBack={() => request('login', true)} />
-                    : <ForgotPasswordForm onBack={() => request('login', true)} />
+                view === 'register' ? <RegisterForm lang={lang} onBack={() => request('login', true)} />
+                  : view === 'reset' ? <ResetPasswordForm lang={lang} onBack={() => request('login', true)} />
+                    : <ForgotPasswordForm lang={lang} onBack={() => request('login', true)} />
               ) : (
                 <LoginForm lang={lang} onAuthenticated={onAuthenticated} onNavigate={fallbackAccount ? (to) => request(to, true) : undefined} />
               )}

@@ -229,6 +229,7 @@
 /* end images */
 
 /* start tablet */
+/* tablet and small desktop: width up to 1000px */
 @media (max-width: 1000px) {
     .wrap { grid-template-columns: 1fr; }
     .visuals { max-width: 560px; }
@@ -237,6 +238,7 @@
 /* end tablet */
 
 /* start mobile */
+/* mobile: width up to 520px */
 @media (max-width: 520px) {
     .step { grid-template-columns: auto 1fr; padding: 14px 16px; }
     .num { display: none; }
@@ -245,6 +247,7 @@
 /* end mobile */
 
 /* start reduced motion */
+/* reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
     .thumb, .step, .panel[data-active] .step, .shot, .shot[data-active] { transition: none; }
     .fromSide .step, .fromBelow .step, :global([dir="rtl"]) .fromSide .step { transform: none; }

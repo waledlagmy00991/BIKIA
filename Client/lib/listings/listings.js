@@ -9,7 +9,7 @@ export function parseFilters({ q, category } = {}) {
   };
 }
 
-// eslint-disable-next-line no-unused-vars
+// eslint is not part of this project; `q`/`category` stay in the signature for future backends.
 export async function searchListings({ q = '', category = '' } = {}) {
   return [];
 }

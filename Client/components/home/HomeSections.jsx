@@ -33,6 +33,8 @@ const FEATURES = [
   { id: 'f4', icon: 'boxes' },
   { id: 'f5', icon: 'shield' },
 ];
+// image extensions findRoleImage looks for under public/images/home/
+const IMAGE_EXTS = ['webp', 'jpg', 'jpeg', 'png', 'avif'];
 /* end config */
 
 function Head({ eyebrow, title, sub, id, children }) {
@@ -96,7 +98,7 @@ export async function MaterialsSection() {
             </Reveal>
           ))}
         </ul>
-        {/* one button for the whole set: the same transparent-body FlairButton as the rest of the page */}
+        {/* one button for the whole set */}
         <div className={styles.matMore}>
           <FlairButton href="/listings" className={styles.btnSolid}>{t('h.mat.all')}<HomeIcon name="arrow" size={18} className={styles.flip} /></FlairButton>
         </div>
@@ -105,7 +107,7 @@ export async function MaterialsSection() {
   );
 }
 
-/** C: featured listings (real data only; honest empty state until a source exists) */
+/** C: featured listings (real data only; honest empty state with no source) */
 export async function FeaturedSection() {
   const t = await getT();
   const listings = (await searchListings({})).slice(0, 6);
@@ -175,7 +177,7 @@ export async function HowSection() {
   );
 }
 
-/** E: why BIKIA. Keeps id="about", the navbar's About anchor and scroll-highlight target */
+/** E: why BIKIA. Keeps id="about", the navbar's anchor target */
 export async function WhySection() {
   const t = await getT();
   return (
@@ -240,9 +242,8 @@ export async function CtaSection() {
   );
 }
 
-/* Buyer/Seller explainer: findRoleImage looks for buyer.* / seller.* in public/images/home/.
-   Files appear on the next build; a role with no file shows a placeholder card. */
-const IMAGE_EXTS = ['webp', 'jpg', 'jpeg', 'png', 'avif'];
+/* Buyer/Seller explainer: looks for buyer.* / seller.* in public/images/home/ (checked on request);
+   a role with no file shows a placeholder card. */
 function findRoleImage(role) {
   const dir = path.join(process.cwd(), 'public', 'images', 'home');
   const ext = IMAGE_EXTS.find((e) => fs.existsSync(path.join(dir, `${role}.${e}`)));

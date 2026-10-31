@@ -1,13 +1,9 @@
 #!/usr/bin/env node
 /**
- * REFERENCE / DEV-ONLY auth backend that implements the contract the app expects (see README).
- * - In-memory users (lost on restart). Passwords hashed with scrypt + per-user salt. Never stored in plain text.
- * - Reset tokens: 32 random bytes, only the SHA-256 is stored, single use, expire after RESET_TTL_MS (default 60 min).
- * - There is NO mail provider here: the "e-mail" is printed to this console and exposed at GET /__outbox
- *   so the flow can be exercised locally. A production backend must send the link through a real mail service.
- *
- *   node scripts/dev-auth-backend.mjs            # listens on 127.0.0.1:4100 (local only)
- *   Normally started for you by `npm run dev`. It refuses to run with NODE_ENV=production.
+ * Dev-only auth backend implementing the contract the app expects (see README).
+ * In-memory users, scrypt password hashes, single-use reset tokens. No mail provider:
+ * the "e-mail" is printed here and exposed at GET /__outbox, so the flow can be tried locally.
+ * Started by `npm run dev`; refuses to run with NODE_ENV=production.
  */
 import http from 'node:http';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
@@ -32,7 +28,7 @@ const body = (req) => new Promise((ok) => { let d = ''; req.on('data', (c) => (d
 http.createServer(async (req, res) => {
   const url = req.url.split('?')[0];
   if (req.method === 'GET' && url === '/__outbox') return send(res, 200, outbox);
-  // dev-only: the stored profiles (never the password hashes), so tests can confirm the registration data really arrived
+  // dev-only: stored profiles (never the hashes), so tests can confirm registration data arrived
   if (req.method === 'GET' && url === '/__users') return send(res, 200, [...users].map(([e, u]) => ({ email: e, ...u.profile })));
   if (req.method !== 'POST') return send(res, 404);
   const b = await body(req);
@@ -78,7 +74,7 @@ http.createServer(async (req, res) => {
     if (!rec || rec.exp < Date.now()) { if (rec) tokens.delete(sha(b.token)); return send(res, 410); }
     if (weak(b.password)) return send(res, 422, { error: 'Password does not meet the requirements.' });
     users.get(rec.email).hash = hash(b.password);
-    for (const [k, v] of tokens) if (v.email === rec.email) tokens.delete(k); // single use; also burns any other outstanding links
+    for (const [k, v] of tokens) if (v.email === rec.email) tokens.delete(k); // single use: burn other links too
     return send(res, 200);
   }
   send(res, 404);

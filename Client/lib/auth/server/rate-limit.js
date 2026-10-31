@@ -1,5 +1,4 @@
-/** Small in-memory sliding-window limiter for the account endpoints. Per server instance only.
- *  With several instances or serverless, back it with a shared store (e.g. Redis) or a gateway. */
+/** In-memory sliding-window limiter, per server instance. Use a shared store with several instances. */
 const hits = new Map();
 let lastSweep = 0;
 
@@ -19,7 +18,7 @@ export function rateLimit(key, max, windowMs) {
   return { ok: true };
 }
 
-/** Client address; x-forwarded-for is only trustworthy behind a proxy that sets it. */
+/** x-forwarded-for is only trustworthy behind a proxy that sets it. */
 export function clientIp(req) {
   const xff = req.headers.get('x-forwarded-for');
   return (xff ? xff.split(',')[0].trim() : req.headers.get('x-real-ip')) || 'unknown';

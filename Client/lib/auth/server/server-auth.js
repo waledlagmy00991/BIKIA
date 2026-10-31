@@ -1,8 +1,7 @@
 import { safeEqual } from './safe-equal';
 import { backendDownIssue, loginConfigIssue } from './config';
 
-/** Checks an email and password: { ok: true, subject } or { ok: false, status, error }. Uses
- *  AUTH_BACKEND_URL, then the dev mock (never in production); else "not set up". */
+/** Checks credentials against AUTH_BACKEND_URL, then the dev mock; else "not set up". */
 export async function verifyCredentials({ email, password }) {
   const cfg = loginConfigIssue();
   if (cfg) return { ok: false, status: 501, error: cfg.error };

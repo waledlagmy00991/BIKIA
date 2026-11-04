@@ -13,12 +13,12 @@ import styles from './HomeSections.module.css';
 
 /* start config */
 const MATERIALS = [
-  { id: 'metal', image: '/images/home/metal.webp', href: '/listings?category=metals' },
-  { id: 'plastic', image: '/images/home/plastic.svg', href: '/listings?category=plastics' },
-  { id: 'paper', image: '/images/home/paper.svg', href: '/listings?category=paper' },
-  { id: 'wood', image: '/images/home/wood.svg', href: '/listings?q=wood' },
-  { id: 'ewaste', image: '/images/home/electronics.svg', href: '/listings?category=electronics' },
-  { id: 'industrial', image: '/images/home/industrial.webp', href: '/listings?q=industrial' },
+  { id: 'metal', image: '/images/home/metal.png', href: '/listings?category=metals' },
+  { id: 'plastic', image: '/images/home/plastic.webp', href: '/listings?category=plastics' },
+  { id: 'paper', image: '/images/home/paper.png', href: '/listings?category=paper' },
+  { id: 'wood', image: '/images/home/wood.jpg', href: '/listings?category=wood' },
+  { id: 'leather', image: '/images/home/leather.jpg', href: '/listings?category=leather' },
+  { id: 'glass', image: '/images/home/glass.jpg', href: '/listings?category=glass' },
 ];
 const STEPS = [
   { id: 's1', icon: 'search' },

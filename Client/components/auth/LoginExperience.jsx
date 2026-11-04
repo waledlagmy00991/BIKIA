@@ -22,29 +22,35 @@ const viewFromPath = (p) => (p.startsWith('/login') ? 'login' : p.startsWith('/r
 /* end views */
 
 /* start webgl */
-const hasWebGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
+const hasWebGL = () => {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  }
+  catch { return false; }
+};
 /* end webgl */
 
 /* start component */
 export default function LoginExperience({ initialView = 'login' }) {
   const router = useRouter();
-  const { lang, dir, t } = usePreferences(); // the site-wide language (set by the navbar switch, stored in a cookie)
+  const { lang, dir, t } = usePreferences();
   const portal = useRef(null), ready = useRef(false), reduced = useRef(false), skipTapped = useRef(false);
+
   const [mode, setMode] = useState('pending');
   const [phase, setPhase] = useState('loading');
   const [covered, setCovered] = useState(false);
   const [formHidden, setFormHidden] = useState(false);
   const [skipped, setSkipped] = useState(false);
   const [compact, setCompact] = useState(false);
-  const [view, setView] = useState(initialView);          // the screen the URL is on
-  const [stage, setStage] = useState('login');           // what the container is showing / doing
+  const [view, setView] = useState(initialView);
+  const [stage, setStage] = useState('login');
   const [sideForm, setSideForm] = useState(null);
   const [reducedMo, setReducedMo] = useState(false);
+
   const wanted = useRef(initialView), shown = useRef('login'), busy = useRef(false);
   const phaseRef = useRef('loading'), cfRef = useRef(false);
-  // opened directly on an account screen: show its wall without the door intro
   const instantSide = useRef(initialView !== 'login');
-  // account forms live in the 3D container; every other layout keeps the flat pages
   const containerForms = mode === 'webgl' && !reducedMo;
 
   /* start effects */
@@ -110,7 +116,6 @@ export default function LoginExperience({ initialView = 'login' }) {
   }, []);
 
   /* start view changes */
-  // one transition at a time, always ending on the latest request
   const sync = useCallback(() => {
     if (busy.current || !cfRef.current || phaseRef.current !== 'ready') return;
     const target = wanted.current, from = shown.current;

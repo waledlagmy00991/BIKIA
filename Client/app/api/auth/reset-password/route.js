@@ -6,7 +6,7 @@ import { fieldErrors, GENERIC_ERROR, readJson, tooMany } from '@/lib/auth/server
 
 export async function POST(req) {
   try {
-    const ip = rateLimit(`reset:ip:${clientIp(req)}`, 10, 15 * 60_000); // also limits token guessing
+    const ip = rateLimit(`reset:ip:${clientIp(req)}`, 10, 15 * 60_000); // also limits token guessing dec limit
     if (!ip.ok) return tooMany(ip);
 
     const parsed = resetSchema.safeParse(await readJson(req));

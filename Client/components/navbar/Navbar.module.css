@@ -551,16 +551,16 @@
 
 .bar[data-surface="glass"],
 .bar[data-surface="solid"] {
-    --dock-accent: var(--neon);
+    --dock-accent: var(--neon-fill);
     --dock-accent-glow: rgba(111, 207, 63, .5);
     --dock-panel: color-mix(in srgb, var(--neon) 40%, var(--dock-bg));
     --dock-panel-edge: color-mix(in srgb, var(--neon) 55%, transparent);
 }
 
+/* light: the fill is soft neon, its ink stays dark */
 :global([data-theme="light"]) .bar[data-surface="glass"],
 :global([data-theme="light"]) .bar[data-surface="solid"] {
-    --dock-accent-ink: #eaf3e4;
-    --dock-accent-glow: rgba(61, 125, 37, .35);
+    --dock-accent-glow: rgba(143, 224, 94, .45);
 }
 
 .bar[data-surface="clear"] .navLink svg,

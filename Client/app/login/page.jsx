@@ -12,7 +12,7 @@ export async function generateMetadata() {
 }
 
 export default async function Page() {
-  // A valid session (e.g. a refresh while the sign-in was redirecting) skips the form.
+  // A valid session skips the form.
   // An invalid, expired or unreadable cookie counts as signed out.
   let session = null;
   try { session = await getSession(); } catch { session = null; }

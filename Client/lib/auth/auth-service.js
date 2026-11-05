@@ -1,0 +1,38 @@
+/* Browser helpers for our API routes: they never throw, so forms need no try/catch. */
+
+/** Signs in with { email, password, remember }. */
+export async function signIn(input) {
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    if (res.ok) return { ok: true };
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) return { ok: false, status: 401, error: data.error ?? 'Incorrect email or password.' };
+    if (res.status === 501) return { ok: false, status: 501, error: data.error ?? 'Authentication is not configured.' };
+    return { ok: false, status: res.status, error: data.error ?? 'Something went wrong. Please try again.' };
+  } catch {
+    return { ok: false, network: true, error: 'Network error. Check your connection and try again.' };
+  }
+}
+
+/* ---- account creation and password recovery ---- */
+
+// Sends JSON and normalises success, server error and network failure into the shape above.
+async function post(url, body) {
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return { ok: true, ...data };
+    return { ok: false, status: res.status, error: data.error ?? 'Something went wrong. Please try again.', fields: data.fields, code: data.code };
+  } catch {
+    return { ok: false, error: 'Network error. Check your connection and try again.' };
+  }
+}
+
+/** Creates an account from the seven registration fields; `next` is 'dashboard' or 'verify'. */
+export const registerAccount = (i) => post('/api/auth/register', i);
+export const requestPasswordReset = (i) => post('/api/auth/forgot-password', i);
+export const resetPassword = (i) => post('/api/auth/reset-password', i);

@@ -1,0 +1,49 @@
+
+import crypto from "node:crypto";
+import bcryptjs from "bcryptjs";
+import { prisma } from "../../../config/db.js";
+import generateError from "../../../utils/generateError.js";
+
+const resetPasswordService = async (token, newPassword) => {
+
+    const hashedToken = crypto
+        .createHash("sha256")
+        .update(token)
+        .digest("hex");
+
+
+    const user = await prisma.user.findUnique({
+        where: {
+            resetPasswordToken: hashedToken,
+        },
+    });
+
+
+    if (!user || !user.resetPasswordExpiresAt || user.resetPasswordExpiresAt <= new Date()) {
+        throw generateError("Invalid or expired token", 400);
+    }
+
+
+    const hashedPassword = await bcryptjs.hash(newPassword, 10);
+
+
+    await prisma.user.update({
+        where: {
+            id: user.id,
+        },
+        data: {
+            password: hashedPassword,
+            resetPasswordToken: null,
+            resetPasswordExpiresAt: null,
+            passwordChangedAt: new Date(),
+        },
+    });
+
+
+    return {
+        message: "Password has been reset successfully",
+    };
+};
+
+
+export default resetPasswordService;

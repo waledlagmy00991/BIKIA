@@ -9,7 +9,14 @@ import BootSplash from '@/components/ui/BootSplash';
 export const metadata = { title: 'Bikia', description: 'Connect. Trade. Build a more sustainable future.' };
 export const viewport = { themeColor: '#0e1210', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
-const THEME_INIT = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark)/);var t=m?m[1]:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const THEME_INIT = `(function(){
+try{
+var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark)/);
+var t=m?m[1]:(
+window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+document.documentElement.setAttribute('data-theme',t);}
+catch(e){}
+})();`;
 
 async function isSignedIn() {
   try { return Boolean(await getSession()); } catch { return false; }

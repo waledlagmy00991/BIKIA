@@ -22,7 +22,6 @@ const ITEMS = [
 ];
 /* end config */
 
-/* start component */
 export default function Navbar({ authenticated = false }) {
   const { t } = usePreferences();
   const pathname = usePathname();
@@ -37,7 +36,6 @@ export default function Navbar({ authenticated = false }) {
   // derived from the hooks above (clearOnTop + scrolled): it must stay after them
   const surface = clearOnTop ? (scrolled ? 'glass' : 'clear') : 'solid';
 
-  // measure the scrollbar once: the space reserved while the hero holds the top must match it exactly
   useEffect(() => {
     const probe = document.createElement('div');
     probe.setAttribute('aria-hidden', 'true');
@@ -49,7 +47,6 @@ export default function Navbar({ authenticated = false }) {
     document.documentElement.style.setProperty('--sbw', `${width}px`);
   }, []);
 
-  // Home only: switch to glass once the visitor is past most of the hero (rAF-throttled scroll).
   useEffect(() => {
     if (!clearOnTop) {
       setScrolled(false);
@@ -59,11 +56,9 @@ export default function Navbar({ authenticated = false }) {
     let raf = 0;
     const update = () => {
       raf = 0;
-      // the bar (and the scrollbar behind data-surface) stays clear until the hero has left the top
       const hero = document.querySelector('section[class*="hero"]');
       const threshold = hero ? hero.offsetHeight : Math.min(window.innerHeight, 900); // hero is min(100svh, 900px) tall
       setScrolled(window.scrollY >= threshold);
-      // the tint follows the scroll: nothing at 55% of the hero, full glass when data-surface flips
       const from = threshold * 0.55;
       const fade = Math.min(1, Math.max(0, (window.scrollY - from) / (threshold * 0.45 || 1))).toFixed(3);
       const bar = document.querySelector('header');
@@ -83,7 +78,6 @@ export default function Navbar({ authenticated = false }) {
   // everything closes on route change
   useEffect(() => { setOpen(false); setMenu(null); setNotifOpen(false); }, [pathname]);
 
-  // mobile sheet: Escape, leaving mobile width, no page scroll behind it
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); burgerRef.current?.focus(); } };
@@ -99,7 +93,6 @@ export default function Navbar({ authenticated = false }) {
     };
   }, [open]);
 
-  // dropdowns: close on outside click and on Escape (focus returns to the button that opened it)
   useEffect(() => {
     if (!menu) return undefined;
     const onDown = (e) => { if (!e.target.closest?.('[data-dropdown]')) setMenu(null); };
@@ -113,7 +106,6 @@ export default function Navbar({ authenticated = false }) {
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
   }, [menu]);
 
-  // on the Home page, mark "About Us" while its section is in the middle of the screen
   useEffect(() => {
     setAboutInView(false);
     if (pathname !== '/') return undefined;
@@ -144,7 +136,6 @@ export default function Navbar({ authenticated = false }) {
             <ThemeToggle />
           </div>
 
-          {/* page links: icon + label, green underline on the current page */}
           <nav className={styles.nav} aria-label={t('nav.main')}>
             <ul>
               {ITEMS.map((it) => (
@@ -158,7 +149,6 @@ export default function Navbar({ authenticated = false }) {
             </ul>
           </nav>
 
-          {/* right: notifications + profile, hamburger */}
           <div className={styles.end}>
             <div className={styles.wideOnly}>
               <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} />
@@ -219,4 +209,3 @@ export default function Navbar({ authenticated = false }) {
     </>
   );
 }
-/* end component */

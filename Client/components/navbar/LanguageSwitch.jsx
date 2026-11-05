@@ -2,11 +2,7 @@
 import { useRef } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import styles from './Navbar.module.css';
-
-// AR left, EN right in both directions; the control forces ltr so the thumb maths stays physical.
 const OPTIONS = [['ar', 'AR', 'nav.langAr'], ['en', 'EN', 'nav.langEn']];
-
-/** Arabic / English segmented switch with a sliding thumb; arrow keys move between the two. */
 export default function LanguageSwitch() {
   const { lang, setLang, t } = usePreferences();
   const refs = useRef({});

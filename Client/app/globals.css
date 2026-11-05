@@ -12,6 +12,8 @@
     --g: #7fb35a;
     --neon: #68A854;
     --neon-soft: #8fe05e;
+    --neon-fill: #68A854;
+    --neon-fill-ink: #0b0d0b;
     --err: #ff8f7a;
     --ink-strong: #fff;
     --ink-soft: #c6cbc2;
@@ -25,6 +27,8 @@
         inset 0 20px 46px rgba(0, 0, 0, .62),
         inset 0 -16px 38px rgba(0, 0, 0, .55),
         inset 0 0 64px rgba(0, 0, 0, .4);
+    --field-bg: rgba(10, 13, 10, .72);
+    --field-bg-focus: rgba(10, 13, 10, .92);
     --field-bg-soft: rgba(255, 255, 255, .04);
     --field-line: rgba(255, 255, 255, .1);
     --field-line-hover: rgba(255, 255, 255, .2);
@@ -40,9 +44,8 @@
     --dock-shadow: 0 24px 44px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05);
     --logo-filter: brightness(2.5) saturate(1.15);
     --scroll-track: #0e110e;
-    --scroll-thumb: rgba(104, 168, 84, .5);
+    --scroll-thumb: var(--neon-fill);
     --nav-h: 72px;
-    /* height of the fixed navbar */
     --flair: #68A854
 }
 
@@ -56,6 +59,8 @@
     --g: #4a8a2a;
     --neon: #3d7d25;
     --neon-soft: #2f6f1c;
+    --neon-fill: #8fe05e;
+    --neon-fill-ink: #10240f;
     --err: #c2371f;
     --ink-strong: #0f180f;
     --ink-soft: #2f3b2f;
@@ -82,7 +87,7 @@
     --dock-shadow: 0 24px 40px -18px rgba(15, 59, 38, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
     --logo-filter: none;
     --scroll-track: #e7ebe2;
-    --scroll-thumb: rgba(61, 125, 37, .45);
+    --scroll-thumb: var(--neon);
     --flair: linear-gradient(180deg, #cff77a, #98e442)
 }
 
@@ -106,16 +111,10 @@ body {
     initial-value: transparent
 }
 
-@property --scroll-thumb {
-    syntax: "<color>";
-    inherits: true;
-    initial-value: transparent
-}
-
 html {
     scrollbar-width: auto;
-    scrollbar-color: var(--neon-soft) var(--scroll-track);
-    transition: --scroll-track .4s ease, --scroll-thumb .4s ease, scrollbar-color .4s ease
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    transition: --scroll-track .4s ease, scrollbar-color .4s ease
 }
 
 ::-webkit-scrollbar {
@@ -139,7 +138,6 @@ html {
 
 html:has(header[data-surface="clear"]) {
     --scroll-track: transparent;
-    --scroll-thumb: transparent;
     scrollbar-color: transparent transparent;
     scrollbar-width: none
 }

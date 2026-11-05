@@ -1,0 +1,55 @@
+import createInvitationService from "./invitationService.js";
+import asyncWrapper from "../../../middlewares/asyncWrapper.js";
+import sendMail from "../../../utils/sendMail.js";
+import { prisma } from "../../../config/db.js";
+import generateError from "../../../utils/generateError.js";
+import buildInvitationEmail from "../../../utils/emailTemplates/invitationEmail.js";
+
+const createInvitationController = asyncWrapper(async (req, res) => {
+    const { email, roleName, lang } = req.body;
+
+    const inviter = await prisma.user.findUnique({
+        where: { id: req.userData.userId },
+        select: { name: true },
+    });
+
+    if (!inviter) {
+        throw generateError("Inviter not found", 404);
+    }
+
+    const { invitation, token, resent, } =
+        await createInvitationService({
+            email,
+            roleName,
+            companyId: req.userData.companyId,
+            invitedById: req.userData.userId,
+            inviterRoles: req.userData.roles,
+        });
+
+
+    const invitationLink = `${process.env.CLIENT_URL}/api/invitations/accept-invitation?token=${encodeURIComponent(token)}`;
+
+    const { subject, html } = buildInvitationEmail({
+        inviterName: inviter.name,
+        roleName,
+        invitationLink,
+        lang: lang === "ar" ? "ar" : "en",
+    });
+
+    await sendMail(invitation.email, subject, html);
+
+    return res.status(201).json({
+        success: true,
+        message: resent
+            ? "Invitation email resent successfully"
+            : "Invitation created and email sent successfully",
+        data: {
+            id: invitation.id,
+            email: invitation.email,
+            status: invitation.status,
+            expiresAt: invitation.expiresAt,
+        },
+    });
+});
+
+export default createInvitationController;

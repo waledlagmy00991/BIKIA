@@ -4,8 +4,8 @@ import express from 'express';
 import cors from 'cors';
 import ratelimiter from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
-import authRouter from './auth/authRoutes.js';
-import { verifyAccessToken } from './middlewares/verifyTokens.js';
+import authRouter from './features/auth/authRoutes.js';
+import invitationRoutes from './features/invitation/invitationRoutes.js';
 dotenv.config();
 
 const app = express();
@@ -23,7 +23,7 @@ app.use(
     cors({
         origin: process.env.CLIENT_URL,
         credentials: true,
-    })  
+    })
 );
 app.use(cookieParser())
 app.use(express.json());
@@ -34,6 +34,11 @@ app.get('/api/health', (req, res) => {
 
 // Routes
 app.use('/api/auth', authRouter);
+app.use('/api/invitations', invitationRoutes);
+
+
+
+
 
 // 404 Handler
 app.use((req, res) => {
@@ -47,7 +52,7 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
     console.error(err.stack);
 
-    res.status( err.status || 500).json({
+    res.status(err.status || 500).json({
         success: false,
         message: err.message || 'Internal Server Error',
         status: err.status || 500,

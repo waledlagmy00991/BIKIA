@@ -1,6 +1,7 @@
-export default (message, status) => {
-    const error = new Error();
-    error.message = message;
+const generateError = (message, status) => {
+    const error = new Error(message);
     error.status = status;
     return error;
-}
+  };
+  
+  export default generateError;

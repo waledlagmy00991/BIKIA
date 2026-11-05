@@ -1,4 +1,3 @@
-import prisma from '../prismaClient.js';
 import generateError from './generateError.js';
 
 //to ensure he exist (i want his data)

@@ -1,6 +1,6 @@
 import JWT from 'jsonwebtoken';
 import generateError from '../utils/generateError.js';
-import prisma from '../prismaClient.js';
+import { prisma } from '../config/db.js';
 import { generateAccessToken } from '../utils/generateJWT.js';
 import { hashRefreshToken } from '../utils/hashing.js';
 import { generateRefreshToken } from '../utils/generateJWT.js';
@@ -13,8 +13,8 @@ const verifyAccessToken = asyncWrapper(async (req, res, next) => {
         throw generateError("Access token is required", 401);
     let payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
 
+    // Used as auth middleware: controllers/allowedTo read req.user
     req.userData = payload;
-
 
     next();
 });
@@ -22,14 +22,16 @@ const verifyAccessToken = asyncWrapper(async (req, res, next) => {
 
 const verifyMailToken = asyncWrapper(async (req, res, next) => {
     let token = req.query.token;
-    console.log(token);
     if (!token)
         throw generateError("Mail token is required", 401);
     let id = JWT.verify(token, process.env.MAIL_TOKEN_SECRET_KEY).id;
     let user = await prisma.user.findUnique({
         where: {
             id: id
-        }
+        },
+        include: {
+            roles: true,
+        },
     });
 
     if (!user)
@@ -39,34 +41,31 @@ const verifyMailToken = asyncWrapper(async (req, res, next) => {
 
     const refreshToken = await generateRefreshToken({ id: user.id });
     const hashedRefreshToken = await hashRefreshToken(refreshToken);
-    console.log("refreshToken from verifyMailToken =>", refreshToken);
-    console.log("user.id from verifyMailToken =>", user.id);
     await prisma.user.update({
         where: { id: id },
         data: { verifyMailToken: null, status: "ACTIVE", refreshToken: hashedRefreshToken },
     });
 
-    res.cookie("refreshToken", refreshToken, {  
+    res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
         secure: true,
         sameSite: "lax",
         path: "/",
         maxAge: 1000 * 60 * 60 * 24 * 15, // 15 days
-    })  
+    })
 
 
     let accessToken = await generateAccessToken({
-        id: user.id,
-        role: user.role,
-        companyId: user.CompanyId,
-        email: user.email,
+        userId: user.id,
+        companyId: user.companyId,
+        roles: user.roles.map((role) => role.name),
     });
 
     req.accessToken = accessToken;
 
 
 
-    res.status(200).json({ message: "User verified successfully", accessToken: req.accessToken });
+    res.status(200).json({ message: "User verified successfully", accessToken: req.accessToken, refreshToken: refreshToken });
 });
 
 export { verifyAccessToken, verifyMailToken };

@@ -87,6 +87,7 @@ export type MaterialEligibility = (typeof MaterialEligibility)[keyof typeof Mate
 export const PurchaseRequestStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
+  PAID: 'PAID',
   REJECTED: 'REJECTED',
   CANCELLED: 'CANCELLED',
   EXPIRED: 'EXPIRED',

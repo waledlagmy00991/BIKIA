@@ -41,6 +41,8 @@ export type ListingMediaMinAggregateOutputType = {
   displayOrder: number | null
   createdAt: Date | null
   listingId: string | null
+  publicId: string | null
+  resourceType: string | null
 }
 
 export type ListingMediaMaxAggregateOutputType = {
@@ -50,6 +52,8 @@ export type ListingMediaMaxAggregateOutputType = {
   displayOrder: number | null
   createdAt: Date | null
   listingId: string | null
+  publicId: string | null
+  resourceType: string | null
 }
 
 export type ListingMediaCountAggregateOutputType = {
@@ -59,6 +63,8 @@ export type ListingMediaCountAggregateOutputType = {
   displayOrder: number
   createdAt: number
   listingId: number
+  publicId: number
+  resourceType: number
   _all: number
 }
 
@@ -78,6 +84,8 @@ export type ListingMediaMinAggregateInputType = {
   displayOrder?: true
   createdAt?: true
   listingId?: true
+  publicId?: true
+  resourceType?: true
 }
 
 export type ListingMediaMaxAggregateInputType = {
@@ -87,6 +95,8 @@ export type ListingMediaMaxAggregateInputType = {
   displayOrder?: true
   createdAt?: true
   listingId?: true
+  publicId?: true
+  resourceType?: true
 }
 
 export type ListingMediaCountAggregateInputType = {
@@ -96,6 +106,8 @@ export type ListingMediaCountAggregateInputType = {
   displayOrder?: true
   createdAt?: true
   listingId?: true
+  publicId?: true
+  resourceType?: true
   _all?: true
 }
 
@@ -192,6 +204,8 @@ export type ListingMediaGroupByOutputType = {
   displayOrder: number
   createdAt: Date
   listingId: string
+  publicId: string | null
+  resourceType: string | null
   _count: ListingMediaCountAggregateOutputType | null
   _avg: ListingMediaAvgAggregateOutputType | null
   _sum: ListingMediaSumAggregateOutputType | null
@@ -224,6 +238,8 @@ export type ListingMediaWhereInput = {
   displayOrder?: Prisma.IntFilter<"ListingMedia"> | number
   createdAt?: Prisma.DateTimeFilter<"ListingMedia"> | Date | string
   listingId?: Prisma.UuidFilter<"ListingMedia"> | string
+  publicId?: Prisma.StringNullableFilter<"ListingMedia"> | string | null
+  resourceType?: Prisma.StringNullableFilter<"ListingMedia"> | string | null
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
 }
 
@@ -234,6 +250,8 @@ export type ListingMediaOrderByWithRelationInput = {
   displayOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
+  publicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resourceType?: Prisma.SortOrderInput | Prisma.SortOrder
   listing?: Prisma.ListingOrderByWithRelationInput
 }
 
@@ -247,6 +265,8 @@ export type ListingMediaWhereUniqueInput = Prisma.AtLeast<{
   displayOrder?: Prisma.IntFilter<"ListingMedia"> | number
   createdAt?: Prisma.DateTimeFilter<"ListingMedia"> | Date | string
   listingId?: Prisma.UuidFilter<"ListingMedia"> | string
+  publicId?: Prisma.StringNullableFilter<"ListingMedia"> | string | null
+  resourceType?: Prisma.StringNullableFilter<"ListingMedia"> | string | null
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
 }, "id">
 
@@ -257,6 +277,8 @@ export type ListingMediaOrderByWithAggregationInput = {
   displayOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
+  publicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resourceType?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ListingMediaCountOrderByAggregateInput
   _avg?: Prisma.ListingMediaAvgOrderByAggregateInput
   _max?: Prisma.ListingMediaMaxOrderByAggregateInput
@@ -274,6 +296,8 @@ export type ListingMediaScalarWhereWithAggregatesInput = {
   displayOrder?: Prisma.IntWithAggregatesFilter<"ListingMedia"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ListingMedia"> | Date | string
   listingId?: Prisma.UuidWithAggregatesFilter<"ListingMedia"> | string
+  publicId?: Prisma.StringNullableWithAggregatesFilter<"ListingMedia"> | string | null
+  resourceType?: Prisma.StringNullableWithAggregatesFilter<"ListingMedia"> | string | null
 }
 
 export type ListingMediaCreateInput = {
@@ -282,6 +306,8 @@ export type ListingMediaCreateInput = {
   type: $Enums.MediaType
   displayOrder?: number
   createdAt?: Date | string
+  publicId?: string | null
+  resourceType?: string | null
   listing: Prisma.ListingCreateNestedOneWithoutMediaInput
 }
 
@@ -292,6 +318,8 @@ export type ListingMediaUncheckedCreateInput = {
   displayOrder?: number
   createdAt?: Date | string
   listingId: string
+  publicId?: string | null
+  resourceType?: string | null
 }
 
 export type ListingMediaUpdateInput = {
@@ -300,6 +328,8 @@ export type ListingMediaUpdateInput = {
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listing?: Prisma.ListingUpdateOneRequiredWithoutMediaNestedInput
 }
 
@@ -310,6 +340,8 @@ export type ListingMediaUncheckedUpdateInput = {
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingMediaCreateManyInput = {
@@ -319,6 +351,8 @@ export type ListingMediaCreateManyInput = {
   displayOrder?: number
   createdAt?: Date | string
   listingId: string
+  publicId?: string | null
+  resourceType?: string | null
 }
 
 export type ListingMediaUpdateManyMutationInput = {
@@ -327,6 +361,8 @@ export type ListingMediaUpdateManyMutationInput = {
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingMediaUncheckedUpdateManyInput = {
@@ -336,6 +372,8 @@ export type ListingMediaUncheckedUpdateManyInput = {
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingMediaListRelationFilter = {
@@ -355,6 +393,8 @@ export type ListingMediaCountOrderByAggregateInput = {
   displayOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
 }
 
 export type ListingMediaAvgOrderByAggregateInput = {
@@ -368,6 +408,8 @@ export type ListingMediaMaxOrderByAggregateInput = {
   displayOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
 }
 
 export type ListingMediaMinOrderByAggregateInput = {
@@ -377,6 +419,8 @@ export type ListingMediaMinOrderByAggregateInput = {
   displayOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
 }
 
 export type ListingMediaSumOrderByAggregateInput = {
@@ -443,6 +487,8 @@ export type ListingMediaCreateWithoutListingInput = {
   type: $Enums.MediaType
   displayOrder?: number
   createdAt?: Date | string
+  publicId?: string | null
+  resourceType?: string | null
 }
 
 export type ListingMediaUncheckedCreateWithoutListingInput = {
@@ -451,6 +497,8 @@ export type ListingMediaUncheckedCreateWithoutListingInput = {
   type: $Enums.MediaType
   displayOrder?: number
   createdAt?: Date | string
+  publicId?: string | null
+  resourceType?: string | null
 }
 
 export type ListingMediaCreateOrConnectWithoutListingInput = {
@@ -489,6 +537,8 @@ export type ListingMediaScalarWhereInput = {
   displayOrder?: Prisma.IntFilter<"ListingMedia"> | number
   createdAt?: Prisma.DateTimeFilter<"ListingMedia"> | Date | string
   listingId?: Prisma.UuidFilter<"ListingMedia"> | string
+  publicId?: Prisma.StringNullableFilter<"ListingMedia"> | string | null
+  resourceType?: Prisma.StringNullableFilter<"ListingMedia"> | string | null
 }
 
 export type ListingMediaCreateManyListingInput = {
@@ -497,6 +547,8 @@ export type ListingMediaCreateManyListingInput = {
   type: $Enums.MediaType
   displayOrder?: number
   createdAt?: Date | string
+  publicId?: string | null
+  resourceType?: string | null
 }
 
 export type ListingMediaUpdateWithoutListingInput = {
@@ -505,6 +557,8 @@ export type ListingMediaUpdateWithoutListingInput = {
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingMediaUncheckedUpdateWithoutListingInput = {
@@ -513,6 +567,8 @@ export type ListingMediaUncheckedUpdateWithoutListingInput = {
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingMediaUncheckedUpdateManyWithoutListingInput = {
@@ -521,6 +577,8 @@ export type ListingMediaUncheckedUpdateManyWithoutListingInput = {
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -532,6 +590,8 @@ export type ListingMediaSelect<ExtArgs extends runtime.Types.Extensions.Internal
   displayOrder?: boolean
   createdAt?: boolean
   listingId?: boolean
+  publicId?: boolean
+  resourceType?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listingMedia"]>
 
@@ -542,6 +602,8 @@ export type ListingMediaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   displayOrder?: boolean
   createdAt?: boolean
   listingId?: boolean
+  publicId?: boolean
+  resourceType?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listingMedia"]>
 
@@ -552,6 +614,8 @@ export type ListingMediaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   displayOrder?: boolean
   createdAt?: boolean
   listingId?: boolean
+  publicId?: boolean
+  resourceType?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listingMedia"]>
 
@@ -562,9 +626,11 @@ export type ListingMediaSelectScalar = {
   displayOrder?: boolean
   createdAt?: boolean
   listingId?: boolean
+  publicId?: boolean
+  resourceType?: boolean
 }
 
-export type ListingMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "url" | "type" | "displayOrder" | "createdAt" | "listingId", ExtArgs["result"]["listingMedia"]>
+export type ListingMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "url" | "type" | "displayOrder" | "createdAt" | "listingId" | "publicId" | "resourceType", ExtArgs["result"]["listingMedia"]>
 export type ListingMediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }
@@ -587,6 +653,8 @@ export type $ListingMediaPayload<ExtArgs extends runtime.Types.Extensions.Intern
     displayOrder: number
     createdAt: Date
     listingId: string
+    publicId: string | null
+    resourceType: string | null
   }, ExtArgs["result"]["listingMedia"]>
   composites: {}
 }
@@ -1017,6 +1085,8 @@ export interface ListingMediaFieldRefs {
   readonly displayOrder: Prisma.FieldRef<"ListingMedia", 'Int'>
   readonly createdAt: Prisma.FieldRef<"ListingMedia", 'DateTime'>
   readonly listingId: Prisma.FieldRef<"ListingMedia", 'String'>
+  readonly publicId: Prisma.FieldRef<"ListingMedia", 'String'>
+  readonly resourceType: Prisma.FieldRef<"ListingMedia", 'String'>
 }
     
 

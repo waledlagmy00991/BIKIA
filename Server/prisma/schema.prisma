@@ -115,6 +115,7 @@ model Listing {
   media                  ListingMedia[]
   reviews                ListingReview[]
   purchaseRequests       PurchaseRequest[]
+  reservedQuantity Decimal @default(0) @db.Decimal(14, 3)
 
   @@index([companyId, status])
   @@index([categoryId, status])
@@ -146,6 +147,8 @@ model ListingMedia {
   createdAt    DateTime  @default(now())
   listingId    String    @db.Uuid
   listing      Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  publicId     String?
+  resourceType String?
 
   @@index([listingId, displayOrder])
 }
@@ -156,7 +159,7 @@ model PurchaseRequest {
   listingPriceAtRequest Decimal               @db.Decimal(12, 2)
   agreedUnitPrice       Decimal?              @db.Decimal(12, 2)
   status                PurchaseRequestStatus @default(PENDING)
-  responseDeadline      DateTime
+  responseDeadline      DateTime?
   respondedAt           DateTime?
   createdAt             DateTime              @default(now())
   updatedAt             DateTime              @updatedAt
@@ -168,6 +171,8 @@ model PurchaseRequest {
   buyerUser             User                  @relation("BuyerUser", fields: [buyerUserId], references: [id])
   listing               Listing               @relation(fields: [listingId], references: [id])
   respondedBy           User?                 @relation("RequestResponder", fields: [respondedById], references: [id])
+  listingSnapshot       Json?
+ 
 
   @@index([listingId, status])
   @@index([buyerCompanyId, status])
@@ -290,6 +295,7 @@ enum MaterialEligibility {
 enum PurchaseRequestStatus {
   PENDING
   APPROVED
+  PAID
   REJECTED
   CANCELLED
   EXPIRED

@@ -384,14 +384,14 @@ export type ListingWhereInput = {
   createdById?: Prisma.UuidFilter<"Listing"> | string
   managerId?: Prisma.UuidNullableFilter<"Listing"> | string | null
   categoryId?: Prisma.UuidFilter<"Listing"> | string
+  category?: Prisma.XOR<Prisma.MaterialCategoryScalarRelationFilter, Prisma.MaterialCategoryWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   manager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  category?: Prisma.XOR<Prisma.MaterialCategoryScalarRelationFilter, Prisma.MaterialCategoryWhereInput>
-  media?: Prisma.ListingMediaListRelationFilter
   documents?: Prisma.ListingDocumentListRelationFilter
-  reviews?: Prisma.ListingReviewListRelationFilter
   history?: Prisma.ListingHistoryListRelationFilter
+  media?: Prisma.ListingMediaListRelationFilter
+  reviews?: Prisma.ListingReviewListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
 }
 
@@ -421,14 +421,14 @@ export type ListingOrderByWithRelationInput = {
   createdById?: Prisma.SortOrder
   managerId?: Prisma.SortOrderInput | Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  category?: Prisma.MaterialCategoryOrderByWithRelationInput
   company?: Prisma.CompanyOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   manager?: Prisma.UserOrderByWithRelationInput
-  category?: Prisma.MaterialCategoryOrderByWithRelationInput
-  media?: Prisma.ListingMediaOrderByRelationAggregateInput
   documents?: Prisma.ListingDocumentOrderByRelationAggregateInput
-  reviews?: Prisma.ListingReviewOrderByRelationAggregateInput
   history?: Prisma.ListingHistoryOrderByRelationAggregateInput
+  media?: Prisma.ListingMediaOrderByRelationAggregateInput
+  reviews?: Prisma.ListingReviewOrderByRelationAggregateInput
   purchaseRequests?: Prisma.PurchaseRequestOrderByRelationAggregateInput
 }
 
@@ -461,14 +461,14 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   createdById?: Prisma.UuidFilter<"Listing"> | string
   managerId?: Prisma.UuidNullableFilter<"Listing"> | string | null
   categoryId?: Prisma.UuidFilter<"Listing"> | string
+  category?: Prisma.XOR<Prisma.MaterialCategoryScalarRelationFilter, Prisma.MaterialCategoryWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   manager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  category?: Prisma.XOR<Prisma.MaterialCategoryScalarRelationFilter, Prisma.MaterialCategoryWhereInput>
-  media?: Prisma.ListingMediaListRelationFilter
   documents?: Prisma.ListingDocumentListRelationFilter
-  reviews?: Prisma.ListingReviewListRelationFilter
   history?: Prisma.ListingHistoryListRelationFilter
+  media?: Prisma.ListingMediaListRelationFilter
+  reviews?: Prisma.ListingReviewListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
 }, "id">
 
@@ -558,14 +558,14 @@ export type ListingCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -595,10 +595,10 @@ export type ListingUncheckedCreateInput = {
   createdById: string
   managerId?: string | null
   categoryId: string
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -624,14 +624,14 @@ export type ListingUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -661,10 +661,10 @@ export type ListingUncheckedUpdateInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -1147,13 +1147,13 @@ export type ListingCreateWithoutCompanyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -1182,10 +1182,10 @@ export type ListingUncheckedCreateWithoutCompanyInput = {
   createdById: string
   managerId?: string | null
   categoryId: string
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -1268,13 +1268,13 @@ export type ListingCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -1303,10 +1303,10 @@ export type ListingUncheckedCreateWithoutCreatedByInput = {
   companyId: string
   managerId?: string | null
   categoryId: string
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -1342,13 +1342,13 @@ export type ListingCreateWithoutManagerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -1377,10 +1377,10 @@ export type ListingUncheckedCreateWithoutManagerInput = {
   companyId: string
   createdById: string
   categoryId: string
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -1448,12 +1448,12 @@ export type ListingCreateWithoutHistoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
@@ -1484,8 +1484,8 @@ export type ListingUncheckedCreateWithoutHistoryInput = {
   createdById: string
   managerId?: string | null
   categoryId: string
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
@@ -1528,12 +1528,12 @@ export type ListingUpdateWithoutHistoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
@@ -1564,8 +1564,8 @@ export type ListingUncheckedUpdateWithoutHistoryInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
@@ -1592,13 +1592,13 @@ export type ListingCreateWithoutMediaInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -1629,8 +1629,8 @@ export type ListingUncheckedCreateWithoutMediaInput = {
   managerId?: string | null
   categoryId: string
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -1672,13 +1672,13 @@ export type ListingUpdateWithoutMediaInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -1709,8 +1709,8 @@ export type ListingUncheckedUpdateWithoutMediaInput = {
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -1736,14 +1736,14 @@ export type ListingCreateWithoutPurchaseRequestsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
 }
 
 export type ListingUncheckedCreateWithoutPurchaseRequestsInput = {
@@ -1772,10 +1772,10 @@ export type ListingUncheckedCreateWithoutPurchaseRequestsInput = {
   createdById: string
   managerId?: string | null
   categoryId: string
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
 }
 
 export type ListingCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -1816,14 +1816,14 @@ export type ListingUpdateWithoutPurchaseRequestsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
 }
 
 export type ListingUncheckedUpdateWithoutPurchaseRequestsInput = {
@@ -1852,10 +1852,10 @@ export type ListingUncheckedUpdateWithoutPurchaseRequestsInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
 }
 
 export type ListingCreateWithoutDocumentsInput = {
@@ -1880,13 +1880,13 @@ export type ListingCreateWithoutDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
+  history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
-  history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -1916,9 +1916,9 @@ export type ListingUncheckedCreateWithoutDocumentsInput = {
   createdById: string
   managerId?: string | null
   categoryId: string
+  history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
-  history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -1960,13 +1960,13 @@ export type ListingUpdateWithoutDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
+  history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
-  history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -1996,9 +1996,9 @@ export type ListingUncheckedUpdateWithoutDocumentsInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
-  history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -2024,13 +2024,13 @@ export type ListingCreateWithoutReviewsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publishedAt?: Date | string | null
+  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  category: Prisma.MaterialCategoryCreateNestedOneWithoutListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -2060,9 +2060,9 @@ export type ListingUncheckedCreateWithoutReviewsInput = {
   createdById: string
   managerId?: string | null
   categoryId: string
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -2104,13 +2104,13 @@ export type ListingUpdateWithoutReviewsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -2140,9 +2140,9 @@ export type ListingUncheckedUpdateWithoutReviewsInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -2171,10 +2171,10 @@ export type ListingCreateWithoutCategoryInput = {
   company: Prisma.CompanyCreateNestedOneWithoutListingsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedListingsInput
   manager?: Prisma.UserCreateNestedOneWithoutManagedListingsInput
-  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutListingInput
 }
 
@@ -2203,10 +2203,10 @@ export type ListingUncheckedCreateWithoutCategoryInput = {
   companyId: string
   createdById: string
   managerId?: string | null
-  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
   documents?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutListingInput
-  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   history?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutListingInput
+  media?: Prisma.ListingMediaUncheckedCreateNestedManyWithoutListingInput
+  reviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutListingInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutListingInput
 }
 
@@ -2285,13 +2285,13 @@ export type ListingUpdateWithoutCompanyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -2320,10 +2320,10 @@ export type ListingUncheckedUpdateWithoutCompanyInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -2430,13 +2430,13 @@ export type ListingUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -2465,10 +2465,10 @@ export type ListingUncheckedUpdateWithoutCreatedByInput = {
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -2521,13 +2521,13 @@ export type ListingUpdateWithoutManagerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
-  category?: Prisma.MaterialCategoryUpdateOneRequiredWithoutListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -2556,10 +2556,10 @@ export type ListingUncheckedUpdateWithoutManagerInput = {
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -2642,10 +2642,10 @@ export type ListingUpdateWithoutCategoryInput = {
   company?: Prisma.CompanyUpdateOneRequiredWithoutListingsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedListingsNestedInput
   manager?: Prisma.UserUpdateOneWithoutManagedListingsNestedInput
-  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutListingNestedInput
 }
 
@@ -2674,10 +2674,10 @@ export type ListingUncheckedUpdateWithoutCategoryInput = {
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
   documents?: Prisma.ListingDocumentUncheckedUpdateManyWithoutListingNestedInput
-  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   history?: Prisma.ListingHistoryUncheckedUpdateManyWithoutListingNestedInput
+  media?: Prisma.ListingMediaUncheckedUpdateManyWithoutListingNestedInput
+  reviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutListingNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput
 }
 
@@ -2714,18 +2714,18 @@ export type ListingUncheckedUpdateManyWithoutCategoryInput = {
  */
 
 export type ListingCountOutputType = {
-  media: number
   documents: number
-  reviews: number
   history: number
+  media: number
+  reviews: number
   purchaseRequests: number
 }
 
 export type ListingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  media?: boolean | ListingCountOutputTypeCountMediaArgs
   documents?: boolean | ListingCountOutputTypeCountDocumentsArgs
-  reviews?: boolean | ListingCountOutputTypeCountReviewsArgs
   history?: boolean | ListingCountOutputTypeCountHistoryArgs
+  media?: boolean | ListingCountOutputTypeCountMediaArgs
+  reviews?: boolean | ListingCountOutputTypeCountReviewsArgs
   purchaseRequests?: boolean | ListingCountOutputTypeCountPurchaseRequestsArgs
 }
 
@@ -2742,13 +2742,6 @@ export type ListingCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
 /**
  * ListingCountOutputType without action
  */
-export type ListingCountOutputTypeCountMediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ListingMediaWhereInput
-}
-
-/**
- * ListingCountOutputType without action
- */
 export type ListingCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ListingDocumentWhereInput
 }
@@ -2756,15 +2749,22 @@ export type ListingCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Typ
 /**
  * ListingCountOutputType without action
  */
-export type ListingCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ListingReviewWhereInput
+export type ListingCountOutputTypeCountHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingHistoryWhereInput
 }
 
 /**
  * ListingCountOutputType without action
  */
-export type ListingCountOutputTypeCountHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ListingHistoryWhereInput
+export type ListingCountOutputTypeCountMediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingMediaWhereInput
+}
+
+/**
+ * ListingCountOutputType without action
+ */
+export type ListingCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingReviewWhereInput
 }
 
 /**
@@ -2801,14 +2801,14 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdById?: boolean
   managerId?: boolean
   categoryId?: boolean
+  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
-  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
-  media?: boolean | Prisma.Listing$mediaArgs<ExtArgs>
   documents?: boolean | Prisma.Listing$documentsArgs<ExtArgs>
-  reviews?: boolean | Prisma.Listing$reviewsArgs<ExtArgs>
   history?: boolean | Prisma.Listing$historyArgs<ExtArgs>
+  media?: boolean | Prisma.Listing$mediaArgs<ExtArgs>
+  reviews?: boolean | Prisma.Listing$reviewsArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.Listing$purchaseRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.ListingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listing"]>
@@ -2839,10 +2839,10 @@ export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdById?: boolean
   managerId?: boolean
   categoryId?: boolean
+  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
-  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listing"]>
 
 export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2871,10 +2871,10 @@ export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   createdById?: boolean
   managerId?: boolean
   categoryId?: boolean
+  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
-  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listing"]>
 
 export type ListingSelectScalar = {
@@ -2907,41 +2907,41 @@ export type ListingSelectScalar = {
 
 export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "type" | "status" | "price" | "totalQuantity" | "availableQuantity" | "minimumOrderQuantity" | "unit" | "condition" | "storageRequirements" | "defects" | "specifications" | "governorate" | "city" | "fullAddress" | "shippingResponsibility" | "createdAt" | "updatedAt" | "publishedAt" | "companyId" | "createdById" | "managerId" | "categoryId", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
-  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
-  media?: boolean | Prisma.Listing$mediaArgs<ExtArgs>
   documents?: boolean | Prisma.Listing$documentsArgs<ExtArgs>
-  reviews?: boolean | Prisma.Listing$reviewsArgs<ExtArgs>
   history?: boolean | Prisma.Listing$historyArgs<ExtArgs>
+  media?: boolean | Prisma.Listing$mediaArgs<ExtArgs>
+  reviews?: boolean | Prisma.Listing$reviewsArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.Listing$purchaseRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.ListingCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ListingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
-  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
 }
 export type ListingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.Listing$managerArgs<ExtArgs>
-  category?: boolean | Prisma.MaterialCategoryDefaultArgs<ExtArgs>
 }
 
 export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Listing"
   objects: {
+    category: Prisma.$MaterialCategoryPayload<ExtArgs>
     company: Prisma.$CompanyPayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
     manager: Prisma.$UserPayload<ExtArgs> | null
-    category: Prisma.$MaterialCategoryPayload<ExtArgs>
-    media: Prisma.$ListingMediaPayload<ExtArgs>[]
     documents: Prisma.$ListingDocumentPayload<ExtArgs>[]
-    reviews: Prisma.$ListingReviewPayload<ExtArgs>[]
     history: Prisma.$ListingHistoryPayload<ExtArgs>[]
+    media: Prisma.$ListingMediaPayload<ExtArgs>[]
+    reviews: Prisma.$ListingReviewPayload<ExtArgs>[]
     purchaseRequests: Prisma.$PurchaseRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3364,14 +3364,14 @@ readonly fields: ListingFieldRefs;
  */
 export interface Prisma__ListingClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  category<T extends Prisma.MaterialCategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MaterialCategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__MaterialCategoryClient<runtime.Types.Result.GetResult<Prisma.$MaterialCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   manager<T extends Prisma.Listing$managerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$managerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  category<T extends Prisma.MaterialCategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MaterialCategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__MaterialCategoryClient<runtime.Types.Result.GetResult<Prisma.$MaterialCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  media<T extends Prisma.Listing$mediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$mediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.Listing$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  reviews<T extends Prisma.Listing$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   history<T extends Prisma.Listing$historyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$historyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  media<T extends Prisma.Listing$mediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$mediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviews<T extends Prisma.Listing$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchaseRequests<T extends Prisma.Listing$purchaseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$purchaseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3847,30 +3847,6 @@ export type Listing$managerArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
- * Listing.media
- */
-export type Listing$mediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ListingMedia
-   */
-  select?: Prisma.ListingMediaSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ListingMedia
-   */
-  omit?: Prisma.ListingMediaOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ListingMediaInclude<ExtArgs> | null
-  where?: Prisma.ListingMediaWhereInput
-  orderBy?: Prisma.ListingMediaOrderByWithRelationInput | Prisma.ListingMediaOrderByWithRelationInput[]
-  cursor?: Prisma.ListingMediaWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ListingMediaScalarFieldEnum | Prisma.ListingMediaScalarFieldEnum[]
-}
-
-/**
  * Listing.documents
  */
 export type Listing$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3895,30 +3871,6 @@ export type Listing$documentsArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Listing.reviews
- */
-export type Listing$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ListingReview
-   */
-  select?: Prisma.ListingReviewSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ListingReview
-   */
-  omit?: Prisma.ListingReviewOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ListingReviewInclude<ExtArgs> | null
-  where?: Prisma.ListingReviewWhereInput
-  orderBy?: Prisma.ListingReviewOrderByWithRelationInput | Prisma.ListingReviewOrderByWithRelationInput[]
-  cursor?: Prisma.ListingReviewWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ListingReviewScalarFieldEnum | Prisma.ListingReviewScalarFieldEnum[]
-}
-
-/**
  * Listing.history
  */
 export type Listing$historyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3940,6 +3892,54 @@ export type Listing$historyArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ListingHistoryScalarFieldEnum | Prisma.ListingHistoryScalarFieldEnum[]
+}
+
+/**
+ * Listing.media
+ */
+export type Listing$mediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListingMedia
+   */
+  select?: Prisma.ListingMediaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListingMedia
+   */
+  omit?: Prisma.ListingMediaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingMediaInclude<ExtArgs> | null
+  where?: Prisma.ListingMediaWhereInput
+  orderBy?: Prisma.ListingMediaOrderByWithRelationInput | Prisma.ListingMediaOrderByWithRelationInput[]
+  cursor?: Prisma.ListingMediaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListingMediaScalarFieldEnum | Prisma.ListingMediaScalarFieldEnum[]
+}
+
+/**
+ * Listing.reviews
+ */
+export type Listing$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListingReview
+   */
+  select?: Prisma.ListingReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListingReview
+   */
+  omit?: Prisma.ListingReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingReviewInclude<ExtArgs> | null
+  where?: Prisma.ListingReviewWhereInput
+  orderBy?: Prisma.ListingReviewOrderByWithRelationInput | Prisma.ListingReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ListingReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListingReviewScalarFieldEnum | Prisma.ListingReviewScalarFieldEnum[]
 }
 
 /**

@@ -28,45 +28,45 @@ export type CompanyMinAggregateOutputType = {
   id: string | null
   name: string | null
   email: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
+  status: string | null
+  description: string | null
   phone: string | null
   country: string | null
   city: string | null
   street: string | null
-  description: string | null
-  status: string | null
   verificationStatus: $Enums.VerificationStatus | null
-  createdAt: Date | null
-  updatedAt: Date | null
 }
 
 export type CompanyMaxAggregateOutputType = {
   id: string | null
   name: string | null
   email: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
+  status: string | null
+  description: string | null
   phone: string | null
   country: string | null
   city: string | null
   street: string | null
-  description: string | null
-  status: string | null
   verificationStatus: $Enums.VerificationStatus | null
-  createdAt: Date | null
-  updatedAt: Date | null
 }
 
 export type CompanyCountAggregateOutputType = {
   id: number
   name: number
   email: number
+  createdAt: number
+  updatedAt: number
+  status: number
+  description: number
   phone: number
   country: number
   city: number
   street: number
-  description: number
-  status: number
   verificationStatus: number
-  createdAt: number
-  updatedAt: number
   _all: number
 }
 
@@ -75,45 +75,45 @@ export type CompanyMinAggregateInputType = {
   id?: true
   name?: true
   email?: true
+  createdAt?: true
+  updatedAt?: true
+  status?: true
+  description?: true
   phone?: true
   country?: true
   city?: true
   street?: true
-  description?: true
-  status?: true
   verificationStatus?: true
-  createdAt?: true
-  updatedAt?: true
 }
 
 export type CompanyMaxAggregateInputType = {
   id?: true
   name?: true
   email?: true
+  createdAt?: true
+  updatedAt?: true
+  status?: true
+  description?: true
   phone?: true
   country?: true
   city?: true
   street?: true
-  description?: true
-  status?: true
   verificationStatus?: true
-  createdAt?: true
-  updatedAt?: true
 }
 
 export type CompanyCountAggregateInputType = {
   id?: true
   name?: true
   email?: true
+  createdAt?: true
+  updatedAt?: true
+  status?: true
+  description?: true
   phone?: true
   country?: true
   city?: true
   street?: true
-  description?: true
-  status?: true
   verificationStatus?: true
-  createdAt?: true
-  updatedAt?: true
   _all?: true
 }
 
@@ -193,15 +193,15 @@ export type CompanyGroupByOutputType = {
   id: string
   name: string
   email: string
+  createdAt: Date
+  updatedAt: Date
+  status: string
+  description: string | null
   phone: string
   country: string
   city: string
   street: string
-  description: string | null
-  status: string
   verificationStatus: $Enums.VerificationStatus
-  createdAt: Date
-  updatedAt: Date
   _count: CompanyCountAggregateOutputType | null
   _min: CompanyMinAggregateOutputType | null
   _max: CompanyMaxAggregateOutputType | null
@@ -229,38 +229,38 @@ export type CompanyWhereInput = {
   id?: Prisma.UuidFilter<"Company"> | string
   name?: Prisma.StringFilter<"Company"> | string
   email?: Prisma.StringFilter<"Company"> | string
+  createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  status?: Prisma.StringFilter<"Company"> | string
+  description?: Prisma.StringNullableFilter<"Company"> | string | null
   phone?: Prisma.StringFilter<"Company"> | string
   country?: Prisma.StringFilter<"Company"> | string
   city?: Prisma.StringFilter<"Company"> | string
   street?: Prisma.StringFilter<"Company"> | string
-  description?: Prisma.StringNullableFilter<"Company"> | string | null
-  status?: Prisma.StringFilter<"Company"> | string
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"Company"> | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
-  users?: Prisma.UserListRelationFilter
   invitations?: Prisma.InvitationListRelationFilter
   listings?: Prisma.ListingListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }
 
 export type CompanyOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
   city?: Prisma.SortOrder
   street?: Prisma.SortOrder
-  description?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
-  users?: Prisma.UserOrderByRelationAggregateInput
   invitations?: Prisma.InvitationOrderByRelationAggregateInput
   listings?: Prisma.ListingOrderByRelationAggregateInput
   purchaseRequests?: Prisma.PurchaseRequestOrderByRelationAggregateInput
+  users?: Prisma.UserOrderByRelationAggregateInput
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -271,33 +271,33 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CompanyWhereInput[]
   NOT?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
   name?: Prisma.StringFilter<"Company"> | string
+  createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  status?: Prisma.StringFilter<"Company"> | string
+  description?: Prisma.StringNullableFilter<"Company"> | string | null
   country?: Prisma.StringFilter<"Company"> | string
   city?: Prisma.StringFilter<"Company"> | string
   street?: Prisma.StringFilter<"Company"> | string
-  description?: Prisma.StringNullableFilter<"Company"> | string | null
-  status?: Prisma.StringFilter<"Company"> | string
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"Company"> | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
-  users?: Prisma.UserListRelationFilter
   invitations?: Prisma.InvitationListRelationFilter
   listings?: Prisma.ListingListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }, "id" | "email" | "phone">
 
 export type CompanyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
   city?: Prisma.SortOrder
   street?: Prisma.SortOrder
-  description?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompanyCountOrderByAggregateInput
   _max?: Prisma.CompanyMaxOrderByAggregateInput
   _min?: Prisma.CompanyMinOrderByAggregateInput
@@ -310,181 +310,181 @@ export type CompanyScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Company"> | string
   name?: Prisma.StringWithAggregatesFilter<"Company"> | string
   email?: Prisma.StringWithAggregatesFilter<"Company"> | string
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
+  status?: Prisma.StringWithAggregatesFilter<"Company"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
   phone?: Prisma.StringWithAggregatesFilter<"Company"> | string
   country?: Prisma.StringWithAggregatesFilter<"Company"> | string
   city?: Prisma.StringWithAggregatesFilter<"Company"> | string
   street?: Prisma.StringWithAggregatesFilter<"Company"> | string
-  description?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
-  status?: Prisma.StringWithAggregatesFilter<"Company"> | string
   verificationStatus?: Prisma.EnumVerificationStatusWithAggregatesFilter<"Company"> | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
-  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
 }
 
 export type CompanyCreateInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateManyInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
 }
 
 export type CompanyUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CompanyUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CompanyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
   city?: Prisma.SortOrder
   street?: Prisma.SortOrder
-  description?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
 }
 
 export type CompanyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
   city?: Prisma.SortOrder
   street?: Prisma.SortOrder
-  description?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
 }
 
 export type CompanyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   country?: Prisma.SortOrder
   city?: Prisma.SortOrder
   street?: Prisma.SortOrder
-  description?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
 }
 
 export type CompanyScalarRelationFilter = {
@@ -496,16 +496,16 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
+}
+
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
 export type EnumVerificationStatusFieldUpdateOperationsInput = {
   set?: $Enums.VerificationStatus
-}
-
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
 }
 
 export type CompanyCreateNestedOneWithoutUsersInput = {
@@ -568,15 +568,15 @@ export type CompanyCreateWithoutUsersInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
   invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
@@ -586,15 +586,15 @@ export type CompanyUncheckedCreateWithoutUsersInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
@@ -620,15 +620,15 @@ export type CompanyUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
@@ -638,15 +638,15 @@ export type CompanyUncheckedUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
@@ -656,36 +656,36 @@ export type CompanyCreateWithoutInvitationsInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvitationsInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvitationsInput = {
@@ -708,72 +708,72 @@ export type CompanyUpdateWithoutInvitationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvitationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutListingsInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutListingsInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutListingsInput = {
@@ -796,72 +796,72 @@ export type CompanyUpdateWithoutListingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutListingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutPurchaseRequestsInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPurchaseRequestsInput = {
   id?: string
   name: string
   email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
   phone: string
   country: string
   city: string
   street: string
-  description?: string | null
-  status?: string
   verificationStatus?: $Enums.VerificationStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -884,36 +884,36 @@ export type CompanyUpdateWithoutPurchaseRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPurchaseRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   street?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 
@@ -922,17 +922,17 @@ export type CompanyUncheckedUpdateWithoutPurchaseRequestsInput = {
  */
 
 export type CompanyCountOutputType = {
-  users: number
   invitations: number
   listings: number
   purchaseRequests: number
+  users: number
 }
 
 export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | CompanyCountOutputTypeCountUsersArgs
   invitations?: boolean | CompanyCountOutputTypeCountInvitationsArgs
   listings?: boolean | CompanyCountOutputTypeCountListingsArgs
   purchaseRequests?: boolean | CompanyCountOutputTypeCountPurchaseRequestsArgs
+  users?: boolean | CompanyCountOutputTypeCountUsersArgs
 }
 
 /**
@@ -943,13 +943,6 @@ export type CompanyCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
    * Select specific fields to fetch from the CompanyCountOutputType
    */
   select?: Prisma.CompanyCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * CompanyCountOutputType without action
- */
-export type CompanyCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserWhereInput
 }
 
 /**
@@ -973,24 +966,31 @@ export type CompanyCountOutputTypeCountPurchaseRequestsArgs<ExtArgs extends runt
   where?: Prisma.PurchaseRequestWhereInput
 }
 
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
+}
+
 
 export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   email?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  status?: boolean
+  description?: boolean
   phone?: boolean
   country?: boolean
   city?: boolean
   street?: boolean
-  description?: boolean
-  status?: boolean
   verificationStatus?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
-  users?: boolean | Prisma.Company$usersArgs<ExtArgs>
   invitations?: boolean | Prisma.Company$invitationsArgs<ExtArgs>
   listings?: boolean | Prisma.Company$listingsArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.Company$purchaseRequestsArgs<ExtArgs>
+  users?: boolean | Prisma.Company$usersArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -998,53 +998,53 @@ export type CompanySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   email?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  status?: boolean
+  description?: boolean
   phone?: boolean
   country?: boolean
   city?: boolean
   street?: boolean
-  description?: boolean
-  status?: boolean
   verificationStatus?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
 }, ExtArgs["result"]["company"]>
 
 export type CompanySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   email?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  status?: boolean
+  description?: boolean
   phone?: boolean
   country?: boolean
   city?: boolean
   street?: boolean
-  description?: boolean
-  status?: boolean
   verificationStatus?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
 }, ExtArgs["result"]["company"]>
 
 export type CompanySelectScalar = {
   id?: boolean
   name?: boolean
   email?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  status?: boolean
+  description?: boolean
   phone?: boolean
   country?: boolean
   city?: boolean
   street?: boolean
-  description?: boolean
-  status?: boolean
   verificationStatus?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
 }
 
-export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "country" | "city" | "street" | "description" | "status" | "verificationStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
+export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "createdAt" | "updatedAt" | "status" | "description" | "phone" | "country" | "city" | "street" | "verificationStatus", ExtArgs["result"]["company"]>
 export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | Prisma.Company$usersArgs<ExtArgs>
   invitations?: boolean | Prisma.Company$invitationsArgs<ExtArgs>
   listings?: boolean | Prisma.Company$listingsArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.Company$purchaseRequestsArgs<ExtArgs>
+  users?: boolean | Prisma.Company$usersArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1053,24 +1053,24 @@ export type CompanyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Company"
   objects: {
-    users: Prisma.$UserPayload<ExtArgs>[]
     invitations: Prisma.$InvitationPayload<ExtArgs>[]
     listings: Prisma.$ListingPayload<ExtArgs>[]
     purchaseRequests: Prisma.$PurchaseRequestPayload<ExtArgs>[]
+    users: Prisma.$UserPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     email: string
+    createdAt: Date
+    updatedAt: Date
+    status: string
+    description: string | null
     phone: string
     country: string
     city: string
     street: string
-    description: string | null
-    status: string
     verificationStatus: $Enums.VerificationStatus
-    createdAt: Date
-    updatedAt: Date
   }, ExtArgs["result"]["company"]>
   composites: {}
 }
@@ -1465,10 +1465,10 @@ readonly fields: CompanyFieldRefs;
  */
 export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  users<T extends Prisma.Company$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Company$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listings<T extends Prisma.Company$listingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$listingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchaseRequests<T extends Prisma.Company$purchaseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$purchaseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  users<T extends Prisma.Company$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1501,15 +1501,15 @@ export interface CompanyFieldRefs {
   readonly id: Prisma.FieldRef<"Company", 'String'>
   readonly name: Prisma.FieldRef<"Company", 'String'>
   readonly email: Prisma.FieldRef<"Company", 'String'>
+  readonly createdAt: Prisma.FieldRef<"Company", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Company", 'DateTime'>
+  readonly status: Prisma.FieldRef<"Company", 'String'>
+  readonly description: Prisma.FieldRef<"Company", 'String'>
   readonly phone: Prisma.FieldRef<"Company", 'String'>
   readonly country: Prisma.FieldRef<"Company", 'String'>
   readonly city: Prisma.FieldRef<"Company", 'String'>
   readonly street: Prisma.FieldRef<"Company", 'String'>
-  readonly description: Prisma.FieldRef<"Company", 'String'>
-  readonly status: Prisma.FieldRef<"Company", 'String'>
   readonly verificationStatus: Prisma.FieldRef<"Company", 'VerificationStatus'>
-  readonly createdAt: Prisma.FieldRef<"Company", 'DateTime'>
-  readonly updatedAt: Prisma.FieldRef<"Company", 'DateTime'>
 }
     
 
@@ -1903,30 +1903,6 @@ export type CompanyDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Company.users
- */
-export type Company$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the User
-   */
-  select?: Prisma.UserSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the User
-   */
-  omit?: Prisma.UserOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserInclude<ExtArgs> | null
-  where?: Prisma.UserWhereInput
-  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
-  cursor?: Prisma.UserWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
-}
-
-/**
  * Company.invitations
  */
 export type Company$invitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1996,6 +1972,30 @@ export type Company$purchaseRequestsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PurchaseRequestScalarFieldEnum | Prisma.PurchaseRequestScalarFieldEnum[]
+}
+
+/**
+ * Company.users
+ */
+export type Company$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
 /**

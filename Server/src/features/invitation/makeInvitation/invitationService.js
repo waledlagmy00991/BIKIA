@@ -82,7 +82,7 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
             expiresAt,
             companyId,
             invitedById,
-            roleId: role.id,
+            roleId: existingRole.id,
         },
         include: { role: true },
     });

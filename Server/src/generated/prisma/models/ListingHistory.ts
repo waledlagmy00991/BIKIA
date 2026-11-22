@@ -206,8 +206,8 @@ export type ListingHistoryWhereInput = {
   newValue?: Prisma.StringNullableFilter<"ListingHistory"> | string | null
   reason?: Prisma.StringNullableFilter<"ListingHistory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ListingHistory"> | Date | string
-  listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   changedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
 }
 
 export type ListingHistoryOrderByWithRelationInput = {
@@ -219,8 +219,8 @@ export type ListingHistoryOrderByWithRelationInput = {
   newValue?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  listing?: Prisma.ListingOrderByWithRelationInput
   changedBy?: Prisma.UserOrderByWithRelationInput
+  listing?: Prisma.ListingOrderByWithRelationInput
 }
 
 export type ListingHistoryWhereUniqueInput = Prisma.AtLeast<{
@@ -235,8 +235,8 @@ export type ListingHistoryWhereUniqueInput = Prisma.AtLeast<{
   newValue?: Prisma.StringNullableFilter<"ListingHistory"> | string | null
   reason?: Prisma.StringNullableFilter<"ListingHistory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ListingHistory"> | Date | string
-  listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   changedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
 }, "id">
 
 export type ListingHistoryOrderByWithAggregationInput = {
@@ -274,8 +274,8 @@ export type ListingHistoryCreateInput = {
   newValue?: string | null
   reason?: string | null
   createdAt?: Date | string
-  listing: Prisma.ListingCreateNestedOneWithoutHistoryInput
   changedBy: Prisma.UserCreateNestedOneWithoutListingHistoriesInput
+  listing: Prisma.ListingCreateNestedOneWithoutHistoryInput
 }
 
 export type ListingHistoryUncheckedCreateInput = {
@@ -296,8 +296,8 @@ export type ListingHistoryUpdateInput = {
   newValue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  listing?: Prisma.ListingUpdateOneRequiredWithoutHistoryNestedInput
   changedBy?: Prisma.UserUpdateOneRequiredWithoutListingHistoriesNestedInput
+  listing?: Prisma.ListingUpdateOneRequiredWithoutHistoryNestedInput
 }
 
 export type ListingHistoryUncheckedUpdateInput = {
@@ -666,8 +666,8 @@ export type ListingHistorySelect<ExtArgs extends runtime.Types.Extensions.Intern
   newValue?: boolean
   reason?: boolean
   createdAt?: boolean
-  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listingHistory"]>
 
 export type ListingHistorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -679,8 +679,8 @@ export type ListingHistorySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   newValue?: boolean
   reason?: boolean
   createdAt?: boolean
-  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listingHistory"]>
 
 export type ListingHistorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -692,8 +692,8 @@ export type ListingHistorySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   newValue?: boolean
   reason?: boolean
   createdAt?: boolean
-  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listingHistory"]>
 
 export type ListingHistorySelectScalar = {
@@ -709,23 +709,23 @@ export type ListingHistorySelectScalar = {
 
 export type ListingHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "changedById" | "fieldName" | "oldValue" | "newValue" | "reason" | "createdAt", ExtArgs["result"]["listingHistory"]>
 export type ListingHistoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }
 export type ListingHistoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }
 export type ListingHistoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   changedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
 }
 
 export type $ListingHistoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ListingHistory"
   objects: {
-    listing: Prisma.$ListingPayload<ExtArgs>
     changedBy: Prisma.$UserPayload<ExtArgs>
+    listing: Prisma.$ListingPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1130,8 +1130,8 @@ readonly fields: ListingHistoryFieldRefs;
  */
 export interface Prisma__ListingHistoryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  listing<T extends Prisma.ListingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingDefaultArgs<ExtArgs>>): Prisma.Prisma__ListingClient<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   changedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  listing<T extends Prisma.ListingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingDefaultArgs<ExtArgs>>): Prisma.Prisma__ListingClient<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

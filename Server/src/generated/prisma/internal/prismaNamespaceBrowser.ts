@@ -85,15 +85,15 @@ export const CompanyScalarFieldEnum = {
   id: 'id',
   name: 'name',
   email: 'email',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  status: 'status',
+  description: 'description',
   phone: 'phone',
   country: 'country',
   city: 'city',
   street: 'street',
-  description: 'description',
-  status: 'status',
-  verificationStatus: 'verificationStatus',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  verificationStatus: 'verificationStatus'
 } as const
 
 export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
@@ -103,16 +103,16 @@ export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
   email: 'email',
-  password: 'password',
+  createdAt: 'createdAt',
   phone: 'phone',
+  updatedAt: 'updatedAt',
+  password: 'password',
   status: 'status',
+  refreshToken: 'refreshToken',
+  verifyMailToken: 'verifyMailToken',
   passwordChangedAt: 'passwordChangedAt',
   resetPasswordExpiresAt: 'resetPasswordExpiresAt',
   resetPasswordToken: 'resetPasswordToken',
-  refreshToken: 'refreshToken',
-  verifyMailToken: 'verifyMailToken',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
   companyId: 'companyId'
 } as const
 
@@ -121,10 +121,10 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 export const RoleScalarFieldEnum = {
   id: 'id',
-  name: 'name',
   description: 'description',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  name: 'name'
 } as const
 
 export type RoleScalarFieldEnum = (typeof RoleScalarFieldEnum)[keyof typeof RoleScalarFieldEnum]
@@ -197,7 +197,9 @@ export const ListingMediaScalarFieldEnum = {
   type: 'type',
   displayOrder: 'displayOrder',
   createdAt: 'createdAt',
-  listingId: 'listingId'
+  listingId: 'listingId',
+  publicId: 'publicId',
+  resourceType: 'resourceType'
 } as const
 
 export type ListingMediaScalarFieldEnum = (typeof ListingMediaScalarFieldEnum)[keyof typeof ListingMediaScalarFieldEnum]
@@ -216,7 +218,8 @@ export const PurchaseRequestScalarFieldEnum = {
   listingId: 'listingId',
   buyerCompanyId: 'buyerCompanyId',
   buyerUserId: 'buyerUserId',
-  respondedById: 'respondedById'
+  respondedById: 'respondedById',
+  listingSnapshot: 'listingSnapshot'
 } as const
 
 export type PurchaseRequestScalarFieldEnum = (typeof PurchaseRequestScalarFieldEnum)[keyof typeof PurchaseRequestScalarFieldEnum]

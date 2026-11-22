@@ -206,9 +206,9 @@ export type MaterialCategoryWhereInput = {
   parentCategoryId?: Prisma.UuidNullableFilter<"MaterialCategory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MaterialCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MaterialCategory"> | Date | string
+  listings?: Prisma.ListingListRelationFilter
   parentCategory?: Prisma.XOR<Prisma.MaterialCategoryNullableScalarRelationFilter, Prisma.MaterialCategoryWhereInput> | null
   subCategories?: Prisma.MaterialCategoryListRelationFilter
-  listings?: Prisma.ListingListRelationFilter
 }
 
 export type MaterialCategoryOrderByWithRelationInput = {
@@ -220,9 +220,9 @@ export type MaterialCategoryOrderByWithRelationInput = {
   parentCategoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  listings?: Prisma.ListingOrderByRelationAggregateInput
   parentCategory?: Prisma.MaterialCategoryOrderByWithRelationInput
   subCategories?: Prisma.MaterialCategoryOrderByRelationAggregateInput
-  listings?: Prisma.ListingOrderByRelationAggregateInput
 }
 
 export type MaterialCategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -237,9 +237,9 @@ export type MaterialCategoryWhereUniqueInput = Prisma.AtLeast<{
   parentCategoryId?: Prisma.UuidNullableFilter<"MaterialCategory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MaterialCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MaterialCategory"> | Date | string
+  listings?: Prisma.ListingListRelationFilter
   parentCategory?: Prisma.XOR<Prisma.MaterialCategoryNullableScalarRelationFilter, Prisma.MaterialCategoryWhereInput> | null
   subCategories?: Prisma.MaterialCategoryListRelationFilter
-  listings?: Prisma.ListingListRelationFilter
 }, "id">
 
 export type MaterialCategoryOrderByWithAggregationInput = {
@@ -278,9 +278,9 @@ export type MaterialCategoryCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  listings?: Prisma.ListingCreateNestedManyWithoutCategoryInput
   parentCategory?: Prisma.MaterialCategoryCreateNestedOneWithoutSubCategoriesInput
   subCategories?: Prisma.MaterialCategoryCreateNestedManyWithoutParentCategoryInput
-  listings?: Prisma.ListingCreateNestedManyWithoutCategoryInput
 }
 
 export type MaterialCategoryUncheckedCreateInput = {
@@ -292,8 +292,8 @@ export type MaterialCategoryUncheckedCreateInput = {
   parentCategoryId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  subCategories?: Prisma.MaterialCategoryUncheckedCreateNestedManyWithoutParentCategoryInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCategoryInput
+  subCategories?: Prisma.MaterialCategoryUncheckedCreateNestedManyWithoutParentCategoryInput
 }
 
 export type MaterialCategoryUpdateInput = {
@@ -304,9 +304,9 @@ export type MaterialCategoryUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listings?: Prisma.ListingUpdateManyWithoutCategoryNestedInput
   parentCategory?: Prisma.MaterialCategoryUpdateOneWithoutSubCategoriesNestedInput
   subCategories?: Prisma.MaterialCategoryUpdateManyWithoutParentCategoryNestedInput
-  listings?: Prisma.ListingUpdateManyWithoutCategoryNestedInput
 }
 
 export type MaterialCategoryUncheckedUpdateInput = {
@@ -318,8 +318,8 @@ export type MaterialCategoryUncheckedUpdateInput = {
   parentCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  subCategories?: Prisma.MaterialCategoryUncheckedUpdateManyWithoutParentCategoryNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCategoryNestedInput
+  subCategories?: Prisma.MaterialCategoryUncheckedUpdateManyWithoutParentCategoryNestedInput
 }
 
 export type MaterialCategoryCreateManyInput = {
@@ -555,8 +555,8 @@ export type MaterialCategoryCreateWithoutSubCategoriesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  parentCategory?: Prisma.MaterialCategoryCreateNestedOneWithoutSubCategoriesInput
   listings?: Prisma.ListingCreateNestedManyWithoutCategoryInput
+  parentCategory?: Prisma.MaterialCategoryCreateNestedOneWithoutSubCategoriesInput
 }
 
 export type MaterialCategoryUncheckedCreateWithoutSubCategoriesInput = {
@@ -584,8 +584,8 @@ export type MaterialCategoryCreateWithoutParentCategoryInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  subCategories?: Prisma.MaterialCategoryCreateNestedManyWithoutParentCategoryInput
   listings?: Prisma.ListingCreateNestedManyWithoutCategoryInput
+  subCategories?: Prisma.MaterialCategoryCreateNestedManyWithoutParentCategoryInput
 }
 
 export type MaterialCategoryUncheckedCreateWithoutParentCategoryInput = {
@@ -596,8 +596,8 @@ export type MaterialCategoryUncheckedCreateWithoutParentCategoryInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  subCategories?: Prisma.MaterialCategoryUncheckedCreateNestedManyWithoutParentCategoryInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCategoryInput
+  subCategories?: Prisma.MaterialCategoryUncheckedCreateNestedManyWithoutParentCategoryInput
 }
 
 export type MaterialCategoryCreateOrConnectWithoutParentCategoryInput = {
@@ -629,8 +629,8 @@ export type MaterialCategoryUpdateWithoutSubCategoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  parentCategory?: Prisma.MaterialCategoryUpdateOneWithoutSubCategoriesNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCategoryNestedInput
+  parentCategory?: Prisma.MaterialCategoryUpdateOneWithoutSubCategoriesNestedInput
 }
 
 export type MaterialCategoryUncheckedUpdateWithoutSubCategoriesInput = {
@@ -693,8 +693,8 @@ export type MaterialCategoryUpdateWithoutParentCategoryInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  subCategories?: Prisma.MaterialCategoryUpdateManyWithoutParentCategoryNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCategoryNestedInput
+  subCategories?: Prisma.MaterialCategoryUpdateManyWithoutParentCategoryNestedInput
 }
 
 export type MaterialCategoryUncheckedUpdateWithoutParentCategoryInput = {
@@ -705,8 +705,8 @@ export type MaterialCategoryUncheckedUpdateWithoutParentCategoryInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  subCategories?: Prisma.MaterialCategoryUncheckedUpdateManyWithoutParentCategoryNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCategoryNestedInput
+  subCategories?: Prisma.MaterialCategoryUncheckedUpdateManyWithoutParentCategoryNestedInput
 }
 
 export type MaterialCategoryUncheckedUpdateManyWithoutParentCategoryInput = {
@@ -725,13 +725,13 @@ export type MaterialCategoryUncheckedUpdateManyWithoutParentCategoryInput = {
  */
 
 export type MaterialCategoryCountOutputType = {
-  subCategories: number
   listings: number
+  subCategories: number
 }
 
 export type MaterialCategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  subCategories?: boolean | MaterialCategoryCountOutputTypeCountSubCategoriesArgs
   listings?: boolean | MaterialCategoryCountOutputTypeCountListingsArgs
+  subCategories?: boolean | MaterialCategoryCountOutputTypeCountSubCategoriesArgs
 }
 
 /**
@@ -747,15 +747,15 @@ export type MaterialCategoryCountOutputTypeDefaultArgs<ExtArgs extends runtime.T
 /**
  * MaterialCategoryCountOutputType without action
  */
-export type MaterialCategoryCountOutputTypeCountSubCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.MaterialCategoryWhereInput
+export type MaterialCategoryCountOutputTypeCountListingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingWhereInput
 }
 
 /**
  * MaterialCategoryCountOutputType without action
  */
-export type MaterialCategoryCountOutputTypeCountListingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ListingWhereInput
+export type MaterialCategoryCountOutputTypeCountSubCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MaterialCategoryWhereInput
 }
 
 
@@ -768,9 +768,9 @@ export type MaterialCategorySelect<ExtArgs extends runtime.Types.Extensions.Inte
   parentCategoryId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  listings?: boolean | Prisma.MaterialCategory$listingsArgs<ExtArgs>
   parentCategory?: boolean | Prisma.MaterialCategory$parentCategoryArgs<ExtArgs>
   subCategories?: boolean | Prisma.MaterialCategory$subCategoriesArgs<ExtArgs>
-  listings?: boolean | Prisma.MaterialCategory$listingsArgs<ExtArgs>
   _count?: boolean | Prisma.MaterialCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["materialCategory"]>
 
@@ -811,9 +811,9 @@ export type MaterialCategorySelectScalar = {
 
 export type MaterialCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "eligibility" | "isActive" | "parentCategoryId" | "createdAt" | "updatedAt", ExtArgs["result"]["materialCategory"]>
 export type MaterialCategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  listings?: boolean | Prisma.MaterialCategory$listingsArgs<ExtArgs>
   parentCategory?: boolean | Prisma.MaterialCategory$parentCategoryArgs<ExtArgs>
   subCategories?: boolean | Prisma.MaterialCategory$subCategoriesArgs<ExtArgs>
-  listings?: boolean | Prisma.MaterialCategory$listingsArgs<ExtArgs>
   _count?: boolean | Prisma.MaterialCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MaterialCategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -826,9 +826,9 @@ export type MaterialCategoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.T
 export type $MaterialCategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MaterialCategory"
   objects: {
+    listings: Prisma.$ListingPayload<ExtArgs>[]
     parentCategory: Prisma.$MaterialCategoryPayload<ExtArgs> | null
     subCategories: Prisma.$MaterialCategoryPayload<ExtArgs>[]
-    listings: Prisma.$ListingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1233,9 +1233,9 @@ readonly fields: MaterialCategoryFieldRefs;
  */
 export interface Prisma__MaterialCategoryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  listings<T extends Prisma.MaterialCategory$listingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MaterialCategory$listingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parentCategory<T extends Prisma.MaterialCategory$parentCategoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MaterialCategory$parentCategoryArgs<ExtArgs>>): Prisma.Prisma__MaterialCategoryClient<runtime.Types.Result.GetResult<Prisma.$MaterialCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   subCategories<T extends Prisma.MaterialCategory$subCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MaterialCategory$subCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MaterialCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  listings<T extends Prisma.MaterialCategory$listingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MaterialCategory$listingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1674,6 +1674,30 @@ export type MaterialCategoryDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * MaterialCategory.listings
+ */
+export type MaterialCategory$listingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Listing
+   */
+  select?: Prisma.ListingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Listing
+   */
+  omit?: Prisma.ListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  where?: Prisma.ListingWhereInput
+  orderBy?: Prisma.ListingOrderByWithRelationInput | Prisma.ListingOrderByWithRelationInput[]
+  cursor?: Prisma.ListingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListingScalarFieldEnum | Prisma.ListingScalarFieldEnum[]
+}
+
+/**
  * MaterialCategory.parentCategory
  */
 export type MaterialCategory$parentCategoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1714,30 +1738,6 @@ export type MaterialCategory$subCategoriesArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.MaterialCategoryScalarFieldEnum | Prisma.MaterialCategoryScalarFieldEnum[]
-}
-
-/**
- * MaterialCategory.listings
- */
-export type MaterialCategory$listingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Listing
-   */
-  select?: Prisma.ListingSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Listing
-   */
-  omit?: Prisma.ListingOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ListingInclude<ExtArgs> | null
-  where?: Prisma.ListingWhereInput
-  orderBy?: Prisma.ListingOrderByWithRelationInput | Prisma.ListingOrderByWithRelationInput[]
-  cursor?: Prisma.ListingWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ListingScalarFieldEnum | Prisma.ListingScalarFieldEnum[]
 }
 
 /**

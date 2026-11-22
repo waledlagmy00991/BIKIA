@@ -28,16 +28,16 @@ export type UserMinAggregateOutputType = {
   id: string | null
   name: string | null
   email: string | null
-  password: string | null
+  createdAt: Date | null
   phone: string | null
+  updatedAt: Date | null
+  password: string | null
   status: $Enums.UserStatus | null
+  refreshToken: string | null
+  verifyMailToken: string | null
   passwordChangedAt: Date | null
   resetPasswordExpiresAt: Date | null
   resetPasswordToken: string | null
-  refreshToken: string | null
-  verifyMailToken: string | null
-  createdAt: Date | null
-  updatedAt: Date | null
   companyId: string | null
 }
 
@@ -45,16 +45,16 @@ export type UserMaxAggregateOutputType = {
   id: string | null
   name: string | null
   email: string | null
-  password: string | null
+  createdAt: Date | null
   phone: string | null
+  updatedAt: Date | null
+  password: string | null
   status: $Enums.UserStatus | null
+  refreshToken: string | null
+  verifyMailToken: string | null
   passwordChangedAt: Date | null
   resetPasswordExpiresAt: Date | null
   resetPasswordToken: string | null
-  refreshToken: string | null
-  verifyMailToken: string | null
-  createdAt: Date | null
-  updatedAt: Date | null
   companyId: string | null
 }
 
@@ -62,16 +62,16 @@ export type UserCountAggregateOutputType = {
   id: number
   name: number
   email: number
-  password: number
+  createdAt: number
   phone: number
+  updatedAt: number
+  password: number
   status: number
+  refreshToken: number
+  verifyMailToken: number
   passwordChangedAt: number
   resetPasswordExpiresAt: number
   resetPasswordToken: number
-  refreshToken: number
-  verifyMailToken: number
-  createdAt: number
-  updatedAt: number
   companyId: number
   _all: number
 }
@@ -81,16 +81,16 @@ export type UserMinAggregateInputType = {
   id?: true
   name?: true
   email?: true
-  password?: true
+  createdAt?: true
   phone?: true
+  updatedAt?: true
+  password?: true
   status?: true
+  refreshToken?: true
+  verifyMailToken?: true
   passwordChangedAt?: true
   resetPasswordExpiresAt?: true
   resetPasswordToken?: true
-  refreshToken?: true
-  verifyMailToken?: true
-  createdAt?: true
-  updatedAt?: true
   companyId?: true
 }
 
@@ -98,16 +98,16 @@ export type UserMaxAggregateInputType = {
   id?: true
   name?: true
   email?: true
-  password?: true
+  createdAt?: true
   phone?: true
+  updatedAt?: true
+  password?: true
   status?: true
+  refreshToken?: true
+  verifyMailToken?: true
   passwordChangedAt?: true
   resetPasswordExpiresAt?: true
   resetPasswordToken?: true
-  refreshToken?: true
-  verifyMailToken?: true
-  createdAt?: true
-  updatedAt?: true
   companyId?: true
 }
 
@@ -115,16 +115,16 @@ export type UserCountAggregateInputType = {
   id?: true
   name?: true
   email?: true
-  password?: true
+  createdAt?: true
   phone?: true
+  updatedAt?: true
+  password?: true
   status?: true
+  refreshToken?: true
+  verifyMailToken?: true
   passwordChangedAt?: true
   resetPasswordExpiresAt?: true
   resetPasswordToken?: true
-  refreshToken?: true
-  verifyMailToken?: true
-  createdAt?: true
-  updatedAt?: true
   companyId?: true
   _all?: true
 }
@@ -205,16 +205,16 @@ export type UserGroupByOutputType = {
   id: string
   name: string
   email: string
-  password: string
+  createdAt: Date
   phone: string
+  updatedAt: Date
+  password: string
   status: $Enums.UserStatus
+  refreshToken: string | null
+  verifyMailToken: string | null
   passwordChangedAt: Date | null
   resetPasswordExpiresAt: Date | null
   resetPasswordToken: string | null
-  refreshToken: string | null
-  verifyMailToken: string | null
-  createdAt: Date
-  updatedAt: Date
   companyId: string
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
@@ -243,50 +243,50 @@ export type UserWhereInput = {
   id?: Prisma.UuidFilter<"User"> | string
   name?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  password?: Prisma.StringFilter<"User"> | string
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   phone?: Prisma.StringFilter<"User"> | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  password?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
+  verifyMailToken?: Prisma.StringNullableFilter<"User"> | string | null
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordToken?: Prisma.StringNullableFilter<"User"> | string | null
-  refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
-  verifyMailToken?: Prisma.StringNullableFilter<"User"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   companyId?: Prisma.UuidFilter<"User"> | string
-  company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
-  roles?: Prisma.RoleListRelationFilter
   sentInvitations?: Prisma.InvitationListRelationFilter
   createdListings?: Prisma.ListingListRelationFilter
   managedListings?: Prisma.ListingListRelationFilter
   listingHistories?: Prisma.ListingHistoryListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   respondedPurchaseRequests?: Prisma.PurchaseRequestListRelationFilter
+  company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
+  roles?: Prisma.RoleListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  password?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyMailToken?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  verifyMailToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
-  company?: Prisma.CompanyOrderByWithRelationInput
-  roles?: Prisma.RoleOrderByRelationAggregateInput
   sentInvitations?: Prisma.InvitationOrderByRelationAggregateInput
   createdListings?: Prisma.ListingOrderByRelationAggregateInput
   managedListings?: Prisma.ListingOrderByRelationAggregateInput
   listingHistories?: Prisma.ListingHistoryOrderByRelationAggregateInput
   purchaseRequests?: Prisma.PurchaseRequestOrderByRelationAggregateInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestOrderByRelationAggregateInput
+  company?: Prisma.CompanyOrderByWithRelationInput
+  roles?: Prisma.RoleOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -298,39 +298,39 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   name?: Prisma.StringFilter<"User"> | string
-  password?: Prisma.StringFilter<"User"> | string
-  status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
-  passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  resetPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
-  verifyMailToken?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  password?: Prisma.StringFilter<"User"> | string
+  status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
+  verifyMailToken?: Prisma.StringNullableFilter<"User"> | string | null
+  passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  resetPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   companyId?: Prisma.UuidFilter<"User"> | string
-  company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
-  roles?: Prisma.RoleListRelationFilter
   sentInvitations?: Prisma.InvitationListRelationFilter
   createdListings?: Prisma.ListingListRelationFilter
   managedListings?: Prisma.ListingListRelationFilter
   listingHistories?: Prisma.ListingHistoryListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   respondedPurchaseRequests?: Prisma.PurchaseRequestListRelationFilter
+  company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
+  roles?: Prisma.RoleListRelationFilter
 }, "id" | "email" | "phone" | "resetPasswordToken">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  password?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyMailToken?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  verifyMailToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -344,16 +344,16 @@ export type UserScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"User"> | string
   name?: Prisma.StringWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
-  password?: Prisma.StringWithAggregatesFilter<"User"> | string
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   phone?: Prisma.StringWithAggregatesFilter<"User"> | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  password?: Prisma.StringWithAggregatesFilter<"User"> | string
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
+  refreshToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  verifyMailToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   passwordChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   resetPasswordExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   resetPasswordToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  refreshToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  verifyMailToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
-  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   companyId?: Prisma.UuidWithAggregatesFilter<"User"> | string
 }
 
@@ -361,112 +361,112 @@ export type UserCreateInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserCreateManyInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
 }
 
@@ -474,32 +474,32 @@ export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -517,16 +517,16 @@ export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  password?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  refreshToken?: Prisma.SortOrder
+  verifyMailToken?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrder
-  refreshToken?: Prisma.SortOrder
-  verifyMailToken?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
 }
 
@@ -534,16 +534,16 @@ export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  password?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  refreshToken?: Prisma.SortOrder
+  verifyMailToken?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrder
-  refreshToken?: Prisma.SortOrder
-  verifyMailToken?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
 }
 
@@ -551,16 +551,16 @@ export type UserMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  password?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  refreshToken?: Prisma.SortOrder
+  verifyMailToken?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
   resetPasswordExpiresAt?: Prisma.SortOrder
   resetPasswordToken?: Prisma.SortOrder
-  refreshToken?: Prisma.SortOrder
-  verifyMailToken?: Prisma.SortOrder
-  createdAt?: Prisma.SortOrder
-  updatedAt?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
 }
 
@@ -754,46 +754,46 @@ export type UserCreateWithoutCompanyInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutCompanyInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserCreateOrConnectWithoutCompanyInput = {
@@ -829,16 +829,16 @@ export type UserScalarWhereInput = {
   id?: Prisma.UuidFilter<"User"> | string
   name?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  password?: Prisma.StringFilter<"User"> | string
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   phone?: Prisma.StringFilter<"User"> | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  password?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
+  verifyMailToken?: Prisma.StringNullableFilter<"User"> | string | null
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   resetPasswordToken?: Prisma.StringNullableFilter<"User"> | string | null
-  refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
-  verifyMailToken?: Prisma.StringNullableFilter<"User"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   companyId?: Prisma.UuidFilter<"User"> | string
 }
 
@@ -846,39 +846,39 @@ export type UserCreateWithoutRolesInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
@@ -913,46 +913,46 @@ export type UserCreateWithoutSentInvitationsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -975,92 +975,92 @@ export type UserUpdateWithoutSentInvitationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserCreateWithoutCreatedListingsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutCreatedListingsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserCreateOrConnectWithoutCreatedListingsInput = {
@@ -1072,46 +1072,46 @@ export type UserCreateWithoutManagedListingsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutManagedListingsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserCreateOrConnectWithoutManagedListingsInput = {
@@ -1134,46 +1134,46 @@ export type UserUpdateWithoutCreatedListingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedListingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUpsertWithoutManagedListingsInput = {
@@ -1191,92 +1191,92 @@ export type UserUpdateWithoutManagedListingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedListingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserCreateWithoutListingHistoriesInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutListingHistoriesInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserCreateOrConnectWithoutListingHistoriesInput = {
@@ -1299,92 +1299,92 @@ export type UserUpdateWithoutListingHistoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingHistoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserCreateWithoutPurchaseRequestsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -1396,46 +1396,46 @@ export type UserCreateWithoutRespondedPurchaseRequestsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
-  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
 }
 
 export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
   companyId: string
-  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
   createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
   managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type UserCreateOrConnectWithoutRespondedPurchaseRequestsInput = {
@@ -1458,46 +1458,46 @@ export type UserUpdateWithoutPurchaseRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUpsertWithoutRespondedPurchaseRequestsInput = {
@@ -1515,163 +1515,163 @@ export type UserUpdateWithoutRespondedPurchaseRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserCreateManyCompanyInput = {
   id?: string
   name: string
   email: string
-  password: string
+  createdAt?: Date | string
   phone: string
+  updatedAt?: Date | string
+  password: string
   status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
   passwordChangedAt?: Date | string | null
   resetPasswordExpiresAt?: Date | string | null
   resetPasswordToken?: string | null
-  refreshToken?: string | null
-  verifyMailToken?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
 }
 
 export type UserUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UserUpdateWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
   managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
   listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1685,16 +1685,16 @@ export type UserUncheckedUpdateManyWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -1704,23 +1704,23 @@ export type UserUncheckedUpdateManyWithoutRolesInput = {
  */
 
 export type UserCountOutputType = {
-  roles: number
   sentInvitations: number
   createdListings: number
   managedListings: number
   listingHistories: number
   purchaseRequests: number
   respondedPurchaseRequests: number
+  roles: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  roles?: boolean | UserCountOutputTypeCountRolesArgs
   sentInvitations?: boolean | UserCountOutputTypeCountSentInvitationsArgs
   createdListings?: boolean | UserCountOutputTypeCountCreatedListingsArgs
   managedListings?: boolean | UserCountOutputTypeCountManagedListingsArgs
   listingHistories?: boolean | UserCountOutputTypeCountListingHistoriesArgs
   purchaseRequests?: boolean | UserCountOutputTypeCountPurchaseRequestsArgs
   respondedPurchaseRequests?: boolean | UserCountOutputTypeCountRespondedPurchaseRequestsArgs
+  roles?: boolean | UserCountOutputTypeCountRolesArgs
 }
 
 /**
@@ -1731,13 +1731,6 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.RoleWhereInput
 }
 
 /**
@@ -1782,30 +1775,37 @@ export type UserCountOutputTypeCountRespondedPurchaseRequestsArgs<ExtArgs extend
   where?: Prisma.PurchaseRequestWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RoleWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   email?: boolean
-  password?: boolean
+  createdAt?: boolean
   phone?: boolean
+  updatedAt?: boolean
+  password?: boolean
   status?: boolean
+  refreshToken?: boolean
+  verifyMailToken?: boolean
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  refreshToken?: boolean
-  verifyMailToken?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
   companyId?: boolean
-  company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
-  roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   createdListings?: boolean | Prisma.User$createdListingsArgs<ExtArgs>
   managedListings?: boolean | Prisma.User$managedListingsArgs<ExtArgs>
   listingHistories?: boolean | Prisma.User$listingHistoriesArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.User$purchaseRequestsArgs<ExtArgs>
   respondedPurchaseRequests?: boolean | Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>
+  company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
+  roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1813,16 +1813,16 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   name?: boolean
   email?: boolean
-  password?: boolean
+  createdAt?: boolean
   phone?: boolean
+  updatedAt?: boolean
+  password?: boolean
   status?: boolean
+  refreshToken?: boolean
+  verifyMailToken?: boolean
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  refreshToken?: boolean
-  verifyMailToken?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
   companyId?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -1831,16 +1831,16 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   name?: boolean
   email?: boolean
-  password?: boolean
+  createdAt?: boolean
   phone?: boolean
+  updatedAt?: boolean
+  password?: boolean
   status?: boolean
+  refreshToken?: boolean
+  verifyMailToken?: boolean
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  refreshToken?: boolean
-  verifyMailToken?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
   companyId?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -1849,29 +1849,29 @@ export type UserSelectScalar = {
   id?: boolean
   name?: boolean
   email?: boolean
-  password?: boolean
+  createdAt?: boolean
   phone?: boolean
+  updatedAt?: boolean
+  password?: boolean
   status?: boolean
+  refreshToken?: boolean
+  verifyMailToken?: boolean
   passwordChangedAt?: boolean
   resetPasswordExpiresAt?: boolean
   resetPasswordToken?: boolean
-  refreshToken?: boolean
-  verifyMailToken?: boolean
-  createdAt?: boolean
-  updatedAt?: boolean
   companyId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "phone" | "status" | "passwordChangedAt" | "resetPasswordExpiresAt" | "resetPasswordToken" | "refreshToken" | "verifyMailToken" | "createdAt" | "updatedAt" | "companyId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "createdAt" | "phone" | "updatedAt" | "password" | "status" | "refreshToken" | "verifyMailToken" | "passwordChangedAt" | "resetPasswordExpiresAt" | "resetPasswordToken" | "companyId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
-  roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
   createdListings?: boolean | Prisma.User$createdListingsArgs<ExtArgs>
   managedListings?: boolean | Prisma.User$managedListingsArgs<ExtArgs>
   listingHistories?: boolean | Prisma.User$listingHistoriesArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.User$purchaseRequestsArgs<ExtArgs>
   respondedPurchaseRequests?: boolean | Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>
+  company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
+  roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1884,29 +1884,29 @@ export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
-    company: Prisma.$CompanyPayload<ExtArgs>
-    roles: Prisma.$RolePayload<ExtArgs>[]
     sentInvitations: Prisma.$InvitationPayload<ExtArgs>[]
     createdListings: Prisma.$ListingPayload<ExtArgs>[]
     managedListings: Prisma.$ListingPayload<ExtArgs>[]
     listingHistories: Prisma.$ListingHistoryPayload<ExtArgs>[]
     purchaseRequests: Prisma.$PurchaseRequestPayload<ExtArgs>[]
     respondedPurchaseRequests: Prisma.$PurchaseRequestPayload<ExtArgs>[]
+    company: Prisma.$CompanyPayload<ExtArgs>
+    roles: Prisma.$RolePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     email: string
-    password: string
+    createdAt: Date
     phone: string
+    updatedAt: Date
+    password: string
     status: $Enums.UserStatus
+    refreshToken: string | null
+    verifyMailToken: string | null
     passwordChangedAt: Date | null
     resetPasswordExpiresAt: Date | null
     resetPasswordToken: string | null
-    refreshToken: string | null
-    verifyMailToken: string | null
-    createdAt: Date
-    updatedAt: Date
     companyId: string
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -2302,14 +2302,14 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentInvitations<T extends Prisma.User$sentInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdListings<T extends Prisma.User$createdListingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdListingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   managedListings<T extends Prisma.User$managedListingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managedListingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listingHistories<T extends Prisma.User$listingHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$listingHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchaseRequests<T extends Prisma.User$purchaseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$purchaseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   respondedPurchaseRequests<T extends Prisma.User$respondedPurchaseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2342,16 +2342,16 @@ export interface UserFieldRefs {
   readonly id: Prisma.FieldRef<"User", 'String'>
   readonly name: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
-  readonly password: Prisma.FieldRef<"User", 'String'>
+  readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
+  readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly password: Prisma.FieldRef<"User", 'String'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
+  readonly refreshToken: Prisma.FieldRef<"User", 'String'>
+  readonly verifyMailToken: Prisma.FieldRef<"User", 'String'>
   readonly passwordChangedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly resetPasswordExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly resetPasswordToken: Prisma.FieldRef<"User", 'String'>
-  readonly refreshToken: Prisma.FieldRef<"User", 'String'>
-  readonly verifyMailToken: Prisma.FieldRef<"User", 'String'>
-  readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
-  readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly companyId: Prisma.FieldRef<"User", 'String'>
 }
     
@@ -2754,30 +2754,6 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * User.roles
- */
-export type User$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Role
-   */
-  select?: Prisma.RoleSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Role
-   */
-  omit?: Prisma.RoleOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.RoleInclude<ExtArgs> | null
-  where?: Prisma.RoleWhereInput
-  orderBy?: Prisma.RoleOrderByWithRelationInput | Prisma.RoleOrderByWithRelationInput[]
-  cursor?: Prisma.RoleWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.RoleScalarFieldEnum | Prisma.RoleScalarFieldEnum[]
-}
-
-/**
  * User.sentInvitations
  */
 export type User$sentInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2919,6 +2895,30 @@ export type User$respondedPurchaseRequestsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.PurchaseRequestScalarFieldEnum | Prisma.PurchaseRequestScalarFieldEnum[]
+}
+
+/**
+ * User.roles
+ */
+export type User$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Role
+   */
+  select?: Prisma.RoleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Role
+   */
+  omit?: Prisma.RoleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RoleInclude<ExtArgs> | null
+  where?: Prisma.RoleWhereInput
+  orderBy?: Prisma.RoleOrderByWithRelationInput | Prisma.RoleOrderByWithRelationInput[]
+  cursor?: Prisma.RoleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RoleScalarFieldEnum | Prisma.RoleScalarFieldEnum[]
 }
 
 /**

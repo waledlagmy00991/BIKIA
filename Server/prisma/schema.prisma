@@ -8,47 +8,77 @@ datasource db {
 }
 
 model Company {
-  id                 String             @id @default(uuid()) @db.Uuid
+  id                 String              @id @default(uuid()) @db.Uuid
   name               String
-  email              String             @unique
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
-  status             String             @default("unverified")
+  email              String              @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  status             String              @default("unverified")
   description        String?
-  phone              String             @unique
+  phone              String              @unique
   country            String
   city               String
   street             String
-  verificationStatus VerificationStatus @default(NOT_SUBMITTED)
+  verificationStatus VerificationStatus  @default(NOT_SUBMITTED)
   invitations        Invitation[]
   listings           Listing[]
-  purchaseRequests   PurchaseRequest[]  @relation("BuyerCompany")
-  users              User[]             @relation("UserCompany")
+  purchaseRequests   PurchaseRequest[]   @relation("BuyerCompany")
+  users              User[]              @relation("UserCompany")
+  auctionDeposits    AuctionDeposit[]
+  bids               Bid[]
+  inspectionRequests InspectionRequest[] @relation("InspectionRequestCompany")
+  documents          CompanyDocument[]   @relation("CompanyDocuments")
+}
+
+model CompanyDocument {
+  id           String              @id @default(uuid()) @db.Uuid
+  companyId    String              @db.Uuid
+  documentType CompanyDocumentType
+  url          String
+  publicId     String
+  resourceType String              @default("raw")
+  status       DocumentStatus      @default(PENDING)
+  expiresAt    DateTime?
+  reviewedAt   DateTime?
+  reviewNotes  String?
+  reviewedById String?             @db.Uuid
+  createdAt    DateTime            @default(now())
+
+  company    Company      @relation("CompanyDocuments", fields: [companyId], references: [id], onDelete: Cascade)
+  reviewedBy SupportTeam? @relation("CompanyDocumentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([companyId, documentType])
+  @@index([companyId, status])
 }
 
 model User {
-  id                        String            @id @default(uuid()) @db.Uuid
-  name                      String
-  email                     String            @unique
-  createdAt                 DateTime          @default(now())
-  phone                     String            @unique
-  updatedAt                 DateTime          @updatedAt
-  password                  String
-  status                    UserStatus        @default(PENDING)
-  refreshToken              String?
-  verifyMailToken           String?
-  passwordChangedAt         DateTime?
-  resetPasswordExpiresAt    DateTime?
-  resetPasswordToken        String?           @unique
-  companyId                 String            @db.Uuid
-  sentInvitations           Invitation[]      @relation("InvitationSender")
-  createdListings           Listing[]         @relation("ListingCreator")
-  managedListings           Listing[]         @relation("ListingManager")
-  listingHistories          ListingHistory[]  @relation("HistoryActor")
-  purchaseRequests          PurchaseRequest[] @relation("BuyerUser")
-  respondedPurchaseRequests PurchaseRequest[] @relation("RequestResponder")
-  company                   Company           @relation("UserCompany", fields: [companyId], references: [id], onDelete: Cascade)
-  roles                     Role[]            @relation("RoleToUser")
+  id                         String              @id @default(uuid()) @db.Uuid
+  name                       String
+  email                      String              @unique
+  createdAt                  DateTime            @default(now())
+  phone                      String              @unique
+  updatedAt                  DateTime            @updatedAt
+  password                   String
+  status                     UserStatus          @default(PENDING)
+  refreshToken               String?
+  verifyMailToken            String?
+  passwordChangedAt          DateTime?
+  resetPasswordExpiresAt     DateTime?
+  resetPasswordToken         String?             @unique
+  companyId                  String              @db.Uuid
+  sentInvitations            Invitation[]        @relation("InvitationSender")
+  createdListings            Listing[]           @relation("ListingCreator")
+  managedListings            Listing[]           @relation("ListingManager")
+  listingHistories           ListingHistory[]    @relation("HistoryActor")
+  purchaseRequests           PurchaseRequest[]   @relation("BuyerUser")
+  respondedPurchaseRequests  PurchaseRequest[]   @relation("RequestResponder")
+  company                    Company             @relation("UserCompany", fields: [companyId], references: [id], onDelete: Cascade)
+  roles                      Role[]              @relation("RoleToUser")
+  bids                       Bid[]               @relation("Bidder")
+  auctionDeposits            AuctionDeposit[]    @relation("DepositOwner")
+  inspectionRequests         InspectionRequest[] @relation("InspectionRequester")
+  assignedInspections        InspectionRequest[] @relation("InspectionAssignee")
+  assignedInspectionRequests InspectionRequest[] @relation("InspectionAssigner")
 }
 
 model Role {
@@ -115,12 +145,123 @@ model Listing {
   media                  ListingMedia[]
   reviews                ListingReview[]
   purchaseRequests       PurchaseRequest[]
-  reservedQuantity Decimal @default(0) @db.Decimal(14, 3)
+  reservedQuantity       Decimal                @default(0) @db.Decimal(14, 3)
+  salesMethod            SalesMethod            @default(FIXED_PRICE)
+  auction                Auction?
 
   @@index([companyId, status])
   @@index([categoryId, status])
   @@index([status, createdAt])
   @@index([governorate, city])
+}
+
+// One auction belongs to one existing Listing. Auction quantity is always
+// the full listing quantity and is never split between buyers.
+model Auction {
+  id                          String        @id @default(uuid()) @db.Uuid
+  listingId                   String        @unique @db.Uuid
+  startingPrice               Decimal       @db.Decimal(12, 2)
+  reservePrice                Decimal?      @db.Decimal(12, 2)
+  minimumBidIncrement         Decimal       @db.Decimal(12, 2)
+  depositPercentage           Decimal       @default(7.5) @db.Decimal(5, 2)
+  depositAmount               Decimal       @db.Decimal(12, 2)
+  startsAt                    DateTime?
+  endsAt                      DateTime?
+  originalEndsAt              DateTime?
+  status                      AuctionStatus @default(SCHEDULED)
+  cancellationReason          String?
+  winnerBidId                 String?       @unique @db.Uuid
+  offeredToBidId              String?       @unique @db.Uuid
+  winnerPaymentDeadline       DateTime?
+  secondBidderPaymentDeadline DateTime?
+  createdAt                   DateTime      @default(now())
+  updatedAt                   DateTime      @updatedAt
+
+  listing            Listing             @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  bids               Bid[]               @relation("AuctionBids")
+  deposits           AuctionDeposit[]
+  winnerBid          Bid?                @relation("AuctionWinnerBid", fields: [winnerBidId], references: [id], onDelete: SetNull)
+  offeredToBid       Bid?                @relation("AuctionSecondBid", fields: [offeredToBidId], references: [id], onDelete: SetNull)
+  inspectionRequests InspectionRequest[]
+
+  @@index([status, startsAt])
+  @@index([status, endsAt])
+}
+
+model Bid {
+  id        String   @id @default(uuid()) @db.Uuid
+  auctionId String   @db.Uuid
+  userId    String   @db.Uuid
+  companyId String   @db.Uuid
+  amount    Decimal  @db.Decimal(12, 2)
+  createdAt DateTime @default(now())
+
+  auction        Auction  @relation("AuctionBids", fields: [auctionId], references: [id], onDelete: Cascade)
+  user           User     @relation("Bidder", fields: [userId], references: [id], onDelete: Restrict)
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  winningFor     Auction? @relation("AuctionWinnerBid")
+  secondOfferFor Auction? @relation("AuctionSecondBid")
+
+  @@index([auctionId, amount])
+  @@index([auctionId, createdAt])
+  @@index([userId, auctionId])
+  @@index([companyId, auctionId])
+}
+
+model AuctionDeposit {
+  id               String               @id @default(uuid()) @db.Uuid
+  auctionId        String               @db.Uuid
+  userId           String               @db.Uuid
+  companyId        String               @db.Uuid
+  amount           Decimal              @db.Decimal(12, 2)
+  status           AuctionDepositStatus @default(PENDING)
+  paymentReference String?
+  paidAt           DateTime?
+  refundedAt       DateTime?
+  forfeitedAt      DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  auction Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  user    User    @relation("DepositOwner", fields: [userId], references: [id], onDelete: Restrict)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  // Enforces one participant per company in a given auction at DB level.
+  @@unique([auctionId, companyId])
+  @@index([auctionId, status])
+  @@index([userId, status])
+}
+
+model InspectionRequest {
+  id               String                  @id @default(uuid()) @db.Uuid
+  auctionId        String                  @db.Uuid
+  requestedById    String                  @db.Uuid
+  companyId        String                  @db.Uuid
+  assignedToId     String?                 @db.Uuid
+  assignedById     String?                 @db.Uuid
+  status           InspectionRequestStatus @default(PENDING)
+  paymentStatus    InspectionPaymentStatus @default(PENDING)
+  serviceFee       Decimal                 @db.Decimal(12, 2)
+  paymentReference String?
+  paidAt           DateTime?
+  scheduledAt      DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  result           String?
+  internalNotes    String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  auction    Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  requester  User    @relation("InspectionRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  company    Company @relation("InspectionRequestCompany", fields: [companyId], references: [id], onDelete: Restrict)
+  assignedTo User?   @relation("InspectionAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  assignedBy User?   @relation("InspectionAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@index([auctionId, status])
+  @@index([companyId, status])
+  @@index([assignedToId, status])
+  @@index([requestedById, createdAt])
 }
 
 model ListingHistory {
@@ -172,7 +313,6 @@ model PurchaseRequest {
   listing               Listing               @relation(fields: [listingId], references: [id])
   respondedBy           User?                 @relation("RequestResponder", fields: [respondedById], references: [id])
   listingSnapshot       Json?
- 
 
   @@index([listingId, status])
   @@index([buyerCompanyId, status])
@@ -197,15 +337,16 @@ model ListingDocument {
 }
 
 model SupportTeam {
-  id                String            @id @default(uuid()) @db.Uuid
-  name              String
-  email             String            @unique
-  password          String
-  isActive          Boolean           @default(true)
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  reviewedDocuments ListingDocument[] @relation("DocumentReviewer")
-  listingReviews    ListingReview[]   @relation("ReviewReviewer")
+  id                       String            @id @default(uuid()) @db.Uuid
+  name                     String
+  email                    String            @unique
+  password                 String
+  isActive                 Boolean           @default(true)
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+  reviewedDocuments        ListingDocument[] @relation("DocumentReviewer")
+  listingReviews           ListingReview[]   @relation("ReviewReviewer")
+  reviewedCompanyDocuments CompanyDocument[] @relation("CompanyDocumentReviewer")
 }
 
 model ListingReview {
@@ -239,6 +380,50 @@ model MaterialCategory {
 
   @@index([parentCategoryId])
   @@index([eligibility, isActive])
+}
+
+enum CompanyDocumentType {
+  COMMERCIAL_REGISTRATION
+  TAX_REGISTRATION
+}
+
+enum SalesMethod {
+  FIXED_PRICE
+  AUCTION
+}
+
+enum AuctionStatus {
+  SCHEDULED
+  ACTIVE
+  ENDED
+  AWAITING_WINNER_PAYMENT
+  OFFERED_TO_SECOND_BIDDER
+  SOLD
+  NO_SALE
+  CANCELLED
+}
+
+enum AuctionDepositStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FORFEITED
+  FAILED
+}
+
+enum InspectionRequestStatus {
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum InspectionPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
 }
 
 enum ListingType {
@@ -307,6 +492,8 @@ enum RoleName {
   SELLER
   ADMIN
   OWNER
+  SUPPORT_TEAM
+  SITE_ADMIN
 }
 
 enum VerificationStatus {

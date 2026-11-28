@@ -1,6 +1,6 @@
-import asyncWrapper from "../../middlewares/asyncWrapper.js";
+import asyncWrapper from "../../middlewares/async.wrapper.js";
 import { prisma } from "../../config/db.js";
-import generateError from "../../utils/generateError.js";
+import generateError from "../../utils/generate.error.js";
 import { compareRefreshToken } from "../../utils/hashing.js";
 import JWT from "jsonwebtoken";
 

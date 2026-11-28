@@ -1,5 +1,5 @@
 import bcryptjs from "bcryptjs";
-import generateError from "./generateError.js";
+import generateError from "./generate.error.js";
 const hashPassword = async (password) => {
     const salt = await bcryptjs.genSalt(10);
     const hashedPassword = await bcryptjs.hash(password, salt);

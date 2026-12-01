@@ -19,11 +19,25 @@ const deleteListingService = async (
                 id: true,
                 status: true,
                 createdById: true,
+                company: { select: { isPlatformAccount: true } },
+                auction: { select: { status: true } },
             },
         });
 
         if (!listing) {
             throw generateError("Listing not found", 404);
+        }
+
+        if (listing.company.isPlatformAccount) {
+            throw generateError("The platform company cannot archive marketplace listings", 403);
+        }
+
+        if (
+            listing.auction &&
+            ["SCHEDULED", "ACTIVE", "AWAITING_WINNER_PAYMENT", "OFFERED_TO_SECOND_BIDDER"]
+                .includes(listing.auction.status)
+        ) {
+            throw generateError("An active auction listing cannot be archived", 409);
         }
 
         // 2. Check permissions

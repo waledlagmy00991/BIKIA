@@ -19,8 +19,16 @@ import validateListingFiles from "../../middlewares/validate.listing.files.js";
 import allowedTo from "../../middlewares/allowed.to.js";
 
 import { deleteListingController } from "./delete/delete.listing.controller.js";
+import generateError from "../../utils/generate.error.js";
 
 const router = Router();
+
+const requireFixedPriceListing = (req, res, next) => {
+    if (req.body.salesMethod !== "FIXED_PRICE") {
+        return next(generateError("Use the auction endpoint to create an auction listing", 400));
+    }
+    next();
+};
 
 router.use(verifyAccessToken);
 router.use(allowedTo("OWNER", "ADMIN","SELLER"));
@@ -33,6 +41,7 @@ router.post(
         { name: "videos", maxCount: 2 },
     ]),
     validateSchema(createListingSchema),
+    requireFixedPriceListing,
     validateListingFiles,
     createListingController
 );

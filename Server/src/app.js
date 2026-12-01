@@ -5,11 +5,17 @@ import cookieParser from 'cookie-parser';
 import ratelimiter from 'express-rate-limit';
 
 import authRouter from './features/auth/auth.routes.js';
+import auctionRoutes from './features/auction/auction.routes.js';
+import orderRoutes from './features/auction/order.routes.js';
 import listingRoutes from './features/Listing/listing.routes.js';
 import invitationRoutes from './features/invitation/invitation.routes.js';
 import purchaseRequestRoutes from './features/purchaseRequest/purchase.request.routes.js';
-import companyVerificationRoutes from './features/auth/companyVerification/company.verification.routes.js';
 import adminRoutes from './features/admin/admin.routes.js';
+import coinPurchaseRoutes from './features/payment/coinPurchase/coin.purchase.routes.js';
+import paymobRoutes from './features/payment/paymob/paymob.routes.js';
+import createMockPaymentRouter from './features/payment/mock/mock.payment.routes.js';
+import supportRoutes from './features/support/support.routes.js';
+import notificationRoutes from './features/notifications/notification.routes.js';
 dotenv.config();
 
 const app = express();
@@ -22,13 +28,16 @@ app.use(
         legacyHeaders: false,
     })
 );
+
 app.use(
     cors({
         origin: process.env.BACKEND_URL,
         credentials: true,
     })
 );
+
 app.use(cookieParser())
+
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
@@ -39,14 +48,23 @@ app.get('/api/health', (req, res) => {
 
 // Auth Routes
 app.use('/api/auth', authRouter);
-app.use("/api/company-verification", companyVerificationRoutes);
 // Invitation Routes
 app.use('/api/invitations', invitationRoutes);
 // Listing Routes
 app.use('/api/listings', listingRoutes);
 app.use('/api/purchase-requests', purchaseRequestRoutes);
+// Auction Routes
+app.use('/api/auctions', auctionRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/coin-purchases', coinPurchaseRoutes);
+app.use('/api/payments/paymob', paymobRoutes);
+if (process.env.NODE_ENV === 'development' && process.env.PAYMENT_MODE === 'MOCK') {
+    app.use('/api/mock-payments', createMockPaymentRouter());
+}
 //Admin Routes
 app.use('/api/admin', adminRoutes);
+app.use('/api/support', supportRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 
 

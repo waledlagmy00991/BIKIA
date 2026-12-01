@@ -1,24 +1,23 @@
-
 import generateError from "../../utils/generate.error.js";
+import { rejectPlatformCompany } from "./platform.company.service.js";
+import { normalizeMoney } from "./money.js";
+import { Prisma } from "../../generated/prisma/client.ts";
 
-// Calculate the minimum bid increment based on the current price tier
 const calculateBidIncrement = (price) => {
-    if (price < 10_000) return 100;
-    if (price < 100_000) return 1_000;
-    if (price < 1_000_000) return 10_000;
-    if (price < 10_000_000) return 100_000;
-    if (price < 100_000_000) return 1_000_000;
-    if (price < 1_000_000_000) return 10_000_000;
-
-    return 100_000_000;
+    const value = normalizeMoney(price, "Auction price");
+    let tier = 0;
+    let threshold = new Prisma.Decimal("10000");
+    while (value.greaterThanOrEqualTo(threshold)) {
+        tier += 1;
+        threshold = threshold.mul(10);
+    }
+    return 100 * (10 ** tier);
 };
 
-// Calculate deposit: 7.5% rounded UP to nearest 100
 const calculateDeposit = (startingPrice) => {
-    return Math.max(
-        100,
-        Math.ceil((startingPrice * 0.075) / 100) * 100
-    );
+    const value = normalizeMoney(startingPrice, "Starting price");
+    const deposit = value.mul("0.075").div(10).ceil().mul(10);
+    return deposit.lessThan(10) ? new Prisma.Decimal("10") : deposit;
 };
 
 const createAuctionService = async ({
@@ -27,102 +26,78 @@ const createAuctionService = async ({
     userId,
     companyId,
     roles,
-    tx
+    tx,
 }) => {
-    const {
-        startingPrice,
-        reservePrice,
-    } = auctionData;
-
-    const db = tx
-
-    // Basic validation
-    if (!listingId || !startingPrice || !startsAt || !endsAt) {
-        throw generateError("Required auction data is missing", 400);
+    if (!tx) {
+        throw generateError("Auction creation requires a database transaction", 500);
     }
 
-    if (!Number.isFinite(Number(startingPrice)) || Number(startingPrice) <= 0) {
-        throw generateError("Starting price must be greater than zero", 400);
+    const { startingPrice, reservePrice } = auctionData;
+    const price = normalizeMoney(startingPrice, "Starting price");
+
+    if (!listingId || price.greaterThan("9999999999.99")) {
+        throw generateError("A valid listing and starting price are required", 400);
     }
 
+    let validatedReservePrice = null;
     if (
         reservePrice !== undefined &&
-        reservePrice !== null &&
-        (
-            !Number.isFinite(Number(reservePrice)) ||
-            Number(reservePrice) < Number(startingPrice)
-        )
+        reservePrice !== null
     ) {
-        throw generateError("Reserve price cannot be less than starting price", 400);
+        validatedReservePrice = normalizeMoney(reservePrice, "Reserve price");
+        if (
+            validatedReservePrice.lessThan(price) ||
+            validatedReservePrice.greaterThan("9999999999.99")
+        ) {
+            throw generateError("Reserve price must be at least the starting price", 400);
+        }
     }
 
+    await rejectPlatformCompany(tx, companyId);
 
-    // Check that the listing exists
-    const listing = await db.listing.findUnique({
+    const listing = await tx.listing.findUnique({
         where: { id: listingId },
-        include: {
-            auction: true,
-        },
+        include: { auction: true },
     });
 
     if (!listing) {
         throw generateError("Listing not found", 404);
     }
 
-    // Check company ownership
     if (listing.companyId !== companyId) {
         throw generateError("You are not allowed to create an auction for this listing", 403);
     }
 
-    // Check user authorization
-    const isCompanyAdmin = roles?.some((role) =>
-        ["OWNER", "ADMIN"].includes(role)
-    );
-
+    const isCompanyAdmin = roles?.some((role) => ["OWNER", "ADMIN"].includes(role));
     const isListingCreator = listing.createdById === userId;
-
     if (!isCompanyAdmin && !isListingCreator) {
         throw generateError("You are not allowed to create an auction for this listing", 403);
     }
 
-    // Check listing eligibility
-    if (listing.salesMethod !== "AUCTION") {
-        throw generateError("This listing is not configured for auction", 400);
-    }
-
-    if (listing.type !== "FIXED") {
-        throw generateError("Dynamic listings cannot be auctioned", 400);
+    if (listing.salesMethod !== "AUCTION" || listing.type !== "FIXED") {
+        throw generateError("Auctions require a fixed listing configured for auction sales", 400);
     }
 
     if (listing.auction) {
         throw generateError("An auction already exists for this listing", 409);
     }
 
-    // Calculate server-controlled values
-    const depositPercentage = 7.5;
-    const depositAmount = calculateDeposit(Number(startingPrice));
-    const minimumBidIncrement = calculateBidIncrement(Number(startingPrice));
-
-    // Create auction
-    const auction = await db.auction.create({
+    return tx.auction.create({
         data: {
             listingId,
-            startingPrice: Number(startingPrice),
-            reservePrice:
-                reservePrice === undefined || reservePrice === null
-                    ? null
-                    : Number(reservePrice),
-            minimumBidIncrement,
-            depositPercentage,
-            depositAmount,
+            startingPrice: price,
+            reservePrice: validatedReservePrice,
+            minimumBidIncrement: calculateBidIncrement(price),
+            depositPercentage: 7.5,
+            depositAmount: calculateDeposit(price),
             status: "SCHEDULED",
         },
-        include: {
-            listing: true,
-        },
+        include: { listing: true },
     });
-
-    return auction;
 };
 
-export { createAuctionService };
+export {
+    calculateBidIncrement,
+    calculateDeposit,
+    createAuctionService,
+};

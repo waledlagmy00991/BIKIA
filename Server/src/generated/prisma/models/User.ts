@@ -262,6 +262,29 @@ export type UserWhereInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   roles?: Prisma.RoleListRelationFilter
+  bids?: Prisma.BidListRelationFilter
+  auctionDeposits?: Prisma.AuctionDepositListRelationFilter
+  inspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  assignedInspections?: Prisma.InspectionRequestListRelationFilter
+  assignedInspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  coinPurchases?: Prisma.CoinPurchaseListRelationFilter
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
+  adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
+  adminNotifications?: Prisma.AdminNotificationListRelationFilter
+  notifications?: Prisma.UserNotificationListRelationFilter
+  openedDisputes?: Prisma.OrderDisputeListRelationFilter
+  resolvedDisputes?: Prisma.OrderDisputeListRelationFilter
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentListRelationFilter
+  adminListingReviews?: Prisma.ListingReviewListRelationFilter
+  buyerOrders?: Prisma.OrderListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  assignedSupportTickets?: Prisma.SupportTicketListRelationFilter
+  supportTicketMessages?: Prisma.SupportTicketMessageListRelationFilter
+  submittedReports?: Prisma.SupportReportListRelationFilter
+  resolvedReports?: Prisma.SupportReportListRelationFilter
+  disputeEvidence?: Prisma.DisputeEvidenceListRelationFilter
+  supportNotes?: Prisma.SupportNoteListRelationFilter
+  supportListingReviews?: Prisma.ListingReviewListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -287,6 +310,29 @@ export type UserOrderByWithRelationInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestOrderByRelationAggregateInput
   company?: Prisma.CompanyOrderByWithRelationInput
   roles?: Prisma.RoleOrderByRelationAggregateInput
+  bids?: Prisma.BidOrderByRelationAggregateInput
+  auctionDeposits?: Prisma.AuctionDepositOrderByRelationAggregateInput
+  inspectionRequests?: Prisma.InspectionRequestOrderByRelationAggregateInput
+  assignedInspections?: Prisma.InspectionRequestOrderByRelationAggregateInput
+  assignedInspectionRequests?: Prisma.InspectionRequestOrderByRelationAggregateInput
+  coinPurchases?: Prisma.CoinPurchaseOrderByRelationAggregateInput
+  walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
+  adminAuditLogs?: Prisma.AdminAuditLogOrderByRelationAggregateInput
+  adminNotifications?: Prisma.AdminNotificationOrderByRelationAggregateInput
+  notifications?: Prisma.UserNotificationOrderByRelationAggregateInput
+  openedDisputes?: Prisma.OrderDisputeOrderByRelationAggregateInput
+  resolvedDisputes?: Prisma.OrderDisputeOrderByRelationAggregateInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentOrderByRelationAggregateInput
+  adminListingReviews?: Prisma.ListingReviewOrderByRelationAggregateInput
+  buyerOrders?: Prisma.OrderOrderByRelationAggregateInput
+  supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
+  assignedSupportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
+  supportTicketMessages?: Prisma.SupportTicketMessageOrderByRelationAggregateInput
+  submittedReports?: Prisma.SupportReportOrderByRelationAggregateInput
+  resolvedReports?: Prisma.SupportReportOrderByRelationAggregateInput
+  disputeEvidence?: Prisma.DisputeEvidenceOrderByRelationAggregateInput
+  supportNotes?: Prisma.SupportNoteOrderByRelationAggregateInput
+  supportListingReviews?: Prisma.ListingReviewOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -315,6 +361,29 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   respondedPurchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   roles?: Prisma.RoleListRelationFilter
+  bids?: Prisma.BidListRelationFilter
+  auctionDeposits?: Prisma.AuctionDepositListRelationFilter
+  inspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  assignedInspections?: Prisma.InspectionRequestListRelationFilter
+  assignedInspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  coinPurchases?: Prisma.CoinPurchaseListRelationFilter
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
+  adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
+  adminNotifications?: Prisma.AdminNotificationListRelationFilter
+  notifications?: Prisma.UserNotificationListRelationFilter
+  openedDisputes?: Prisma.OrderDisputeListRelationFilter
+  resolvedDisputes?: Prisma.OrderDisputeListRelationFilter
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentListRelationFilter
+  adminListingReviews?: Prisma.ListingReviewListRelationFilter
+  buyerOrders?: Prisma.OrderListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  assignedSupportTickets?: Prisma.SupportTicketListRelationFilter
+  supportTicketMessages?: Prisma.SupportTicketMessageListRelationFilter
+  submittedReports?: Prisma.SupportReportListRelationFilter
+  resolvedReports?: Prisma.SupportReportListRelationFilter
+  disputeEvidence?: Prisma.DisputeEvidenceListRelationFilter
+  supportNotes?: Prisma.SupportNoteListRelationFilter
+  supportListingReviews?: Prisma.ListingReviewListRelationFilter
 }, "id" | "email" | "phone" | "resetPasswordToken">
 
 export type UserOrderByWithAggregationInput = {
@@ -379,6 +448,29 @@ export type UserCreateInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -403,6 +495,29 @@ export type UserUncheckedCreateInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUpdateInput = {
@@ -427,6 +542,29 @@ export type UserUpdateInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -451,6 +589,29 @@ export type UserUncheckedUpdateInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -513,6 +674,11 @@ export type UserOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -569,11 +735,6 @@ export type UserScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput
 }
 
-export type UserNullableScalarRelationFilter = {
-  is?: Prisma.UserWhereInput | null
-  isNot?: Prisma.UserWhereInput | null
-}
-
 export type UserCreateNestedManyWithoutCompanyInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCompanyInput, Prisma.UserUncheckedCreateWithoutCompanyInput> | Prisma.UserCreateWithoutCompanyInput[] | Prisma.UserUncheckedCreateWithoutCompanyInput[]
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompanyInput | Prisma.UserCreateOrConnectWithoutCompanyInput[]
@@ -616,12 +777,24 @@ export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
-export type EnumUserStatusFieldUpdateOperationsInput = {
-  set?: $Enums.UserStatus
+export type UserCreateNestedOneWithoutReviewedCompanyDocumentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedCompanyDocumentsInput, Prisma.UserUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedCompanyDocumentsInput
+  connect?: Prisma.UserWhereUniqueInput
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
+export type UserUpdateOneWithoutReviewedCompanyDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedCompanyDocumentsInput, Prisma.UserUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedCompanyDocumentsInput
+  upsert?: Prisma.UserUpsertWithoutReviewedCompanyDocumentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewedCompanyDocumentsInput, Prisma.UserUpdateWithoutReviewedCompanyDocumentsInput>, Prisma.UserUncheckedUpdateWithoutReviewedCompanyDocumentsInput>
+}
+
+export type EnumUserStatusFieldUpdateOperationsInput = {
+  set?: $Enums.UserStatus
 }
 
 export type UserCreateNestedManyWithoutRolesInput = {
@@ -706,6 +879,298 @@ export type UserUpdateOneWithoutManagedListingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagedListingsInput, Prisma.UserUpdateWithoutManagedListingsInput>, Prisma.UserUncheckedUpdateWithoutManagedListingsInput>
 }
 
+export type UserCreateNestedOneWithoutBidsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBidsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBidsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBidsInput
+  upsert?: Prisma.UserUpsertWithoutBidsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBidsInput, Prisma.UserUpdateWithoutBidsInput>, Prisma.UserUncheckedUpdateWithoutBidsInput>
+}
+
+export type UserCreateNestedOneWithoutAuctionDepositsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuctionDepositsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuctionDepositsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuctionDepositsInput
+  upsert?: Prisma.UserUpsertWithoutAuctionDepositsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuctionDepositsInput, Prisma.UserUpdateWithoutAuctionDepositsInput>, Prisma.UserUncheckedUpdateWithoutAuctionDepositsInput>
+}
+
+export type UserCreateNestedOneWithoutCoinPurchasesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCoinPurchasesInput, Prisma.UserUncheckedCreateWithoutCoinPurchasesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCoinPurchasesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCoinPurchasesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCoinPurchasesInput, Prisma.UserUncheckedCreateWithoutCoinPurchasesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCoinPurchasesInput
+  upsert?: Prisma.UserUpsertWithoutCoinPurchasesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCoinPurchasesInput, Prisma.UserUpdateWithoutCoinPurchasesInput>, Prisma.UserUncheckedUpdateWithoutCoinPurchasesInput>
+}
+
+export type UserCreateNestedOneWithoutWalletTransactionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletTransactionsInput, Prisma.UserUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletTransactionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutWalletTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletTransactionsInput, Prisma.UserUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletTransactionsInput
+  upsert?: Prisma.UserUpsertWithoutWalletTransactionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWalletTransactionsInput, Prisma.UserUpdateWithoutWalletTransactionsInput>, Prisma.UserUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
+export type UserCreateNestedOneWithoutInspectionRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInspectionRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedInspectionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedInspectionRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutInspectionRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInspectionRequestsInput
+  upsert?: Prisma.UserUpsertWithoutInspectionRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInspectionRequestsInput, Prisma.UserUpdateWithoutInspectionRequestsInput>, Prisma.UserUncheckedUpdateWithoutInspectionRequestsInput>
+}
+
+export type UserUpdateOneWithoutAssignedInspectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedInspectionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedInspectionsInput, Prisma.UserUpdateWithoutAssignedInspectionsInput>, Prisma.UserUncheckedUpdateWithoutAssignedInspectionsInput>
+}
+
+export type UserUpdateOneWithoutAssignedInspectionRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedInspectionRequestsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedInspectionRequestsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedInspectionRequestsInput, Prisma.UserUpdateWithoutAssignedInspectionRequestsInput>, Prisma.UserUncheckedUpdateWithoutAssignedInspectionRequestsInput>
+}
+
+export type UserCreateNestedOneWithoutBuyerOrdersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBuyerOrdersInput, Prisma.UserUncheckedCreateWithoutBuyerOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBuyerOrdersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBuyerOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBuyerOrdersInput, Prisma.UserUncheckedCreateWithoutBuyerOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBuyerOrdersInput
+  upsert?: Prisma.UserUpsertWithoutBuyerOrdersInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBuyerOrdersInput, Prisma.UserUpdateWithoutBuyerOrdersInput>, Prisma.UserUncheckedUpdateWithoutBuyerOrdersInput>
+}
+
+export type UserCreateNestedOneWithoutOpenedDisputesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOpenedDisputesInput, Prisma.UserUncheckedCreateWithoutOpenedDisputesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOpenedDisputesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutResolvedDisputesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResolvedDisputesInput, Prisma.UserUncheckedCreateWithoutResolvedDisputesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResolvedDisputesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOpenedDisputesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOpenedDisputesInput, Prisma.UserUncheckedCreateWithoutOpenedDisputesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOpenedDisputesInput
+  upsert?: Prisma.UserUpsertWithoutOpenedDisputesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOpenedDisputesInput, Prisma.UserUpdateWithoutOpenedDisputesInput>, Prisma.UserUncheckedUpdateWithoutOpenedDisputesInput>
+}
+
+export type UserUpdateOneWithoutResolvedDisputesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResolvedDisputesInput, Prisma.UserUncheckedCreateWithoutResolvedDisputesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResolvedDisputesInput
+  upsert?: Prisma.UserUpsertWithoutResolvedDisputesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutResolvedDisputesInput, Prisma.UserUpdateWithoutResolvedDisputesInput>, Prisma.UserUncheckedUpdateWithoutResolvedDisputesInput>
+}
+
+export type UserCreateNestedOneWithoutSupportTicketsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedSupportTicketsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedSupportTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedSupportTicketsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSupportTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketsInput
+  upsert?: Prisma.UserUpsertWithoutSupportTicketsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportTicketsInput, Prisma.UserUpdateWithoutSupportTicketsInput>, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type UserUpdateOneWithoutAssignedSupportTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedSupportTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedSupportTicketsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedSupportTicketsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedSupportTicketsInput, Prisma.UserUpdateWithoutAssignedSupportTicketsInput>, Prisma.UserUncheckedUpdateWithoutAssignedSupportTicketsInput>
+}
+
+export type UserCreateNestedOneWithoutSupportTicketMessagesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketMessagesInput, Prisma.UserUncheckedCreateWithoutSupportTicketMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSupportTicketMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketMessagesInput, Prisma.UserUncheckedCreateWithoutSupportTicketMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketMessagesInput
+  upsert?: Prisma.UserUpsertWithoutSupportTicketMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportTicketMessagesInput, Prisma.UserUpdateWithoutSupportTicketMessagesInput>, Prisma.UserUncheckedUpdateWithoutSupportTicketMessagesInput>
+}
+
+export type UserCreateNestedOneWithoutSubmittedReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSubmittedReportsInput, Prisma.UserUncheckedCreateWithoutSubmittedReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSubmittedReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutResolvedReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResolvedReportsInput, Prisma.UserUncheckedCreateWithoutResolvedReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResolvedReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSubmittedReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSubmittedReportsInput, Prisma.UserUncheckedCreateWithoutSubmittedReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSubmittedReportsInput
+  upsert?: Prisma.UserUpsertWithoutSubmittedReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSubmittedReportsInput, Prisma.UserUpdateWithoutSubmittedReportsInput>, Prisma.UserUncheckedUpdateWithoutSubmittedReportsInput>
+}
+
+export type UserUpdateOneWithoutResolvedReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResolvedReportsInput, Prisma.UserUncheckedCreateWithoutResolvedReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResolvedReportsInput
+  upsert?: Prisma.UserUpsertWithoutResolvedReportsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutResolvedReportsInput, Prisma.UserUpdateWithoutResolvedReportsInput>, Prisma.UserUncheckedUpdateWithoutResolvedReportsInput>
+}
+
+export type UserCreateNestedOneWithoutDisputeEvidenceInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDisputeEvidenceInput, Prisma.UserUncheckedCreateWithoutDisputeEvidenceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDisputeEvidenceInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDisputeEvidenceNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDisputeEvidenceInput, Prisma.UserUncheckedCreateWithoutDisputeEvidenceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDisputeEvidenceInput
+  upsert?: Prisma.UserUpsertWithoutDisputeEvidenceInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDisputeEvidenceInput, Prisma.UserUpdateWithoutDisputeEvidenceInput>, Prisma.UserUncheckedUpdateWithoutDisputeEvidenceInput>
+}
+
+export type UserCreateNestedOneWithoutSupportNotesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportNotesInput, Prisma.UserUncheckedCreateWithoutSupportNotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportNotesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSupportNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportNotesInput, Prisma.UserUncheckedCreateWithoutSupportNotesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportNotesInput
+  upsert?: Prisma.UserUpsertWithoutSupportNotesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportNotesInput, Prisma.UserUpdateWithoutSupportNotesInput>, Prisma.UserUncheckedUpdateWithoutSupportNotesInput>
+}
+
+export type UserCreateNestedOneWithoutAdminAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAuditLogsInput
+  upsert?: Prisma.UserUpsertWithoutAdminAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminAuditLogsInput, Prisma.UserUpdateWithoutAdminAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAdminAuditLogsInput>
+}
+
+export type UserCreateNestedOneWithoutAdminNotificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminNotificationsInput, Prisma.UserUncheckedCreateWithoutAdminNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminNotificationsInput, Prisma.UserUncheckedCreateWithoutAdminNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminNotificationsInput
+  upsert?: Prisma.UserUpsertWithoutAdminNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminNotificationsInput, Prisma.UserUpdateWithoutAdminNotificationsInput>, Prisma.UserUncheckedUpdateWithoutAdminNotificationsInput>
+}
+
+export type UserCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.UserUpsertWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
 export type UserCreateNestedOneWithoutListingHistoriesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutListingHistoriesInput, Prisma.UserUncheckedCreateWithoutListingHistoriesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutListingHistoriesInput
@@ -750,6 +1215,38 @@ export type UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRespondedPurchaseRequestsInput, Prisma.UserUpdateWithoutRespondedPurchaseRequestsInput>, Prisma.UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput>
 }
 
+export type UserCreateNestedOneWithoutAdminListingReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminListingReviewsInput, Prisma.UserUncheckedCreateWithoutAdminListingReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminListingReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutSupportListingReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportListingReviewsInput, Prisma.UserUncheckedCreateWithoutSupportListingReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportListingReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAdminListingReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminListingReviewsInput, Prisma.UserUncheckedCreateWithoutAdminListingReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminListingReviewsInput
+  upsert?: Prisma.UserUpsertWithoutAdminListingReviewsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminListingReviewsInput, Prisma.UserUpdateWithoutAdminListingReviewsInput>, Prisma.UserUncheckedUpdateWithoutAdminListingReviewsInput>
+}
+
+export type UserUpdateOneWithoutSupportListingReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportListingReviewsInput, Prisma.UserUncheckedCreateWithoutSupportListingReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportListingReviewsInput
+  upsert?: Prisma.UserUpsertWithoutSupportListingReviewsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportListingReviewsInput, Prisma.UserUpdateWithoutSupportListingReviewsInput>, Prisma.UserUncheckedUpdateWithoutSupportListingReviewsInput>
+}
+
 export type UserCreateWithoutCompanyInput = {
   id?: string
   name: string
@@ -771,6 +1268,29 @@ export type UserCreateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutCompanyInput = {
@@ -794,6 +1314,29 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutCompanyInput = {
@@ -842,6 +1385,206 @@ export type UserScalarWhereInput = {
   companyId?: Prisma.UuidFilter<"User"> | string
 }
 
+export type UserCreateWithoutReviewedCompanyDocumentsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutReviewedCompanyDocumentsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutReviewedCompanyDocumentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedCompanyDocumentsInput, Prisma.UserUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+}
+
+export type UserUpsertWithoutReviewedCompanyDocumentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReviewedCompanyDocumentsInput, Prisma.UserUncheckedUpdateWithoutReviewedCompanyDocumentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedCompanyDocumentsInput, Prisma.UserUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReviewedCompanyDocumentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReviewedCompanyDocumentsInput, Prisma.UserUncheckedUpdateWithoutReviewedCompanyDocumentsInput>
+}
+
+export type UserUpdateWithoutReviewedCompanyDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReviewedCompanyDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
 export type UserCreateWithoutRolesInput = {
   id?: string
   name: string
@@ -863,6 +1606,29 @@ export type UserCreateWithoutRolesInput = {
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -886,6 +1652,29 @@ export type UserUncheckedCreateWithoutRolesInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -930,6 +1719,29 @@ export type UserCreateWithoutSentInvitationsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -953,6 +1765,29 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -992,6 +1827,29 @@ export type UserUpdateWithoutSentInvitationsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -1015,6 +1873,29 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserCreateWithoutCreatedListingsInput = {
@@ -1038,6 +1919,29 @@ export type UserCreateWithoutCreatedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutCreatedListingsInput = {
@@ -1061,6 +1965,29 @@ export type UserUncheckedCreateWithoutCreatedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutCreatedListingsInput = {
@@ -1089,6 +2016,29 @@ export type UserCreateWithoutManagedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutManagedListingsInput = {
@@ -1112,6 +2062,29 @@ export type UserUncheckedCreateWithoutManagedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutManagedListingsInput = {
@@ -1151,6 +2124,29 @@ export type UserUpdateWithoutCreatedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedListingsInput = {
@@ -1174,6 +2170,29 @@ export type UserUncheckedUpdateWithoutCreatedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUpsertWithoutManagedListingsInput = {
@@ -1208,6 +2227,29 @@ export type UserUpdateWithoutManagedListingsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedListingsInput = {
@@ -1231,6 +2273,4029 @@ export type UserUncheckedUpdateWithoutManagedListingsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutBidsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutBidsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutBidsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+}
+
+export type UserUpsertWithoutBidsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBidsInput, Prisma.UserUncheckedUpdateWithoutBidsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBidsInput, Prisma.UserUncheckedCreateWithoutBidsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBidsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBidsInput, Prisma.UserUncheckedUpdateWithoutBidsInput>
+}
+
+export type UserUpdateWithoutBidsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBidsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutAuctionDepositsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAuctionDepositsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAuctionDepositsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+}
+
+export type UserUpsertWithoutAuctionDepositsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuctionDepositsInput, Prisma.UserUncheckedUpdateWithoutAuctionDepositsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuctionDepositsInput, Prisma.UserUncheckedCreateWithoutAuctionDepositsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuctionDepositsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuctionDepositsInput, Prisma.UserUncheckedUpdateWithoutAuctionDepositsInput>
+}
+
+export type UserUpdateWithoutAuctionDepositsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuctionDepositsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutCoinPurchasesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutCoinPurchasesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutCoinPurchasesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCoinPurchasesInput, Prisma.UserUncheckedCreateWithoutCoinPurchasesInput>
+}
+
+export type UserUpsertWithoutCoinPurchasesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCoinPurchasesInput, Prisma.UserUncheckedUpdateWithoutCoinPurchasesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCoinPurchasesInput, Prisma.UserUncheckedCreateWithoutCoinPurchasesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCoinPurchasesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCoinPurchasesInput, Prisma.UserUncheckedUpdateWithoutCoinPurchasesInput>
+}
+
+export type UserUpdateWithoutCoinPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCoinPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutWalletTransactionsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutWalletTransactionsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutWalletTransactionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletTransactionsInput, Prisma.UserUncheckedCreateWithoutWalletTransactionsInput>
+}
+
+export type UserUpsertWithoutWalletTransactionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWalletTransactionsInput, Prisma.UserUncheckedUpdateWithoutWalletTransactionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletTransactionsInput, Prisma.UserUncheckedCreateWithoutWalletTransactionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWalletTransactionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWalletTransactionsInput, Prisma.UserUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
+export type UserUpdateWithoutWalletTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutInspectionRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+}
+
+export type UserCreateWithoutAssignedInspectionsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAssignedInspectionsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAssignedInspectionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+}
+
+export type UserCreateWithoutAssignedInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAssignedInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAssignedInspectionRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+}
+
+export type UserUpsertWithoutInspectionRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutInspectionRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutInspectionRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutInspectionRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutInspectionRequestsInput>
+}
+
+export type UserUpdateWithoutInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUpsertWithoutAssignedInspectionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedInspectionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionsInput>
+}
+
+export type UserUpdateWithoutAssignedInspectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedInspectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUpsertWithoutAssignedInspectionRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedCreateWithoutAssignedInspectionRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedInspectionRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedInspectionRequestsInput, Prisma.UserUncheckedUpdateWithoutAssignedInspectionRequestsInput>
+}
+
+export type UserUpdateWithoutAssignedInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutBuyerOrdersInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutBuyerOrdersInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutBuyerOrdersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBuyerOrdersInput, Prisma.UserUncheckedCreateWithoutBuyerOrdersInput>
+}
+
+export type UserUpsertWithoutBuyerOrdersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBuyerOrdersInput, Prisma.UserUncheckedUpdateWithoutBuyerOrdersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBuyerOrdersInput, Prisma.UserUncheckedCreateWithoutBuyerOrdersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBuyerOrdersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBuyerOrdersInput, Prisma.UserUncheckedUpdateWithoutBuyerOrdersInput>
+}
+
+export type UserUpdateWithoutBuyerOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBuyerOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutOpenedDisputesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutOpenedDisputesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutOpenedDisputesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOpenedDisputesInput, Prisma.UserUncheckedCreateWithoutOpenedDisputesInput>
+}
+
+export type UserCreateWithoutResolvedDisputesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutResolvedDisputesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutResolvedDisputesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutResolvedDisputesInput, Prisma.UserUncheckedCreateWithoutResolvedDisputesInput>
+}
+
+export type UserUpsertWithoutOpenedDisputesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOpenedDisputesInput, Prisma.UserUncheckedUpdateWithoutOpenedDisputesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOpenedDisputesInput, Prisma.UserUncheckedCreateWithoutOpenedDisputesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOpenedDisputesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOpenedDisputesInput, Prisma.UserUncheckedUpdateWithoutOpenedDisputesInput>
+}
+
+export type UserUpdateWithoutOpenedDisputesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOpenedDisputesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUpsertWithoutResolvedDisputesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutResolvedDisputesInput, Prisma.UserUncheckedUpdateWithoutResolvedDisputesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutResolvedDisputesInput, Prisma.UserUncheckedCreateWithoutResolvedDisputesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutResolvedDisputesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutResolvedDisputesInput, Prisma.UserUncheckedUpdateWithoutResolvedDisputesInput>
+}
+
+export type UserUpdateWithoutResolvedDisputesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutResolvedDisputesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutSupportTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutSupportTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutSupportTicketsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+}
+
+export type UserCreateWithoutAssignedSupportTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAssignedSupportTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAssignedSupportTicketsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedSupportTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedSupportTicketsInput>
+}
+
+export type UserUpsertWithoutSupportTicketsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSupportTicketsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type UserUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUpsertWithoutAssignedSupportTicketsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutAssignedSupportTicketsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedSupportTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedSupportTicketsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedSupportTicketsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutAssignedSupportTicketsInput>
+}
+
+export type UserUpdateWithoutAssignedSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutSupportTicketMessagesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutSupportTicketMessagesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutSupportTicketMessagesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketMessagesInput, Prisma.UserUncheckedCreateWithoutSupportTicketMessagesInput>
+}
+
+export type UserUpsertWithoutSupportTicketMessagesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketMessagesInput, Prisma.UserUncheckedUpdateWithoutSupportTicketMessagesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketMessagesInput, Prisma.UserUncheckedCreateWithoutSupportTicketMessagesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSupportTicketMessagesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketMessagesInput, Prisma.UserUncheckedUpdateWithoutSupportTicketMessagesInput>
+}
+
+export type UserUpdateWithoutSupportTicketMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSupportTicketMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutSubmittedReportsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutSubmittedReportsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutSubmittedReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSubmittedReportsInput, Prisma.UserUncheckedCreateWithoutSubmittedReportsInput>
+}
+
+export type UserCreateWithoutResolvedReportsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutResolvedReportsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutResolvedReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutResolvedReportsInput, Prisma.UserUncheckedCreateWithoutResolvedReportsInput>
+}
+
+export type UserUpsertWithoutSubmittedReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSubmittedReportsInput, Prisma.UserUncheckedUpdateWithoutSubmittedReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSubmittedReportsInput, Prisma.UserUncheckedCreateWithoutSubmittedReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSubmittedReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSubmittedReportsInput, Prisma.UserUncheckedUpdateWithoutSubmittedReportsInput>
+}
+
+export type UserUpdateWithoutSubmittedReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUpsertWithoutResolvedReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutResolvedReportsInput, Prisma.UserUncheckedUpdateWithoutResolvedReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutResolvedReportsInput, Prisma.UserUncheckedCreateWithoutResolvedReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutResolvedReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutResolvedReportsInput, Prisma.UserUncheckedUpdateWithoutResolvedReportsInput>
+}
+
+export type UserUpdateWithoutResolvedReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutResolvedReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutDisputeEvidenceInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutDisputeEvidenceInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutDisputeEvidenceInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDisputeEvidenceInput, Prisma.UserUncheckedCreateWithoutDisputeEvidenceInput>
+}
+
+export type UserUpsertWithoutDisputeEvidenceInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDisputeEvidenceInput, Prisma.UserUncheckedUpdateWithoutDisputeEvidenceInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDisputeEvidenceInput, Prisma.UserUncheckedCreateWithoutDisputeEvidenceInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDisputeEvidenceInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDisputeEvidenceInput, Prisma.UserUncheckedUpdateWithoutDisputeEvidenceInput>
+}
+
+export type UserUpdateWithoutDisputeEvidenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDisputeEvidenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutSupportNotesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutSupportNotesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutSupportNotesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportNotesInput, Prisma.UserUncheckedCreateWithoutSupportNotesInput>
+}
+
+export type UserUpsertWithoutSupportNotesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSupportNotesInput, Prisma.UserUncheckedUpdateWithoutSupportNotesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportNotesInput, Prisma.UserUncheckedCreateWithoutSupportNotesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSupportNotesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSupportNotesInput, Prisma.UserUncheckedUpdateWithoutSupportNotesInput>
+}
+
+export type UserUpdateWithoutSupportNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSupportNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutAdminAuditLogsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAdminAuditLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+}
+
+export type UserUpsertWithoutAdminAuditLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAdminAuditLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminAuditLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAdminAuditLogsInput>
+}
+
+export type UserUpdateWithoutAdminAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutAdminNotificationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAdminNotificationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAdminNotificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminNotificationsInput, Prisma.UserUncheckedCreateWithoutAdminNotificationsInput>
+}
+
+export type UserUpsertWithoutAdminNotificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminNotificationsInput, Prisma.UserUncheckedUpdateWithoutAdminNotificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminNotificationsInput, Prisma.UserUncheckedCreateWithoutAdminNotificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminNotificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminNotificationsInput, Prisma.UserUncheckedUpdateWithoutAdminNotificationsInput>
+}
+
+export type UserUpdateWithoutAdminNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutNotificationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+}
+
+export type UserUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UserUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserCreateWithoutListingHistoriesInput = {
@@ -1254,6 +6319,29 @@ export type UserCreateWithoutListingHistoriesInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutListingHistoriesInput = {
@@ -1277,6 +6365,29 @@ export type UserUncheckedCreateWithoutListingHistoriesInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutListingHistoriesInput = {
@@ -1316,6 +6427,29 @@ export type UserUpdateWithoutListingHistoriesInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingHistoriesInput = {
@@ -1339,6 +6473,29 @@ export type UserUncheckedUpdateWithoutListingHistoriesInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserCreateWithoutPurchaseRequestsInput = {
@@ -1362,6 +6519,29 @@ export type UserCreateWithoutPurchaseRequestsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
@@ -1385,6 +6565,29 @@ export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -1413,6 +6616,29 @@ export type UserCreateWithoutRespondedPurchaseRequestsInput = {
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
   company: Prisma.CompanyCreateNestedOneWithoutUsersInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
@@ -1436,6 +6662,29 @@ export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
 }
 
 export type UserCreateOrConnectWithoutRespondedPurchaseRequestsInput = {
@@ -1475,6 +6724,29 @@ export type UserUpdateWithoutPurchaseRequestsInput = {
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
@@ -1498,6 +6770,29 @@ export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUpsertWithoutRespondedPurchaseRequestsInput = {
@@ -1532,6 +6827,29 @@ export type UserUpdateWithoutRespondedPurchaseRequestsInput = {
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
@@ -1555,6 +6873,429 @@ export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserCreateWithoutAdminListingReviewsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAdminListingReviewsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAdminListingReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminListingReviewsInput, Prisma.UserUncheckedCreateWithoutAdminListingReviewsInput>
+}
+
+export type UserCreateWithoutSupportListingReviewsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutSupportListingReviewsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutSupportListingReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportListingReviewsInput, Prisma.UserUncheckedCreateWithoutSupportListingReviewsInput>
+}
+
+export type UserUpsertWithoutAdminListingReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminListingReviewsInput, Prisma.UserUncheckedUpdateWithoutAdminListingReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminListingReviewsInput, Prisma.UserUncheckedCreateWithoutAdminListingReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminListingReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminListingReviewsInput, Prisma.UserUncheckedUpdateWithoutAdminListingReviewsInput>
+}
+
+export type UserUpdateWithoutAdminListingReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminListingReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUpsertWithoutSupportListingReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSupportListingReviewsInput, Prisma.UserUncheckedUpdateWithoutSupportListingReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportListingReviewsInput, Prisma.UserUncheckedCreateWithoutSupportListingReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSupportListingReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSupportListingReviewsInput, Prisma.UserUncheckedUpdateWithoutSupportListingReviewsInput>
+}
+
+export type UserUpdateWithoutSupportListingReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSupportListingReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateManyCompanyInput = {
@@ -1594,6 +7335,29 @@ export type UserUpdateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompanyInput = {
@@ -1617,6 +7381,29 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutCompanyInput = {
@@ -1656,6 +7443,29 @@ export type UserUpdateWithoutRolesInput = {
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -1679,6 +7489,29 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
   respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRolesInput = {
@@ -1711,6 +7544,29 @@ export type UserCountOutputType = {
   purchaseRequests: number
   respondedPurchaseRequests: number
   roles: number
+  bids: number
+  auctionDeposits: number
+  inspectionRequests: number
+  assignedInspections: number
+  assignedInspectionRequests: number
+  coinPurchases: number
+  walletTransactions: number
+  adminAuditLogs: number
+  adminNotifications: number
+  notifications: number
+  openedDisputes: number
+  resolvedDisputes: number
+  reviewedCompanyDocuments: number
+  adminListingReviews: number
+  buyerOrders: number
+  supportTickets: number
+  assignedSupportTickets: number
+  supportTicketMessages: number
+  submittedReports: number
+  resolvedReports: number
+  disputeEvidence: number
+  supportNotes: number
+  supportListingReviews: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1721,6 +7577,29 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   purchaseRequests?: boolean | UserCountOutputTypeCountPurchaseRequestsArgs
   respondedPurchaseRequests?: boolean | UserCountOutputTypeCountRespondedPurchaseRequestsArgs
   roles?: boolean | UserCountOutputTypeCountRolesArgs
+  bids?: boolean | UserCountOutputTypeCountBidsArgs
+  auctionDeposits?: boolean | UserCountOutputTypeCountAuctionDepositsArgs
+  inspectionRequests?: boolean | UserCountOutputTypeCountInspectionRequestsArgs
+  assignedInspections?: boolean | UserCountOutputTypeCountAssignedInspectionsArgs
+  assignedInspectionRequests?: boolean | UserCountOutputTypeCountAssignedInspectionRequestsArgs
+  coinPurchases?: boolean | UserCountOutputTypeCountCoinPurchasesArgs
+  walletTransactions?: boolean | UserCountOutputTypeCountWalletTransactionsArgs
+  adminAuditLogs?: boolean | UserCountOutputTypeCountAdminAuditLogsArgs
+  adminNotifications?: boolean | UserCountOutputTypeCountAdminNotificationsArgs
+  notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  openedDisputes?: boolean | UserCountOutputTypeCountOpenedDisputesArgs
+  resolvedDisputes?: boolean | UserCountOutputTypeCountResolvedDisputesArgs
+  reviewedCompanyDocuments?: boolean | UserCountOutputTypeCountReviewedCompanyDocumentsArgs
+  adminListingReviews?: boolean | UserCountOutputTypeCountAdminListingReviewsArgs
+  buyerOrders?: boolean | UserCountOutputTypeCountBuyerOrdersArgs
+  supportTickets?: boolean | UserCountOutputTypeCountSupportTicketsArgs
+  assignedSupportTickets?: boolean | UserCountOutputTypeCountAssignedSupportTicketsArgs
+  supportTicketMessages?: boolean | UserCountOutputTypeCountSupportTicketMessagesArgs
+  submittedReports?: boolean | UserCountOutputTypeCountSubmittedReportsArgs
+  resolvedReports?: boolean | UserCountOutputTypeCountResolvedReportsArgs
+  disputeEvidence?: boolean | UserCountOutputTypeCountDisputeEvidenceArgs
+  supportNotes?: boolean | UserCountOutputTypeCountSupportNotesArgs
+  supportListingReviews?: boolean | UserCountOutputTypeCountSupportListingReviewsArgs
 }
 
 /**
@@ -1782,6 +7661,167 @@ export type UserCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.RoleWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBidsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BidWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuctionDepositsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuctionDepositWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InspectionRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedInspectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InspectionRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedInspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InspectionRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCoinPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CoinPurchaseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWalletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletTransactionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdminAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminAuditLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdminNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminNotificationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserNotificationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOpenedDisputesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderDisputeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountResolvedDisputesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderDisputeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReviewedCompanyDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyDocumentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdminListingReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingReviewWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBuyerOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSupportTicketMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketMessageWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSubmittedReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountResolvedReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDisputeEvidenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DisputeEvidenceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSupportNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportNoteWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSupportListingReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListingReviewWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1806,6 +7846,29 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   respondedPurchaseRequests?: boolean | Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
+  bids?: boolean | Prisma.User$bidsArgs<ExtArgs>
+  auctionDeposits?: boolean | Prisma.User$auctionDepositsArgs<ExtArgs>
+  inspectionRequests?: boolean | Prisma.User$inspectionRequestsArgs<ExtArgs>
+  assignedInspections?: boolean | Prisma.User$assignedInspectionsArgs<ExtArgs>
+  assignedInspectionRequests?: boolean | Prisma.User$assignedInspectionRequestsArgs<ExtArgs>
+  coinPurchases?: boolean | Prisma.User$coinPurchasesArgs<ExtArgs>
+  walletTransactions?: boolean | Prisma.User$walletTransactionsArgs<ExtArgs>
+  adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
+  adminNotifications?: boolean | Prisma.User$adminNotificationsArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  openedDisputes?: boolean | Prisma.User$openedDisputesArgs<ExtArgs>
+  resolvedDisputes?: boolean | Prisma.User$resolvedDisputesArgs<ExtArgs>
+  reviewedCompanyDocuments?: boolean | Prisma.User$reviewedCompanyDocumentsArgs<ExtArgs>
+  adminListingReviews?: boolean | Prisma.User$adminListingReviewsArgs<ExtArgs>
+  buyerOrders?: boolean | Prisma.User$buyerOrdersArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
+  assignedSupportTickets?: boolean | Prisma.User$assignedSupportTicketsArgs<ExtArgs>
+  supportTicketMessages?: boolean | Prisma.User$supportTicketMessagesArgs<ExtArgs>
+  submittedReports?: boolean | Prisma.User$submittedReportsArgs<ExtArgs>
+  resolvedReports?: boolean | Prisma.User$resolvedReportsArgs<ExtArgs>
+  disputeEvidence?: boolean | Prisma.User$disputeEvidenceArgs<ExtArgs>
+  supportNotes?: boolean | Prisma.User$supportNotesArgs<ExtArgs>
+  supportListingReviews?: boolean | Prisma.User$supportListingReviewsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1872,6 +7935,29 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   respondedPurchaseRequests?: boolean | Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
+  bids?: boolean | Prisma.User$bidsArgs<ExtArgs>
+  auctionDeposits?: boolean | Prisma.User$auctionDepositsArgs<ExtArgs>
+  inspectionRequests?: boolean | Prisma.User$inspectionRequestsArgs<ExtArgs>
+  assignedInspections?: boolean | Prisma.User$assignedInspectionsArgs<ExtArgs>
+  assignedInspectionRequests?: boolean | Prisma.User$assignedInspectionRequestsArgs<ExtArgs>
+  coinPurchases?: boolean | Prisma.User$coinPurchasesArgs<ExtArgs>
+  walletTransactions?: boolean | Prisma.User$walletTransactionsArgs<ExtArgs>
+  adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
+  adminNotifications?: boolean | Prisma.User$adminNotificationsArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  openedDisputes?: boolean | Prisma.User$openedDisputesArgs<ExtArgs>
+  resolvedDisputes?: boolean | Prisma.User$resolvedDisputesArgs<ExtArgs>
+  reviewedCompanyDocuments?: boolean | Prisma.User$reviewedCompanyDocumentsArgs<ExtArgs>
+  adminListingReviews?: boolean | Prisma.User$adminListingReviewsArgs<ExtArgs>
+  buyerOrders?: boolean | Prisma.User$buyerOrdersArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
+  assignedSupportTickets?: boolean | Prisma.User$assignedSupportTicketsArgs<ExtArgs>
+  supportTicketMessages?: boolean | Prisma.User$supportTicketMessagesArgs<ExtArgs>
+  submittedReports?: boolean | Prisma.User$submittedReportsArgs<ExtArgs>
+  resolvedReports?: boolean | Prisma.User$resolvedReportsArgs<ExtArgs>
+  disputeEvidence?: boolean | Prisma.User$disputeEvidenceArgs<ExtArgs>
+  supportNotes?: boolean | Prisma.User$supportNotesArgs<ExtArgs>
+  supportListingReviews?: boolean | Prisma.User$supportListingReviewsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1892,6 +7978,29 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     respondedPurchaseRequests: Prisma.$PurchaseRequestPayload<ExtArgs>[]
     company: Prisma.$CompanyPayload<ExtArgs>
     roles: Prisma.$RolePayload<ExtArgs>[]
+    bids: Prisma.$BidPayload<ExtArgs>[]
+    auctionDeposits: Prisma.$AuctionDepositPayload<ExtArgs>[]
+    inspectionRequests: Prisma.$InspectionRequestPayload<ExtArgs>[]
+    assignedInspections: Prisma.$InspectionRequestPayload<ExtArgs>[]
+    assignedInspectionRequests: Prisma.$InspectionRequestPayload<ExtArgs>[]
+    coinPurchases: Prisma.$CoinPurchasePayload<ExtArgs>[]
+    walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
+    adminAuditLogs: Prisma.$AdminAuditLogPayload<ExtArgs>[]
+    adminNotifications: Prisma.$AdminNotificationPayload<ExtArgs>[]
+    notifications: Prisma.$UserNotificationPayload<ExtArgs>[]
+    openedDisputes: Prisma.$OrderDisputePayload<ExtArgs>[]
+    resolvedDisputes: Prisma.$OrderDisputePayload<ExtArgs>[]
+    reviewedCompanyDocuments: Prisma.$CompanyDocumentPayload<ExtArgs>[]
+    adminListingReviews: Prisma.$ListingReviewPayload<ExtArgs>[]
+    buyerOrders: Prisma.$OrderPayload<ExtArgs>[]
+    supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
+    assignedSupportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
+    supportTicketMessages: Prisma.$SupportTicketMessagePayload<ExtArgs>[]
+    submittedReports: Prisma.$SupportReportPayload<ExtArgs>[]
+    resolvedReports: Prisma.$SupportReportPayload<ExtArgs>[]
+    disputeEvidence: Prisma.$DisputeEvidencePayload<ExtArgs>[]
+    supportNotes: Prisma.$SupportNotePayload<ExtArgs>[]
+    supportListingReviews: Prisma.$ListingReviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2310,6 +8419,29 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   respondedPurchaseRequests<T extends Prisma.User$respondedPurchaseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$respondedPurchaseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bids<T extends Prisma.User$bidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auctionDeposits<T extends Prisma.User$auctionDepositsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auctionDepositsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuctionDepositPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inspectionRequests<T extends Prisma.User$inspectionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$inspectionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InspectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedInspections<T extends Prisma.User$assignedInspectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedInspectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InspectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedInspectionRequests<T extends Prisma.User$assignedInspectionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedInspectionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InspectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  coinPurchases<T extends Prisma.User$coinPurchasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$coinPurchasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoinPurchasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  walletTransactions<T extends Prisma.User$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminAuditLogs<T extends Prisma.User$adminAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminNotifications<T extends Prisma.User$adminNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  openedDisputes<T extends Prisma.User$openedDisputesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$openedDisputesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderDisputePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resolvedDisputes<T extends Prisma.User$resolvedDisputesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$resolvedDisputesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderDisputePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewedCompanyDocuments<T extends Prisma.User$reviewedCompanyDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedCompanyDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminListingReviews<T extends Prisma.User$adminListingReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminListingReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  buyerOrders<T extends Prisma.User$buyerOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$buyerOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTickets<T extends Prisma.User$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedSupportTickets<T extends Prisma.User$assignedSupportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedSupportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTicketMessages<T extends Prisma.User$supportTicketMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  submittedReports<T extends Prisma.User$submittedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submittedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resolvedReports<T extends Prisma.User$resolvedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$resolvedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  disputeEvidence<T extends Prisma.User$disputeEvidenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$disputeEvidenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportNotes<T extends Prisma.User$supportNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportListingReviews<T extends Prisma.User$supportListingReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportListingReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2919,6 +9051,558 @@ export type User$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.RoleScalarFieldEnum | Prisma.RoleScalarFieldEnum[]
+}
+
+/**
+ * User.bids
+ */
+export type User$bidsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bid
+   */
+  select?: Prisma.BidSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Bid
+   */
+  omit?: Prisma.BidOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BidInclude<ExtArgs> | null
+  where?: Prisma.BidWhereInput
+  orderBy?: Prisma.BidOrderByWithRelationInput | Prisma.BidOrderByWithRelationInput[]
+  cursor?: Prisma.BidWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BidScalarFieldEnum | Prisma.BidScalarFieldEnum[]
+}
+
+/**
+ * User.auctionDeposits
+ */
+export type User$auctionDepositsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuctionDeposit
+   */
+  select?: Prisma.AuctionDepositSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuctionDeposit
+   */
+  omit?: Prisma.AuctionDepositOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuctionDepositInclude<ExtArgs> | null
+  where?: Prisma.AuctionDepositWhereInput
+  orderBy?: Prisma.AuctionDepositOrderByWithRelationInput | Prisma.AuctionDepositOrderByWithRelationInput[]
+  cursor?: Prisma.AuctionDepositWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuctionDepositScalarFieldEnum | Prisma.AuctionDepositScalarFieldEnum[]
+}
+
+/**
+ * User.inspectionRequests
+ */
+export type User$inspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequest
+   */
+  select?: Prisma.InspectionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InspectionRequest
+   */
+  omit?: Prisma.InspectionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InspectionRequestInclude<ExtArgs> | null
+  where?: Prisma.InspectionRequestWhereInput
+  orderBy?: Prisma.InspectionRequestOrderByWithRelationInput | Prisma.InspectionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InspectionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InspectionRequestScalarFieldEnum | Prisma.InspectionRequestScalarFieldEnum[]
+}
+
+/**
+ * User.assignedInspections
+ */
+export type User$assignedInspectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequest
+   */
+  select?: Prisma.InspectionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InspectionRequest
+   */
+  omit?: Prisma.InspectionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InspectionRequestInclude<ExtArgs> | null
+  where?: Prisma.InspectionRequestWhereInput
+  orderBy?: Prisma.InspectionRequestOrderByWithRelationInput | Prisma.InspectionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InspectionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InspectionRequestScalarFieldEnum | Prisma.InspectionRequestScalarFieldEnum[]
+}
+
+/**
+ * User.assignedInspectionRequests
+ */
+export type User$assignedInspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequest
+   */
+  select?: Prisma.InspectionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InspectionRequest
+   */
+  omit?: Prisma.InspectionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InspectionRequestInclude<ExtArgs> | null
+  where?: Prisma.InspectionRequestWhereInput
+  orderBy?: Prisma.InspectionRequestOrderByWithRelationInput | Prisma.InspectionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InspectionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InspectionRequestScalarFieldEnum | Prisma.InspectionRequestScalarFieldEnum[]
+}
+
+/**
+ * User.coinPurchases
+ */
+export type User$coinPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CoinPurchase
+   */
+  select?: Prisma.CoinPurchaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CoinPurchase
+   */
+  omit?: Prisma.CoinPurchaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CoinPurchaseInclude<ExtArgs> | null
+  where?: Prisma.CoinPurchaseWhereInput
+  orderBy?: Prisma.CoinPurchaseOrderByWithRelationInput | Prisma.CoinPurchaseOrderByWithRelationInput[]
+  cursor?: Prisma.CoinPurchaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CoinPurchaseScalarFieldEnum | Prisma.CoinPurchaseScalarFieldEnum[]
+}
+
+/**
+ * User.walletTransactions
+ */
+export type User$walletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletTransaction
+   */
+  select?: Prisma.WalletTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletTransaction
+   */
+  omit?: Prisma.WalletTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletTransactionInclude<ExtArgs> | null
+  where?: Prisma.WalletTransactionWhereInput
+  orderBy?: Prisma.WalletTransactionOrderByWithRelationInput | Prisma.WalletTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.WalletTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletTransactionScalarFieldEnum | Prisma.WalletTransactionScalarFieldEnum[]
+}
+
+/**
+ * User.adminAuditLogs
+ */
+export type User$adminAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminAuditLog
+   */
+  select?: Prisma.AdminAuditLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminAuditLog
+   */
+  omit?: Prisma.AdminAuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminAuditLogInclude<ExtArgs> | null
+  where?: Prisma.AdminAuditLogWhereInput
+  orderBy?: Prisma.AdminAuditLogOrderByWithRelationInput | Prisma.AdminAuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.AdminAuditLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminAuditLogScalarFieldEnum | Prisma.AdminAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.adminNotifications
+ */
+export type User$adminNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminNotification
+   */
+  select?: Prisma.AdminNotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminNotification
+   */
+  omit?: Prisma.AdminNotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminNotificationInclude<ExtArgs> | null
+  where?: Prisma.AdminNotificationWhereInput
+  orderBy?: Prisma.AdminNotificationOrderByWithRelationInput | Prisma.AdminNotificationOrderByWithRelationInput[]
+  cursor?: Prisma.AdminNotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminNotificationScalarFieldEnum | Prisma.AdminNotificationScalarFieldEnum[]
+}
+
+/**
+ * User.notifications
+ */
+export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserNotification
+   */
+  select?: Prisma.UserNotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserNotification
+   */
+  omit?: Prisma.UserNotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserNotificationInclude<ExtArgs> | null
+  where?: Prisma.UserNotificationWhereInput
+  orderBy?: Prisma.UserNotificationOrderByWithRelationInput | Prisma.UserNotificationOrderByWithRelationInput[]
+  cursor?: Prisma.UserNotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserNotificationScalarFieldEnum | Prisma.UserNotificationScalarFieldEnum[]
+}
+
+/**
+ * User.openedDisputes
+ */
+export type User$openedDisputesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderDispute
+   */
+  select?: Prisma.OrderDisputeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderDispute
+   */
+  omit?: Prisma.OrderDisputeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderDisputeInclude<ExtArgs> | null
+  where?: Prisma.OrderDisputeWhereInput
+  orderBy?: Prisma.OrderDisputeOrderByWithRelationInput | Prisma.OrderDisputeOrderByWithRelationInput[]
+  cursor?: Prisma.OrderDisputeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderDisputeScalarFieldEnum | Prisma.OrderDisputeScalarFieldEnum[]
+}
+
+/**
+ * User.resolvedDisputes
+ */
+export type User$resolvedDisputesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderDispute
+   */
+  select?: Prisma.OrderDisputeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderDispute
+   */
+  omit?: Prisma.OrderDisputeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderDisputeInclude<ExtArgs> | null
+  where?: Prisma.OrderDisputeWhereInput
+  orderBy?: Prisma.OrderDisputeOrderByWithRelationInput | Prisma.OrderDisputeOrderByWithRelationInput[]
+  cursor?: Prisma.OrderDisputeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderDisputeScalarFieldEnum | Prisma.OrderDisputeScalarFieldEnum[]
+}
+
+/**
+ * User.reviewedCompanyDocuments
+ */
+export type User$reviewedCompanyDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyDocument
+   */
+  select?: Prisma.CompanyDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyDocument
+   */
+  omit?: Prisma.CompanyDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyDocumentInclude<ExtArgs> | null
+  where?: Prisma.CompanyDocumentWhereInput
+  orderBy?: Prisma.CompanyDocumentOrderByWithRelationInput | Prisma.CompanyDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyDocumentScalarFieldEnum | Prisma.CompanyDocumentScalarFieldEnum[]
+}
+
+/**
+ * User.adminListingReviews
+ */
+export type User$adminListingReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListingReview
+   */
+  select?: Prisma.ListingReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListingReview
+   */
+  omit?: Prisma.ListingReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingReviewInclude<ExtArgs> | null
+  where?: Prisma.ListingReviewWhereInput
+  orderBy?: Prisma.ListingReviewOrderByWithRelationInput | Prisma.ListingReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ListingReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListingReviewScalarFieldEnum | Prisma.ListingReviewScalarFieldEnum[]
+}
+
+/**
+ * User.buyerOrders
+ */
+export type User$buyerOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
+  orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[]
+  cursor?: Prisma.OrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * User.supportTickets
+ */
+export type User$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
+}
+
+/**
+ * User.assignedSupportTickets
+ */
+export type User$assignedSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
+}
+
+/**
+ * User.supportTicketMessages
+ */
+export type User$supportTicketMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicketMessage
+   */
+  select?: Prisma.SupportTicketMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicketMessage
+   */
+  omit?: Prisma.SupportTicketMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketMessageInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketMessageWhereInput
+  orderBy?: Prisma.SupportTicketMessageOrderByWithRelationInput | Prisma.SupportTicketMessageOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketMessageScalarFieldEnum | Prisma.SupportTicketMessageScalarFieldEnum[]
+}
+
+/**
+ * User.submittedReports
+ */
+export type User$submittedReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportReport
+   */
+  select?: Prisma.SupportReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportReport
+   */
+  omit?: Prisma.SupportReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportReportInclude<ExtArgs> | null
+  where?: Prisma.SupportReportWhereInput
+  orderBy?: Prisma.SupportReportOrderByWithRelationInput | Prisma.SupportReportOrderByWithRelationInput[]
+  cursor?: Prisma.SupportReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportReportScalarFieldEnum | Prisma.SupportReportScalarFieldEnum[]
+}
+
+/**
+ * User.resolvedReports
+ */
+export type User$resolvedReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportReport
+   */
+  select?: Prisma.SupportReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportReport
+   */
+  omit?: Prisma.SupportReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportReportInclude<ExtArgs> | null
+  where?: Prisma.SupportReportWhereInput
+  orderBy?: Prisma.SupportReportOrderByWithRelationInput | Prisma.SupportReportOrderByWithRelationInput[]
+  cursor?: Prisma.SupportReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportReportScalarFieldEnum | Prisma.SupportReportScalarFieldEnum[]
+}
+
+/**
+ * User.disputeEvidence
+ */
+export type User$disputeEvidenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DisputeEvidence
+   */
+  select?: Prisma.DisputeEvidenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DisputeEvidence
+   */
+  omit?: Prisma.DisputeEvidenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DisputeEvidenceInclude<ExtArgs> | null
+  where?: Prisma.DisputeEvidenceWhereInput
+  orderBy?: Prisma.DisputeEvidenceOrderByWithRelationInput | Prisma.DisputeEvidenceOrderByWithRelationInput[]
+  cursor?: Prisma.DisputeEvidenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DisputeEvidenceScalarFieldEnum | Prisma.DisputeEvidenceScalarFieldEnum[]
+}
+
+/**
+ * User.supportNotes
+ */
+export type User$supportNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportNote
+   */
+  select?: Prisma.SupportNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportNote
+   */
+  omit?: Prisma.SupportNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportNoteInclude<ExtArgs> | null
+  where?: Prisma.SupportNoteWhereInput
+  orderBy?: Prisma.SupportNoteOrderByWithRelationInput | Prisma.SupportNoteOrderByWithRelationInput[]
+  cursor?: Prisma.SupportNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportNoteScalarFieldEnum | Prisma.SupportNoteScalarFieldEnum[]
+}
+
+/**
+ * User.supportListingReviews
+ */
+export type User$supportListingReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListingReview
+   */
+  select?: Prisma.ListingReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListingReview
+   */
+  omit?: Prisma.ListingReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingReviewInclude<ExtArgs> | null
+  where?: Prisma.ListingReviewWhereInput
+  orderBy?: Prisma.ListingReviewOrderByWithRelationInput | Prisma.ListingReviewOrderByWithRelationInput[]
+  cursor?: Prisma.ListingReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListingReviewScalarFieldEnum | Prisma.ListingReviewScalarFieldEnum[]
 }
 
 /**

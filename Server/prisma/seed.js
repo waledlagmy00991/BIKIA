@@ -22,6 +22,8 @@ const main = async () => {
     const adminRole = await getOrCreateRole("ADMIN");
     const buyerRole = await getOrCreateRole("BUYER");
     const sellerRole = await getOrCreateRole("SELLER");
+    const siteAdminRole = await getOrCreateRole("SITE_ADMIN");
+    const supportTeamRole = await getOrCreateRole("SUPPORT_TEAM");
 
     // 2. Create or update the verified test company
     const company = await prisma.company.upsert({
@@ -100,6 +102,8 @@ const main = async () => {
         adminRole.name,
         buyerRole.name,
         sellerRole.name,
+        siteAdminRole.name,
+        supportTeamRole.name,
     ]);
 };
 

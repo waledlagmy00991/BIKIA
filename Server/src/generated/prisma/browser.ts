@@ -23,6 +23,11 @@ export * from './enums.ts';
  */
 export type Company = Prisma.CompanyModel
 /**
+ * Model CompanyDocument
+ * 
+ */
+export type CompanyDocument = Prisma.CompanyDocumentModel
+/**
  * Model User
  * 
  */
@@ -42,6 +47,91 @@ export type Invitation = Prisma.InvitationModel
  * 
  */
 export type Listing = Prisma.ListingModel
+/**
+ * Model Auction
+ * 
+ */
+export type Auction = Prisma.AuctionModel
+/**
+ * Model Bid
+ * 
+ */
+export type Bid = Prisma.BidModel
+/**
+ * Model AuctionDeposit
+ * 
+ */
+export type AuctionDeposit = Prisma.AuctionDepositModel
+/**
+ * Model Wallet
+ * 
+ */
+export type Wallet = Prisma.WalletModel
+/**
+ * Model CoinPurchase
+ * 
+ */
+export type CoinPurchase = Prisma.CoinPurchaseModel
+/**
+ * Model WalletTransaction
+ * 
+ */
+export type WalletTransaction = Prisma.WalletTransactionModel
+/**
+ * Model InspectionRequest
+ * 
+ */
+export type InspectionRequest = Prisma.InspectionRequestModel
+/**
+ * Model Order
+ * 
+ */
+export type Order = Prisma.OrderModel
+/**
+ * Model OrderDispute
+ * 
+ */
+export type OrderDispute = Prisma.OrderDisputeModel
+/**
+ * Model SupportTicket
+ * 
+ */
+export type SupportTicket = Prisma.SupportTicketModel
+/**
+ * Model SupportTicketMessage
+ * 
+ */
+export type SupportTicketMessage = Prisma.SupportTicketMessageModel
+/**
+ * Model SupportReport
+ * 
+ */
+export type SupportReport = Prisma.SupportReportModel
+/**
+ * Model DisputeEvidence
+ * 
+ */
+export type DisputeEvidence = Prisma.DisputeEvidenceModel
+/**
+ * Model SupportNote
+ * 
+ */
+export type SupportNote = Prisma.SupportNoteModel
+/**
+ * Model AdminAuditLog
+ * 
+ */
+export type AdminAuditLog = Prisma.AdminAuditLogModel
+/**
+ * Model AdminNotification
+ * 
+ */
+export type AdminNotification = Prisma.AdminNotificationModel
+/**
+ * Model UserNotification
+ * 
+ */
+export type UserNotification = Prisma.UserNotificationModel
 /**
  * Model ListingHistory
  * 

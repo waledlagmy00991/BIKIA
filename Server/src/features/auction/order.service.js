@@ -1,0 +1,397 @@
+import { prisma } from "../../config/db.js";
+import generateError from "../../utils/generate.error.js";
+import { notifySiteAdmins, writeAdminAudit } from "../admin/admin.audit.service.js";
+import { getPlatformWallet } from "./platform.company.service.js";
+import {
+    changeLockedBalance,
+    creditAvailableWallet,
+} from "./wallet.ledger.service.js";
+import { sameMoney } from "./money.js";
+import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
+
+const ORDER_MEMBER_ROLES = new Set(["BUYER", "SELLER", "ADMIN", "OWNER"]);
+
+const lockOrder = async (tx, orderId) => {
+    await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
+};
+
+const requireOrderMember = async (tx, { userId, companyId }) => {
+    const user = await tx.user.findUnique({
+        where: { id: userId },
+        include: {
+            roles: { select: { name: true } },
+            company: { select: { id: true, isPlatformAccount: true } },
+        },
+    });
+
+    if (
+        !user ||
+        user.status !== "ACTIVE" ||
+        user.companyId !== companyId ||
+        user.company?.id !== companyId ||
+        user.company.isPlatformAccount ||
+        !user.roles.some((role) => ORDER_MEMBER_ROLES.has(role.name))
+    ) {
+        throw generateError("An active member of this company is required", 403);
+    }
+
+    return user;
+};
+
+const getCompanyOrders = async ({ userId, companyId, status, page = 1, limit = 20, db = prisma }) => {
+    const user = await db.user.findUnique({
+        where: { id: userId },
+        select: {
+            status: true,
+            companyId: true,
+            roles: { select: { name: true } },
+            company: { select: { isPlatformAccount: true } },
+        },
+    });
+
+    if (
+        !user ||
+        user.status !== "ACTIVE" ||
+        user.companyId !== companyId ||
+        user.company?.isPlatformAccount ||
+        !user.roles.some((role) => ORDER_MEMBER_ROLES.has(role.name))
+    ) {
+        throw generateError("An active member of this company is required", 403);
+    }
+
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const where = {
+        OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }],
+        ...(status && { status }),
+    };
+
+    const [items, total] = await Promise.all([
+        db.order.findMany({
+            where,
+            include: {
+                listing: { select: { id: true, title: true, unit: true } },
+                dispute: true,
+            },
+            orderBy: { createdAt: "desc" },
+            skip: (safePage - 1) * safeLimit,
+            take: safeLimit,
+        }),
+        db.order.count({ where }),
+    ]);
+
+    return { items, page: safePage, limit: safeLimit, total };
+};
+
+const getCompanyOrder = async ({ orderId, userId, companyId, db = prisma }) => {
+    await requireOrderMember(db, { userId, companyId });
+    const order = await db.order.findFirst({
+        where: {
+            id: orderId,
+            OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }],
+        },
+        include: {
+            listing: { select: { id: true, title: true, unit: true, totalQuantity: true } },
+            dispute: true,
+            auction: { select: { id: true, status: true, endsAt: true } },
+            purchaseRequest: { select: { id: true, status: true, paymentDeadline: true } },
+        },
+    });
+
+    if (!order) {
+        throw generateError("Order not found", 404);
+    }
+
+    return order;
+};
+
+const openOrderDispute = async ({
+    orderId,
+    userId,
+    companyId,
+    reason,
+    db = prisma,
+    now = new Date(),
+}) => db.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const user = await requireOrderMember(tx, { userId, companyId });
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+
+    if (!order || ![order.buyerCompanyId, order.sellerCompanyId].includes(companyId)) {
+        throw generateError("Order not found", 404);
+    }
+
+    if (
+        order.status !== "ESCROW" ||
+        order.escrowAmount.lessThanOrEqualTo(0) ||
+        !order.escrowReleaseAt ||
+        order.escrowReleaseAt <= now
+    ) {
+        throw generateError("This order is no longer eligible for a dispute", 409);
+    }
+
+    const dispute = await tx.orderDispute.create({
+        data: {
+            orderId,
+            openedById: user.id,
+            openedByCompanyId: companyId,
+            reason,
+            status: "OPEN",
+        },
+    });
+
+    await tx.order.update({
+        where: { id: orderId },
+        data: { status: "DISPUTED" },
+    });
+
+    await notifySiteAdmins(tx, {
+        eventKey: `order-dispute-opened:${dispute.id}`,
+        type: "ORDER_DISPUTE_OPENED",
+        message: "A company opened a dispute on an order.",
+        resourceType: "OrderDispute",
+        resourceId: dispute.id,
+        payload: { orderId },
+    });
+    await notifyUser(tx, order.buyerUserId, {
+        eventKey: `order-dispute-opened:${dispute.id}`,
+        type: "ORDER_DISPUTE_OPENED",
+        message: "A dispute was opened for your order.",
+        resourceType: "OrderDispute",
+        resourceId: dispute.id,
+    });
+    await notifyCompanyMembers(tx, order.sellerCompanyId, {
+        eventKey: `order-dispute-opened:${dispute.id}`,
+        type: "ORDER_DISPUTE_OPENED",
+        message: "A dispute was opened for an order involving your company.",
+        resourceType: "OrderDispute",
+        resourceId: dispute.id,
+    });
+
+    return dispute;
+});
+
+const resolveOrderDispute = async (tx, {
+    disputeId,
+    actorId,
+    resolution,
+    resolutionReason,
+    now = new Date(),
+}) => {
+    const disputeBeforeLock = await tx.orderDispute.findUnique({
+        where: { id: disputeId },
+        select: { orderId: true },
+    });
+    if (!disputeBeforeLock) {
+        throw generateError("Dispute not found", 404);
+    }
+
+    await lockOrder(tx, disputeBeforeLock.orderId);
+    const dispute = await tx.orderDispute.findUnique({
+        where: { id: disputeId },
+        include: { order: true },
+    });
+
+    if (!dispute) {
+        throw generateError("Dispute not found", 404);
+    }
+    if (dispute.status !== "OPEN" || dispute.order.status !== "DISPUTED") {
+        throw generateError("Dispute has already been resolved", 409);
+    }
+    if (!["SELLER_RELEASE", "BUYER_REFUND"].includes(resolution)) {
+        throw generateError("A valid dispute resolution is required", 400);
+    }
+    if (!sameMoney(dispute.order.amount, dispute.order.escrowAmount)) {
+        throw generateError("Order total and locked escrow amount do not match", 409);
+    }
+
+    const { wallet: platformWallet } = await getPlatformWallet(tx);
+    const refundBuyer = resolution === "BUYER_REFUND";
+    const recipientCompanyId = refundBuyer
+        ? dispute.order.buyerCompanyId
+        : dispute.order.sellerCompanyId;
+
+    await changeLockedBalance(tx, {
+        walletId: platformWallet.id,
+        amount: dispute.order.amount,
+        direction: "DECREASE",
+        type: refundBuyer ? "ESCROW_REFUND" : "ESCROW_RELEASE",
+        idempotencyKey: `order:${dispute.orderId}:dispute-release`,
+        description: refundBuyer
+            ? "Release disputed escrow for buyer refund"
+            : "Release disputed escrow to seller",
+        actorUserId: actorId,
+        orderId: dispute.orderId,
+    });
+
+    await creditAvailableWallet(tx, {
+        companyId: recipientCompanyId,
+        amount: dispute.order.amount,
+        type: refundBuyer ? "ESCROW_REFUND" : "ESCROW_RELEASE",
+        idempotencyKey: `order:${dispute.orderId}:dispute-recipient-credit`,
+        description: refundBuyer
+            ? "Order escrow refunded to buyer after dispute resolution"
+            : "Order escrow released to seller after dispute resolution",
+        actorUserId: actorId,
+        orderId: dispute.orderId,
+        createIfMissing: true,
+    });
+
+    const resolved = await tx.orderDispute.update({
+        where: { id: disputeId },
+        data: {
+            status: "RESOLVED",
+            resolution,
+            resolutionReason,
+            resolvedById: actorId,
+            resolvedAt: now,
+        },
+    });
+
+    await tx.order.update({
+        where: { id: dispute.orderId },
+        data: {
+            status: refundBuyer ? "REFUNDED" : "COMPLETED",
+            escrowAmount: 0,
+            ...(refundBuyer ? { refundedAt: now } : { completedAt: now }),
+        },
+    });
+
+    await writeAdminAudit(tx, {
+        actorId,
+        action: "ORDER_DISPUTE_RESOLVED",
+        resourceType: "OrderDispute",
+        resourceId: disputeId,
+        reason: resolutionReason,
+        details: {
+            orderId: dispute.orderId,
+            resolution,
+            amount: dispute.order.amount.toString(),
+        },
+    });
+
+    await notifyUser(tx, dispute.order.buyerUserId, {
+        eventKey: `order-dispute-resolved:${dispute.id}`,
+        type: "ORDER_DISPUTE_RESOLVED",
+        message: "The dispute for your order has been resolved.",
+        resourceType: "OrderDispute",
+        resourceId: dispute.id,
+        payload: { resolution },
+    });
+    await notifyCompanyMembers(tx, dispute.order.sellerCompanyId, {
+        eventKey: `order-dispute-resolved:${dispute.id}`,
+        type: "ORDER_DISPUTE_RESOLVED",
+        message: "A dispute involving your company has been resolved.",
+        resourceType: "OrderDispute",
+        resourceId: dispute.id,
+        payload: { resolution },
+    });
+
+    return resolved;
+};
+
+const updateOrderShipping = async ({
+    orderId,
+    userId,
+    companyId,
+    shippingStatus,
+    carrier,
+    trackingNumber,
+    trackingUrl,
+    db = prisma,
+    now = new Date(),
+}) => db.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const user = await requireOrderMember(tx, { userId, companyId });
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+
+    if (!order || order.sellerCompanyId !== companyId) {
+        throw generateError("Order not found", 404);
+    }
+    if (!user.roles.some(({ name }) => ["SELLER", "ADMIN", "OWNER"].includes(name))) {
+        throw generateError("Seller company permissions are required", 403);
+    }
+    if (order.status !== "ESCROW" || order.shippingStatus === "DELIVERED") {
+        throw generateError("This order cannot be updated for shipping", 409);
+    }
+    if (
+        (shippingStatus === "PROCESSING" && !["NOT_STARTED", "PROCESSING"].includes(order.shippingStatus)) ||
+        (shippingStatus === "SHIPPED" && !["PROCESSING", "SHIPPED"].includes(order.shippingStatus))
+    ) {
+        throw generateError("Invalid shipping status transition", 409);
+    }
+    if (order.shippingStatus === "SHIPPED" && shippingStatus !== "SHIPPED") {
+        throw generateError("Shipping status cannot move backwards", 409);
+    }
+
+    const updated = await tx.order.update({
+        where: { id: order.id },
+        data: {
+            shippingStatus,
+            ...(carrier !== undefined && { shippingCarrier: carrier || null }),
+            ...(trackingNumber !== undefined && { trackingNumber: trackingNumber || null }),
+            ...(trackingUrl !== undefined && { trackingUrl: trackingUrl || null }),
+            ...(shippingStatus === "SHIPPED" && !order.shippedAt && { shippedAt: now }),
+        },
+    });
+
+    if (shippingStatus !== order.shippingStatus) {
+        await notifyUser(tx, order.buyerUserId, {
+            eventKey: `order-shipping:${order.id}:${shippingStatus}`,
+            type: "ORDER_SHIPPING_UPDATED",
+            message: shippingStatus === "SHIPPED"
+                ? "Your order has been shipped."
+                : "The seller is preparing your order for shipment.",
+            resourceType: "Order",
+            resourceId: order.id,
+            payload: { shippingStatus },
+        });
+    }
+
+    return updated;
+});
+
+const confirmOrderDelivery = async ({
+    orderId,
+    userId,
+    companyId,
+    db = prisma,
+    now = new Date(),
+}) => db.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const user = await requireOrderMember(tx, { userId, companyId });
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+
+    if (!order || order.buyerCompanyId !== companyId) {
+        throw generateError("Order not found", 404);
+    }
+    if (!user.roles.some(({ name }) => ["BUYER", "ADMIN", "OWNER"].includes(name))) {
+        throw generateError("Buyer company permissions are required", 403);
+    }
+    if (order.status !== "ESCROW" || order.shippingStatus !== "SHIPPED") {
+        throw generateError("Only shipped orders can be confirmed as delivered", 409);
+    }
+
+    const updated = await tx.order.update({
+        where: { id: order.id },
+        data: { shippingStatus: "DELIVERED", deliveredAt: now },
+    });
+    await notifyCompanyMembers(tx, order.sellerCompanyId, {
+        eventKey: `order-delivered:${order.id}`,
+        type: "ORDER_DELIVERY_CONFIRMED",
+        message: "The buyer confirmed delivery of the order.",
+        resourceType: "Order",
+        resourceId: order.id,
+    });
+
+    return updated;
+});
+
+export {
+    confirmOrderDelivery,
+    getCompanyOrder,
+    getCompanyOrders,
+    openOrderDispute,
+    resolveOrderDispute,
+    updateOrderShipping,
+};

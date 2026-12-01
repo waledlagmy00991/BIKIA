@@ -4,6 +4,8 @@ import { Router } from "express";
 import uploadCompanyDocuments from "../../../middlewares/upload.company.documents.js";
 
 import validateCompanyDocuments from "./company.verification.validator.js";
+import { verifyAccessToken } from "../../../middlewares/verify.tokens.js";
+import allowedTo from "../../../middlewares/allowed.to.js";
 
 import {
     uploadCompanyDocumentsController,
@@ -11,6 +13,7 @@ import {
 } from "./company.verification.controller.js";
 
 const router = Router();
+router.use(verifyAccessToken, allowedTo("OWNER","ADMIN"));
 
 // Upload company verification documents
 router.post(
@@ -30,3 +33,6 @@ router.get(
 );
 
 export default router;
+
+
+

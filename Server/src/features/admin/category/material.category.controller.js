@@ -14,7 +14,7 @@ import {
 export const createCategoryController = asyncWrapper(async (req, res) => {
     const categoryData = req.body;
 
-    const category = await createCategoryService(categoryData);
+    const category = await createCategoryService(categoryData, req.userData.userId);
 
     return res.status(201).json({
         success: true,
@@ -58,7 +58,7 @@ export const updateCategoryController = asyncWrapper(async (req, res) => {
     const { id } = req.params;
     const categoryData = req.body;
 
-    const category = await updateCategoryService(id, categoryData);
+    const category = await updateCategoryService(id, categoryData, req.userData.userId);
 
     return res.status(200).json({
         success: true,
@@ -73,7 +73,7 @@ export const deleteCategoryController = asyncWrapper(async (req, res) => {
 
     const { id } = req.params;
 
-    await deleteCategoryService(id);
+    await deleteCategoryService(id, req.userData.userId);
 
     return res.status(200).json({
         success: true,
@@ -87,7 +87,7 @@ export const toggleCategoryStatusController = asyncWrapper(async (req, res) => {
 
     const { id } = req.params;
 
-    const category = await toggleCategoryStatusService(id);
+    const category = await toggleCategoryStatusService(id, req.userData.userId);
 
     return res.status(200).json({
         success: true,

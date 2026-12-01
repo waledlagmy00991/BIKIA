@@ -7,25 +7,23 @@ import {
 } from "./company.verification.service.js";
 
 const checkCompanyOwner = (req) => {
-    if (!req.user) {
+    if (!req.userData) {
         throw generateError("Authentication required", 401);
     }
 
-    if (!req.user.companyId) {
+    if (!req.userData.companyId) {
         throw generateError("You are not associated with a company", 403);
     }
 
-    if (!req.user.roles?.includes("OWNER")) {
-        throw generateError("Only company owners can perform this action", 403);
-    }
+
 };
 
 const uploadCompanyDocumentsController = asyncWrapper(
     async (req, res) => {
         checkCompanyOwner(req);
-
+        console.log('req.files', req.files);
         const result = await uploadCompanyDocumentsService({
-            companyId: req.user.companyId,
+            companyId: req.userData.companyId,
             files: {
                 commercialRegistration:
                     req.files.commercialRegistration[0],
@@ -47,7 +45,7 @@ const getCompanyVerificationController = asyncWrapper(
         checkCompanyOwner(req);
 
         const result = await getCompanyVerificationService(
-            req.user.companyId
+            req.userData.companyId
         );
 
         res.status(200).json({

@@ -38,6 +38,12 @@ const completeInvitationService = async ({
         if (!invitation)
             throw generateError("Invalid invitation token", 404);
 
+        if (
+            invitation.company.isPlatformAccount ||
+            ["SITE_ADMIN", "SUPPORT_TEAM"].includes(invitation.role.name)
+        ) {
+            throw generateError("Platform companies and roles cannot use company invitations", 403);
+        }
 
         if (invitation.status !== "PENDING")
             throw generateError(
@@ -90,12 +96,14 @@ const completeInvitationService = async ({
                     },
                 },
                 roles: {
-                    select: {
-                        id: true,
-                    },
+                    select: { id: true, name: true },
                 },
             },
         });
+
+        if (existingUser?.roles.some((role) => role.name === "SITE_ADMIN")) {
+            throw generateError("SITE_ADMIN users cannot be assigned through company invitations", 403);
+        }
 
         let user;
         // 1- New user

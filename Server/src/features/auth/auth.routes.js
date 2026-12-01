@@ -20,6 +20,8 @@ import forgotPasswordController from "./forgotPassword/forgot.password.controlle
 
 import resetPasswordController from "./resetPassword/reset.password.controller.js";
 
+import companyVerificationRoutes from "./companyVerification/company.verification.routes.js";
+
 const router = express.Router();
 
 // Auth
@@ -33,5 +35,8 @@ router.get("/me", verifyAccessToken, meController);
 // Password reset
 router.post("/forget-password", forgotPasswordController);
 router.post("/reset-password", resetPasswordController);
+
+// Company Verification
+router.use("/company-verification", companyVerificationRoutes);
 
 export default router;

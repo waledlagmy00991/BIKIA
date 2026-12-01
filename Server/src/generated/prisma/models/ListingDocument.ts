@@ -471,10 +471,6 @@ export type ListingDocumentUncheckedUpdateManyWithoutListingNestedInput = {
   deleteMany?: Prisma.ListingDocumentScalarWhereInput | Prisma.ListingDocumentScalarWhereInput[]
 }
 
-export type EnumDocumentStatusFieldUpdateOperationsInput = {
-  set?: $Enums.DocumentStatus
-}
-
 export type ListingDocumentCreateNestedManyWithoutReviewedByInput = {
   create?: Prisma.XOR<Prisma.ListingDocumentCreateWithoutReviewedByInput, Prisma.ListingDocumentUncheckedCreateWithoutReviewedByInput> | Prisma.ListingDocumentCreateWithoutReviewedByInput[] | Prisma.ListingDocumentUncheckedCreateWithoutReviewedByInput[]
   connectOrCreate?: Prisma.ListingDocumentCreateOrConnectWithoutReviewedByInput | Prisma.ListingDocumentCreateOrConnectWithoutReviewedByInput[]

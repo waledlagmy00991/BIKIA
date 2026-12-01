@@ -10,6 +10,7 @@ import invitationRoutes from './features/invitation/invitation.routes.js';
 import purchaseRequestRoutes from './features/purchaseRequest/purchase.request.routes.js';
 import companyVerificationRoutes from './features/auth/companyVerification/company.verification.routes.js';
 import adminRoutes from './features/admin/admin.routes.js';
+import userRoutes from './features/users/user.routes.js';
 dotenv.config();
 
 const app = express();
@@ -22,9 +23,16 @@ app.use(
         legacyHeaders: false,
     })
 );
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.BACKEND_URL,
+    'http://localhost:3000',
+    'http://localhost:3001',
+].filter(Boolean);
+
 app.use(
     cors({
-        origin: process.env.BACKEND_URL,
+        origin: allowedOrigins,
         credentials: true,
     })
 );
@@ -45,6 +53,7 @@ app.use('/api/invitations', invitationRoutes);
 // Listing Routes
 app.use('/api/listings', listingRoutes);
 app.use('/api/purchase-requests', purchaseRequestRoutes);
+app.use('/api/users', userRoutes);
 //Admin Routes
 app.use('/api/admin', adminRoutes);
 

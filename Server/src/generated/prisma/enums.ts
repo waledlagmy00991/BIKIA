@@ -9,6 +9,68 @@
 * 🟢 You can import this file directly.
 */
 
+export const CompanyDocumentType = {
+  COMMERCIAL_REGISTRATION: 'COMMERCIAL_REGISTRATION',
+  TAX_REGISTRATION: 'TAX_REGISTRATION'
+} as const
+
+export type CompanyDocumentType = (typeof CompanyDocumentType)[keyof typeof CompanyDocumentType]
+
+
+export const SalesMethod = {
+  FIXED_PRICE: 'FIXED_PRICE',
+  AUCTION: 'AUCTION'
+} as const
+
+export type SalesMethod = (typeof SalesMethod)[keyof typeof SalesMethod]
+
+
+export const AuctionStatus = {
+  SCHEDULED: 'SCHEDULED',
+  ACTIVE: 'ACTIVE',
+  ENDED: 'ENDED',
+  AWAITING_WINNER_PAYMENT: 'AWAITING_WINNER_PAYMENT',
+  OFFERED_TO_SECOND_BIDDER: 'OFFERED_TO_SECOND_BIDDER',
+  SOLD: 'SOLD',
+  NO_SALE: 'NO_SALE',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AuctionStatus = (typeof AuctionStatus)[keyof typeof AuctionStatus]
+
+
+export const AuctionDepositStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  REFUNDED: 'REFUNDED',
+  FORFEITED: 'FORFEITED',
+  FAILED: 'FAILED'
+} as const
+
+export type AuctionDepositStatus = (typeof AuctionDepositStatus)[keyof typeof AuctionDepositStatus]
+
+
+export const InspectionRequestStatus = {
+  PENDING: 'PENDING',
+  ASSIGNED: 'ASSIGNED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type InspectionRequestStatus = (typeof InspectionRequestStatus)[keyof typeof InspectionRequestStatus]
+
+
+export const InspectionPaymentStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type InspectionPaymentStatus = (typeof InspectionPaymentStatus)[keyof typeof InspectionPaymentStatus]
+
+
 export const ListingType = {
   FIXED: 'FIXED',
   DYNAMIC: 'DYNAMIC'
@@ -101,7 +163,9 @@ export const RoleName = {
   BUYER: 'BUYER',
   SELLER: 'SELLER',
   ADMIN: 'ADMIN',
-  OWNER: 'OWNER'
+  OWNER: 'OWNER',
+  SUPPORT_TEAM: 'SUPPORT_TEAM',
+  SITE_ADMIN: 'SITE_ADMIN'
 } as const
 
 export type RoleName = (typeof RoleName)[keyof typeof RoleName]

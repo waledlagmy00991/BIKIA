@@ -16,6 +16,14 @@ import logout from "./logout.js";
 
 import meController from "./me/me.controller.js";
 
+import updateProfileController from "./profile/update.profile.controller.js";
+import uploadAvatarController from "./profile/upload.avatar.controller.js";
+import { updateProfileSchema } from "./profile/profile.validator.js";
+import { listCompanyMembers } from "./company/company.members.controller.js";
+import { updateCompanyProfile } from "./company/company.profile.controller.js";
+import allowedTo from "../../middlewares/allowed.to.js";
+import upload from "../../middlewares/upload.middleware.js";
+
 import forgotPasswordController from "./forgotPassword/forgot.password.controller.js";
 
 import resetPasswordController from "./resetPassword/reset.password.controller.js";
@@ -29,6 +37,26 @@ router.post("/logout", logout);
 router.get("/refresh-token", generateAccessTokenFromRefreshToken);
 router.get("/verify-email", verifyMailToken);
 router.get("/me", verifyAccessToken, meController);
+router.patch("/profile", verifyAccessToken, validateSchema(updateProfileSchema), updateProfileController);
+router.post(
+  "/profile/avatar",
+  verifyAccessToken,
+  upload.fields([{ name: "avatar", maxCount: 1 }]),
+  uploadAvatarController
+);
+
+// Company team (same-company members) & Company profile (OWNER only)
+router.get(
+  "/company/members",
+  verifyAccessToken,
+  listCompanyMembers
+);
+router.patch(
+  "/company/profile",
+  verifyAccessToken,
+  allowedTo("OWNER"),
+  updateCompanyProfile
+);
 
 // Password reset
 router.post("/forget-password", forgotPasswordController);

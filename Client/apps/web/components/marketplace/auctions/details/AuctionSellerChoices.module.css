@@ -1,0 +1,84 @@
+/* start seller choices */
+.panel {
+    display: grid;
+    gap: 18px;
+    margin-top: 18px;
+    padding: clamp(18px, 3vw, 26px);
+    border: 1px solid color-mix(in srgb, var(--neon) 40%, var(--line));
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--neon) 5%, var(--card));
+}
+
+.copy {
+    display: grid;
+    gap: 7px;
+}
+
+.eyebrow {
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.copy h2 {
+    margin: 0;
+    color: var(--ink-strong);
+    font-size: clamp(20px, 3vw, 26px);
+}
+
+.copy p {
+    max-width: 720px;
+    margin: 0;
+    color: var(--mut);
+    line-height: 1.7;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.action {
+    flex: 1 1 190px;
+}
+
+.link {
+    justify-self: start;
+    color: var(--accent-text);
+    font-weight: 800;
+    text-underline-offset: 4px;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.link:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.error {
+    margin: 0;
+    color: var(--err);
+    font-size: 13px;
+    font-weight: 700;
+}
+/* end seller choices */
+
+/* start responsive */
+@media (max-width: 640px) {
+    .actions {
+        flex-direction: column;
+    }
+
+    .action {
+        flex-basis: auto;
+        inline-size: 100%;
+    }
+}
+/* end responsive */

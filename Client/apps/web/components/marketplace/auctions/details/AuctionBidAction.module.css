@@ -1,0 +1,191 @@
+/* start bid */
+.bidButton {
+    --btn-radius: 999px;
+    --btn-padding: 0 20px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
+    width: 100%;
+    height: 50px;
+    margin-top: 0;
+}
+/* end bid */
+
+/* start deposit */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, .72);
+    backdrop-filter: blur(4px);
+}
+
+.depositPanel {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    width: min(440px, 100%);
+    padding: 30px 26px 26px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--card);
+    text-align: center;
+}
+
+.depositIcon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--neon) 12%, transparent);
+    color: var(--neon-soft);
+}
+
+.depositPanel h2 {
+    margin: 0;
+    color: var(--ink-strong);
+    font-size: 24px;
+}
+
+.depositItem,
+.depositText,
+.depositNote,
+.depositDone {
+    margin: 0;
+}
+
+.depositItem {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.depositAmount {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--field-bg-soft);
+}
+
+.depositAmount span {
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.depositAmount strong {
+    color: var(--neon-soft);
+    font-size: 26px;
+}
+
+.depositText {
+    color: var(--mut);
+    line-height: 1.65;
+}
+
+.depositNote {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--field-bg-soft);
+    color: var(--mut);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.depositDone {
+    color: var(--neon-soft);
+    line-height: 1.65;
+}
+
+.bidField {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    color: var(--mut);
+    font-size: 13px;
+    text-align: start;
+}
+
+.bidField input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    background: var(--field-bg-soft);
+    color: var(--ink-strong);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.bidField input:focus {
+    border-color: var(--neon);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 14%, transparent);
+}
+
+.depositStatus,
+.notice,
+.error {
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.depositStatus {
+    margin: 4px 0 0;
+    color: var(--neon-soft);
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+.notice {
+    border: 1px solid color-mix(in srgb, var(--neon) 40%, var(--line));
+    background: color-mix(in srgb, var(--neon) 8%, transparent);
+    color: var(--neon-soft);
+}
+
+.error {
+    border: 1px solid color-mix(in srgb, var(--err) 40%, var(--line));
+    background: color-mix(in srgb, var(--err) 8%, transparent);
+    color: var(--err);
+}
+
+.depositActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.dialogButton {
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 14px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
+    min-height: 46px;
+}
+
+.bidButton:focus-visible,
+.dialogButton:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 3px;
+}
+/* end deposit */

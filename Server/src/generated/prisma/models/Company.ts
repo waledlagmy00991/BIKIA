@@ -242,6 +242,10 @@ export type CompanyWhereInput = {
   listings?: Prisma.ListingListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   users?: Prisma.UserListRelationFilter
+  auctionDeposits?: Prisma.AuctionDepositListRelationFilter
+  bids?: Prisma.BidListRelationFilter
+  inspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  documents?: Prisma.CompanyDocumentListRelationFilter
 }
 
 export type CompanyOrderByWithRelationInput = {
@@ -261,6 +265,10 @@ export type CompanyOrderByWithRelationInput = {
   listings?: Prisma.ListingOrderByRelationAggregateInput
   purchaseRequests?: Prisma.PurchaseRequestOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
+  auctionDeposits?: Prisma.AuctionDepositOrderByRelationAggregateInput
+  bids?: Prisma.BidOrderByRelationAggregateInput
+  inspectionRequests?: Prisma.InspectionRequestOrderByRelationAggregateInput
+  documents?: Prisma.CompanyDocumentOrderByRelationAggregateInput
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -283,6 +291,10 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   listings?: Prisma.ListingListRelationFilter
   purchaseRequests?: Prisma.PurchaseRequestListRelationFilter
   users?: Prisma.UserListRelationFilter
+  auctionDeposits?: Prisma.AuctionDepositListRelationFilter
+  bids?: Prisma.BidListRelationFilter
+  inspectionRequests?: Prisma.InspectionRequestListRelationFilter
+  documents?: Prisma.CompanyDocumentListRelationFilter
 }, "id" | "email" | "phone">
 
 export type CompanyOrderByWithAggregationInput = {
@@ -338,6 +350,10 @@ export type CompanyCreateInput = {
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
   users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateInput = {
@@ -357,6 +373,10 @@ export type CompanyUncheckedCreateInput = {
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUpdateInput = {
@@ -376,6 +396,10 @@ export type CompanyUpdateInput = {
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
   users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateInput = {
@@ -395,6 +419,10 @@ export type CompanyUncheckedUpdateInput = {
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateManyInput = {
@@ -508,6 +536,20 @@ export type EnumVerificationStatusFieldUpdateOperationsInput = {
   set?: $Enums.VerificationStatus
 }
 
+export type CompanyCreateNestedOneWithoutDocumentsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutDocumentsInput, Prisma.CompanyUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutDocumentsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutDocumentsInput, Prisma.CompanyUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutDocumentsInput
+  upsert?: Prisma.CompanyUpsertWithoutDocumentsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutDocumentsInput, Prisma.CompanyUpdateWithoutDocumentsInput>, Prisma.CompanyUncheckedUpdateWithoutDocumentsInput>
+}
+
 export type CompanyCreateNestedOneWithoutUsersInput = {
   create?: Prisma.XOR<Prisma.CompanyCreateWithoutUsersInput, Prisma.CompanyUncheckedCreateWithoutUsersInput>
   connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutUsersInput
@@ -550,6 +592,48 @@ export type CompanyUpdateOneRequiredWithoutListingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutListingsInput, Prisma.CompanyUpdateWithoutListingsInput>, Prisma.CompanyUncheckedUpdateWithoutListingsInput>
 }
 
+export type CompanyCreateNestedOneWithoutBidsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutBidsInput, Prisma.CompanyUncheckedCreateWithoutBidsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutBidsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutBidsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutBidsInput, Prisma.CompanyUncheckedCreateWithoutBidsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutBidsInput
+  upsert?: Prisma.CompanyUpsertWithoutBidsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutBidsInput, Prisma.CompanyUpdateWithoutBidsInput>, Prisma.CompanyUncheckedUpdateWithoutBidsInput>
+}
+
+export type CompanyCreateNestedOneWithoutAuctionDepositsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAuctionDepositsInput, Prisma.CompanyUncheckedCreateWithoutAuctionDepositsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAuctionDepositsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutAuctionDepositsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAuctionDepositsInput, Prisma.CompanyUncheckedCreateWithoutAuctionDepositsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAuctionDepositsInput
+  upsert?: Prisma.CompanyUpsertWithoutAuctionDepositsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAuctionDepositsInput, Prisma.CompanyUpdateWithoutAuctionDepositsInput>, Prisma.CompanyUncheckedUpdateWithoutAuctionDepositsInput>
+}
+
+export type CompanyCreateNestedOneWithoutInspectionRequestsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutInspectionRequestsInput, Prisma.CompanyUncheckedCreateWithoutInspectionRequestsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutInspectionRequestsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutInspectionRequestsInput, Prisma.CompanyUncheckedCreateWithoutInspectionRequestsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutInspectionRequestsInput
+  upsert?: Prisma.CompanyUpsertWithoutInspectionRequestsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutInspectionRequestsInput, Prisma.CompanyUpdateWithoutInspectionRequestsInput>, Prisma.CompanyUncheckedUpdateWithoutInspectionRequestsInput>
+}
+
 export type CompanyCreateNestedOneWithoutPurchaseRequestsInput = {
   create?: Prisma.XOR<Prisma.CompanyCreateWithoutPurchaseRequestsInput, Prisma.CompanyUncheckedCreateWithoutPurchaseRequestsInput>
   connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutPurchaseRequestsInput
@@ -562,6 +646,110 @@ export type CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput = {
   upsert?: Prisma.CompanyUpsertWithoutPurchaseRequestsInput
   connect?: Prisma.CompanyWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutPurchaseRequestsInput, Prisma.CompanyUpdateWithoutPurchaseRequestsInput>, Prisma.CompanyUncheckedUpdateWithoutPurchaseRequestsInput>
+}
+
+export type CompanyCreateWithoutDocumentsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutDocumentsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutDocumentsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutDocumentsInput, Prisma.CompanyUncheckedCreateWithoutDocumentsInput>
+}
+
+export type CompanyUpsertWithoutDocumentsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutDocumentsInput, Prisma.CompanyUncheckedUpdateWithoutDocumentsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutDocumentsInput, Prisma.CompanyUncheckedCreateWithoutDocumentsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutDocumentsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutDocumentsInput, Prisma.CompanyUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type CompanyUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUsersInput = {
@@ -580,6 +768,10 @@ export type CompanyCreateWithoutUsersInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -598,6 +790,10 @@ export type CompanyUncheckedCreateWithoutUsersInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -632,6 +828,10 @@ export type CompanyUpdateWithoutUsersInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -650,6 +850,10 @@ export type CompanyUncheckedUpdateWithoutUsersInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvitationsInput = {
@@ -668,6 +872,10 @@ export type CompanyCreateWithoutInvitationsInput = {
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
   users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvitationsInput = {
@@ -686,6 +894,10 @@ export type CompanyUncheckedCreateWithoutInvitationsInput = {
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvitationsInput = {
@@ -720,6 +932,10 @@ export type CompanyUpdateWithoutInvitationsInput = {
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
   users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvitationsInput = {
@@ -738,6 +954,10 @@ export type CompanyUncheckedUpdateWithoutInvitationsInput = {
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutListingsInput = {
@@ -756,6 +976,10 @@ export type CompanyCreateWithoutListingsInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
   users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutListingsInput = {
@@ -774,6 +998,10 @@ export type CompanyUncheckedCreateWithoutListingsInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutListingsInput = {
@@ -808,6 +1036,10 @@ export type CompanyUpdateWithoutListingsInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
   users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutListingsInput = {
@@ -826,6 +1058,322 @@ export type CompanyUncheckedUpdateWithoutListingsInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
   purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutBidsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutBidsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutBidsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutBidsInput, Prisma.CompanyUncheckedCreateWithoutBidsInput>
+}
+
+export type CompanyUpsertWithoutBidsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutBidsInput, Prisma.CompanyUncheckedUpdateWithoutBidsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutBidsInput, Prisma.CompanyUncheckedCreateWithoutBidsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutBidsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutBidsInput, Prisma.CompanyUncheckedUpdateWithoutBidsInput>
+}
+
+export type CompanyUpdateWithoutBidsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutBidsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutAuctionDepositsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutAuctionDepositsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutAuctionDepositsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAuctionDepositsInput, Prisma.CompanyUncheckedCreateWithoutAuctionDepositsInput>
+}
+
+export type CompanyUpsertWithoutAuctionDepositsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutAuctionDepositsInput, Prisma.CompanyUncheckedUpdateWithoutAuctionDepositsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAuctionDepositsInput, Prisma.CompanyUncheckedCreateWithoutAuctionDepositsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutAuctionDepositsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutAuctionDepositsInput, Prisma.CompanyUncheckedUpdateWithoutAuctionDepositsInput>
+}
+
+export type CompanyUpdateWithoutAuctionDepositsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutAuctionDepositsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutInspectionRequestsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutInspectionRequestsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutInspectionRequestsInput, Prisma.CompanyUncheckedCreateWithoutInspectionRequestsInput>
+}
+
+export type CompanyUpsertWithoutInspectionRequestsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutInspectionRequestsInput, Prisma.CompanyUncheckedUpdateWithoutInspectionRequestsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutInspectionRequestsInput, Prisma.CompanyUncheckedCreateWithoutInspectionRequestsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutInspectionRequestsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutInspectionRequestsInput, Prisma.CompanyUncheckedUpdateWithoutInspectionRequestsInput>
+}
+
+export type CompanyUpdateWithoutInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutInspectionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutPurchaseRequestsInput = {
@@ -844,6 +1392,10 @@ export type CompanyCreateWithoutPurchaseRequestsInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
   users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPurchaseRequestsInput = {
@@ -862,6 +1414,10 @@ export type CompanyUncheckedCreateWithoutPurchaseRequestsInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -896,6 +1452,10 @@ export type CompanyUpdateWithoutPurchaseRequestsInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
   users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPurchaseRequestsInput = {
@@ -914,6 +1474,10 @@ export type CompanyUncheckedUpdateWithoutPurchaseRequestsInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 
@@ -926,6 +1490,10 @@ export type CompanyCountOutputType = {
   listings: number
   purchaseRequests: number
   users: number
+  auctionDeposits: number
+  bids: number
+  inspectionRequests: number
+  documents: number
 }
 
 export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -933,6 +1501,10 @@ export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   listings?: boolean | CompanyCountOutputTypeCountListingsArgs
   purchaseRequests?: boolean | CompanyCountOutputTypeCountPurchaseRequestsArgs
   users?: boolean | CompanyCountOutputTypeCountUsersArgs
+  auctionDeposits?: boolean | CompanyCountOutputTypeCountAuctionDepositsArgs
+  bids?: boolean | CompanyCountOutputTypeCountBidsArgs
+  inspectionRequests?: boolean | CompanyCountOutputTypeCountInspectionRequestsArgs
+  documents?: boolean | CompanyCountOutputTypeCountDocumentsArgs
 }
 
 /**
@@ -973,6 +1545,34 @@ export type CompanyCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.UserWhereInput
 }
 
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountAuctionDepositsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuctionDepositWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountBidsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BidWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountInspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InspectionRequestWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyDocumentWhereInput
+}
+
 
 export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -991,6 +1591,10 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   listings?: boolean | Prisma.Company$listingsArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.Company$purchaseRequestsArgs<ExtArgs>
   users?: boolean | Prisma.Company$usersArgs<ExtArgs>
+  auctionDeposits?: boolean | Prisma.Company$auctionDepositsArgs<ExtArgs>
+  bids?: boolean | Prisma.Company$bidsArgs<ExtArgs>
+  inspectionRequests?: boolean | Prisma.Company$inspectionRequestsArgs<ExtArgs>
+  documents?: boolean | Prisma.Company$documentsArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -1045,6 +1649,10 @@ export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   listings?: boolean | Prisma.Company$listingsArgs<ExtArgs>
   purchaseRequests?: boolean | Prisma.Company$purchaseRequestsArgs<ExtArgs>
   users?: boolean | Prisma.Company$usersArgs<ExtArgs>
+  auctionDeposits?: boolean | Prisma.Company$auctionDepositsArgs<ExtArgs>
+  bids?: boolean | Prisma.Company$bidsArgs<ExtArgs>
+  inspectionRequests?: boolean | Prisma.Company$inspectionRequestsArgs<ExtArgs>
+  documents?: boolean | Prisma.Company$documentsArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1057,6 +1665,10 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     listings: Prisma.$ListingPayload<ExtArgs>[]
     purchaseRequests: Prisma.$PurchaseRequestPayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
+    auctionDeposits: Prisma.$AuctionDepositPayload<ExtArgs>[]
+    bids: Prisma.$BidPayload<ExtArgs>[]
+    inspectionRequests: Prisma.$InspectionRequestPayload<ExtArgs>[]
+    documents: Prisma.$CompanyDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1469,6 +2081,10 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
   listings<T extends Prisma.Company$listingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$listingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchaseRequests<T extends Prisma.Company$purchaseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$purchaseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.Company$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auctionDeposits<T extends Prisma.Company$auctionDepositsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$auctionDepositsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuctionDepositPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bids<T extends Prisma.Company$bidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$bidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inspectionRequests<T extends Prisma.Company$inspectionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$inspectionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InspectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documents<T extends Prisma.Company$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1996,6 +2612,102 @@ export type Company$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+}
+
+/**
+ * Company.auctionDeposits
+ */
+export type Company$auctionDepositsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuctionDeposit
+   */
+  select?: Prisma.AuctionDepositSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuctionDeposit
+   */
+  omit?: Prisma.AuctionDepositOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuctionDepositInclude<ExtArgs> | null
+  where?: Prisma.AuctionDepositWhereInput
+  orderBy?: Prisma.AuctionDepositOrderByWithRelationInput | Prisma.AuctionDepositOrderByWithRelationInput[]
+  cursor?: Prisma.AuctionDepositWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuctionDepositScalarFieldEnum | Prisma.AuctionDepositScalarFieldEnum[]
+}
+
+/**
+ * Company.bids
+ */
+export type Company$bidsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bid
+   */
+  select?: Prisma.BidSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Bid
+   */
+  omit?: Prisma.BidOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BidInclude<ExtArgs> | null
+  where?: Prisma.BidWhereInput
+  orderBy?: Prisma.BidOrderByWithRelationInput | Prisma.BidOrderByWithRelationInput[]
+  cursor?: Prisma.BidWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BidScalarFieldEnum | Prisma.BidScalarFieldEnum[]
+}
+
+/**
+ * Company.inspectionRequests
+ */
+export type Company$inspectionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequest
+   */
+  select?: Prisma.InspectionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InspectionRequest
+   */
+  omit?: Prisma.InspectionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InspectionRequestInclude<ExtArgs> | null
+  where?: Prisma.InspectionRequestWhereInput
+  orderBy?: Prisma.InspectionRequestOrderByWithRelationInput | Prisma.InspectionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.InspectionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InspectionRequestScalarFieldEnum | Prisma.InspectionRequestScalarFieldEnum[]
+}
+
+/**
+ * Company.documents
+ */
+export type Company$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyDocument
+   */
+  select?: Prisma.CompanyDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyDocument
+   */
+  omit?: Prisma.CompanyDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyDocumentInclude<ExtArgs> | null
+  where?: Prisma.CompanyDocumentWhereInput
+  orderBy?: Prisma.CompanyDocumentOrderByWithRelationInput | Prisma.CompanyDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyDocumentScalarFieldEnum | Prisma.CompanyDocumentScalarFieldEnum[]
 }
 
 /**

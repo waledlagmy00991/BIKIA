@@ -1,0 +1,83 @@
+/* start action */
+.root {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+
+.button {
+    --btn-radius: 999px;
+    --btn-padding: 0 24px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-ink: var(--ink);
+    --btn-bg: transparent;
+    width: 100%;
+    height: 50px;
+    margin-top: 0;
+}
+
+.active {
+    --btn-bg: color-mix(in srgb, var(--neon) 10%, transparent);
+}
+/* end action */
+
+/* start overlay */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, .72);
+    backdrop-filter: blur(4px);
+}
+
+.panel {
+    display: grid;
+    gap: 14px;
+    width: min(440px, 100%);
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+}
+
+.panel h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.item {
+    margin: 0;
+    color: var(--mut);
+}
+
+.total {
+    margin: 0;
+}
+
+.total b {
+    color: var(--neon);
+}
+
+.status {
+    margin: 0;
+    color: var(--mut);
+    line-height: 1.6;
+}
+
+.error {
+    margin: 0;
+    color: var(--err);
+    font-size: 14px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+/* end overlay */

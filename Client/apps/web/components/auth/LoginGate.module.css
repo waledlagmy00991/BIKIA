@@ -1,0 +1,153 @@
+/* start overlay */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(3, 7, 5, .6);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    animation: overlay-in .24s ease both;
+}
+
+.overlay[data-leave="true"] { animation: overlay-out .18s ease both; }
+/* end overlay */
+
+/* start panel */
+.panel {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 30px 26px 24px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: var(--card);
+    box-shadow: 0 34px 90px -34px rgba(0, 0, 0, .75);
+    text-align: center;
+    animation: panel-in .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.overlay[data-leave="true"] .panel { animation: panel-out .18s ease both; }
+
+.close {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--mut);
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.close:hover { background: var(--line); color: var(--ink); }
+.close:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+
+.icon {
+    display: inline-grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    color: var(--neon);
+    background: color-mix(in srgb, var(--neon) 14%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--neon) 7%, transparent);
+    animation: icon-pop .42s cubic-bezier(.22, 1, .36, 1) both .08s;
+}
+
+.panel h2 {
+    margin: 0 0 8px;
+    color: var(--ink-strong);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.panel p {
+    margin: 0 0 22px;
+    color: var(--mut);
+    font-size: 15px;
+    line-height: 1.7;
+}
+/* end panel */
+
+/* start actions */
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.signIn {
+    --btn-bg: var(--neon-fill);
+    --btn-ink: var(--neon-fill-ink);
+    --btn-line: var(--neon-fill);
+    --btn-radius: 999px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    flex: 1;
+    height: 46px;
+}
+
+.later {
+    --btn-bg: transparent;
+    --btn-radius: 999px;
+    --btn-font: 14px;
+    --btn-weight: 700;
+    flex: 1;
+    height: 46px;
+}
+
+.register {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--mut);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.register:hover { color: var(--neon); }
+/* end actions */
+
+/* start motion */
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes overlay-out { from { opacity: 1; } to { opacity: 0; } }
+
+@keyframes panel-in {
+    from { opacity: 0; transform: translateY(14px) scale(.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes panel-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(8px) scale(.985); }
+}
+
+@keyframes icon-pop {
+    from { opacity: 0; transform: scale(.7); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .overlay,
+    .overlay[data-leave="true"],
+    .panel,
+    .overlay[data-leave="true"] .panel,
+    .icon { animation: none; }
+}
+/* end motion */
+
+/* start mobile */
+@media (max-width: 420px) {
+    .panel { padding: 26px 18px 20px; border-radius: 22px; }
+    .actions { flex-direction: column; }
+}
+/* end mobile */

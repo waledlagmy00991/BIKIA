@@ -200,6 +200,7 @@ export type SupportTeamWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SupportTeam"> | Date | string
   reviewedDocuments?: Prisma.ListingDocumentListRelationFilter
   listingReviews?: Prisma.ListingReviewListRelationFilter
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentListRelationFilter
 }
 
 export type SupportTeamOrderByWithRelationInput = {
@@ -212,6 +213,7 @@ export type SupportTeamOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   reviewedDocuments?: Prisma.ListingDocumentOrderByRelationAggregateInput
   listingReviews?: Prisma.ListingReviewOrderByRelationAggregateInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentOrderByRelationAggregateInput
 }
 
 export type SupportTeamWhereUniqueInput = Prisma.AtLeast<{
@@ -227,6 +229,7 @@ export type SupportTeamWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SupportTeam"> | Date | string
   reviewedDocuments?: Prisma.ListingDocumentListRelationFilter
   listingReviews?: Prisma.ListingReviewListRelationFilter
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentListRelationFilter
 }, "id" | "email">
 
 export type SupportTeamOrderByWithAggregationInput = {
@@ -265,6 +268,7 @@ export type SupportTeamCreateInput = {
   updatedAt?: Date | string
   reviewedDocuments?: Prisma.ListingDocumentCreateNestedManyWithoutReviewedByInput
   listingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByInput
 }
 
 export type SupportTeamUncheckedCreateInput = {
@@ -277,6 +281,7 @@ export type SupportTeamUncheckedCreateInput = {
   updatedAt?: Date | string
   reviewedDocuments?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutReviewedByInput
   listingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type SupportTeamUpdateInput = {
@@ -289,6 +294,7 @@ export type SupportTeamUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedDocuments?: Prisma.ListingDocumentUpdateManyWithoutReviewedByNestedInput
   listingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByNestedInput
 }
 
 export type SupportTeamUncheckedUpdateInput = {
@@ -301,6 +307,7 @@ export type SupportTeamUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedDocuments?: Prisma.ListingDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
   listingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type SupportTeamCreateManyInput = {
@@ -368,6 +375,22 @@ export type SupportTeamMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type SupportTeamCreateNestedOneWithoutReviewedCompanyDocumentsInput = {
+  create?: Prisma.XOR<Prisma.SupportTeamCreateWithoutReviewedCompanyDocumentsInput, Prisma.SupportTeamUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+  connectOrCreate?: Prisma.SupportTeamCreateOrConnectWithoutReviewedCompanyDocumentsInput
+  connect?: Prisma.SupportTeamWhereUniqueInput
+}
+
+export type SupportTeamUpdateOneWithoutReviewedCompanyDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportTeamCreateWithoutReviewedCompanyDocumentsInput, Prisma.SupportTeamUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+  connectOrCreate?: Prisma.SupportTeamCreateOrConnectWithoutReviewedCompanyDocumentsInput
+  upsert?: Prisma.SupportTeamUpsertWithoutReviewedCompanyDocumentsInput
+  disconnect?: Prisma.SupportTeamWhereInput | boolean
+  delete?: Prisma.SupportTeamWhereInput | boolean
+  connect?: Prisma.SupportTeamWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SupportTeamUpdateToOneWithWhereWithoutReviewedCompanyDocumentsInput, Prisma.SupportTeamUpdateWithoutReviewedCompanyDocumentsInput>, Prisma.SupportTeamUncheckedUpdateWithoutReviewedCompanyDocumentsInput>
+}
+
 export type SupportTeamCreateNestedOneWithoutReviewedDocumentsInput = {
   create?: Prisma.XOR<Prisma.SupportTeamCreateWithoutReviewedDocumentsInput, Prisma.SupportTeamUncheckedCreateWithoutReviewedDocumentsInput>
   connectOrCreate?: Prisma.SupportTeamCreateOrConnectWithoutReviewedDocumentsInput
@@ -404,6 +427,70 @@ export type SupportTeamUpdateOneWithoutListingReviewsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SupportTeamUpdateToOneWithWhereWithoutListingReviewsInput, Prisma.SupportTeamUpdateWithoutListingReviewsInput>, Prisma.SupportTeamUncheckedUpdateWithoutListingReviewsInput>
 }
 
+export type SupportTeamCreateWithoutReviewedCompanyDocumentsInput = {
+  id?: string
+  name: string
+  email: string
+  password: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviewedDocuments?: Prisma.ListingDocumentCreateNestedManyWithoutReviewedByInput
+  listingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerInput
+}
+
+export type SupportTeamUncheckedCreateWithoutReviewedCompanyDocumentsInput = {
+  id?: string
+  name: string
+  email: string
+  password: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviewedDocuments?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  listingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerInput
+}
+
+export type SupportTeamCreateOrConnectWithoutReviewedCompanyDocumentsInput = {
+  where: Prisma.SupportTeamWhereUniqueInput
+  create: Prisma.XOR<Prisma.SupportTeamCreateWithoutReviewedCompanyDocumentsInput, Prisma.SupportTeamUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+}
+
+export type SupportTeamUpsertWithoutReviewedCompanyDocumentsInput = {
+  update: Prisma.XOR<Prisma.SupportTeamUpdateWithoutReviewedCompanyDocumentsInput, Prisma.SupportTeamUncheckedUpdateWithoutReviewedCompanyDocumentsInput>
+  create: Prisma.XOR<Prisma.SupportTeamCreateWithoutReviewedCompanyDocumentsInput, Prisma.SupportTeamUncheckedCreateWithoutReviewedCompanyDocumentsInput>
+  where?: Prisma.SupportTeamWhereInput
+}
+
+export type SupportTeamUpdateToOneWithWhereWithoutReviewedCompanyDocumentsInput = {
+  where?: Prisma.SupportTeamWhereInput
+  data: Prisma.XOR<Prisma.SupportTeamUpdateWithoutReviewedCompanyDocumentsInput, Prisma.SupportTeamUncheckedUpdateWithoutReviewedCompanyDocumentsInput>
+}
+
+export type SupportTeamUpdateWithoutReviewedCompanyDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedDocuments?: Prisma.ListingDocumentUpdateManyWithoutReviewedByNestedInput
+  listingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerNestedInput
+}
+
+export type SupportTeamUncheckedUpdateWithoutReviewedCompanyDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedDocuments?: Prisma.ListingDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  listingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
 export type SupportTeamCreateWithoutReviewedDocumentsInput = {
   id?: string
   name: string
@@ -413,6 +500,7 @@ export type SupportTeamCreateWithoutReviewedDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByInput
 }
 
 export type SupportTeamUncheckedCreateWithoutReviewedDocumentsInput = {
@@ -424,6 +512,7 @@ export type SupportTeamUncheckedCreateWithoutReviewedDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type SupportTeamCreateOrConnectWithoutReviewedDocumentsInput = {
@@ -451,6 +540,7 @@ export type SupportTeamUpdateWithoutReviewedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByNestedInput
 }
 
 export type SupportTeamUncheckedUpdateWithoutReviewedDocumentsInput = {
@@ -462,6 +552,7 @@ export type SupportTeamUncheckedUpdateWithoutReviewedDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type SupportTeamCreateWithoutListingReviewsInput = {
@@ -473,6 +564,7 @@ export type SupportTeamCreateWithoutListingReviewsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reviewedDocuments?: Prisma.ListingDocumentCreateNestedManyWithoutReviewedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByInput
 }
 
 export type SupportTeamUncheckedCreateWithoutListingReviewsInput = {
@@ -484,6 +576,7 @@ export type SupportTeamUncheckedCreateWithoutListingReviewsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reviewedDocuments?: Prisma.ListingDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type SupportTeamCreateOrConnectWithoutListingReviewsInput = {
@@ -511,6 +604,7 @@ export type SupportTeamUpdateWithoutListingReviewsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedDocuments?: Prisma.ListingDocumentUpdateManyWithoutReviewedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByNestedInput
 }
 
 export type SupportTeamUncheckedUpdateWithoutListingReviewsInput = {
@@ -522,6 +616,7 @@ export type SupportTeamUncheckedUpdateWithoutListingReviewsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedDocuments?: Prisma.ListingDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 
@@ -532,11 +627,13 @@ export type SupportTeamUncheckedUpdateWithoutListingReviewsInput = {
 export type SupportTeamCountOutputType = {
   reviewedDocuments: number
   listingReviews: number
+  reviewedCompanyDocuments: number
 }
 
 export type SupportTeamCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviewedDocuments?: boolean | SupportTeamCountOutputTypeCountReviewedDocumentsArgs
   listingReviews?: boolean | SupportTeamCountOutputTypeCountListingReviewsArgs
+  reviewedCompanyDocuments?: boolean | SupportTeamCountOutputTypeCountReviewedCompanyDocumentsArgs
 }
 
 /**
@@ -563,6 +660,13 @@ export type SupportTeamCountOutputTypeCountListingReviewsArgs<ExtArgs extends ru
   where?: Prisma.ListingReviewWhereInput
 }
 
+/**
+ * SupportTeamCountOutputType without action
+ */
+export type SupportTeamCountOutputTypeCountReviewedCompanyDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyDocumentWhereInput
+}
+
 
 export type SupportTeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -574,6 +678,7 @@ export type SupportTeamSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedAt?: boolean
   reviewedDocuments?: boolean | Prisma.SupportTeam$reviewedDocumentsArgs<ExtArgs>
   listingReviews?: boolean | Prisma.SupportTeam$listingReviewsArgs<ExtArgs>
+  reviewedCompanyDocuments?: boolean | Prisma.SupportTeam$reviewedCompanyDocumentsArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTeamCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportTeam"]>
 
@@ -611,6 +716,7 @@ export type SupportTeamOmit<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type SupportTeamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviewedDocuments?: boolean | Prisma.SupportTeam$reviewedDocumentsArgs<ExtArgs>
   listingReviews?: boolean | Prisma.SupportTeam$listingReviewsArgs<ExtArgs>
+  reviewedCompanyDocuments?: boolean | Prisma.SupportTeam$reviewedCompanyDocumentsArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTeamCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SupportTeamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -621,6 +727,7 @@ export type $SupportTeamPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     reviewedDocuments: Prisma.$ListingDocumentPayload<ExtArgs>[]
     listingReviews: Prisma.$ListingReviewPayload<ExtArgs>[]
+    reviewedCompanyDocuments: Prisma.$CompanyDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1026,6 +1133,7 @@ export interface Prisma__SupportTeamClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   reviewedDocuments<T extends Prisma.SupportTeam$reviewedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTeam$reviewedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listingReviews<T extends Prisma.SupportTeam$listingReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTeam$listingReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewedCompanyDocuments<T extends Prisma.SupportTeam$reviewedCompanyDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTeam$reviewedCompanyDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1500,6 +1608,30 @@ export type SupportTeam$listingReviewsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.ListingReviewScalarFieldEnum | Prisma.ListingReviewScalarFieldEnum[]
+}
+
+/**
+ * SupportTeam.reviewedCompanyDocuments
+ */
+export type SupportTeam$reviewedCompanyDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyDocument
+   */
+  select?: Prisma.CompanyDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyDocument
+   */
+  omit?: Prisma.CompanyDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyDocumentInclude<ExtArgs> | null
+  where?: Prisma.CompanyDocumentWhereInput
+  orderBy?: Prisma.CompanyDocumentOrderByWithRelationInput | Prisma.CompanyDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyDocumentScalarFieldEnum | Prisma.CompanyDocumentScalarFieldEnum[]
 }
 
 /**

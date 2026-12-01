@@ -11,7 +11,7 @@ const loginController =asyncWrapper (async(req , res)=>{
 
         res.cookie("refreshToken", userData.refreshToken, {
             httpOnly: true,
-            secure: true,
+            secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             path: "/",
             maxAge: 1000 * 60 * 60 * 24 * 15, // 15 days

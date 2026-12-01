@@ -9,10 +9,15 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Company.ts'
+export type * from './models/CompanyDocument.ts'
 export type * from './models/User.ts'
 export type * from './models/Role.ts'
 export type * from './models/Invitation.ts'
 export type * from './models/Listing.ts'
+export type * from './models/Auction.ts'
+export type * from './models/Bid.ts'
+export type * from './models/AuctionDeposit.ts'
+export type * from './models/InspectionRequest.ts'
 export type * from './models/ListingHistory.ts'
 export type * from './models/ListingMedia.ts'
 export type * from './models/PurchaseRequest.ts'

@@ -57,7 +57,9 @@ const registerService = async (data) => {
 
     const hashedPassword = await hashPassword(userData.password);
 
-    const result = await prisma.company.create({
+    let result;
+    try {
+        result = await prisma.company.create({
         data: {
             ...companyData,
 
@@ -81,7 +83,13 @@ const registerService = async (data) => {
                 },
             },
         },
-    });
+        });
+    } catch (error) {
+        if (error?.code === "P2002") {
+            throw generateError("An account with this email or phone number already exists", 409);
+        }
+        throw error;
+    }
 
     userData = result.users[0];
 

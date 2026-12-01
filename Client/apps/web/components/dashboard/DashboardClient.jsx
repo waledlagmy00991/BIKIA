@@ -1,0 +1,1970 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { getAccessToken } from '@/api/client';
+import { getSession as fetchClientMe } from '@/api/auth';
+import { submitLogout } from '@/lib/auth/client';
+import ProfileClient from '@/components/profile/ProfileClient';
+import CountUp from '@/components/home/CountUp';
+import Reveal from '@/components/home/Reveal';
+import ListingCard from '@/components/marketplace/listings/ListingCard';
+import AuctionCard from '@/components/marketplace/auctions/AuctionCard';
+import { AUCTION_SETTLEMENT_STATES, auctionState } from '@bikia/catalog/auctions';
+import { runThemeTransition } from '@/lib/theme/transition';
+import { EmptySection, SettingsSection } from '../../../Dashboard/components/shared/Header/Header';
+import DeliveryPickup from '../../../Dashboard/components/shared/sections/Delivery/DeliveryPickup';
+import { DELIVERY_STRINGS } from '../../../Dashboard/components/shared/sections/Delivery/strings';
+import ChatMessaging from '../../../Dashboard/components/shared/sections/Messages/ChatMessaging';
+import { CHAT_STRINGS } from '../../../Dashboard/components/shared/sections/Messages/strings';
+import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
+import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
+
+const STATUS_ICON = {
+  completed: 'check',
+  pending: 'clock',
+  processing: 'spark',
+  active: 'tag',
+  rejected: 'close',
+  cancelled: 'close',
+};
+
+const SELLER_ROLES = ['SELLER', 'SELLER_BUYER', 'COMPANY_OWNER', 'COMPANY_ADMIN'];
+
+const COMPANY_ROLES = [
+  'COMPANY_OWNER',
+  'OWNER_COMPANY',
+  'OWNER',
+  'COMPANY_ADMIN',
+  'ADMIN_COMPANY',
+  'ADMIN',
+];
+
+const OWNER_ROLES = ['COMPANY_OWNER', 'OWNER_COMPANY', 'OWNER'];
+
+const ROLE_LABEL_KEYS = {
+  COMPANY_OWNER: 'dash.role.companyOwner',
+  COMPANY_ADMIN: 'dash.role.companyAdmin',
+  PLATFORM_ADMIN: 'dash.role.websiteAdmin',
+  ADMIN_WEBSITE: 'dash.role.websiteAdmin',
+  SUPPORT: 'dash.role.websiteAdmin',
+  DRIVER: 'dash.role.driver',
+};
+
+function roleKind(role) {
+  if (role === 'BUYER') return 'BUYER';
+  if (SELLER_ROLES.includes(role)) return 'SELLER';
+  return 'SUPPORT';
+}
+
+function memberId(member) {
+  return member?.id ?? member?.email ?? '';
+}
+
+function replaceMember(list, member) {
+  return list.map((item) => (memberId(item) === memberId(member) ? member : item));
+}
+
+function ActivityItem({ activity }) {
+  const { t, date } = useFormat();
+  const when = date(activity.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  return (
+    <li className={"db-activity"}>
+      <span className={`db-activityIcon db-tone_${activity.status}`}>
+        <DashIcon name={STATUS_ICON[activity.status] ?? 'clock'} size={18} />
+      </span>
+      <div className={"db-activityBody"}>
+        <p className={"db-activityTitle"}>{t(activity.titleKey)}</p>
+        <p className={"db-activityMeta"}>
+          {activity.name && (
+            <Link href={activity.href} className={"db-activityLink"}>
+              {activity.name}
+            </Link>
+          )}
+          <time dateTime={activity.at}>{when}</time>
+        </p>
+      </div>
+      <StatusPill status={activity.status} />
+    </li>
+  );
+}
+
+function DashboardOverview({ stats, role }) {
+  const ordersAvailable = role === 'BUYER'
+    ? stats.availability.buyerOrders || stats.availability.auctions
+    : stats.availability.orders;
+  const buyerOrders = buildBuyerOrders(stats.buyerRequests ?? [], stats.buyerAuctionOrders ?? []);
+
+  return (
+    <div className={"db-root"}>
+      <DashboardHeader />
+      <StatisticsGrid stats={stats} role={role} />
+      <PerformanceChart chart={stats.chart} available={ordersAvailable} />
+      <MonthlyActivity stats={stats} role={role} />
+      <div className={"db-twoCol"}>
+        <RecentActivity activity={stats.activity} available={ordersAvailable} role={role} />
+        {role === 'BUYER' ? (
+          <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />
+        ) : (
+          <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SupportOverview({ role }) {
+  const { t } = useFormat();
+  const titleKey = ROLE_LABEL_KEYS[role] ?? 'dash.role.websiteAdmin';
+
+  return (
+    <div className="db-root">
+      <DashboardHeader />
+      <div className="db-centeredEmpty">
+        <EmptySection title={t(titleKey)} message={t('dash.common.noData')} t={t} />
+      </div>
+    </div>
+  );
+}
+
+function DashboardHeader() {
+  return (
+    <header className={"db-header"}>
+      <div className={"db-titleRow"}>
+      </div>
+    </header>
+  );
+}
+
+const PATHS = {
+  home: (
+    <>
+      <path d="M3 11.5 12 4l9 7.5" />
+      <path d="M5 10v10h14V10" />
+      <path d="M10 20v-6h4v6" />
+    </>
+  ),
+  orders: (
+    <>
+      <path d="M7 3h10a2 2 0 0 1 2 2v15l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2Z" />
+      <path d="M9 8h6M9 12h6" />
+    </>
+  ),
+  auctions: (
+    <>
+      <path d="m14 13-8.5 8.5a2.1 2.1 0 0 1-3-3L11 10" />
+      <path d="m16 16 6-6" />
+      <path d="m8 8 6-6" />
+      <path d="m9 7 8 8" />
+      <path d="m21 11-8-8" />
+    </>
+  ),
+  heart: <path d="M12 20s-7.5-4.6-9.2-9.4A5 5 0 0 1 12 6.6a5 5 0 0 1 9.2 4C19.5 15.4 12 20 12 20Z" />,
+  pin: (
+    <>
+      <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8" />
+      <circle cx="6.5" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </>
+  ),
+  chat: (
+    <>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" />
+      <path d="M8.5 11h7M8.5 14.5h4" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
+      <path d="M10 20a2 2 0 0 0 4 0" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20.5c0-3.9 3.6-6.5 8-6.5s8 2.6 8 6.5" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7" />
+      <path d="M16 5.2a3.2 3.2 0 0 1 0 6.1M17.5 14.8c2.2.6 3.5 2.4 3.5 5.7" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+      <path d="m16 8 4 4-4 4M20 12H9" />
+    </>
+  ),
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  chevron: <path d="m9 6 6 6-6 6" />,
+  deals: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.5 2.8 2.8L16.5 9.5" />
+    </>
+  ),
+  trend: (
+    <>
+      <path d="M3 17 9.5 10.5l4 4L21 7" />
+      <path d="M15 7h6v6" />
+    </>
+  ),
+  wallet: (
+    <>
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v3" />
+      <path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5Z" />
+      <circle cx="16.5" cy="13.5" r="1.2" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
+  inbox: (
+    <>
+      <path d="M3 13.5 5.8 5.8A2 2 0 0 1 7.7 4.5h8.6a2 2 0 0 1 1.9 1.3L21 13.5" />
+      <path d="M3 13.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4.5h-5.2a2 2 0 0 1-1.8 1.2h-4a2 2 0 0 1-1.8-1.2H3Z" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l8 8a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0l-8-8a1 1 0 0 1-.3-.7Z" />
+      <circle cx="8" cy="8" r="1.4" />
+    </>
+  ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M4 20V4" />
+      <path d="M4 20h16" />
+      <path d="m8 15 3-4 3 2 4-6" />
+    </>
+  ),
+  spark: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />,
+};
+
+function DashIcon({ name, size = 20, className, strokeWidth = 1.8 }) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+function DashboardShell({ children, activeSection, onNavigate, role }) {
+  const { t } = usePreferences();
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    const previous = document.body.style.overflow;
+    const trigger = triggerRef.current;
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+      trigger?.focus();
+    };
+  }, [open]);
+
+  const navigate = (section) => {
+    if (section) onNavigate(section);
+    setOpen(false);
+  };
+
+  return (
+    <div className={"db-page"}>
+      <div className={"db-shell"}>
+        <DashboardSidebar activeSection={activeSection} onNavigate={navigate} role={role} />
+
+        <div className={"db-main"}>
+          <div className={"db-mobileBar"}>
+            <button ref={triggerRef} type="button" className={"db-menuBtn"} aria-expanded={open} aria-controls="dash-drawer" onClick={() => setOpen(true)}>
+              <DashIcon name="menu" size={20} />
+              {t('bd.nav.menu')}
+            </button>
+          </div>
+          {children}
+        </div>
+      </div>
+
+      <div className={`${"db-backdrop"} ${open ? "db-backdropOpen" : ''}`} onClick={() => setOpen(false)} />
+      <div id="dash-drawer" className={`${"db-drawer"} ${open ? "db-drawerOpen" : ''}`} role="dialog" aria-modal="true" aria-label={t('bd.nav.menu')} inert={!open}>
+        <div className={"db-drawerHead"}>
+          <strong>{t('bd.nav.menu')}</strong>
+          <button ref={closeRef} type="button" className={"db-closeBtn"} aria-label={t('bd.nav.close')} onClick={() => setOpen(false)}>
+            <DashIcon name="close" size={20} />
+          </button>
+        </div>
+        <NavList activeSection={activeSection} onNavigate={navigate} role={role} />
+      </div>
+    </div>
+  );
+}
+
+function NavItem({ item, active, onNavigate }) {
+  const { t } = usePreferences();
+  const label = t(item.labelKey ?? `bd.nav.${item.key}`);
+  const content = (
+    <>
+      <span className={"db-icon"}>
+        <DashIcon name={item.icon} size={22} />
+      </span>
+      <span className={"db-label"}>{label}</span>
+    </>
+  );
+
+  if (item.section) {
+    return (
+      <li>
+        <button type="button" className={`${"db-item"} ${active ? "db-itemActive" : ''}`} aria-current={active ? "page" : undefined} title={label} onClick={() => onNavigate(item.section)}>
+          {content}
+        </button>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <Link href={item.href} className={`${"db-item"} ${active ? "db-itemActive" : ''}`} aria-current={active ? 'page' : undefined} title={label} onClick={() => onNavigate(null)}>
+        {content}
+      </Link>
+    </li>
+  );
+}
+
+function NavList({ activeSection, onNavigate, role }) {
+  const { t } = usePreferences();
+  const pathname = usePathname();
+  const navItems = navItemsForRole(role);
+
+  return (
+    <nav className={"db-nav"} aria-label={t('bd.nav.label')}>
+      <ul className={"db-list"}>
+        {navItems.map((item) => (
+          <NavItem key={item.key} item={item} active={isActive(item, pathname, activeSection)} onNavigate={onNavigate} />
+        ))}
+      </ul>
+      <div className={"db-divider"} role="presentation" />
+      <form action="/api/auth/logout" method="post" className={"db-logoutForm"} onSubmit={submitLogout}>
+        <button type="submit" className={`${"db-item"} ${"db-itemLogout"}`} title={t('bd.nav.logout')}>
+          <span className={"db-icon"}>
+            <DashIcon name="logout" size={22} className={"db-flip"} />
+          </span>
+          <span className={"db-label"}>{t('bd.nav.logout')}</span>
+        </button>
+      </form>
+    </nav>
+  );
+}
+
+function DashboardSidebar({ activeSection, onNavigate, role }) {
+  return (
+    <aside className={"db-rail"}>
+      <div className={"db-dock"}>
+        <NavList activeSection={activeSection} onNavigate={onNavigate} role={role} />
+      </div>
+    </aside>
+  );
+}
+
+function MyListings({ listings = [] }) {
+  const { t } = useFormat();
+  const labels = {
+    noImage: t('listings.noImage'),
+    favorite: t('listings.favorite'),
+    removeFavorite: t('listings.removeFavorite'),
+    noRatings: t('listings.noRatings'),
+    viewDetails: t('listings.viewDetails'),
+  };
+
+  if (!listings.length) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('nav.myListings')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  return (
+    <ul className="db-favGrid">
+      {listings.map((listing) => (
+        <ListingCard key={listing.id} listing={listing} labels={labels} />
+      ))}
+    </ul>
+  );
+}
+
+function MyAuctions({ auctions = [] }) {
+  const { t, date } = useFormat();
+
+  if (!auctions.length) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.auctions')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  return (
+    <ul className="db-auctionGrid">
+      {auctions.map((auction) => (
+        <li key={auction.id}>
+          <AuctionCard auction={auction} state={auctionState(auction)} endsOn={date(auction.endAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const ORDER_SECTIONS = [
+  {
+    key: 'requests',
+    titleKey: 'dash.orders.section.requests',
+    badgeKey: 'dash.orders.badge.requests',
+  },
+  {
+    key: 'payment',
+    titleKey: 'dash.orders.section.awaitingPayment',
+    badgeKey: 'dash.orders.badge.awaitingPayment',
+  },
+  {
+    key: 'history',
+    titleKey: 'dash.orders.section.inProgress',
+    badgeKey: 'dash.orders.badge.inProgress',
+  },
+];
+
+function orderStatus(status) {
+  if (status === 'paid') return 'completed';
+  if (status === 'accepted') return 'processing';
+  if (status === 'rejected') return 'rejected';
+  if (status === 'expired' || status === 'cancelled') return 'cancelled';
+  return 'pending';
+}
+
+function orderSection(status) {
+  if (status === 'pending') return 'requests';
+  if (status === 'accepted') return 'payment';
+  return 'history';
+}
+
+function orderAmount(request) {
+  if (request.total != null) return Number(request.total);
+  const quantity = Number(request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity ?? 0);
+  const unitPrice = Number(
+    request.acceptedUnitPrice
+      ?? request.agreedUnitPrice
+      ?? request.unitPrice
+      ?? request.listingPriceAtRequest
+      ?? 0,
+  );
+  return quantity * unitPrice;
+}
+
+function buildBuyerOrders(requests = [], auctionOrders = []) {
+  const listingOrders = requests.map((request) => {
+    const listingId = request.listingId ?? request.listing?.id ?? '';
+    const quantity = request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity;
+    const unitPrice = request.acceptedUnitPrice
+      ?? request.agreedUnitPrice
+      ?? request.unitPrice
+      ?? request.listingPriceAtRequest;
+    return {
+      id: `listing-${request.id}`,
+      sourceId: request.id,
+      kind: 'listing',
+      title: request.listingTitle ?? request.listing?.title ?? '',
+      href: listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
+      seller: request.sellerName ?? request.seller?.name ?? request.sellerCompany?.name ?? '',
+      quantity,
+      unit: request.unit ?? request.listing?.unit ?? '',
+      unitPrice,
+      amount: orderAmount(request),
+      status: String(request.status ?? '').toLowerCase(),
+      deadline: request.deadline ?? request.paymentDeadline ?? request.responseDeadline ?? null,
+      createdAt: request.createdAt ?? null,
+      fulfillmentStatus: request.fulfillmentStatus ?? request.orderStatus ?? '',
+    };
+  });
+  const wonAuctions = auctionOrders.map((order) => ({
+    ...order,
+    id: `auction-${order.sourceId ?? order.id}`,
+    sourceId: order.sourceId ?? order.id,
+    kind: 'auction',
+    status: String(order.status ?? '').toLowerCase(),
+  }));
+  const orders = listingOrders.concat(wonAuctions);
+  return orders.sort((first, second) => String(second.createdAt ?? '').localeCompare(String(first.createdAt ?? '')));
+}
+
+function handle(id) {
+  const local = String(id ?? '')
+    .split(':')
+    .pop()
+    .split('@')[0];
+
+  return local || '';
+}
+
+function buildSellerOrders(requests = [], auctions = []) {
+  const listingOrders = requests.map((request) => {
+    const listingId = request.listingId ?? request.listing?.id ?? '';
+    const quantity = request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity;
+    const unitPrice = request.acceptedUnitPrice
+      ?? request.agreedUnitPrice
+      ?? request.unitPrice
+      ?? request.listingPriceAtRequest;
+
+    return {
+      id: `listing-${request.id}`,
+      sourceId: request.id,
+      kind: 'listing',
+      title: request.listingTitle ?? request.listing?.title ?? '',
+      href: listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
+      buyer: request.buyerName ?? request.buyer?.name ?? handle(request.buyerId),
+      quantity,
+      unit: request.unit ?? request.listing?.unit ?? '',
+      unitPrice,
+      amount: orderAmount(request),
+      status: String(request.status ?? '').toLowerCase(),
+      deadline: request.deadline ?? request.paymentDeadline ?? request.responseDeadline ?? null,
+      createdAt: request.createdAt ?? null,
+    };
+  });
+
+  const auctionOrders = auctions
+    .filter((auction) => {
+      const status = auction.settlement?.status;
+      return status === AUCTION_SETTLEMENT_STATES.PAID
+        || status === AUCTION_SETTLEMENT_STATES.SECOND_OFFER_ACCEPTED;
+    })
+    .map((auction) => {
+      const settlement = auction.settlement;
+
+      return {
+        id: `auction-${auction.id}`,
+        sourceId: auction.id,
+        kind: 'auction',
+        title: auction.title ?? auction.listing?.title ?? '',
+        href: `/auctions/${auction.id}`,
+        buyer: settlement.soldToName
+          ?? settlement.winnerName
+          ?? auction.winnerName
+          ?? handle(settlement.soldToId ?? settlement.winnerId),
+        quantity: auction.quantity ?? auction.listing?.quantity ?? null,
+        unit: auction.unit ?? auction.listing?.unit ?? '',
+        unitPrice: null,
+        amount: Number(settlement.soldAmount ?? 0),
+        status: 'paid',
+        deadline: settlement.paymentDeadline ?? null,
+        createdAt: settlement.winnerPaidAt
+          ?? settlement.offerAcceptedAt
+          ?? settlement.closedAt
+          ?? auction.endAt
+          ?? auction.createdAt
+          ?? null,
+      };
+    });
+
+  const orders = listingOrders.concat(auctionOrders);
+
+  return orders.sort((first, second) =>
+    String(second.createdAt ?? '').localeCompare(String(first.createdAt ?? '')),
+  );
+}
+
+function formatCountdown(deadline, now) {
+  const deadlineTime = new Date(deadline).getTime();
+  if (!Number.isFinite(deadlineTime)) return '--:--:--';
+  const remaining = Math.max(0, deadlineTime - now);
+  const hours = Math.floor(remaining / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
+}
+
+function BuyerOrders({ requests = [], auctionOrders = [], available = true }) {
+  const { t, money, number, date } = useFormat();
+  const router = useRouter();
+  const [busyId, setBusyId] = useState('');
+  const [expandedId, setExpandedId] = useState('');
+  const [notice, setNotice] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+  const orders = buildBuyerOrders(requests, auctionOrders);
+  const groupedOrders = { requests: [], payment: [], history: [] };
+  const hasDeadline = orders.some((order) => order.status === 'accepted' && order.deadline);
+
+  orders.forEach((order) => {
+    groupedOrders[orderSection(order.status)].push(order);
+  });
+
+  useEffect(() => {
+    if (!hasDeadline) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [hasDeadline]);
+
+  const toggleDetails = (orderId) => {
+    setExpandedId((current) => current === orderId ? '' : orderId);
+  };
+
+  const payOrder = async (order) => {
+    setBusyId(order.id);
+    setNotice('');
+    try {
+      const endpoint = order.kind === 'auction'
+        ? `/api/auctions/${encodeURIComponent(order.sourceId)}`
+        : '/api/purchase-requests';
+      const body = order.kind === 'auction'
+        ? { action: 'pay' }
+        : { action: 'pay', requestId: order.sourceId };
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        setNotice(t('bd.req.failed'));
+        return;
+      }
+      router.refresh();
+    } catch {
+      setNotice(t('bd.req.failed'));
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  if (!available) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.buyer.orders.empty')} t={t} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="db-buyerOrders">
+      <p className={`db-notice ${notice ? 'db-notice_error' : ''}`} role="status">{notice}</p>
+      {ORDER_SECTIONS.map((section) => {
+        const sectionOrders = groupedOrders[section.key];
+        return (
+          <section className="db-section" key={section.key}>
+            <div className="db-sectionHead">
+              <h2 className="db-sectionTitle">{t(section.titleKey)}</h2>
+              <span className="db-countBadge">{t(section.badgeKey)} ({sectionOrders.length})</span>
+            </div>
+            {sectionOrders.length === 0 ? (
+              <div className="db-empty"><p>{t('dash.buyer.orders.noMatches')}</p></div>
+            ) : (
+              <div className="db-requestList">
+                {sectionOrders.map((order) => {
+                  const expanded = expandedId === order.id;
+                  const title = order.href
+                    ? <Link className="db-requestTitle" href={order.href}>{order.title || '—'}</Link>
+                    : <h3 className="db-requestTitle">{order.title || '—'}</h3>;
+                  const typeLabel = order.kind === 'auction' ? t('nav.auctions') : t('nav.listings');
+                  return (
+                    <article className="db-request" key={order.id}>
+                      <div className="db-requestTop">
+                        <div>
+                          <p className="db-sectionSub">#{order.sourceId} · {typeLabel}</p>
+                          {title}
+                        </div>
+                        <StatusPill status={orderStatus(order.status)} />
+                      </div>
+                      <dl className="db-requestFacts">
+                        <div><dt>{t('dash.buyer.orders.seller')}</dt><dd>{order.seller || '—'}</dd></div>
+                        {order.quantity != null && <div><dt>{t('orders.qty')}</dt><dd>{number(order.quantity)} {order.unit}</dd></div>}
+                        {order.kind === 'listing' && <div><dt>{t('orders.unitPrice')}</dt><dd>{money(order.unitPrice)}</dd></div>}
+                        <div><dt>{t('orders.total')}</dt><dd>{money(order.amount)}</dd></div>
+                        {order.status === 'accepted' && order.deadline && (
+                          <div><dt>{t('dash.orders.timeRemaining')}</dt><dd><b dir="ltr">{formatCountdown(order.deadline, now)}</b></dd></div>
+                        )}
+                      </dl>
+                      {expanded && (
+                        <dl className="db-requestFacts">
+                          <div><dt>{t('dash.orders.requestDate')}</dt><dd>{order.createdAt ? date(order.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
+                          {order.deadline && <div><dt>{t('dash.orders.paymentDeadline')}</dt><dd>{date(order.deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+                          {order.fulfillmentStatus && <div><dt>{t('dash.orders.delivery')}</dt><dd>{order.fulfillmentStatus}</dd></div>}
+                        </dl>
+                      )}
+                      <div className="db-requestActions">
+                        {order.status === 'accepted' && (
+                          <button type="button" className="db-actionBtn db-actionPrimary" disabled={busyId === order.id} onClick={() => payOrder(order)}>
+                            {busyId === order.id ? t('bd.req.working') : t('orders.pay')}
+                          </button>
+                        )}
+                        <button type="button" className="db-actionBtn" onClick={() => toggleDetails(order.id)}>
+                          {expanded ? t('dash.orders.hideDetails') : t('dash.common.viewDetails')}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function SellerOrders({ requests = [], auctions = [], available = true }) {
+  const { t, money, number, date } = useFormat();
+  const router = useRouter();
+  const [busyId, setBusyId] = useState('');
+  const [notice, setNotice] = useState('');
+  const orders = buildSellerOrders(requests, auctions);
+  const groupedOrders = { requests: [], payment: [], history: [] };
+
+  orders.forEach((order) => {
+    groupedOrders[orderSection(order.status)].push(order);
+  });
+
+  const respond = async (order, action) => {
+    setBusyId(order.id);
+    setNotice('');
+
+    try {
+      const response = await fetch('/api/purchase-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, requestId: order.sourceId }),
+      });
+
+      if (!response.ok) {
+        setNotice(t('bd.req.failed'));
+        return;
+      }
+
+      router.refresh();
+    } catch {
+      setNotice(t('bd.req.failed'));
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  if (!available) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="db-centeredEmpty">
+        <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="db-buyerOrders">
+      <p className={`db-notice ${notice ? 'db-notice_error' : ''}`} role="status">{notice}</p>
+      {ORDER_SECTIONS.map((section) => {
+        const sectionOrders = groupedOrders[section.key];
+
+        return (
+          <section className="db-section" key={section.key}>
+            <div className="db-sectionHead">
+              <h2 className="db-sectionTitle">{t(section.titleKey)}</h2>
+              <span className="db-countBadge">{t(section.badgeKey)} ({sectionOrders.length})</span>
+            </div>
+            {sectionOrders.length === 0 ? (
+              <div className="db-empty"><p>{t('dash.orders.noMatches')}</p></div>
+            ) : (
+              <div className="db-requestList">
+                {sectionOrders.map((order) => {
+                  const title = order.href
+                    ? <Link className="db-requestTitle" href={order.href}>{order.title || '—'}</Link>
+                    : <h3 className="db-requestTitle">{order.title || '—'}</h3>;
+                  const typeLabel = order.kind === 'auction' ? t('nav.auctions') : t('nav.listings');
+
+                  return (
+                    <article className="db-request" key={order.id}>
+                      <div className="db-requestTop">
+                        <div>
+                          <p className="db-sectionSub">#{order.sourceId} · {typeLabel}</p>
+                          {title}
+                        </div>
+                        <StatusPill status={orderStatus(order.status)} />
+                      </div>
+                      <dl className="db-requestFacts">
+                        <div><dt>{t('bd.req.buyer')}</dt><dd>{order.buyer || '—'}</dd></div>
+                        {order.quantity != null && <div><dt>{t('orders.qty')}</dt><dd>{number(order.quantity)} {order.unit}</dd></div>}
+                        {order.kind === 'listing' && <div><dt>{t('orders.unitPrice')}</dt><dd>{money(order.unitPrice)}</dd></div>}
+                        <div><dt>{t('orders.total')}</dt><dd>{money(order.amount)}</dd></div>
+                        {order.deadline && <div><dt>{t('dash.orders.paymentDeadline')}</dt><dd>{date(order.deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+                        {order.createdAt && <div><dt>{t('dash.orders.requestDate')}</dt><dd>{date(order.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+                      </dl>
+                      {order.kind === 'listing' && order.status === 'pending' && (
+                        <div className="db-requestActions">
+                          <button type="button" className="db-actionBtn db-actionPrimary" disabled={busyId === order.id} onClick={() => respond(order, 'accept')}>
+                            {busyId === order.id ? t('bd.req.working') : t('bd.req.approve')}
+                          </button>
+                          <button type="button" className="db-actionBtn" disabled={busyId === order.id} onClick={() => respond(order, 'reject')}>
+                            {t('bd.req.reject')}
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function BuyerOrdersPreview({ orders, available }) {
+  const { t, money, date } = useFormat();
+  const latestOrders = orders.slice(0, 3);
+
+  return (
+    <Reveal as="section" className={`${"db-section"} ${"db-fill"}`} aria-labelledby="bd-buyer-orders-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-buyer-orders-title" className={"db-sectionTitle"}>{t('bd.nav.orders')}</h2>
+          <p className={"db-sectionSub"}>{t('dash.subtitles.overview')}</p>
+        </div>
+        <Link href="/dashboard?section=orders" className={"db-textLink"}>
+          {t('bd.req.viewAll')}
+          <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
+        </Link>
+      </div>
+      {!available ? (
+        <p className={"db-chartNote"}>{t('bd.unavailableHint')}</p>
+      ) : latestOrders.length === 0 ? (
+        <div className={"db-empty"}>
+          <span className={"db-emptyIcon"}><DashIcon name="orders" size={22} /></span>
+          <strong>{t('dash.buyer.orders.empty')}</strong>
+        </div>
+      ) : (
+        <ul className={"db-requestList"}>
+          {latestOrders.map((order) => (
+            <li className={"db-request"} key={order.id}>
+              <div className={"db-requestTop"}>
+                <Link href={order.href} className={"db-requestTitle"}>{order.title || '—'}</Link>
+                <StatusPill status={orderStatus(order.status)} />
+              </div>
+              <div className={"db-requestFacts"}>
+                <div><dt>{t('orders.total')}</dt><dd>{money(order.amount)}</dd></div>
+                {order.deadline && <div><dt>{t('dash.orders.paymentDeadline')}</dt><dd>{date(order.deadline, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</dd></div>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Reveal>
+  );
+}
+
+const ACTIONS = [
+  { action: 'accept', labelKey: 'bd.req.approve', doneKey: 'bd.req.approved' },
+  { action: 'reject', labelKey: 'bd.req.reject', doneKey: 'bd.req.rejected' },
+];
+
+function IncomingRequests({ requests, total, available }) {
+  const router = useRouter();
+  const { t, money, number, date, fill } = useFormat();
+  const [busyId, setBusyId] = useState('');
+  const [notice, setNotice] = useState({ kind: '', text: '' });
+
+  const respond = async (request, entry) => {
+    setBusyId(request.id);
+    setNotice({ kind: '', text: '' });
+    try {
+      const response = await fetch('/api/purchase-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: entry.action, requestId: request.id }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const known = payload.code ? t(`orders.err.${payload.code}`) : '';
+        setNotice({
+          kind: 'error',
+          text: known && known !== `orders.err.${payload.code}` ? known : t('bd.req.failed'),
+        });
+        return;
+      }
+      setNotice({ kind: 'ok', text: t(entry.doneKey) });
+      router.refresh();
+    } catch {
+      setNotice({ kind: 'error', text: t('bd.req.failed') });
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const hidden = Math.max(0, total - requests.length);
+
+  return (
+    <Reveal as="section" className={`${"db-section"} ${"db-fill"}`} aria-labelledby="bd-req-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-req-title" className={"db-sectionTitle"}>
+            {t('bd.req.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.req.sub')}</p>
+        </div>
+        <Link href="/dashboard/requests" className={"db-textLink"}>
+          {t('bd.req.viewAll')}
+          <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
+        </Link>
+      </div>
+
+      <p className={`${"db-notice"} ${notice.kind ? `db-notice_${notice.kind}` : ''}`} role="status" aria-live="polite">
+        {notice.text}
+      </p>
+
+      {!available ? (
+        <p className={"db-chartNote"}>
+          <DashIcon name="inbox" size={18} />
+          {t('bd.req.unavailable')}
+        </p>
+      ) : requests.length === 0 ? (
+        <div className={"db-empty"}>
+          <span className={"db-emptyIcon"}>
+            <DashIcon name="inbox" size={22} />
+          </span>
+          <strong>{t('bd.req.empty')}</strong>
+          <span>{t('bd.req.emptyText')}</span>
+        </div>
+      ) : (
+        <ul className={"db-requestList"}>
+          {requests.map((request) => (
+            <li key={request.id} className={"db-request"}>
+              <div className={"db-requestTop"}>
+                <Link href={`/listings/${request.listingId}`} className={"db-requestTitle"}>
+                  {request.title}
+                </Link>
+                <StatusPill status="pending" />
+              </div>
+              <dl className={"db-requestFacts"}>
+                <div>
+                  <dt>{t('bd.req.buyer')}</dt>
+                  <dd>{request.buyer || t('bd.req.buyer')}</dd>
+                </div>
+                <div>
+                  <dt>{t('bd.req.quantity')}</dt>
+                  <dd>
+                    {number(request.quantity)} {request.unit}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('bd.req.price')}</dt>
+                  <dd>{money(request.unitPrice)}</dd>
+                </div>
+                <div>
+                  <dt>{t('bd.req.date')}</dt>
+                  <dd>{date(request.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
+                </div>
+              </dl>
+              <div className={"db-requestActions"}>
+                {ACTIONS.map((entry) => (
+                  <button key={entry.action} type="button" className={`${"db-actionBtn"} ${entry.action === 'accept' ? "db-actionPrimary" : ''}`} disabled={busyId === request.id} onClick={() => respond(request, entry)}>
+                    {busyId === request.id ? t('bd.req.working') : t(entry.labelKey)}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {hidden > 0 && <p className={"db-more"}>{fill(t('bd.req.more'), { n: number(hidden) })}</p>}
+    </Reveal>
+  );
+}
+
+function MonthlyActivity({ stats, role = 'SELLER' }) {
+  const { t } = useFormat();
+  const { availability, month } = stats;
+  const ordersAvailable = role === 'BUYER'
+    ? availability.buyerOrders || availability.auctions
+    : availability.orders;
+
+  const tiles = [
+    { key: 'sales', icon: 'trend', ok: ordersAvailable, value: <AnimatedMoney value={month.sales} /> },
+    { key: 'purchases', icon: 'wallet', ok: ordersAvailable, value: <AnimatedMoney value={month.purchases} /> },
+    { key: 'orders', icon: 'orders', ok: ordersAvailable, value: <CountUp value={month.orders} /> },
+    { key: 'deals', icon: 'deals', ok: ordersAvailable, value: <CountUp value={month.deals} /> },
+    { key: 'listings', icon: 'tag', ok: availability.listings, value: <CountUp value={stats.activeListings} /> },
+    { key: 'auctions', icon: 'auctions', ok: availability.auctions, value: <CountUp value={stats.activeAuctions} /> },
+  ];
+  const visibleTiles = role === 'BUYER'
+    ? tiles.filter((tile) => ['purchases', 'orders', 'deals'].includes(tile.key))
+    : tiles;
+
+  return (
+    <Reveal as="section" className={"db-section"} aria-labelledby="bd-month-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-month-title" className={"db-sectionTitle"}>
+            {t('bd.month.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.month.sub')}</p>
+        </div>
+      </div>
+      <ul className={"db-tiles"}>
+        {visibleTiles.map((tile) => (
+          <li key={tile.key} className={"db-tile"}>
+            <span className={"db-tileIcon"}>
+              <DashIcon name={tile.icon} size={18} />
+            </span>
+            <span className={"db-tileLabel"}>{t(`bd.month.${tile.key}`)}</span>
+            <span className={"db-tileValue"}>
+              {tile.ok ? (
+                tile.value
+              ) : (
+                <span className={"db-dash"} title={t('bd.unavailableHint')}>
+                  —
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Reveal>
+  );
+}
+
+const HEIGHT = 288;
+const MARGIN = { top: 18, right: 18, bottom: 36, left: 56 };
+const INSET = 12;
+const TICKS = 4;
+const MIN_LABEL_GAP = 58;
+
+const SERIES = {
+  sales: { labelKey: 'bd.sales', money: true },
+  purchases: { labelKey: 'bd.purchases', money: true },
+  orders: { labelKey: 'bd.orders', money: false },
+};
+
+const METRICS = {
+  overview: ['sales', 'purchases'],
+  sales: ['sales'],
+  purchases: ['purchases'],
+  orders: ['orders'],
+};
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+function useWidth(ref) {
+  const [width, setWidth] = useState(640);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(260, Math.round(entry.contentRect.width))));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
+function useInView(ref) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setSeen(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setSeen(true);
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return seen;
+}
+
+function PerformanceChart({ chart, available }) {
+  const { t, lang, money, compact, number, date } = useFormat();
+  const [metric, setMetric] = useState('overview');
+  const [range, setRange] = useState('monthly');
+  const [active, setActive] = useState(null);
+  const plotRef = useRef(null);
+  const width = useWidth(plotRef);
+  const seen = useInView(plotRef);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+
+  const token = `${metric}-${range}`;
+  const [drawnToken, setDrawnToken] = useState('');
+  const drawn = drawnToken === token;
+
+  useEffect(() => {
+    if (!seen) return undefined;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setDrawnToken(token));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [seen, token]);
+
+  const points = chart[range];
+  const keys = METRICS[metric];
+  const count = points.length;
+
+  const model = useMemo(() => {
+    const plotWidth = width - MARGIN.left - MARGIN.right;
+    const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
+    const maxValue = Math.max(0, ...keys.flatMap((key) => points.map((point) => point[key])));
+    const scale = niceScale(maxValue, { integers: !keys.some((key) => SERIES[key].money), count: TICKS });
+    const xAt = (index) => MARGIN.left + INSET + (plotWidth - INSET * 2) * (count === 1 ? 0.5 : index / (count - 1));
+    const yAt = (value) => MARGIN.top + plotHeight - (value / scale.top) * plotHeight;
+    const lines = keys.map((key) => {
+      const coords = points.map((point, index) => ({ x: xAt(index), y: yAt(point[key]) }));
+      return { key, coords, line: smoothPath(coords), area: areaPath(coords, MARGIN.top + plotHeight) };
+    });
+    return { plotWidth, plotHeight, scale, xAt, yAt, lines, hasData: maxValue > 0 };
+  }, [width, keys, points, count]);
+
+  const label = (point) =>
+    range === 'monthly'
+      ? date(point.at, { month: 'short', timeZone: 'UTC' })
+      : date(point.end, { day: 'numeric', month: 'short' });
+
+  const longLabel = (point) =>
+    range === 'monthly'
+      ? date(point.at, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+      : `${date(Date.parse(point.end) - 6 * 864e5)} – ${date(point.end)}`;
+
+  const labelEvery = Math.max(1, Math.ceil(MIN_LABEL_GAP / ((model.plotWidth - INSET * 2) / Math.max(1, count - 1))));
+  const format = (key, value) => (SERIES[key].money ? money(value) : `${number(value)} ${t('bd.chart.ordersUnit')}`);
+
+  const onMove = (event) => {
+    const rect = plotRef.current.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    let nearest = 0;
+    for (let i = 1; i < count; i += 1) {
+      if (Math.abs(model.xAt(i) - x) < Math.abs(model.xAt(nearest) - x)) nearest = i;
+    }
+    setActive(nearest);
+  };
+
+  const onKey = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const delta = event.key === 'ArrowRight' ? 1 : -1;
+    setActive((current) => clamp((current ?? (delta > 0 ? -1 : count)) + delta, 0, count - 1));
+  };
+
+  const metricLabel = metric === 'overview' ? t('bd.chart.overview') : t(SERIES[metric].labelKey);
+  const tooltipPoint = active === null ? null : points[active];
+  const tooltipLeft = active === null ? 0 : clamp(model.xAt(active), 92, width - 92);
+
+  return (
+    <Reveal as="section" className={"db-section"} aria-labelledby="bd-chart-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-chart-title" className={"db-sectionTitle"}>
+            {t('bd.chart.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.chart.sub')}</p>
+        </div>
+        {available && (
+          <div className={"db-controls"}>
+            <div className={"db-segment"} role="group" aria-label={t('bd.chart.metric')}>
+              {Object.keys(METRICS).map((key) => (
+                <button key={key} type="button" className={"db-segBtn"} aria-pressed={metric === key} onClick={() => setMetric(key)}>
+                  {key === 'overview' ? t('bd.chart.overview') : t(SERIES[key].labelKey)}
+                </button>
+              ))}
+            </div>
+            <div className={"db-segment"} role="group" aria-label={t('bd.chart.range')}>
+              {['monthly', 'weekly'].map((key) => (
+                <button key={key} type="button" className={"db-segBtn"} aria-pressed={range === key} onClick={() => setRange(key)}>
+                  {t(`bd.chart.${key}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {!available ? (
+        <p className={"db-chartNote"}>
+          <DashIcon name="chart" size={18} />
+          {t('bd.chart.unavailable')}
+        </p>
+      ) : (
+        <>
+          <div ref={plotRef} dir="ltr" className={`${"db-plot"} ${drawn ? "db-drawn" : ''}`} tabIndex={0} role="group" aria-label={t('bd.chart.aria').replace('{metric}', metricLabel)} onPointerMove={onMove} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)} onKeyDown={onKey}>
+            <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true">
+              <defs>
+                {keys.map((key) => (
+                  <linearGradient key={key} id={`${uid}-${key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={`var(--c-${key})`} stopOpacity="0.28" />
+                    <stop offset="100%" stopColor={`var(--c-${key})`} stopOpacity="0" />
+                  </linearGradient>
+                ))}
+              </defs>
+
+              {Array.from({ length: TICKS + 1 }, (_, index) => {
+                const value = model.scale.step * index;
+                const y = model.yAt(value);
+                return (
+                  <g key={index}>
+                    <line className={"db-grid"} x1={MARGIN.left} x2={width - MARGIN.right} y1={y} y2={y} />
+                    <text className={"db-axis"} x={MARGIN.left - 10} y={y + 4} textAnchor="end">
+                      {compact(value)}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {points.map((point, index) =>
+                index % labelEvery === 0 || index === count - 1 ? (
+                  <text key={point.at} className={"db-axis"} x={model.xAt(index)} y={HEIGHT - 12} textAnchor="middle">
+                    {label(point)}
+                  </text>
+                ) : null,
+              )}
+
+              {model.hasData && (
+                <g key={token} className={"db-series"}>
+                  {model.lines.map((entry) => (
+                    <g key={entry.key} style={{ '--series': `var(--c-${entry.key})` }}>
+                      <path className={"db-area"} d={entry.area} fill={`url(#${uid}-${entry.key})`} />
+                      <path className={"db-line"} d={entry.line} pathLength="1" />
+                      {entry.coords.map((coord, index) => (
+                        <circle key={index} className={"db-dot"} cx={coord.x} cy={coord.y} r="3.5" style={{'--i': index}} />
+                      ))}
+                    </g>
+                  ))}
+                </g>
+              )}
+
+              {model.hasData && active !== null && (
+                <g className={"db-hover"}>
+                  <line x1={model.xAt(active)} x2={model.xAt(active)} y1={MARGIN.top} y2={HEIGHT - MARGIN.bottom} />
+                  {model.lines.map((entry) => (
+                    <circle key={entry.key} cx={entry.coords[active].x} cy={entry.coords[active].y} r="6" style={{'--series': `var(--c-${entry.key})`}} />
+                  ))}
+                </g>
+              )}
+            </svg>
+
+            {model.hasData && tooltipPoint && (
+              <div className={"db-tooltip"} style={{ insetInlineStart: tooltipLeft }} role="status">
+                <strong>{longLabel(tooltipPoint)}</strong>
+                {keys.map((key) => (
+                  <span key={key} className={"db-tipRow"}>
+                    <i style={{ background: `var(--c-${key})` }} aria-hidden="true" />
+                    {t(SERIES[key].labelKey)}
+                    <b>{format(key, tooltipPoint[key])}</b>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {!model.hasData && (
+              <div className={"db-chartEmpty"} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <DashIcon name="chart" size={22} />
+                <strong>{t('bd.chart.empty')}</strong>
+                <span>{t('bd.chart.emptyText')}</span>
+              </div>
+            )}
+          </div>
+
+          <ul className={"db-legend"}>
+            {keys.map((key) => (
+              <li key={key}>
+                <i style={{ background: `var(--c-${key})` }} aria-hidden="true" />
+                {t(SERIES[key].labelKey)}
+              </li>
+            ))}
+          </ul>
+
+          <table className={"db-srOnly"}>
+            <caption>{metricLabel}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('bd.chart.range')}</th>
+                {keys.map((key) => (
+                  <th key={key} scope="col">
+                    {t(SERIES[key].labelKey)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {points.map((point) => (
+                <tr key={point.at}>
+                  <th scope="row">{longLabel(point)}</th>
+                  {keys.map((key) => (
+                    <td key={key}>{format(key, point[key])}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </Reveal>
+  );
+}
+
+function RecentActivity({ activity, available, role = 'SELLER' }) {
+  const { t } = useFormat();
+  const viewAllHref = role === 'BUYER' ? '/dashboard?section=orders' : '/dashboard/purchases';
+
+  return (
+    <Reveal as="section" className={`${"db-section"} ${"db-fill"}`} aria-labelledby="bd-activity-title">
+      <div className={"db-sectionHead"}>
+        <div>
+          <h2 id="bd-activity-title" className={"db-sectionTitle"}>
+            {t('bd.act.title')}
+          </h2>
+          <p className={"db-sectionSub"}>{t('bd.act.sub')}</p>
+        </div>
+        <Link href={viewAllHref} className={"db-textLink"}>
+          {t('bd.act.viewAll')}
+          <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
+        </Link>
+      </div>
+
+      {!available && activity.length === 0 ? (
+        <p className={"db-chartNote"}>
+          <DashIcon name="clock" size={18} />
+          {t('bd.unavailableHint')}
+        </p>
+      ) : activity.length === 0 ? (
+        <div className={"db-empty"}>
+          <span className={"db-emptyIcon"}>
+            <DashIcon name="clock" size={22} />
+          </span>
+          <strong>{t('bd.act.empty')}</strong>
+          <span>{t('bd.act.emptyText')}</span>
+        </div>
+      ) : (
+        <ul className={"db-activityList"}>
+          {activity.map((item) => (
+            <ActivityItem key={item.id} activity={item} />
+          ))}
+        </ul>
+      )}
+    </Reveal>
+  );
+}
+
+const DURATION = 1400;
+
+function AnimatedMoney({ value }) {
+  const { money } = useFormat();
+  const ref = useRef(null);
+  const [shown, setShown] = useState(value);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!('IntersectionObserver' in window)) return undefined;
+    setShown(0);
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const start = performance.now();
+        const tick = (now) => {
+          const progress = Math.min(1, (now - start) / DURATION);
+          setShown(progress === 1 ? value : Math.round(value * (1 - Math.pow(1 - progress, 3))));
+          if (progress < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [value]);
+
+  return <strong ref={ref}>{money(shown)}</strong>;
+}
+
+function StatisticCard({ icon, scope, label, sub, state = 'ready', empty, children }) {
+  const { t } = useFormat();
+  const unavailable = state === 'unavailable';
+
+  return (
+    <article className={"db-stat"}>
+      <div className={"db-statTop"}>
+        <span className={"db-statIcon"}>
+          <DashIcon name={icon} size={20} />
+        </span>
+        {scope && <span className={"db-scope"}>{t(`bd.scope.${scope}`)}</span>}
+      </div>
+      <h3 className={"db-statLabel"}>{label}</h3>
+      <div className={"db-statValue"}>
+        {unavailable ? (
+          <span className={"db-dash"} title={t('bd.unavailableHint')}>
+            —
+          </span>
+        ) : empty ? (
+          <span className={"db-statEmpty"}>
+            <DashIcon name="check" size={16} />
+            {empty}
+          </span>
+        ) : (
+          children
+        )}
+      </div>
+      <p className={"db-statSub"}>{unavailable ? t('bd.unavailable') : sub}</p>
+    </article>
+  );
+}
+
+function StatisticsGrid({ stats, role = 'SELLER' }) {
+  const { t, fill, money } = useFormat();
+  const { availability } = stats;
+  const ordersAvailable = role === 'BUYER'
+    ? availability.buyerOrders || availability.auctions
+    : availability.sellerOrders;
+  const ordersState = ordersAvailable ? 'ready' : 'unavailable';
+  const listingsState = availability.listings ? 'ready' : 'unavailable';
+  const auctionsState = availability.auctions ? 'ready' : 'unavailable';
+
+  const cards = [
+    {
+      key: 'orders',
+      icon: 'orders',
+      scope: 'buying',
+      label: t('bd.stat.orders'),
+      state: ordersState,
+      sub: fill(t('bd.stat.ordersSub'), { done: stats.orders.completed, pending: stats.orders.pending }),
+      value: <CountUp value={stats.orders.total} />,
+    },
+    {
+      key: 'deals',
+      icon: 'deals',
+      scope: 'overall',
+      label: t('bd.stat.deals'),
+      state: ordersState,
+      sub: fill(t('bd.stat.dealsSub'), { buyer: stats.deals.asBuyer, seller: stats.deals.asSeller }),
+      value: <CountUp value={stats.deals.total} />,
+    },
+    {
+      key: 'sales',
+      icon: 'trend',
+      scope: 'selling',
+      label: t('bd.stat.sales'),
+      state: ordersState,
+      sub: t('bd.stat.lifetime'),
+      value: <AnimatedMoney value={stats.totals.sales} />,
+    },
+    {
+      key: 'purchases',
+      icon: 'wallet',
+      scope: 'buying',
+      label: t('bd.stat.purchases'),
+      state: ordersState,
+      sub: t('bd.stat.lifetime'),
+      value: <AnimatedMoney value={stats.totals.purchases} />,
+    },
+    {
+      key: 'month',
+      icon: 'calendar',
+      scope: 'overall',
+      label: t('bd.stat.month'),
+      state: ordersState,
+      sub: t('bd.stat.monthSub'),
+      value: (
+        <dl className={"db-pair"}>
+          <div>
+            <dt>{t('bd.sales')}</dt>
+            <dd>{money(stats.month.sales)}</dd>
+          </div>
+          <div>
+            <dt>{t('bd.purchases')}</dt>
+            <dd>{money(stats.month.purchases)}</dd>
+          </div>
+        </dl>
+      ),
+    },
+    {
+      key: 'requests',
+      icon: 'inbox',
+      scope: 'selling',
+      label: t('bd.stat.requests'),
+      state: ordersState,
+      sub: t('bd.stat.requestsSub'),
+      empty: stats.pendingRequests === 0 ? t('bd.stat.requestsEmpty') : '',
+      value: <CountUp value={stats.pendingRequests} />,
+    },
+    {
+      key: 'listings',
+      icon: 'tag',
+      scope: 'selling',
+      label: t('bd.stat.listings'),
+      state: listingsState,
+      sub: t('bd.stat.listingsSub'),
+      value: <CountUp value={stats.activeListings} />,
+    },
+    {
+      key: 'auctions',
+      icon: 'auctions',
+      scope: 'selling',
+      label: t('bd.stat.auctions'),
+      state: auctionsState,
+      sub: t('bd.stat.auctionsSub'),
+      value: <CountUp value={stats.activeAuctions} />,
+    },
+  ];
+
+  const visibleCards = role === 'BUYER'
+    ? cards.filter((card) => ['orders', 'deals', 'purchases', 'month'].includes(card.key))
+    : cards;
+
+  return (
+    <section className={"db-statGrid"} aria-label={t('bd.chart.overview')}>
+      {visibleCards.map((card, index) => (
+        <Reveal key={card.key} delay={index * 55}>
+          <StatisticCard icon={card.icon} scope={card.scope} label={card.label} sub={card.sub} state={card.state} empty={card.empty}>
+            {card.value}
+          </StatisticCard>
+        </Reveal>
+      ))}
+    </section>
+  );
+}
+
+function StatusPill({ status }) {
+  const { t } = usePreferences();
+  return (
+    <span className={`db-pill db-pill_${status}`}>
+      <i className={"db-pillDot"} aria-hidden="true" />
+      {t(`bd.status.${status}`)}
+    </span>
+  );
+}
+
+function niceScale(max, { integers = false, count = 4 } = {}) {
+  if (!(max > 0)) return { step: 1, top: count };
+  const raw = max / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const fraction = raw / power;
+  let nice = 10;
+  if (fraction <= 1) nice = 1;
+  else if (fraction <= 2) nice = 2;
+  else if (fraction <= 2.5) nice = 2.5;
+  else if (fraction <= 5) nice = 5;
+  const step = integers ? Math.max(1, Math.ceil(nice * power)) : nice * power;
+  return { step, top: step * count };
+}
+
+function smoothPath(points) {
+  if (points.length === 0) return '';
+  if (points.length === 1) return `M${points[0].x} ${points[0].y}`;
+  const count = points.length;
+  const dx = [];
+  const slope = [];
+  for (let i = 0; i < count - 1; i += 1) {
+    dx.push(points[i + 1].x - points[i].x);
+    slope.push((points[i + 1].y - points[i].y) / dx[i]);
+  }
+  const tangent = new Array(count);
+  tangent[0] = slope[0];
+  tangent[count - 1] = slope[count - 2];
+  for (let i = 1; i < count - 1; i += 1) {
+    tangent[i] = slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+  }
+  for (let i = 0; i < count - 1; i += 1) {
+    if (slope[i] === 0) {
+      tangent[i] = 0;
+      tangent[i + 1] = 0;
+      continue;
+    }
+    const a = tangent[i] / slope[i];
+    const b = tangent[i + 1] / slope[i];
+    const size = a * a + b * b;
+    if (size > 9) {
+      const factor = 3 / Math.sqrt(size);
+      tangent[i] = factor * a * slope[i];
+      tangent[i + 1] = factor * b * slope[i];
+    }
+  }
+  let path = `M${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < count - 1; i += 1) {
+    const step = dx[i] / 3;
+    const c1 = `${points[i].x + step} ${points[i].y + tangent[i] * step}`;
+    const c2 = `${points[i + 1].x - step} ${points[i + 1].y - tangent[i + 1] * step}`;
+    path += ` C${c1} ${c2} ${points[i + 1].x} ${points[i + 1].y}`;
+  }
+  return path;
+}
+
+function areaPath(points, baseline) {
+  if (points.length < 2) return '';
+  const line = smoothPath(points);
+  const last = points[points.length - 1];
+  const first = points[0];
+  return `${line} L${last.x} ${baseline} L${first.x} ${baseline} Z`;
+}
+
+function useFormat() {
+  const { t, lang } = usePreferences();
+  const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
+  const dateLocale = lang === 'ar' ? 'ar-EG' : 'en-GB';
+  const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const compactFormat = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+  const currency = t('auc.unit.egp');
+
+  return {
+    t,
+    lang,
+    currency,
+    number: (value) => numberFormat.format(value),
+    compact: (value) => compactFormat.format(value),
+    money: (value) => `${numberFormat.format(value)} ${currency}`,
+    date: (value, options = { day: 'numeric', month: 'short' }) =>
+      new Intl.DateTimeFormat(dateLocale, options).format(new Date(value)),
+    fill: (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? ''),
+  };
+}
+
+const SELLER_NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  {
+    key: 'orders',
+    icon: 'orders',
+    section: 'orders',
+  },
+  { key: 'listings', icon: 'tag', section: 'listings', labelKey: 'nav.myListings' },
+  { key: 'auctions', icon: 'auctions', section: 'auctions' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'addresses', icon: 'pin', section: 'addresses' },
+  { key: 'delivery', icon: 'truck', section: 'delivery' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const BUYER_NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  { key: 'orders', icon: 'orders', section: 'orders' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'addresses', icon: 'pin', section: 'addresses' },
+  { key: 'delivery', icon: 'truck', section: 'delivery' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const SUPPORT_NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  { key: 'orders', icon: 'orders', section: 'orders' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const DRIVER_NAV_ITEMS = [
+  { key: 'home', icon: 'home', section: 'home' },
+  { key: 'orders', icon: 'orders', section: 'orders' },
+  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'delivery', icon: 'truck', section: 'delivery' },
+  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'settings', icon: 'settings', section: 'settings' },
+];
+
+const PERMISSIONS_NAV_ITEM = {
+  key: 'permissions',
+  icon: 'users',
+  section: 'permissions',
+  labelKey: 'dash.nav.permissions',
+};
+
+function withPermissions(items) {
+  const index = items.findIndex((item) => item.section === 'notifications');
+  const next = [...items];
+  next.splice(index + 1, 0, PERMISSIONS_NAV_ITEM);
+  return next;
+}
+
+function navItemsForRole(role) {
+  if (role === 'BUYER') return BUYER_NAV_ITEMS;
+  if (COMPANY_ROLES.includes(role)) return withPermissions(SELLER_NAV_ITEMS);
+  if (SELLER_ROLES.includes(role)) return SELLER_NAV_ITEMS;
+  if (role === 'DRIVER') return DRIVER_NAV_ITEMS;
+  return SUPPORT_NAV_ITEMS;
+}
+
+const EMPTY_SECTIONS = {
+  addresses: 'bd.nav.addresses',
+  delivery: 'bd.nav.delivery',
+  messages: 'bd.nav.chat',
+  notifications: 'bd.nav.notifications',
+};
+
+function isActive(item, pathname, activeSection) {
+  if (item.section) return activeSection === item.section;
+  const targets = item.match ?? [item.href];
+
+  return targets.some((target) => pathname === target || pathname.startsWith(`${target}/`));
+}
+
+function DashboardTitle({ title }) {
+  const words = String(title ?? "").trim().split(/\s+/);
+  const lastWord = words.pop() ?? "";
+  const firstWords = words.join(" ");
+
+  return (
+    <h1 className="db-title">
+      {firstWords && <span className="db-title-start">{firstWords}</span>}
+      {firstWords && ' '}
+      <span className={firstWords ? "db-title-end" : undefined}>{lastWord}</span>
+    </h1>
+  );
+}
+
+function DashboardView({ title, children }) {
+  return (
+    <div className="db-root">
+      <header className="db-header">
+        <div className="db-titleRow">
+          <DashboardTitle title={title} />
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+export default function DashboardClient({
+  stats,
+  role = 'SELLER',
+  profile = null,
+  onSaveSettings,
+  onUpdateMember,
+  onRemoveMember,
+  onInviteMember,
+}) {
+  const { t, theme, lang, setTheme, setLang } = usePreferences();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [_clientProfile, setClientProfile] = useState(profile);
+  const [clientRole, setClientRole] = useState(role);
+
+  useEffect(() => {
+    if (profile) return undefined;
+    if (!getAccessToken()) {
+      router.replace('/login?next=/dashboard');
+      return undefined;
+    }
+    let live = true;
+    fetchClientMe()
+      .then((res) => {
+        if (!live) return;
+        const user = res?.data?.user ?? res?.data ?? null;
+        if (!user) return;
+        setClientProfile(user);
+        const roles = Array.isArray(user.roles) ? user.roles : [];
+        if (roles.includes('OWNER')) setClientRole('COMPANY_OWNER');
+        else if (roles.includes('ADMIN')) setClientRole('COMPANY_ADMIN');
+        else if (roles.includes('BUYER')) setClientRole('BUYER');
+        else if (roles.includes('DRIVER')) setClientRole('DRIVER');
+        else if (roles.includes('SELLER')) setClientRole('SELLER');
+      })
+      .catch((err) => {
+        if (live && err?.status === 401) router.replace('/login?next=/dashboard');
+      });
+    return () => {
+      live = false;
+    };
+  }, [profile, router]);
+
+  const activeRole = clientRole ?? role;
+  const requestedSection = searchParams.get('section');
+  const navItems = navItemsForRole(activeRole);
+  const defaultSection = 'home';
+  const activeSection = navItems.some((item) => item.section === requestedSection)
+    ? requestedSection
+    : defaultSection;
+  const emptySection = EMPTY_SECTIONS[activeSection];
+  const kind = roleKind(activeRole);
+  const canEditBusiness = ['COMPANY_OWNER', 'OWNER_COMPANY', 'COMPANY_ADMIN', 'ADMIN_COMPANY'].includes(String(activeRole).trim().toUpperCase());
+  const accountSettings = stats?.settings ?? {};
+  const canManagePermissions = COMPANY_ROLES.includes(activeRole);
+  const showPermissionAdmins = OWNER_ROLES.includes(activeRole);
+  const permissionData = stats?.permissions ?? stats?.company ?? {};
+  const [members, setMembers] = useState(permissionData.members ?? permissionData.employees ?? []);
+
+  const updateMember = (member) => {
+    setMembers((current) => replaceMember(current, member));
+    onUpdateMember?.(member);
+  };
+
+  const removeMember = (member) => {
+    setMembers((current) => current.filter((item) => memberId(item) !== memberId(member)));
+    onRemoveMember?.(member);
+  };
+
+  const inviteMember = (member) => {
+    setMembers((current) => [...current, member]);
+    onInviteMember?.(member);
+  };
+
+  const navigate = (section) => {
+    if (!section) {
+      return;
+    }
+    router.replace(`/dashboard?section=${section}`, { scroll: false });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const changeTheme = (nextTheme, event) => {
+    runThemeTransition(() => setTheme(nextTheme), event);
+  };
+
+  const buyerRequests = stats.buyerRequests ?? [];
+  const buyerAuctionOrders = stats.buyerAuctionOrders ?? [];
+  const buyerOrdersAvailable = (stats.availability?.buyerOrders ?? false)
+    || (stats.availability?.auctions ?? false);
+  const sellerRequests = stats.sellerRequests ?? [];
+  const sellerAuctions = stats.myAuctions ?? [];
+  const sellerOrdersAvailable = stats.availability?.sellerOrders ?? false;
+
+  return (
+    <DashboardShell activeSection={activeSection} onNavigate={navigate} role={role}>
+      <div className="db-dashboardContent">
+        {activeSection === 'home' && kind === 'SUPPORT' && <SupportOverview role={role} />}
+        {activeSection === 'home' && kind !== 'SUPPORT' && <DashboardOverview stats={stats} role={kind} />}
+        {kind === 'BUYER' && activeSection === 'orders' && (
+          <DashboardView title={t('bd.nav.orders')}>
+            <BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} />
+          </DashboardView>
+        )}
+        {kind === 'SELLER' && activeSection === 'orders' && (
+          <DashboardView title={t('bd.nav.orders')}>
+            <SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} />
+          </DashboardView>
+        )}
+        {kind === 'SUPPORT' && activeSection === 'orders' && (
+          <DashboardView title={t('bd.nav.orders')}>
+            <div className="db-centeredEmpty">
+              <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
+            </div>
+          </DashboardView>
+        )}
+        {activeSection === 'favorites' && (
+          <section id="favorites" aria-label={t('dash.favorites')}>
+            <FavoritesGrid />
+          </section>
+        )}
+        {kind === 'SELLER' && activeSection === 'listings' && (
+          <DashboardView title={t('nav.myListings')}>
+            <MyListings listings={stats.myListings ?? []} />
+          </DashboardView>
+        )}
+        {kind === 'SELLER' && activeSection === 'auctions' && (
+          <DashboardView title={t('bd.nav.auctions')}>
+            <MyAuctions auctions={stats.myAuctions ?? []} />
+          </DashboardView>
+        )}
+        {activeSection === 'delivery' && (
+          <DashboardView title={(DELIVERY_STRINGS[lang] ?? DELIVERY_STRINGS.en).title}>
+            <DeliveryPickup lang={lang} />
+          </DashboardView>
+        )}
+        {activeSection === 'messages' && (
+          <DashboardView title={(CHAT_STRINGS[lang] ?? CHAT_STRINGS.en).title}>
+            <ChatMessaging lang={lang} />
+          </DashboardView>
+        )}
+        {activeSection === 'profile' && (
+          <DashboardView title={t('bd.nav.profile')}>
+            <ProfileClient />
+          </DashboardView>
+        )}
+        {activeSection === 'settings' && (
+          <DashboardView title={t('bd.nav.settings')}>
+            <SettingsSection t={t} theme={theme} language={lang} role={role} settings={accountSettings} canEditBusiness={canEditBusiness} onThemeChange={changeTheme} onLanguageChange={setLang} onSave={onSaveSettings} />
+          </DashboardView>
+        )}
+        {activeSection === 'permissions' && canManagePermissions && (
+          <DashboardView title={t('dash.nav.permissions')}>
+            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} onUpdateMember={updateMember} onRemoveMember={removeMember} onInviteMember={inviteMember} />
+          </DashboardView>
+        )}
+        {emptySection && (
+          <DashboardView title={t(emptySection)}>
+            <div className="db-centeredEmpty">
+              <EmptySection title={t(emptySection)} message={t('dash.common.noData')} t={t} />
+            </div>
+          </DashboardView>
+        )}
+      </div>
+    </DashboardShell>
+  );
+}

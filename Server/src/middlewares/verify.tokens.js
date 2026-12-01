@@ -11,7 +11,12 @@ const verifyAccessToken = asyncWrapper(async (req, res, next) => {
     let token = req.headers.authorization.split(' ')[1];
     if (!token)
         throw generateError("Access token is required", 401);
-    let payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
+    let payload;
+    try {
+        payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
+    } catch {
+        throw generateError("Invalid or expired access token", 401);
+    }
 
     // Used as auth middleware: controllers/allowedTo read req.user
     req.userData = payload;
@@ -48,7 +53,7 @@ const verifyMailToken = asyncWrapper(async (req, res, next) => {
 
     res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
-        secure: true,
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
         maxAge: 1000 * 60 * 60 * 24 * 15, // 15 days

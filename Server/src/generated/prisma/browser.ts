@@ -23,6 +23,11 @@ export * from './enums.ts';
  */
 export type Company = Prisma.CompanyModel
 /**
+ * Model CompanyDocument
+ * 
+ */
+export type CompanyDocument = Prisma.CompanyDocumentModel
+/**
  * Model User
  * 
  */
@@ -42,6 +47,26 @@ export type Invitation = Prisma.InvitationModel
  * 
  */
 export type Listing = Prisma.ListingModel
+/**
+ * Model Auction
+ * 
+ */
+export type Auction = Prisma.AuctionModel
+/**
+ * Model Bid
+ * 
+ */
+export type Bid = Prisma.BidModel
+/**
+ * Model AuctionDeposit
+ * 
+ */
+export type AuctionDeposit = Prisma.AuctionDepositModel
+/**
+ * Model InspectionRequest
+ * 
+ */
+export type InspectionRequest = Prisma.InspectionRequestModel
 /**
  * Model ListingHistory
  * 

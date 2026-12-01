@@ -1,0 +1,104 @@
+/* start theme */
+
+:root,
+[data-theme="dark"],
+.stage.is-3d {
+    color-scheme: dark;
+    --bg: #0b0d0b;
+    --card: #121614;
+    --line: rgba(255, 255, 255, .09);
+    --ink: #eef0ea;
+    --mut: #9aa39a;
+    --g: #7fb35a;
+    --neon: #68A854;
+    --neon-soft: #8fe05e;
+    --neon-fill: #68A854;
+    --neon-fill-ink: #0b0d0b;
+    --err: #ff8f7a;
+    --ink-strong: #fff;
+    --ink-soft: #c6cbc2;
+    --icon: #7c857c;
+    --ph: #6f786f;
+    --panel-a: #131713;
+    --panel-b: #0a0d0a;
+    --card-border: rgba(0, 0, 0, .55);
+    --card-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05),
+        inset 0 0 0 9px rgba(0, 0, 0, .32),
+        inset 0 20px 46px rgba(0, 0, 0, .62),
+        inset 0 -16px 38px rgba(0, 0, 0, .55),
+        inset 0 0 64px rgba(0, 0, 0, .4);
+    --field-bg: rgba(10, 13, 10, .72);
+    --field-bg-focus: rgba(10, 13, 10, .92);
+    --field-bg-soft: rgba(255, 255, 255, .04);
+    --field-line: rgba(255, 255, 255, .1);
+    --field-line-hover: rgba(255, 255, 255, .2);
+    --menu-bg: #0d1211;
+    --autofill: #0d1012;
+    --err-ink: #ffb3a3;
+    --spin: rgba(238, 242, 240, .3);
+    --brand-stroke: #eaffd8;
+    --brand-glow: rgba(111, 207, 63, .75);
+    --btn-bg-default: rgba(10, 12, 11, .6);
+    --dock-bg: #10281b;
+    --dock-line: rgba(196, 242, 90, .16);
+    --dock-shadow: 0 24px 44px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05);
+    --logo-filter: brightness(2.5) saturate(1.15);
+    --scroll-track: #0e110e;
+    --scroll-thumb: var(--neon-fill);
+    --dash-bg: #090c0a;
+    --dash-layer: rgba(6, 10, 8, .62);
+    --dash-card: rgba(18, 22, 20, .66);
+    --dash-card-strong: rgba(18, 22, 20, .86);
+    --dash-line: rgba(255, 255, 255, .11);
+    --dash-glow: rgba(104, 168, 84, .12);
+    --flair: #68A854
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f5ef;
+    --card: #ffffff;
+    --line: rgba(20, 32, 20, .12);
+    --ink: #142014;
+    --mut: #556255;
+    --g: #4a8a2a;
+    --neon: #3d7d25;
+    --neon-soft: #2f6f1c;
+    --neon-fill: #8fe05e;
+    --neon-fill-ink: #10240f;
+    --err: #c2371f;
+    --ink-strong: #0f180f;
+    --ink-soft: #2f3b2f;
+    --icon: #697569;
+    --ph: #849084;
+    --panel-a: #ffffff;
+    --panel-b: #eef2ea;
+    --card-border: rgba(20, 32, 20, .14);
+    --card-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 24px 60px rgba(30, 50, 25, .18);
+    --field-bg: rgba(255, 255, 255, .9);
+    --field-bg-focus: #ffffff;
+    --field-bg-soft: rgba(20, 32, 20, .04);
+    --field-line: rgba(20, 32, 20, .18);
+    --field-line-hover: rgba(20, 32, 20, .34);
+    --menu-bg: #ffffff;
+    --autofill: #ffffff;
+    --err-ink: #a82d17;
+    --spin: rgba(20, 32, 20, .2);
+    --brand-stroke: #3d7d25;
+    --brand-glow: rgba(61, 125, 37, .35);
+    --btn-bg-default: rgba(255, 255, 255, .75);
+    --dock-bg: #0f3b26;
+    --dock-line: rgba(255, 255, 255, .06);
+    --dock-shadow: 0 24px 40px -18px rgba(15, 59, 38, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
+    --logo-filter: none;
+    --scroll-track: #e7ebe2;
+    --scroll-thumb: var(--neon);
+    --dash-bg: #eef2ea;
+    --dash-layer: rgba(243, 245, 239, .76);
+    --dash-card: rgba(255, 255, 255, .62);
+    --dash-card-strong: rgba(255, 255, 255, .84);
+    --dash-line: rgba(20, 32, 20, .14);
+    --dash-glow: rgba(104, 168, 84, .14);
+    --flair: linear-gradient(180deg, #cff77a, #98e442)
+}
+/* end theme */

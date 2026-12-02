@@ -32,6 +32,16 @@ export const OTHER_CATEGORY = 'others';
 export const QUANTITY_MODES = ['fixed', 'dynamic'];
 export const SHIPPING_RESPONSIBILITIES = ['buyer', 'seller', 'platform'];
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isOtherCategory(categoryId, categories = []) {
+  if (!categoryId) return false;
+  if (categoryId === OTHER_CATEGORY) return true;
+  const matched = categories.find((c) => c.id === categoryId);
+  const name = String(matched?.name ?? '').trim().toLowerCase();
+  return name === 'others' || name === 'other';
+}
+
 export const UNIT_GROUPS = [
   {
     id: 'weight',
@@ -144,7 +154,7 @@ function number(value, { decimals, max }) {
 }
 
 const validators = {
-  material(form) {
+  material(form, categories = []) {
     const errors = {};
     const title = asText(form.title);
     const words = title.split(/\s+/).filter(Boolean).length;
@@ -154,9 +164,11 @@ const validators = {
         key: 'listings.new.err.title',
         vars: { min: LIMITS.titleMin, max: LIMITS.titleMax },
       };
+    else if (title.length > 150) errors.title = 'listings.new.err.long';
 
     if (!asText(form.category)) errors.category = REQUIRED;
-    else if (form.category === OTHER_CATEGORY) {
+    else if (categories.length > 0 && !UUID_PATTERN.test(form.category)) errors.category = REQUIRED;
+    else if (isOtherCategory(form.category, categories)) {
       if (!asText(form.customCategory)) errors.customCategory = REQUIRED;
       else if (asText(form.customCategory).length > 60) errors.customCategory = 'listings.new.err.long';
     }
@@ -257,11 +269,12 @@ const validators = {
   },
 };
 
-export const validateStep = (step, form) => (validators[STEPS[step - 1]] ?? (() => ({})))(form);
+export const validateStep = (step, form, categories = []) =>
+  (validators[STEPS[step - 1]] ?? (() => ({})))(form, categories);
 
-export function validateAll(form) {
+export function validateAll(form, categories = []) {
   for (let step = 1; step < STEP_COUNT; step += 1) {
-    const errors = validateStep(step, form);
+    const errors = validateStep(step, form, categories);
     if (Object.keys(errors).length) return { step, errors };
   }
   return null;
@@ -298,12 +311,13 @@ export const LISTINGS_ENDPOINT = '/api/listings';
 const LISTING_TYPES = { fixed: 'FIXED', dynamic: 'DYNAMIC' };
 const SHIPPING_RESPONSIBILITY_MAP = { buyer: 'BUYER', seller: 'SELLER', platform: 'ANY' };
 
-export function buildListingFormData(form) {
+export function buildListingFormData(form, categories = []) {
   const formData = new FormData();
   const add = (name, value) => formData.append(name, String(value));
   add('title', asText(form.title));
   add('description', asText(form.specification));
   add('type', LISTING_TYPES[form.quantityMode] ?? 'FIXED');
+  add('salesMethod', 'FIXED_PRICE');
   add('price', asText(form.price));
   add('totalQuantity', asText(form.quantity));
   if (form.quantityMode === 'dynamic') add('minimumOrderQuantity', asText(form.minimumOrder));
@@ -314,6 +328,15 @@ export function buildListingFormData(form) {
   add('fullAddress', asText(form.address));
   add('shippingResponsibility', SHIPPING_RESPONSIBILITY_MAP[form.shippingResponsibility] ?? 'ANY');
   add('categoryId', form.category);
+  const specifications = {
+    negotiable: form.negotiable === 'yes',
+    shippingIncluded: form.shippingIncluded === 'yes',
+    ...(asText(form.quantityNotes) ? { quantityNotes: asText(form.quantityNotes) } : {}),
+    ...(isOtherCategory(form.category, categories) && asText(form.customCategory)
+      ? { customCategory: asText(form.customCategory) }
+      : {}),
+  };
+  add('specifications', JSON.stringify(specifications));
   form.images.forEach((image) => formData.append('images', image.file));
   form.videos.forEach((video) => formData.append('videos', video.file));
   return formData;

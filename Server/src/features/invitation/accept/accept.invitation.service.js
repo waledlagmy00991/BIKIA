@@ -43,12 +43,25 @@ const acceptInvitationService = async (token) => {
         throw generateError("The inviting company is not verified", 403);
     }
 
+    const existingUser = await prisma.user.findUnique({
+        where: { email: invitation.email },
+        select: {
+            id: true,
+            companyId: true,
+            roles: { select: { name: true } },
+        },
+    });
+
     return {
         id: invitation.id,
         email: invitation.email,
         expiresAt: invitation.expiresAt,
         company: invitation.company,
-        role: invitation.role, 
+        role: invitation.role,
+        userExists: Boolean(existingUser),
+        sameCompany: Boolean(existingUser && existingUser.companyId === invitation.company.id),
+        requiresTransferConfirmation: Boolean(existingUser && existingUser.companyId !== invitation.company.id),
+        existingRoles: existingUser ? existingUser.roles.map((item) => item.name) : [],
     };
 
 }

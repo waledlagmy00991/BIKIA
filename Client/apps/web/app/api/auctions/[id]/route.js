@@ -5,8 +5,8 @@ import { bearerToken } from '@/lib/auth/server/bearer';
 import { backendMessage, callBackend } from '@/lib/backend/client';
 
 const ACTION_PATHS = {
-  deposit: 'deposit',
-  bid: 'bid',
+  deposit: 'participants',
+  bid: 'bids',
   pay: 'pay',
   'accept-offer': 'accept-offer',
   'seller-decision': 'seller-decision',

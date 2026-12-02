@@ -1,7 +1,5 @@
 import { DashboardSection, EmptySection, SettingsSection } from '../shared/Header/Header';
-import StatCard from '../shared/StatCard';
 import DataTable from '../shared/DataTable';
-import Icon from '../shared/sections/icons';
 import OverviewSection from '../shared/sections/OverviewSection/OverviewSection';
 import FavoritesGrid from '../shared/sections/Favourites/Favourites';
 import ProfileSection from '../shared/sections/Profile/Profile';
@@ -81,25 +79,8 @@ function SectionView({
   onLanguageChange,
   onSaveSettings,
 }) {
-  const stats = data?.stats ?? [];
-
   if (section === 'overview') {
-    return (
-      <>
-        <div className="company-dashboard-stats">
-          {stats.map((item) => (
-            <StatCard
-              key={item.key}
-              label={item.label}
-              value={item.value}
-              icon={<Icon name={item.icon ?? 'receipt'} />}
-              tone={item.tone}
-            />
-          ))}
-        </div>
-        <OverviewSection t={t} role={role} />
-      </>
-    );
+    return <OverviewSection t={t} role={role} data={data} language={language} />;
   }
 
   if (section === 'favourites') return <FavoritesGrid />;

@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { getT } from "@/lib/i18n/server";
 import { searchListings } from "@/lib/listings/backend";
+import { loadDashboardStats as loadRemoteDashboardStats } from "@/lib/dashboard/stats";
 import DashboardClient from "@/components/dashboard/DashboardClient";
 import {
   AUCTION_SETTLEMENT_STATES,
@@ -11,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: t("nav.dashboard") };
+  return { title: t("dash.title") };
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -402,10 +404,10 @@ function buildDashboardStats({
   };
 }
 
-async function loadDashboardStats(subject, now = Date.now()) {
+async function loadGuestDashboardStats(now = Date.now()) {
   const listingsResult = await searchListings({}).catch(() => null);
   const stats = buildDashboardStats({
-    subject: subject ?? "",
+    subject: "",
     buyerRequests: [],
     sellerRequests: [],
     listings: listingsResult ?? [],
@@ -422,8 +424,32 @@ async function loadDashboardStats(subject, now = Date.now()) {
   return { ...stats, source: "remote" };
 }
 
+function tokenPayload(token) {
+  if (!token) return null;
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    return JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+async function loadDashboardStats() {
+  const store = await cookies();
+  const token = store.get("bikia_access_token")?.value ?? "";
+  const payload = tokenPayload(token);
+  const subject = payload?.userId ?? payload?.sub ?? null;
+  const companyId = payload?.companyId ?? null;
+  if (!subject) return loadGuestDashboardStats();
+  return loadRemoteDashboardStats(subject, Date.now(), {
+    authHeader: `Bearer ${token}`,
+    companyId,
+  });
+}
+
 export default async function Dashboard() {
-  const stats = await loadDashboardStats(null);
+  const stats = await loadDashboardStats();
   return (
     <main>
       <DashboardClient stats={stats} role="SELLER" profile={null} />

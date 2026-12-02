@@ -7,9 +7,12 @@ const ADMIN_ROLES = [
   'ADMIN_COMPANY',
   'COMPANY_ADMIN',
   'PLATFORM_ADMIN',
+  'OWNER',
   'OWNER_COMPANY',
   'COMPANY_OWNER',
 ];
+
+const OWNER_ROLES = ['OWNER', 'OWNER_COMPANY', 'COMPANY_OWNER'];
 
 const ROLE_KEYS = {
   SELLER: 'dash.permissions.seller',
@@ -18,16 +21,25 @@ const ROLE_KEYS = {
   ADMIN_COMPANY: 'dash.permissions.admin',
   COMPANY_ADMIN: 'dash.permissions.admin',
   PLATFORM_ADMIN: 'dash.permissions.admin',
+  OWNER: 'dash.permissions.owner',
   OWNER_COMPANY: 'dash.permissions.owner',
   COMPANY_OWNER: 'dash.permissions.owner',
 };
 
-function roleOf(member) {
-  return String(member?.role ?? member?.type ?? '').trim().toUpperCase();
+function memberRoles(member) {
+  if (Array.isArray(member?.roles) && member.roles.length) {
+    return [...new Set(member.roles.map((r) => String(r ?? '').trim().toUpperCase()).filter(Boolean))];
+  }
+  const single = String(member?.role ?? member?.type ?? '').trim().toUpperCase();
+  return single ? [single] : [];
 }
 
 function isAdmin(member) {
-  return ADMIN_ROLES.includes(roleOf(member));
+  return memberRoles(member).some((role) => ADMIN_ROLES.includes(role));
+}
+
+function isOwnerMember(member) {
+  return memberRoles(member).some((role) => OWNER_ROLES.includes(role));
 }
 
 function memberKey(member, index) {
@@ -48,111 +60,63 @@ export default function PermissionsSection({
   t,
   data,
   showAdmins = false,
-  onUpdateMember,
+  currentUserId = '',
+  loading = false,
+  notice = null,
   onRemoveMember,
   onInviteMember,
 }) {
-  const [editingId, setEditingId] = useState('');
-  const [draft, setDraft] = useState({ name: '', email: '', role: 'SELLER' });
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('SELLER');
+  const [busy, setBusy] = useState(false);
   const members = data?.permissions?.members ?? data?.company?.members ?? data?.company?.employees ?? data?.employees ?? [];
-  const employees = members.filter((member) => !isAdmin(member));
-  const admins = members.filter(isAdmin);
-  const canEdit = Boolean(onUpdateMember);
   const canRemove = Boolean(onRemoveMember);
   const canInvite = Boolean(onInviteMember);
 
-  const changeDraft = (field, value) => {
-    setDraft((current) => ({ ...current, [field]: value }));
-  };
-
-  const startEdit = (member) => {
-    setEditingId(memberKey(member, ''));
-    setDraft({
-      name: member.name ?? member.fullName ?? '',
-      email: member.email ?? '',
-      role: isAdmin(member) ? 'ADMIN' : roleOf(member) || 'SELLER',
-    });
-  };
-
-  const saveEdit = async (member) => {
-    await onUpdateMember?.({ ...member, ...draft });
-    setEditingId('');
+  const handleRemove = async (member) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onRemoveMember?.(member);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const sendInvite = async (event) => {
     event.preventDefault();
     const email = inviteEmail.trim();
-    if (!email || !onInviteMember) return;
-    await onInviteMember({ email, role: inviteRole });
-    setInviteEmail('');
+    if (!email || !onInviteMember || busy) return;
+    setBusy(true);
+    try {
+      const result = await onInviteMember({ email, role: inviteRole });
+      if (result !== false) setInviteEmail('');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const formatRoles = (member) => {
+    const roles = memberRoles(member);
+    if (!roles.length) return t('dash.permissions.seller');
+    return roles.map((role) => t(ROLE_KEYS[role] ?? 'dash.permissions.seller')).join(' · ');
   };
 
   const renderRows = (list) => list.map((member, index) => {
     const key = memberKey(member, index);
-    const editing = editingId === key;
+    const isSelf = Boolean(currentUserId && member?.id === currentUserId);
+    const protectedMember = isOwnerMember(member) || isSelf || (!showAdmins && isAdmin(member));
 
     return (
       <tr key={key}>
-        <td>
-          {editing ? (
-            <input
-              className="permissions-input"
-              value={draft.name}
-              aria-label={t('dash.permissions.name')}
-              onChange={(event) => changeDraft('name', event.target.value)}
-            />
-          ) : (
-            member.name ?? member.fullName ?? '—'
-          )}
-        </td>
-        <td>
-          {editing ? (
-            <input
-              className="permissions-input"
-              type="email"
-              value={draft.email}
-              aria-label={t('dash.permissions.email')}
-              onChange={(event) => changeDraft('email', event.target.value)}
-            />
-          ) : (
-            member.email ?? '—'
-          )}
-        </td>
-        <td>
-          {editing ? (
-            <RoleSelect
-              value={draft.role}
-              includeAdmins={showAdmins}
-              t={t}
-              onChange={(event) => changeDraft('role', event.target.value)}
-            />
-          ) : (
-            t(ROLE_KEYS[roleOf(member)] ?? 'dash.permissions.seller')
-          )}
-        </td>
+        <td>{member.name ?? member.fullName ?? '—'}</td>
+        <td>{member.email ?? '—'}</td>
+        <td>{formatRoles(member)}</td>
         <td>
           <div className="permissions-actions">
-            {editing ? (
-              <>
-                <button type="button" className="seller-primary-button" onClick={() => saveEdit(member)} disabled={!canEdit}>
-                  {t('dash.seller.save')}
-                </button>
-                <button type="button" className="seller-secondary-button" onClick={() => setEditingId('')}>
-                  {t('common.cancel')}
-                </button>
-              </>
-            ) : (
-              <>
-                <button type="button" className="seller-secondary-button" onClick={() => startEdit(member)} disabled={!canEdit}>
-                  {t('dash.seller.edit')}
-                </button>
-                <button type="button" className="seller-secondary-button" onClick={() => onRemoveMember?.(member)} disabled={!canRemove}>
-                  {t('dash.permissions.remove')}
-                </button>
-              </>
-            )}
+            <button type="button" className="seller-secondary-button" onClick={() => handleRemove(member)} disabled={!canRemove || protectedMember || busy}>
+              {t('dash.permissions.remove')}
+            </button>
           </div>
         </td>
       </tr>
@@ -175,6 +139,11 @@ export default function PermissionsSection({
 
   return (
     <section className="permissions-section">
+      {notice?.text && (
+        <p className={`db-notice ${notice.kind === 'error' ? 'db-notice_error' : 'db-notice_ok'}`} role="status" aria-live="polite">
+          {notice.text}
+        </p>
+      )}
       <form className="permissions-invite" onSubmit={sendInvite}>
         <div className="permissions-inviteHead">
           <span className="permissions-inviteIcon" aria-hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span>
@@ -205,22 +174,15 @@ export default function PermissionsSection({
             onChange={(event) => setInviteRole(event.target.value)}
           />
         </label>
-        <FlairButton type="submit" className="permissions-inviteButton" disabled={!canInvite || !inviteEmail.trim()}>
+        <FlairButton type="submit" className="permissions-inviteButton" disabled={!canInvite || busy || !inviteEmail.trim()}>
           {t('dash.permissions.invite')}
         </FlairButton>
       </form>
 
       <div>
         <h2>{t('dash.permissions.members')}</h2>
-        {employees.length ? renderTable(employees) : <p className="dashboard-empty-state">{t('dash.common.noData')}</p>}
+        {loading ? <p className="dashboard-empty-state">{t('auth.loading')}</p> : members.length ? renderTable(members) : <p className="dashboard-empty-state">{t('dash.common.noData')}</p>}
       </div>
-
-      {showAdmins && (
-        <div>
-          <h2>{t('dash.permissions.admins')}</h2>
-          {admins.length ? renderTable(admins) : <p className="dashboard-empty-state">{t('dash.common.noData')}</p>}
-        </div>
-      )}
     </section>
   );
 }

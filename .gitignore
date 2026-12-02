@@ -1,5 +1,5 @@
 
-# frontend
+# frontend-pr
 node_modules/
 .next/
 .env*
@@ -37,10 +37,3 @@ Docs/
 Server/docs/*
 !Server/docs/SEED_DATA.md
 !Server/docs/SEED_CREDENTIALS.md
-
-# Postman
-.postman/
-postman/
-
-# Tests
-/Server/test/

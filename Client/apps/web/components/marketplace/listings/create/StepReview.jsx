@@ -1,6 +1,6 @@
 'use client';
 
-import { MATERIAL_CATEGORIES, OTHER_CATEGORY, unitLabel, unitShort } from '@/lib/listings/create';
+import { MATERIAL_CATEGORIES, isOtherCategory, unitLabel, unitShort } from '@/lib/listings/create';
 import s from './CreateListing.module.css';
 
 function Section({ title, onEdit, editLabel, children }) {
@@ -29,10 +29,12 @@ export default function StepReview({ form, t, lang, onEdit, categories = [] }) {
   const yesNo = (v) => (v === 'yes' ? t('listings.new.yes') : t('listings.new.no'));
   const fixed = form.quantityMode === 'fixed';
   const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 });
-  const categoryName =
-    form.category === OTHER_CATEGORY
-      ? null
-      : (categories.find((c) => c.id === form.category)?.name ?? (MATERIAL_CATEGORIES.includes(form.category) ? t(`listings.cat.${form.category}`) : form.category));
+  const isOther = isOtherCategory(form.category, categories);
+  const foundCategory = categories.find((c) => c.id === form.category)?.name;
+  const fallbackCategory = MATERIAL_CATEGORIES.includes(form.category)
+    ? t(`listings.cat.${form.category}`)
+    : form.category;
+  const categoryName = isOther ? null : (foundCategory ?? fallbackCategory);
 
   return (
     <div className={s.review}>
@@ -41,7 +43,7 @@ export default function StepReview({ form, t, lang, onEdit, categories = [] }) {
           <Row label={t('listings.new.f.title')} full>
             {form.title}
           </Row>
-          <Row label={t('listings.new.f.category')}>{form.category === OTHER_CATEGORY ? `${t('listings.new.cat.other')} – ${form.customCategory.trim()}` : categoryName}</Row>
+          <Row label={t('listings.new.f.category')}>{isOther ? `${t('listings.new.cat.other')} – ${form.customCategory.trim()}` : categoryName}</Row>
           <Row label={t('listings.new.f.condition')}>{form.condition === 'used' ? t('listings.new.cond.used') : t(`listings.cond.${form.condition}`)}</Row>
           <Row label={t('listings.new.f.specification')}>{form.specification}</Row>
         </dl>

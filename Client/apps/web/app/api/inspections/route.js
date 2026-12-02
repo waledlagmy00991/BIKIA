@@ -36,7 +36,13 @@ export async function POST(request) {
   let path = '/inspections';
   let json = {};
   if (payload.action === 'request') {
-    json = { listingId: payload.listingId, auctionId: payload.auctionId, actorId: subject };
+    const auctionId = typeof payload.auctionId === 'string' ? payload.auctionId.trim() : '';
+    if (auctionId) {
+      path = `/auctions/${encodeURIComponent(auctionId)}/inspections`;
+      json = payload.scheduledAt ? { scheduledAt: payload.scheduledAt } : {};
+    } else {
+      json = { listingId: payload.listingId, auctionId: payload.auctionId, actorId: subject };
+    }
   } else if (payload.action === 'complete') {
     const inspectionId = typeof payload.inspectionId === 'string' ? payload.inspectionId.trim() : '';
     if (!inspectionId) return invalidAction();

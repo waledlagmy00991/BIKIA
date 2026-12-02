@@ -894,7 +894,7 @@ html:not([data-theme="light"]) .db-statLabel {
 
 @container dash (min-width: 900px) {
     .db-statGrid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .db-page:has(.db-rail:hover, .db-rail:focus-within) .db-statGrid,
@@ -1364,3 +1364,444 @@ html:not([data-theme="light"]) .db-statLabel {
 
 
 .dashboardSurface { min-height: 100dvh; }
+
+/*
+ * From Uiverse.io by Gidarx - https://uiverse.io/Gidarx/clever-panther-6
+ * MIT License, Copyright (c) Gidarx (Gidarx)
+ */
+.bikia-stat-card {
+    --stat-bg:
+        radial-gradient(140% 115% at 100% 0%, color-mix(in srgb, var(--stat-accent-color) 20%, transparent), transparent 58%),
+        linear-gradient(160deg, color-mix(in srgb, var(--stat-accent-color) 12%, #111612), #090c0a 76%);
+    --stat-ink: #eef0ea;
+    --stat-title: #ffffff;
+    --stat-mut: #aab3aa;
+    --stat-line: color-mix(in srgb, var(--stat-accent-color) 22%, rgba(255, 255, 255, .08));
+    --stat-accent-color: var(--stat-accent, #8fe05e);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--stat-accent-color) 34%, var(--stat-line));
+    border-radius: var(--dash-radius, 20px);
+    background: var(--stat-bg);
+    color: var(--stat-ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    box-shadow: 0 20px 44px -24px rgba(0, 0, 0, .85), inset 0 1px 0 color-mix(in srgb, var(--stat-accent-color) 12%, rgba(255, 255, 255, .05));
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.bikia-stat-card::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 18px;
+    block-size: 2px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, transparent, var(--stat-accent-color), transparent);
+    opacity: .8;
+    pointer-events: none;
+}
+
+.bikia-stat-card:hover,
+.bikia-stat-card-active {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--stat-accent-color) 48%, var(--stat-line));
+    box-shadow: 0 26px 52px -22px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.bikia-stat-card:focus-visible {
+    outline: 2px solid var(--stat-accent-color);
+    outline-offset: 2px;
+}
+
+.bikia-stat-glow {
+    position: absolute;
+    inset-block-start: -50%;
+    inset-inline-start: 50%;
+    inline-size: 240px;
+    block-size: 240px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--stat-accent-color) 16%, transparent);
+    filter: blur(48px);
+    pointer-events: none;
+    transition: background-color .7s ease;
+}
+
+.bikia-stat-card:hover .bikia-stat-glow,
+.bikia-stat-card-active .bikia-stat-glow {
+    background: color-mix(in srgb, var(--stat-accent-color) 26%, transparent);
+}
+
+.bikia-stat-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    inline-size: 100%;
+}
+
+.bikia-stat-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--stat-line);
+}
+
+.bikia-stat-headMain {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.bikia-stat-iconBox {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--stat-accent-color) 14%, transparent);
+    color: var(--stat-accent-color);
+    transition: transform .25s ease, background-color .25s ease;
+}
+
+.bikia-stat-card:hover .bikia-stat-iconBox {
+    transform: scale(1.06);
+    background: color-mix(in srgb, var(--stat-accent-color) 24%, transparent);
+}
+
+.bikia-stat-titles {
+    min-width: 0;
+}
+
+.bikia-stat-title {
+    margin: 0;
+    color: var(--stat-title);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.bikia-stat-sub {
+    margin: 3px 0 0;
+    color: var(--stat-mut);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.bikia-stat-badge {
+    flex: none;
+    padding: 3px 10px;
+    border: 1px solid var(--stat-line);
+    border-radius: 999px;
+    color: var(--stat-mut);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.bikia-stat-metrics {
+    display: flex;
+    align-items: stretch;
+}
+
+.bikia-stat-col {
+    flex: 1;
+    min-width: 0;
+    padding-inline-end: 14px;
+}
+
+.bikia-stat-colEnd {
+    padding-inline-start: 14px;
+    padding-inline-end: 0;
+    border-inline-start: 1px solid var(--stat-line);
+}
+
+.bikia-stat-metricLabel {
+    margin: 0;
+    color: var(--stat-mut);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.bikia-stat-metricValue {
+    margin: 4px 0 0;
+    color: var(--stat-title);
+    font-size: clamp(18px, 1.9vw, 22px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.bikia-stat-delta {
+    margin: 4px 0 0;
+    color: var(--stat-mut);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bikia-stat-delta[data-tone='positive'] {
+    color: #8fe05e;
+}
+
+.bikia-stat-delta[data-tone='negative'] {
+    color: #ff8f7a;
+}
+
+.bikia-stat-spark {
+    position: relative;
+    inline-size: 100%;
+    block-size: 76px;
+}
+
+.bikia-stat-svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+}
+
+.bikia-stat-dotWrap {
+    position: absolute;
+    inline-size: 12px;
+    block-size: 12px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.bikia-stat-dot {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--stat-accent-color);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--stat-accent-color) 75%, transparent);
+}
+
+.bikia-stat-dotPulse {
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--stat-accent-color) 32%, transparent);
+    animation: bikiaStatPulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
+}
+
+@keyframes bikiaStatPulse {
+    0%, 100% {
+        opacity: .9;
+        transform: scale(.95);
+    }
+    50% {
+        opacity: .25;
+        transform: scale(1.45);
+    }
+}
+
+.db-statsPage {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    display: grid;
+    gap: 20px;
+}
+
+.db-statsTop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.db-statsTabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.db-statsTab {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--mut);
+    background: var(--dash-card, var(--card));
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: border-color .2s, color .2s, background-color .2s;
+}
+
+.db-statsTab:hover {
+    color: var(--ink-strong);
+    border-color: color-mix(in srgb, var(--neon) 45%, var(--line));
+}
+
+.db-statsTabActive {
+    color: var(--ink-strong);
+    border-color: color-mix(in srgb, var(--neon) 60%, var(--line));
+    background: color-mix(in srgb, var(--neon) 14%, var(--dash-card, var(--card)));
+}
+
+.db-statsBody {
+    display: grid;
+    gap: 20px;
+}
+
+.db-statsHero {
+    display: grid;
+    gap: 20px;
+    align-items: stretch;
+}
+
+@media (min-width: 900px) {
+    .db-statsHero {
+        grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    }
+}
+
+.db-statsHeroCard {
+    display: flex;
+}
+
+.db-statsSummary {
+    padding: 24px;
+    border: 1px solid var(--dash-line, var(--line));
+    border-radius: 24px;
+    background: var(--dash-card, var(--card));
+    display: grid;
+    gap: 18px;
+    align-content: start;
+}
+
+.db-statsHead {
+    display: grid;
+    gap: 6px;
+}
+
+.db-statsFacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.db-statsFacts div {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--dash-soft);
+}
+
+.db-statsFacts dt {
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.db-statsFacts dd {
+    margin: 6px 0 0;
+    color: var(--ink-strong);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.db-statsList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.db-statsRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--dash-soft);
+}
+
+.db-statsRowInfo {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.db-statsRowInfo strong {
+    color: var(--ink-strong);
+    font-size: 14px;
+}
+
+.db-statsRowInfo span {
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.db-statsRowValue {
+    color: var(--ink-strong);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.db-titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.db-buyerSellerView {
+    display: grid;
+    gap: 20px;
+}
+
+.db-roleTabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--dash-card, var(--card));
+    justify-self: start;
+}
+
+.db-roleTab {
+    min-height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mut);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.db-roleTab[aria-pressed="true"] {
+    background: var(--neon);
+    color: #09120b;
+}
+
+.db-rolePane {
+    display: grid;
+    gap: 16px;
+}

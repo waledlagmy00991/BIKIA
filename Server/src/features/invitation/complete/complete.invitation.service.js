@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import bcryptjs from "bcryptjs";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
+import { generateAccessToken, generateRefreshToken } from "../../../utils/generate.jwt.js";
+import { hashRefreshToken } from "../../../utils/hashing.js";
 
 // Complete invitation
 const completeInvitationService = async ({
@@ -235,15 +237,52 @@ const completeInvitationService = async ({
             user = transferredUser;
         }
   
+        const refreshedUser = await tx.user.findUnique({
+            where: { id: user.id },
+            include: {
+                company: {
+                    select: {
+                        id: true,
+                        name: true,
+                        status: true,
+                        verificationStatus: true,
+                    },
+                },
+                roles: { select: { name: true } },
+            },
+        });
+
+        const mergedRoles = refreshedUser.roles.map((r) => r.name);
+        const payload = {
+            userId: refreshedUser.id,
+            companyId: refreshedUser.companyId,
+            roles: mergedRoles,
+        };
+        const accessToken = await generateAccessToken(payload);
+        const refreshToken = await generateRefreshToken({ id: refreshedUser.id });
+        const hashedRefreshToken = await hashRefreshToken(refreshToken);
+
+        await tx.user.update({
+            where: { id: refreshedUser.id },
+            data: { refreshToken: hashedRefreshToken },
+        });
+
         // Return safe response data
         return {
             message: "Invitation completed successfully",
-            user,
-            company: {
-                id: invitation.company.id,
-                name: invitation.company.name,
+            accessToken,
+            refreshToken,
+            user: {
+                id: refreshedUser.id,
+                name: refreshedUser.name,
+                email: refreshedUser.email,
+                phone: refreshedUser.phone,
+                status: refreshedUser.status,
+                roles: mergedRoles,
             },
+            company: refreshedUser.company,
             role: invitation.role.name,
+            roles: mergedRoles,
         };
     });
 };

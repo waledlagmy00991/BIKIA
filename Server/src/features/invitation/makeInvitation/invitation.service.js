@@ -34,27 +34,32 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
          throw generateError("This platform role cannot be granted through a company invitation", 403);
      }
 
-    if (isAdmin && ["ADMIN", "OWNER"].includes(existingRole.name)) {
+    if (!isOwner && ["ADMIN", "OWNER"].includes(existingRole.name)) {
         throw generateError("You are not allowed to invite this role", 403);
     }
 
     let existingUser = await prisma.user.findUnique({
         where: { email: normalizedEmail },
-        include : { roles: true },
+        include: { roles: true },
     });
 
     if (existingUser?.roles.some((role) => role.name === "SITE_ADMIN")) {
         throw generateError("SITE_ADMIN users cannot join a company through invitations", 403);
     }
 
-    if(existingUser && existingUser.roles.some((role) => role.id === existingRole.id) ) {
-        throw generateError("This user is already has this role", 400);
+    if (
+        existingUser &&
+        existingUser.companyId === companyId &&
+        existingUser.roles.some((role) => role.id === existingRole.id)
+    ) {
+        throw generateError("This user already has this role", 400);
     }
 
     const existingInvitation = await prisma.invitation.findFirst({
         where: {
             email: normalizedEmail,
             companyId,
+            roleId: existingRole.id,
             status: "PENDING",
         },
         orderBy: { createdAt: "desc" },
@@ -69,6 +74,7 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
         const invitation = await prisma.invitation.update({
             where: { id: existingInvitation.id },
             data: { token: tokenHash, expiresAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) /*3days*/ },
+            include: { role: true },
         });
 
         return {

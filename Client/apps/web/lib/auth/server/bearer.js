@@ -5,16 +5,30 @@ export function bearerToken(request) {
   return token || null;
 }
 
-export function bearerSubject(request) {
+export function bearerAuthHeader(request) {
+  const token = bearerToken(request);
+  return token ? `Bearer ${token}` : null;
+}
+
+export function bearerPayload(request) {
   const token = bearerToken(request);
   if (!token) return null;
   try {
     const part = token.split('.')[1];
     if (!part) return null;
-    const payload = JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
-    const id = payload?.userId ?? payload?.sub;
-    return id == null ? null : String(id);
+    return JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
   } catch {
     return null;
   }
+}
+
+export function bearerSubject(request) {
+  const payload = bearerPayload(request);
+  const id = payload?.userId ?? payload?.sub;
+  return id == null ? null : String(id);
+}
+
+export function bearerCompanyId(request) {
+  const payload = bearerPayload(request);
+  return payload?.companyId == null ? null : String(payload.companyId);
 }

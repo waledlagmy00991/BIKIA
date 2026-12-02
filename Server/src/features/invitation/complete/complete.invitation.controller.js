@@ -18,13 +18,23 @@ const completeInvitationController = asyncWrapper(async (req, res) => {
         confirmTransfer,
     });
 
+    res.cookie("refreshToken", result.refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 1000 * 60 * 60 * 24 * 15,
+    });
+
     return res.status(200).json({
         success: true,
         message: result.message,
         data: {
+            accessToken: result.accessToken,
             user: result.user,
             company: result.company,
             role: result.role,
+            roles: result.roles,
         },
     });
 });

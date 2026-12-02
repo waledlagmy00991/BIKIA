@@ -5,8 +5,14 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { getAccessToken } from '@/api/client';
-import { getSession as fetchClientMe } from '@/api/auth';
-import { submitLogout } from '@/lib/auth/client';
+import { getDashboardStats } from '@/api/dashboard';
+import {
+  getCompanyMembers,
+  getSession as fetchClientMe,
+  removeCompanyMember,
+} from '@/api/auth';
+import { sendInvitation } from '@/api/invitations';
+import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import ProfileClient from '@/components/profile/ProfileClient';
 import CountUp from '@/components/home/CountUp';
 import Reveal from '@/components/home/Reveal';
@@ -15,12 +21,15 @@ import AuctionCard from '@/components/marketplace/auctions/AuctionCard';
 import { AUCTION_SETTLEMENT_STATES, auctionState } from '@bikia/catalog/auctions';
 import { runThemeTransition } from '@/lib/theme/transition';
 import { EmptySection, SettingsSection } from '../../../Dashboard/components/shared/Header/Header';
+import StatCard from '../../../Dashboard/components/shared/StatCard';
 import DeliveryPickup from '../../../Dashboard/components/shared/sections/Delivery/DeliveryPickup';
 import { DELIVERY_STRINGS } from '../../../Dashboard/components/shared/sections/Delivery/strings';
 import ChatMessaging from '../../../Dashboard/components/shared/sections/Messages/ChatMessaging';
 import { CHAT_STRINGS } from '../../../Dashboard/components/shared/sections/Messages/strings';
 import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
+import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
+import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
 
 const STATUS_ICON = {
   completed: 'check',
@@ -66,10 +75,6 @@ function memberId(member) {
   return member?.id ?? member?.email ?? '';
 }
 
-function replaceMember(list, member) {
-  return list.map((item) => (memberId(item) === memberId(member) ? member : item));
-}
-
 function ActivityItem({ activity }) {
   const { t, date } = useFormat();
   const when = date(activity.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -95,15 +100,24 @@ function ActivityItem({ activity }) {
   );
 }
 
-function DashboardOverview({ stats, role }) {
+function DashboardOverview({ stats, role, activeRole }) {
+  const { t } = useFormat();
   const ordersAvailable = role === 'BUYER'
     ? stats.availability.buyerOrders || stats.availability.auctions
     : stats.availability.orders;
   const buyerOrders = buildBuyerOrders(stats.buyerRequests ?? [], stats.buyerAuctionOrders ?? []);
+  const resolvedRole = activeRole ?? role;
+  const header = <DashboardHeader title={t(ROLE_LABEL_KEYS[resolvedRole] ?? 'dash.role.seller')} role={resolvedRole} t={t} />;
+
+  if (resolvedRole === 'SELLER_BUYER') {
+    return (
+      <BuyerSellerDashboard header={header} statsGrid={<StatisticsGrid stats={stats} role="SELLER" />} performanceChart={<PerformanceChart chart={stats.chart} available={ordersAvailable} />} monthlyActivity={<MonthlyActivity stats={stats} role="SELLER" />} recentActivity={<RecentActivity activity={stats.activity} available={ordersAvailable} role="SELLER" />} incomingRequests={<IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />} buyerOrdersPreview={<BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />} />
+    );
+  }
 
   return (
     <div className={"db-root"}>
-      <DashboardHeader />
+      {header}
       <StatisticsGrid stats={stats} role={role} />
       <PerformanceChart chart={stats.chart} available={ordersAvailable} />
       <MonthlyActivity stats={stats} role={role} />
@@ -125,7 +139,7 @@ function SupportOverview({ role }) {
 
   return (
     <div className="db-root">
-      <DashboardHeader />
+      <DashboardHeader title={t(titleKey)} role={role} t={t} />
       <div className="db-centeredEmpty">
         <EmptySection title={t(titleKey)} message={t('dash.common.noData')} t={t} />
       </div>
@@ -133,10 +147,12 @@ function SupportOverview({ role }) {
   );
 }
 
-function DashboardHeader() {
+function DashboardHeader({ title = '', role = '', t }) {
   return (
     <header className={"db-header"}>
       <div className={"db-titleRow"}>
+        {title && <DashboardTitle title={title} />}
+        {role && t && <RoleBadge t={t} role={role} />}
       </div>
     </header>
   );
@@ -1450,132 +1466,159 @@ function AnimatedMoney({ value }) {
   return <strong ref={ref}>{money(shown)}</strong>;
 }
 
-function StatisticCard({ icon, scope, label, sub, state = 'ready', empty, children }) {
-  const { t } = useFormat();
-  const unavailable = state === 'unavailable';
-
-  return (
-    <article className={"db-stat"}>
-      <div className={"db-statTop"}>
-        <span className={"db-statIcon"}>
-          <DashIcon name={icon} size={20} />
-        </span>
-        {scope && <span className={"db-scope"}>{t(`bd.scope.${scope}`)}</span>}
-      </div>
-      <h3 className={"db-statLabel"}>{label}</h3>
-      <div className={"db-statValue"}>
-        {unavailable ? (
-          <span className={"db-dash"} title={t('bd.unavailableHint')}>
-            —
-          </span>
-        ) : empty ? (
-          <span className={"db-statEmpty"}>
-            <DashIcon name="check" size={16} />
-            {empty}
-          </span>
-        ) : (
-          children
-        )}
-      </div>
-      <p className={"db-statSub"}>{unavailable ? t('bd.unavailable') : sub}</p>
-    </article>
-  );
+function periodDelta(points, pick) {
+  if (!Array.isArray(points) || points.length < 2) return null;
+  const previous = Number(pick(points[points.length - 2]) ?? 0);
+  const current = Number(pick(points[points.length - 1]) ?? 0);
+  if (!Number.isFinite(previous) || !Number.isFinite(current) || previous <= 0) return null;
+  const pct = Math.round(((current - previous) / previous) * 1000) / 10;
+  return {
+    text: `${pct >= 0 ? '+' : ''}${pct}%`,
+    tone: pct >= 0 ? 'positive' : 'negative',
+  };
 }
 
 function StatisticsGrid({ stats, role = 'SELLER' }) {
-  const { t, fill, money } = useFormat();
+  const { t, money, number } = useFormat();
+  const router = useRouter();
   const { availability } = stats;
   const ordersAvailable = role === 'BUYER'
     ? availability.buyerOrders || availability.auctions
     : availability.sellerOrders;
-  const ordersState = ordersAvailable ? 'ready' : 'unavailable';
-  const listingsState = availability.listings ? 'ready' : 'unavailable';
-  const auctionsState = availability.auctions ? 'ready' : 'unavailable';
+  const listingsAvailable = Boolean(availability.listings);
+  const auctionsAvailable = Boolean(availability.auctions);
+  const monthly = stats.chart?.monthly ?? [];
+  const weekly = stats.chart?.weekly ?? [];
+  const salesDelta = periodDelta(monthly, (point) => point.sales);
+  const purchasesDelta = periodDelta(monthly, (point) => point.purchases);
+  const ordersDelta = periodDelta(monthly, (point) => point.orders);
 
   const cards = [
     {
       key: 'orders',
       icon: 'orders',
-      scope: 'buying',
-      label: t('bd.stat.orders'),
-      state: ordersState,
-      sub: fill(t('bd.stat.ordersSub'), { done: stats.orders.completed, pending: stats.orders.pending }),
-      value: <CountUp value={stats.orders.total} />,
+      scope: t('bd.scope.buying'),
+      title: t('bd.stat.orders'),
+      subtitle: t('bd.stat.ordersSub').replace('{done}', stats.orders.completed).replace('{pending}', stats.orders.pending),
+      available: ordersAvailable,
+      tone: 'green',
+      primaryLabel: t('bd.stat.orders'),
+      primaryValue: number(stats.orders.total),
+      primaryDelta: ordersDelta?.text ?? null,
+      primaryTone: ordersDelta?.tone ?? 'neutral',
+      secondaryLabel: t('bd.status.completed'),
+      secondaryValue: number(stats.orders.completed),
+      secondaryDelta: `${number(stats.orders.pending)} ${t('bd.status.pending')}`,
+      secondaryTone: 'neutral',
+      series: monthly.map((point) => Number(point.orders ?? 0)),
     },
     {
       key: 'deals',
       icon: 'deals',
-      scope: 'overall',
-      label: t('bd.stat.deals'),
-      state: ordersState,
-      sub: fill(t('bd.stat.dealsSub'), { buyer: stats.deals.asBuyer, seller: stats.deals.asSeller }),
-      value: <CountUp value={stats.deals.total} />,
+      scope: t('bd.scope.overall'),
+      title: t('bd.stat.deals'),
+      subtitle: t('bd.stat.dealsSub').replace('{buyer}', stats.deals.asBuyer).replace('{seller}', stats.deals.asSeller),
+      available: ordersAvailable,
+      tone: 'teal',
+      primaryLabel: t('bd.stat.deals'),
+      primaryValue: number(stats.deals.total),
+      secondaryLabel: t('bd.scope.selling'),
+      secondaryValue: number(stats.deals.asSeller),
+      secondaryDelta: `${number(stats.deals.asBuyer)} ${t('bd.scope.buying')}`,
+      secondaryTone: 'positive',
+      series: monthly.map((point) => Number(point.orders ?? 0)),
     },
     {
       key: 'sales',
       icon: 'trend',
-      scope: 'selling',
-      label: t('bd.stat.sales'),
-      state: ordersState,
-      sub: t('bd.stat.lifetime'),
-      value: <AnimatedMoney value={stats.totals.sales} />,
+      scope: t('bd.scope.selling'),
+      title: t('bd.stat.sales'),
+      subtitle: t('bd.stat.lifetime'),
+      available: ordersAvailable,
+      tone: 'gold',
+      primaryLabel: t('bd.sales'),
+      primaryValue: money(stats.totals.sales),
+      primaryDelta: salesDelta?.text ?? null,
+      primaryTone: salesDelta?.tone ?? 'neutral',
+      secondaryLabel: t('bd.stat.month'),
+      secondaryValue: money(stats.month.sales),
+      series: monthly.map((point) => Number(point.sales ?? 0)),
     },
     {
       key: 'purchases',
       icon: 'wallet',
-      scope: 'buying',
-      label: t('bd.stat.purchases'),
-      state: ordersState,
-      sub: t('bd.stat.lifetime'),
-      value: <AnimatedMoney value={stats.totals.purchases} />,
+      scope: t('bd.scope.buying'),
+      title: t('bd.stat.purchases'),
+      subtitle: t('bd.stat.lifetime'),
+      available: ordersAvailable,
+      tone: 'indigo',
+      primaryLabel: t('bd.purchases'),
+      primaryValue: money(stats.totals.purchases),
+      primaryDelta: purchasesDelta?.text ?? null,
+      primaryTone: purchasesDelta?.tone ?? 'neutral',
+      secondaryLabel: t('bd.stat.month'),
+      secondaryValue: money(stats.month.purchases),
+      series: monthly.map((point) => Number(point.purchases ?? 0)),
     },
     {
       key: 'month',
       icon: 'calendar',
-      scope: 'overall',
-      label: t('bd.stat.month'),
-      state: ordersState,
-      sub: t('bd.stat.monthSub'),
-      value: (
-        <dl className={"db-pair"}>
-          <div>
-            <dt>{t('bd.sales')}</dt>
-            <dd>{money(stats.month.sales)}</dd>
-          </div>
-          <div>
-            <dt>{t('bd.purchases')}</dt>
-            <dd>{money(stats.month.purchases)}</dd>
-          </div>
-        </dl>
-      ),
+      scope: t('bd.scope.overall'),
+      title: t('bd.stat.month'),
+      subtitle: t('bd.stat.monthSub'),
+      available: ordersAvailable,
+      tone: 'rose',
+      primaryLabel: t('bd.sales'),
+      primaryValue: money(stats.month.sales),
+      primaryDelta: salesDelta?.text ?? null,
+      primaryTone: salesDelta?.tone ?? 'neutral',
+      secondaryLabel: t('bd.purchases'),
+      secondaryValue: money(stats.month.purchases),
+      secondaryDelta: purchasesDelta?.text ?? null,
+      secondaryTone: purchasesDelta?.tone ?? 'neutral',
+      series: weekly.map((point) => Number(point.sales ?? 0) + Number(point.purchases ?? 0)),
     },
     {
       key: 'requests',
       icon: 'inbox',
-      scope: 'selling',
-      label: t('bd.stat.requests'),
-      state: ordersState,
-      sub: t('bd.stat.requestsSub'),
-      empty: stats.pendingRequests === 0 ? t('bd.stat.requestsEmpty') : '',
-      value: <CountUp value={stats.pendingRequests} />,
+      scope: t('bd.scope.selling'),
+      title: t('bd.stat.requests'),
+      subtitle: t('bd.stat.requestsSub'),
+      available: ordersAvailable,
+      tone: 'orange',
+      primaryLabel: t('bd.stat.requests'),
+      primaryValue: number(stats.pendingRequests),
+      secondaryLabel: t('bd.stat.orders'),
+      secondaryValue: number((stats.sellerRequests ?? []).length),
+      series: weekly.map((point) => Number(point.orders ?? 0)),
     },
     {
       key: 'listings',
       icon: 'tag',
-      scope: 'selling',
-      label: t('bd.stat.listings'),
-      state: listingsState,
-      sub: t('bd.stat.listingsSub'),
-      value: <CountUp value={stats.activeListings} />,
+      scope: t('bd.scope.selling'),
+      title: t('bd.stat.listings'),
+      subtitle: t('bd.stat.listingsSub'),
+      available: listingsAvailable,
+      tone: 'cyan',
+      primaryLabel: t('bd.stat.listings'),
+      primaryValue: number(stats.activeListings),
+      secondaryLabel: t('nav.myListings'),
+      secondaryValue: number((stats.myListings ?? []).length),
+      series: monthly.map((point) => Number(point.sales ?? 0)),
     },
     {
       key: 'auctions',
       icon: 'auctions',
-      scope: 'selling',
-      label: t('bd.stat.auctions'),
-      state: auctionsState,
-      sub: t('bd.stat.auctionsSub'),
-      value: <CountUp value={stats.activeAuctions} />,
+      scope: t('bd.scope.selling'),
+      title: t('bd.stat.auctions'),
+      subtitle: t('bd.stat.auctionsSub'),
+      available: auctionsAvailable,
+      tone: 'blue',
+      primaryLabel: t('bd.stat.auctions'),
+      primaryValue: number(stats.activeAuctions),
+      secondaryLabel: t('bd.nav.auctions'),
+      secondaryValue: number((stats.myAuctions ?? []).length),
+      series: monthly.map((point) => Number(point.orders ?? 0)),
     },
   ];
 
@@ -1587,9 +1630,7 @@ function StatisticsGrid({ stats, role = 'SELLER' }) {
     <section className={"db-statGrid"} aria-label={t('bd.chart.overview')}>
       {visibleCards.map((card, index) => (
         <Reveal key={card.key} delay={index * 55}>
-          <StatisticCard icon={card.icon} scope={card.scope} label={card.label} sub={card.sub} state={card.state} empty={card.empty}>
-            {card.value}
-          </StatisticCard>
+          <StatCard title={card.title} subtitle={card.subtitle} scope={card.scope} icon={<DashIcon name={card.icon} size={20} />} tone={card.tone} primaryLabel={card.primaryLabel} primaryValue={card.primaryValue} primaryDelta={card.primaryDelta} primaryTone={card.primaryTone} secondaryLabel={card.secondaryLabel} secondaryValue={card.secondaryValue} secondaryDelta={card.secondaryDelta} secondaryTone={card.secondaryTone} series={card.series} available={card.available} unavailableText="—" onClick={() => router.push(`/dashboard/stats/${encodeURIComponent(card.key)}`)} />
         </Reveal>
       ))}
     </section>
@@ -1804,20 +1845,53 @@ function DashboardView({ title, children }) {
   );
 }
 
+function normalizeDashboardRole(roles = []) {
+  const normalized = roles.map((item) => String(item ?? '').trim().toUpperCase()).filter(Boolean);
+  if (normalized.some((r) => ['OWNER', 'COMPANY_OWNER', 'OWNER_COMPANY'].includes(r))) return 'COMPANY_OWNER';
+  if (normalized.some((r) => ['ADMIN', 'COMPANY_ADMIN', 'ADMIN_COMPANY'].includes(r))) return 'COMPANY_ADMIN';
+  if (normalized.some((r) => ['SITE_ADMIN', 'PLATFORM_ADMIN', 'ADMIN_WEBSITE'].includes(r))) return 'PLATFORM_ADMIN';
+  if (normalized.some((r) => ['SUPPORT_TEAM', 'SUPPORT'].includes(r))) return 'SUPPORT';
+  if (normalized.includes('SELLER') && normalized.includes('BUYER')) return 'SELLER_BUYER';
+  if (normalized.includes('BUYER')) return 'BUYER';
+  if (normalized.includes('DRIVER')) return 'DRIVER';
+  if (normalized.includes('SELLER')) return 'SELLER';
+  return null;
+}
+
+function primaryMemberRole(roles = []) {
+  const source = Array.isArray(roles) ? roles : [roles];
+  const list = source.map((r) => String(r ?? '').trim().toUpperCase()).filter(Boolean);
+  for (const candidate of ['OWNER', 'ADMIN', 'SELLER', 'BUYER']) {
+    if (list.includes(candidate)) return candidate;
+  }
+  return list[0] ?? 'SELLER';
+}
+
+function toPermissionMember(member) {
+  return {
+    ...member,
+    role: member?.role ? String(member.role).trim().toUpperCase() : primaryMemberRole(member?.roles),
+  };
+}
+
 export default function DashboardClient({
   stats,
   role = 'SELLER',
   profile = null,
   onSaveSettings,
-  onUpdateMember,
   onRemoveMember,
   onInviteMember,
 }) {
   const { t, theme, lang, setTheme, setLang } = usePreferences();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [_clientProfile, setClientProfile] = useState(profile);
+  const [clientProfile, setClientProfile] = useState(profile);
   const [clientRole, setClientRole] = useState(role);
+  const [liveStats, setLiveStats] = useState(stats);
+
+  useEffect(() => {
+    setLiveStats(stats);
+  }, [stats]);
 
   useEffect(() => {
     if (profile) return undefined;
@@ -1825,6 +1899,9 @@ export default function DashboardClient({
       router.replace('/login?next=/dashboard');
       return undefined;
     }
+    const jwtRoles = getSessionUser()?.roles;
+    const jwtMapped = normalizeDashboardRole(Array.isArray(jwtRoles) ? jwtRoles : []);
+    if (jwtMapped) setClientRole(jwtMapped);
     let live = true;
     fetchClientMe()
       .then((res) => {
@@ -1832,18 +1909,17 @@ export default function DashboardClient({
         const user = res?.data?.user ?? res?.data ?? null;
         if (!user) return;
         setClientProfile(user);
-        const roles = Array.isArray(user.roles) ? user.roles : [];
-        if (roles.includes('OWNER')) setClientRole('COMPANY_OWNER');
-        else if (roles.includes('ADMIN')) setClientRole('COMPANY_ADMIN');
-        else if (roles.includes('SITE_ADMIN') || roles.includes('SUPPORT_TEAM')) setClientRole('ADMIN_WEBSITE');
-        else if (roles.includes('SELLER') && roles.includes('BUYER')) setClientRole('SELLER_BUYER');
-        else if (roles.includes('BUYER')) setClientRole('BUYER');
-        else if (roles.includes('DRIVER')) setClientRole('DRIVER');
-        else if (roles.includes('SELLER')) setClientRole('SELLER');
+        const mapped = normalizeDashboardRole(Array.isArray(user.roles) ? user.roles : []);
+        if (mapped) setClientRole(mapped);
       })
       .catch((err) => {
         if (live && err?.status === 401) router.replace('/login?next=/dashboard');
       });
+    getDashboardStats()
+      .then((res) => {
+        if (live && res?.data) setLiveStats(res.data);
+      })
+      .catch(() => {});
     return () => {
       live = false;
     };
@@ -1852,10 +1928,10 @@ export default function DashboardClient({
   const activeRole = clientRole ?? role;
 
   useEffect(() => {
-    const key = ROLE_LABEL_KEYS[String(activeRole ?? '').toUpperCase()] ?? 'dash.title';
-    document.title = t(key);
+    const roleKey = ROLE_LABEL_KEYS[activeRole];
+    const nextTitle = roleKey ? t(roleKey) : t('dash.title');
+    if (nextTitle) document.title = nextTitle;
   }, [activeRole, t]);
-
   const requestedSection = searchParams.get('section');
   const navItems = navItemsForRole(activeRole);
   const defaultSection = 'home';
@@ -1869,21 +1945,62 @@ export default function DashboardClient({
   const canManagePermissions = COMPANY_ROLES.includes(activeRole);
   const showPermissionAdmins = OWNER_ROLES.includes(activeRole);
   const permissionData = stats?.permissions ?? stats?.company ?? {};
-  const [members, setMembers] = useState(permissionData.members ?? permissionData.employees ?? []);
+  const initialMembers = (permissionData.members ?? permissionData.employees ?? []).map(toPermissionMember);
+  const [members, setMembers] = useState(initialMembers);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [permissionNotice, setPermissionNotice] = useState(null);
 
-  const updateMember = (member) => {
-    setMembers((current) => replaceMember(current, member));
-    onUpdateMember?.(member);
+  useEffect(() => {
+    if (!canManagePermissions || !getAccessToken()) return undefined;
+    let live = true;
+    setMembersLoading(true);
+    getCompanyMembers()
+      .then((res) => {
+        if (!live) return;
+        const list = Array.isArray(res?.data?.members) ? res.data.members.map(toPermissionMember) : [];
+        setMembers(list);
+      })
+      .catch(() => {
+        if (live) setPermissionNotice({ kind: 'error', text: t('bd.req.failed') });
+      })
+      .finally(() => {
+        if (live) setMembersLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [canManagePermissions, t]);
+
+  const removeMember = async (member) => {
+    setPermissionNotice(null);
+    if (!member?.id) {
+      setMembers((current) => current.filter((item) => memberId(item) !== memberId(member)));
+      onRemoveMember?.(member);
+      return true;
+    }
+    try {
+      const res = await removeCompanyMember(member.id);
+      setMembers((current) => current.filter((item) => memberId(item) !== memberId(member)));
+      onRemoveMember?.(member);
+      setPermissionNotice({ kind: 'ok', text: res?.message || t('dash.permissions.remove') });
+      return true;
+    } catch (err) {
+      setPermissionNotice({ kind: 'error', text: err?.message || t('bd.req.failed') });
+      return false;
+    }
   };
 
-  const removeMember = (member) => {
-    setMembers((current) => current.filter((item) => memberId(item) !== memberId(member)));
-    onRemoveMember?.(member);
-  };
-
-  const inviteMember = (member) => {
-    setMembers((current) => [...current, member]);
-    onInviteMember?.(member);
+  const inviteMember = async ({ email, role: inviteRole }) => {
+    setPermissionNotice(null);
+    try {
+      const res = await sendInvitation({ email, roleName: inviteRole });
+      onInviteMember?.({ email, role: inviteRole });
+      setPermissionNotice({ kind: 'ok', text: res?.message || t('dash.permissions.invite') });
+      return true;
+    } catch (err) {
+      setPermissionNotice({ kind: 'error', text: err?.message || t('bd.req.failed') });
+      return false;
+    }
   };
 
   const navigate = (section) => {
@@ -1898,19 +2015,22 @@ export default function DashboardClient({
     runThemeTransition(() => setTheme(nextTheme), event);
   };
 
-  const buyerRequests = stats.buyerRequests ?? [];
-  const buyerAuctionOrders = stats.buyerAuctionOrders ?? [];
-  const buyerOrdersAvailable = (stats.availability?.buyerOrders ?? false)
-    || (stats.availability?.auctions ?? false);
-  const sellerRequests = stats.sellerRequests ?? [];
-  const sellerAuctions = stats.myAuctions ?? [];
-  const sellerOrdersAvailable = stats.availability?.sellerOrders ?? false;
+  const activeStats = liveStats ?? stats;
+  const buyerRequests = activeStats.buyerRequests ?? [];
+  const buyerAuctionOrders = activeStats.buyerAuctionOrders ?? [];
+  const buyerOrdersAvailable = (activeStats.availability?.buyerOrders ?? false)
+    || (activeStats.availability?.auctions ?? false);
+  const sellerRequests = activeStats.sellerRequests ?? [];
+  const sellerAuctions = activeStats.myAuctions ?? [];
+  const sellerOrdersAvailable = activeStats.availability?.sellerOrders ?? false;
 
   return (
     <DashboardShell activeSection={activeSection} onNavigate={navigate} role={activeRole}>
       <div className="db-dashboardContent">
         {activeSection === 'home' && kind === 'SUPPORT' && <SupportOverview role={activeRole} />}
-        {activeSection === 'home' && kind !== 'SUPPORT' && <DashboardOverview stats={stats} role={kind} />}
+        {activeSection === 'home' && kind !== 'SUPPORT' && (
+          <DashboardOverview stats={activeStats} role={kind} activeRole={activeRole} />
+        )}
         {kind === 'BUYER' && activeSection === 'orders' && (
           <DashboardView title={t('bd.nav.orders')}>
             <BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} />
@@ -1918,7 +2038,11 @@ export default function DashboardClient({
         )}
         {kind === 'SELLER' && activeSection === 'orders' && (
           <DashboardView title={t('bd.nav.orders')}>
-            <SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} />
+            {activeRole === 'SELLER_BUYER' ? (
+              <BuyerSellerOrdersView label={t('bd.nav.orders')} allLabel={t('common.all')} sellerLabel={t('dash.permissions.seller')} buyerLabel={t('dash.permissions.buyer')} sellerNode={<SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} />} buyerNode={<BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} />} />
+            ) : (
+              <SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} />
+            )}
           </DashboardView>
         )}
         {kind === 'SUPPORT' && activeSection === 'orders' && (
@@ -1935,12 +2059,12 @@ export default function DashboardClient({
         )}
         {kind === 'SELLER' && activeSection === 'listings' && (
           <DashboardView title={t('nav.myListings')}>
-            <MyListings listings={stats.myListings ?? []} />
+            <MyListings listings={activeStats.myListings ?? []} />
           </DashboardView>
         )}
         {kind === 'SELLER' && activeSection === 'auctions' && (
           <DashboardView title={t('bd.nav.auctions')}>
-            <MyAuctions auctions={stats.myAuctions ?? []} />
+            <MyAuctions auctions={activeStats.myAuctions ?? []} />
           </DashboardView>
         )}
         {activeSection === 'delivery' && (
@@ -1965,7 +2089,7 @@ export default function DashboardClient({
         )}
         {activeSection === 'permissions' && canManagePermissions && (
           <DashboardView title={t('dash.nav.permissions')}>
-            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} onUpdateMember={updateMember} onRemoveMember={removeMember} onInviteMember={inviteMember} />
+            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onInviteMember={inviteMember} />
           </DashboardView>
         )}
         {emptySection && (

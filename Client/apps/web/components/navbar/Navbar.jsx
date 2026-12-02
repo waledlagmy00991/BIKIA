@@ -3,15 +3,14 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { getAccessToken } from '@/api/client';
-import { getMe } from '@/api/auth';
+import { getSession } from '@/api/auth';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
-import { PROFILE_EVENT } from '@/lib/profile-update';
 import BikiaLogo from '@/components/brand/BikiaLogo';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import { Icon } from './Icons';
 import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
-import { primaryRole } from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './Navbar.module.css';
@@ -25,40 +24,64 @@ const ITEMS = [
   { id: 'auctions', href: '/auctions', labelKey: 'nav.auctions', icon: 'auctions' },
 ];
 
+function resolveNavbarRole(roles = []) {
+  const list = Array.isArray(roles) ? roles : [roles];
+  const normalized = list.map((item) => String(item ?? '').trim().toUpperCase()).filter(Boolean);
+  if (normalized.some((r) => ['OWNER', 'OWNER_COMPANY', 'COMPANY_OWNER'].includes(r))) return 'COMPANY_OWNER';
+  if (normalized.some((r) => ['ADMIN', 'ADMIN_COMPANY', 'COMPANY_ADMIN'].includes(r))) return 'COMPANY_ADMIN';
+  if (normalized.some((r) => ['SITE_ADMIN', 'PLATFORM_ADMIN', 'ADMIN_WEBSITE'].includes(r))) return 'PLATFORM_ADMIN';
+  if (normalized.some((r) => ['SUPPORT_TEAM', 'SUPPORT'].includes(r))) return 'SUPPORT';
+  if (normalized.includes('SELLER') && normalized.includes('BUYER')) return 'SELLER_BUYER';
+  if (normalized.includes('BUYER')) return 'BUYER';
+  if (normalized.includes('DRIVER')) return 'DRIVER';
+  if (normalized.includes('SELLER')) return 'SELLER';
+  return normalized[0] ?? '';
+}
+
 export default function Navbar({ authenticated: initialAuthenticated = false, userName = '', role = '' }) {
   const [clientAuthed, setClientAuthed] = useState(false);
-  const [sessionRole, setSessionRole] = useState('');
-  const [sessionName, setSessionName] = useState('');
+  const [sessionUser, setSessionUser] = useState(null);
 
   useEffect(() => {
-    let live = true;
+    let alive = true;
     const sync = () => {
-      const user = getSessionUser();
-      setClientAuthed(Boolean(getAccessToken()));
-      setSessionRole(primaryRole(user?.roles));
-      if (!user) {
-        setSessionName('');
+      const token = getAccessToken();
+      setClientAuthed(Boolean(token));
+      if (!token) {
+        setSessionUser(null);
         return;
       }
-      getMe()
-        .then((result) => {
-          if (!live) return;
-          const me = result?.data?.user ?? result?.data ?? null;
-          setSessionName(me?.name ?? '');
+      const jwtUser = getSessionUser();
+      const jwtRole = resolveNavbarRole(jwtUser?.roles);
+      if (jwtRole) {
+        setSessionUser((current) => current ?? { name: '', role: jwtRole, avatarUrl: '' });
+      }
+      getSession()
+        .then((res) => {
+          if (!alive) return;
+          const user = res?.data?.user ?? res?.data ?? null;
+          if (!user) return;
+          setSessionUser({
+            name: user.name ?? '',
+            role: resolveNavbarRole(user.roles) || jwtRole,
+            avatarUrl: user.avatarUrl ?? '',
+          });
         })
         .catch(() => {});
     };
     sync();
     window.addEventListener('bikia-auth-change', sync);
     window.addEventListener('storage', sync);
-    window.addEventListener(PROFILE_EVENT, sync);
     return () => {
-      live = false;
+      alive = false;
       window.removeEventListener('bikia-auth-change', sync);
       window.removeEventListener('storage', sync);
-      window.removeEventListener(PROFILE_EVENT, sync);
     };
   }, []);
+
+  const resolvedUserName = sessionUser?.name || userName;
+  const resolvedRole = sessionUser?.role || role;
+  const resolvedAvatar = sessionUser?.avatarUrl || '';
 
   const authenticated = initialAuthenticated || clientAuthed;
   const { t } = usePreferences();
@@ -218,7 +241,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             </div>
             <div className={styles.wideOnly} data-tour="nav-account">
               {authenticated ? (
-                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={userName || sessionName} role={role || sessionRole} />
+                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={resolvedUserName} role={resolvedRole} avatarUrl={resolvedAvatar} />
               ) : (
                 <FlairButton href="/login" className={styles.navLogin}>
                   {t('nav.login') || 'Login'}
@@ -262,6 +285,16 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             </div>
             {authenticated ? (
               <>
+                {(resolvedUserName || resolvedRole) && (
+                  <div className={styles.sheetProfileHead}>
+                    <b className={styles.headName}>{resolvedUserName}</b>
+                    {resolvedRole && (
+                      <span className={styles.headRole}>
+                        <RoleBadge t={t} role={resolvedRole} />
+                      </span>
+                    )}
+                  </div>
+                )}
                 {PROFILE_ITEMS.map((it) => (
                   <ProfileRow key={it.id} item={it} active={it.href === activeProfileHref} onNavigate={close} className={styles.sheetLink} iconClass={styles.sheetIcon} />
                 ))}

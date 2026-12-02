@@ -1,71 +1,53 @@
 # Development seed data
 
-The backend's existing `npm run seed` command prepares repeatable local fixtures for Postman. It uses the project password hasher and the listing, auction, wallet-ledger, and purchase-request services where those services can create valid state.
+`npm run seed` prepares repeatable local fixtures for the marketplace and dashboard. It runs as an upsert-based seed: it creates or updates the named accounts, companies, categories, documents, wallets, and listings without deleting unrelated records.
 
 ## Safety and execution
 
 From `Server`:
 
 ```powershell
-$env:NODE_ENV = "development"
 npm run seed
 ```
 
-The seed requires `NODE_ENV=development` or `NODE_ENV=test` and only connects to a local database host (`localhost`, loopback, `db`, `postgres`, or `host.docker.internal`). It refuses production and unspecified environments. It never resets tables, deletes records, clears wallet balances, or prints database credentials. It can be run repeatedly; fixture records use stable identifiers, unique emails, unique event keys, or a lookup on their business relationship.
+`npm run seed` is registered in `package.json`, and `prisma7.config.ts` points Prisma's seed command at `prisma/seed.js`.
 
-The seed does not edit `.env`. If there is no existing platform company and no `PLATFORM_COMPANY_ID`, it creates the platform company with ID `00000000-0000-4000-8000-000000000001` and sets that value for the current seed process. Add that ID to the local `.env` as `PLATFORM_COMPANY_ID` before starting the API. If an existing platform company or a conflicting configured ID is found, the seed reuses the matching platform account or stops without reassigning it. It also stops if a configured platform ID belongs to an ordinary company or if multiple platform companies exist.
+The seed connects to the database configured in `Server/.env`, so review the host before running it. It never resets tables, deletes records, clears balances, or prints database credentials. Re-running it is safe: accounts, companies, categories, and listings are looked up by stable unique fields before they are created.
 
-`npm run seed` is already registered in `package.json`, and `prisma7.config.ts` already points Prisma's seed command at this file.
+## Accounts and companies
 
-## Accounts and company states
+All documented accounts use the password in [SEED_CREDENTIALS.md](./SEED_CREDENTIALS.md). Companies are prepared as:
 
-All seed user passwords are development-only and documented in [SEED_CREDENTIALS.md](./SEED_CREDENTIALS.md). Accounts are active and assigned exactly one of the requested roles. The Site Admin belongs to the dedicated platform company; Support uses the normal `User`/`SUPPORT_TEAM` role used by the current routes.
+- `BIKIA Test Company` — verified seller company that owns the six published listings.
+- `Bikia Platform` — verified platform company for the site admin; it has a zero-balance wallet.
+- `Support Operations` — verified company for the Support account.
+- `Seed Buyer A`, `Seed Buyer B`, `Seed Buyer C` — verified buyer companies; each has a zero-balance wallet and one buyer account.
+- `Pending Verification` — company with both verification document types in `PENDING`.
+- `Rejected Verification` — company with both verification document types in `REJECTED`.
+- `Unverified Company` — company with `NOT_SUBMITTED` verification and no documents.
 
-Companies are prepared as:
+The legacy fixture `owner.test@example.com` remains in `BIKIA Test Company` so existing local logins keep seeing the seeded listings.
 
-- One verified seller company.
-- Three verified buyer companies.
-- One pending-verification company with both required document types in `PENDING`.
-- One rejected-verification company with both required document types in `REJECTED`.
-- One unverified (`NOT_SUBMITTED`) company with its own owner account and no verification documents.
-- One unverified Support operations company.
-- One platform company with a zero-initialized escrow wallet.
+## Categories and listings
 
-The verification document URLs are `example.invalid` development fixtures; they are not Cloudinary uploads or real documents. Verified fixture companies have both required document types marked `APPROVED`. The seed does not configure Cloudinary.
+The seed creates eight allowed categories: Metals, Plastics, Paper & Cardboard, Glass, Leather, Wood, Industrial Equipment, and Others.
 
-## Categories, listings, and purchase requests
+It keeps six published fixed-price listings under `BIKIA Test Company`:
 
-The seed creates or reuses four allowed categories: Metals, Plastics, Paper and Cardboard, and Industrial Equipment.
+| Listing | Category | Type | Unit | Available |
+|---|---|---|---|---|
+| Industrial Steel Scrap | Metals | FIXED | kg | 5000 |
+| Recycled Plastic Granules | Plastics | DYNAMIC | kg | 2500 |
+| Used Cardboard and Paper Waste | Paper & Cardboard | FIXED | kg | 3000 |
+| Industrial Glass Waste | Glass | DYNAMIC | kg | 1500 |
+| Reclaimed Wooden Pallets | Wood | FIXED | piece | 200 |
+| Second-Hand Industrial Machinery | Industrial Equipment | DYNAMIC | piece | 5 |
 
-Listings are created through `createListingService`, which starts them in `PENDING_AI_REVIEW`. Public fixtures are then approved through the existing Site Admin `reviewListing` service, retaining review history and audit records. Listings include:
+Every listing is created with `status: PUBLISHED`, `salesMethod: FIXED_PRICE`, a `publishedAt` timestamp, a primary image, specifications, and stock quantities. Existing listings keep their original `publishedAt` value on repeat runs.
 
-- Fixed-price listings at different prices, including one for an immediately testable approved purchase.
-- A fixed-price listing with a pending buyer request.
-- A dynamic listing with 500 kg available and a 50 kg minimum. Two different verified buyers have approved, unpaid requests for 300 kg and 250 kg; approval does not reserve inventory.
-- Large-quantity, limited-quantity, and minimum-order dynamic listings.
-- An upcoming fixed-lot auction, created through `createAuctionService` and published through the review service. Two verified buyer companies join through `joinAuction`; the existing service creates their deposits and ledger entries.
-- A manual-review listing and auction fixture for Support queues.
+The seed also backfills `publishedAt` for any published listing that is missing it, including listings created through the application, so all published listings appear in the marketplace and dashboard.
 
-The manual-review fixtures are inserted as `PENDING_MANUAL_REVIEW` with an `AI/FLAGGED` review record because the current repository has no implemented AI escalation worker that creates this state. These fixtures test the Support routes; they do not prove that AI escalation works.
+## Verification and wallets
 
-Purchase requests are created through the existing request and approval services. A pending request remains available for seller-approval testing. Approved requests create related `AWAITING_PAYMENT` Orders with the real 72-hour payment deadline. No fixed-price request is marked paid by the seed.
-
-The current approval service permits only one approved request for a `FIXED` listing, so the seed deliberately does not create multiple approved competing fixed-lot requests. The dynamic competition scenario covers competing payments without violating inventory rules.
-
-## Wallet and financial data
-
-Buyer wallets are created only if missing. Starting SPX balances are credited using the existing wallet-ledger helper and stable idempotency keys; each credit has a matching `ADMIN_CREDIT` transaction attributed to the Site Admin. Re-running the seed does not add another credit or reset any balance. Buyer C receives a small starting balance for insufficient-funds testing. The platform wallet is initialized at zero and is never treated as revenue.
-
-The seed does not fabricate paid Orders, escrow locks, refunds, settlements, disputes, or completed auctions. A dispute requires a financially valid order, and seeding one by direct database writes would violate the financial invariants.
-
-Before adding paid fixed-price fixtures, the current payment service and Prisma enum need reconciliation: `payPurchaseOrder` writes wallet transaction type `FIXED_PRICE_PAYMENT`, but `WalletTransactionType` in `schema.prisma` does not currently define that enum member. This seed intentionally does not alter financial workflows or bypass the service.
-
-## Support and notifications
-
-An open Support ticket includes a public reply and an internal-only message so user and Support views can be tested. An open listing report and an internal investigation note are also prepared. The seed includes a small number of user-owned notifications with both read and unread states. Stable record IDs and unique `(userId, eventKey)` keys prevent duplicates.
-
-No dispute or paid-order workflow is represented because the current database state cannot safely support one without a successful payment path.
-
-## Repeat runs and preserved data
-
-The seed maintains its named fixture accounts, company verification fixtures, and categories. It creates related resources only when absent and does not roll back lifecycle actions on existing fixtures: for example, it does not reopen a resolved ticket, reapprove a cancelled request, restore consumed listing inventory, rejoin an auction, or reset a changed wallet balance. If a fixture has been used up, use a fresh local database only after backing it up and deciding explicitly which development data may be removed; the seed performs no reset operation itself.
+- Pending and rejected fixtures receive both `COMMERCIAL_REGISTRATION` and `TAX_REGISTRATION` documents with the matching status. Document URLs use `example.invalid`; they are not Cloudinary uploads.
+- The platform company and the three buyer companies receive a wallet only if one is missing. Wallets start at zero and the seed does not create ledger transactions or balances.

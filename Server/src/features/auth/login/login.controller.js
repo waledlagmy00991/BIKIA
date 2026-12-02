@@ -6,10 +6,10 @@ const loginController =asyncWrapper (async(req , res)=>{
         //fetch email , password 
         const {email , password} =  req.body;
 
-        const userData = await loginService({ email, password , res });
+        const { refreshToken, ...userData } = await loginService({ email, password , res });
 
 
-        res.cookie("refreshToken", userData.refreshToken, {
+        res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",

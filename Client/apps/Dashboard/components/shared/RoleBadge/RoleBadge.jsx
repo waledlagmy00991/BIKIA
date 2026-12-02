@@ -26,16 +26,6 @@ const ROLE_ALIASES = {
   SUPPORT_TEAM: 'SUPPORT',
 };
 
-const ROLE_PRIORITY = ['OWNER', 'ADMIN', 'SITE_ADMIN', 'SUPPORT_TEAM', 'SELLER', 'BUYER'];
-
-export function primaryRole(roles) {
-  const names = (Array.isArray(roles) ? roles : [])
-    .map((item) => String(item ?? '').toUpperCase())
-    .filter(Boolean);
-  if (names.includes('SELLER') && names.includes('BUYER')) return 'SELLER_BUYER';
-  return ROLE_PRIORITY.find((item) => names.includes(item)) ?? '';
-}
-
 export function roleKey(role) {
   const value = String(role ?? '').trim().toUpperCase();
   return ROLE_ALIASES[value] ?? value;

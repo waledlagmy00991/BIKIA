@@ -1,4 +1,4 @@
-import { clearAccessToken, get, patch, post, setAccessToken } from './client';
+import { clearAccessToken, del, get, patch, post, setAccessToken } from './client';
 
 export async function login({ email, password }) {
   const result = await post('/auth/login', { email, password }, { auth: false });
@@ -37,6 +37,14 @@ export function updateCompanyProfile(payload) {
 
 export function getCompanyMembers() {
   return get('/auth/company/members');
+}
+
+export function updateCompanyMember(memberId, payload) {
+  return patch(`/auth/company/members/${encodeURIComponent(memberId)}`, payload);
+}
+
+export function removeCompanyMember(memberId) {
+  return del(`/auth/company/members/${encodeURIComponent(memberId)}`);
 }
 
 export function uploadAvatar(file) {

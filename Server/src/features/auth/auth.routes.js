@@ -19,7 +19,11 @@ import meController from "./me/me.controller.js";
 import updateProfileController from "./profile/update.profile.controller.js";
 import uploadAvatarController from "./profile/upload.avatar.controller.js";
 import { updateProfileSchema } from "./profile/profile.validator.js";
-import { listCompanyMembers } from "./company/company.members.controller.js";
+import {
+  listCompanyMembers,
+  removeCompanyMember,
+  updateCompanyMember,
+} from "./company/company.members.controller.js";
 import { updateCompanyProfile } from "./company/company.profile.controller.js";
 import allowedTo from "../../middlewares/allowed.to.js";
 import upload from "../../middlewares/upload.middleware.js";
@@ -52,6 +56,18 @@ router.get(
   "/company/members",
   verifyAccessToken,
   listCompanyMembers
+);
+router.patch(
+  "/company/members/:memberId",
+  verifyAccessToken,
+  allowedTo("OWNER", "ADMIN"),
+  updateCompanyMember
+);
+router.delete(
+  "/company/members/:memberId",
+  verifyAccessToken,
+  allowedTo("OWNER", "ADMIN"),
+  removeCompanyMember
 );
 router.patch(
   "/company/profile",

@@ -89,9 +89,17 @@ export function isFiltered(f, ceiling = PRICE_MAX) {
 export async function getFilterOptions() {
   try {
     const r = await fetch(`${API}/filters`, { cache: 'no-store' });
+    if (r.ok) {
+      const body = await r.json();
+      return body.data ?? EMPTY_OPTIONS;
+    }
+  } catch {}
+  try {
+    const r = await fetch(`${API}/categories`, { cache: 'no-store' });
     if (!r.ok) return EMPTY_OPTIONS;
     const body = await r.json();
-    return body.data ?? EMPTY_OPTIONS;
+    const categories = Array.isArray(body?.data) ? body.data : [];
+    return { ...EMPTY_OPTIONS, categories };
   } catch {
     return EMPTY_OPTIONS;
   }

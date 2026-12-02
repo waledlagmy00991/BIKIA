@@ -17,7 +17,7 @@ const verifyAccessToken = asyncWrapper(async (req, res, next) => {
     try {
         payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
     } catch {
-        throw generateError("Invalid or expired access token", 401);
+        throw generateError("Access token is invalid or expired", 401);
     }
 
     if (!payload || typeof payload !== "object" || !payload.userId) {

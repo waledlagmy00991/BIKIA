@@ -623,21 +623,48 @@
 }
 
 .panelWide { width: min(340px, calc(100vw - 32px)); }
-.panelNarrow { width: min(268px, calc(100vw - 32px)); }
+.panelNarrow { width: min(320px, calc(100vw - 32px)); }
 
 .panelHead {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 10px;
     padding: 10px 12px 12px;
     font-size: 15px;
 }
 
+.headIdentity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.headName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .headRole {
+    flex: none;
     display: inline-flex;
     align-items: center;
-    transform: translateY(-2px);
+    margin-inline-start: auto;
+}
+
+.sheetProfileHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px 12px;
+    border-bottom: 1px solid var(--tint-line);
+    margin-bottom: 4px;
+    font-size: 15px;
 }
 
 .headRole :global(.role-badge) {

@@ -24,9 +24,12 @@ const app = express();
 app.use(
     ratelimiter({
         windowMs: 15 * 60 * 1000,
-        max: 100,
+        max: process.env.NODE_ENV === 'production' ? 300 : 2000,
         standardHeaders: true,
         legacyHeaders: false,
+        skip: (req) =>
+            process.env.NODE_ENV !== 'production' &&
+            ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip),
     })
 );
 const allowedOrigins = [

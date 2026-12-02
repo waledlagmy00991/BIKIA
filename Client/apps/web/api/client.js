@@ -11,11 +11,20 @@ export function getAccessToken() {
   }
 }
 
+function writeAccessCookie(token) {
+  if (typeof document === 'undefined') return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  const value = token ? encodeURIComponent(token) : '';
+  const age = token ? '; Max-Age=86400' : '; Max-Age=0';
+  document.cookie = `${TOKEN_STORAGE_KEY}=${value}; Path=/; SameSite=Lax${age}${secure}`;
+}
+
 export function setAccessToken(token) {
   if (typeof window === 'undefined') return;
   try {
     if (token) window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
     else window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    writeAccessCookie(token);
     // send event to Navbar ==> to change navbar if user signin
     window.dispatchEvent(new Event('bikia-auth-change'));
   } catch {

@@ -1,4 +1,3 @@
-
 const escapeHtml = (value = "") =>
     String(value)
         .replace(/&/g, "&amp;")
@@ -33,8 +32,6 @@ const buildInvitationEmail = ({
             role: "Your assigned role",
             cta: "To accept your invitation and get started, click below:",
             button: "View Invitation →",
-            fallback:
-                "If the button doesn't work, copy this link into your browser:",
             features: [
                 ["🛡️", "Safer Workplaces", "Build a safer environment for everyone."],
                 ["🤝", "Better Collaboration", "Work together more effectively."],
@@ -52,8 +49,6 @@ const buildInvitationEmail = ({
             role: "الدور المخصص لك",
             cta: "لقبول الدعوة والبدء، اضغط على الزر أدناه:",
             button: "عرض الدعوة ←",
-            fallback:
-                "إذا لم يعمل الزر، انسخ الرابط التالي إلى المتصفح:",
             features: [
                 ["🛡️", "أماكن عمل آمنة", "بيئة أكثر أمانًا للجميع."],
                 ["🤝", "تعاون أفضل", "اعملوا معًا بفعالية أكبر."],
@@ -320,45 +315,9 @@ const buildInvitationEmail = ({
                             </td>
                         </tr>
 
-                        <!-- Fallback Link -->
-                        <tr>
-                            <td class="px"
-                                style="padding:12px 28px 24px;">
-
-                                <table role="presentation" dir="${dir}"
-                                    width="100%" cellpadding="0"
-                                    cellspacing="0" border="0"
-                                    style="background:#effaf6;
-                                    border-radius:10px;">
-
-                                    <tr>
-                                        <td style="padding:16px;
-                                            text-align:${align};
-                                            font-size:13px; line-height:1.8;
-                                            color:#526579;">
-
-                                            <p style="margin:0 0 10px;">
-                                                🔗 ${texts.fallback}
-                                            </p>
-
-                                            <a href="${invitationLink}"
-                                                dir="ltr"
-                                                style="color:#18324a;
-                                                font-weight:bold;
-                                                overflow-wrap:anywhere;
-                                                word-break:break-all;
-                                                text-decoration:underline;">
-                                                ${invitationLink}
-                                            </a>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-
                         <!-- Features -->
                         <tr>
-                            <td style="padding:0 16px 20px;
+                            <td style="padding:20px 16px;
                                 font-size:0; text-align:center;">
 
                                 <table role="presentation" dir="${dir}"
@@ -420,4 +379,5 @@ const buildInvitationEmail = ({
         html,
     };
 };
+
 export default buildInvitationEmail;

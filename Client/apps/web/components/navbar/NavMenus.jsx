@@ -6,7 +6,7 @@ import { submitLogout } from '@/lib/auth/client';
 import { PROFILE_EVENT, readProfileUpdate, reloadProfileUpdate } from '@/lib/profile-update';
 import { Icon } from './Icons';
 import FlairButton from '@bikia/ui/FlairButton';
-import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
+import RoleBadge, { roleText } from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import styles from './Navbar.module.css';
 
 export const PROFILE_ITEMS = [
@@ -147,7 +147,7 @@ export function ProfileRow({
   );
 }
 
-export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName = '', role = '' }) {
+export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName = '', role = '', avatarUrl = '' }) {
   const { t } = usePreferences();
   const [profile, setProfile] = useState({});
 
@@ -163,21 +163,26 @@ export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName =
     };
   }, []);
 
-  const avatar = profile.avatar ?? '';
-  const name = userName || profile.name;
+  const avatar = profile.avatar || avatarUrl || '';
+  const name = profile.name || userName;
+  const effectiveRole = role || profile.role || '';
+  const roleLabelText = effectiveRole ? roleText(t, effectiveRole, profile.role ?? '') : '';
+  const triggerLabel = roleLabelText ? `${name || t('nav.profileMenu')} · ${roleLabelText}` : t('nav.profileMenu');
 
   return (
-    <Menu id="profile-menu" open={open} onToggle={onToggle} label={t('nav.profileMenu')} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow} avatar={avatar}>
+    <Menu id="profile-menu" open={open} onToggle={onToggle} label={triggerLabel} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow} avatar={avatar}>
       <div className={styles.panelHead}>
         <span className={styles.headAvatar}>
           {avatar ? <img className={styles.headAvatarImage} src={avatar} alt="" /> : <Icon name="user" size={20} />}
         </span>
-        <b>{name}</b>
-        {(role || profile.role) && (
-          <span className={styles.headRole}>
-            <RoleBadge t={t} role={role} fallback={profile.role ?? ''} />
-          </span>
-        )}
+        <div className={styles.headIdentity}>
+          <b className={styles.headName}>{name}</b>
+          {effectiveRole && (
+            <span className={styles.headRole}>
+              <RoleBadge t={t} role={effectiveRole} fallback={profile.role ?? ''} />
+            </span>
+          )}
+        </div>
       </div>
       <div className={styles.menuList}>
         {PROFILE_ITEMS.map((item) => (

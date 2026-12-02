@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import FlairButton from '@bikia/ui/FlairButton';
@@ -47,7 +47,10 @@ export default function ListingWizard() {
   const eligibility = useCreateEligibility();
   const site = usePreferences();
   const lang = WIZARD_LANG ?? site.lang;
-  const t = WIZARD_LANG ? (key) => translate(WIZARD_LANG, key) : site.t;
+  const t = useMemo(
+    () => (WIZARD_LANG ? (key) => translate(WIZARD_LANG, key) : site.t),
+    [site.t],
+  );
   const [form, setForm] = useState(initialForm);
   const [step, setStep] = useState(1);
   const [done, setDone] = useState(0);
@@ -57,6 +60,7 @@ export default function ListingWizard() {
   const [submitted, setSubmitted] = useState(null);
   const [sending, setSending] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [categoriesError, setCategoriesError] = useState('');
   const topRef = useRef(null);
   const bodyRef = useRef(null);
   const formRef = useRef(form);
@@ -68,17 +72,22 @@ export default function ListingWizard() {
     }
   }, [router]);
 
-  useEffect(() => {
-    let live = true;
-    getCategories()
+  const loadCategories = useCallback(() => {
+    setCategoriesError('');
+    return getCategories()
       .then((res) => {
-        if (live) setCategories(res?.data ?? []);
+        const list = Array.isArray(res?.data) ? res.data : [];
+        setCategories(list);
+        if (!list.length) setCategoriesError(t('listings.new.err.submit'));
       })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, []);
+      .catch((err) => {
+        setCategoriesError(err?.message || t('listings.new.err.submit'));
+      });
+  }, [t]);
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
   useEffect(
     () => () => {
@@ -108,7 +117,7 @@ export default function ListingWizard() {
   const focusFirstError = () => setTimeout(() => bodyRef.current?.querySelector('[aria-invalid="true"]')?.focus?.(), 0);
 
   const next = () => {
-    const found = validateStep(step, form);
+    const found = validateStep(step, form, categories);
     if (Object.keys(found).length) {
       setErrors(found);
       setBanner('listings.new.err.fix');
@@ -126,7 +135,7 @@ export default function ListingWizard() {
 
   const submit = async () => {
     if (sending) return;
-    const problem = validateAll(form);
+    const problem = validateAll(form, categories);
     if (problem) {
       setFromReview(true);
       goto(problem.step);
@@ -137,12 +146,17 @@ export default function ListingWizard() {
     setSending(true);
     setBanner('');
     try {
-      await createListing(buildListingFormData(form));
+      await createListing(buildListingFormData(form, categories));
       setDone(STEP_COUNT);
       setSubmitted(buildPendingListing(form));
       requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
     } catch (err) {
-      setBanner(err?.status === 401 || err?.status === 403 ? 'listings.new.err.submitAuth' : 'listings.new.err.submit');
+      if (err?.status === 401) {
+        setBanner('listings.new.err.submitAuth');
+      } else {
+        const detail = err?.data?.errors?.[0]?.message || err?.data?.details?.[0]?.message || err?.message;
+        setBanner(detail || 'listings.new.err.submit');
+      }
     } finally {
       setSending(false);
     }
@@ -231,12 +245,12 @@ export default function ListingWizard() {
 
             {banner && (
               <p className={s.banner} role="alert">
-                {t(banner)}
+                {banner.startsWith('listings.') ? t(banner) : banner}
               </p>
             )}
 
             <div ref={bodyRef} key={step} className={s.stepBody}>
-              <Body form={form} set={set} errors={errors} t={t} lang={lang} onEdit={edit} categories={categories} />
+              <Body form={form} set={set} errors={errors} t={t} lang={lang} onEdit={edit} categories={categories} categoriesError={categoriesError} onRetryCategories={loadCategories} />
             </div>
 
             {step === STEP_COUNT && <p className={s.hint}>{t('listings.new.submitNote')}</p>}

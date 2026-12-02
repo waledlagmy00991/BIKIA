@@ -5,6 +5,7 @@ import { translate } from '@bikia/i18n/dictionaries';
 import DashboardLayout from './layouts/DashboardLayout';
 import { findDashboardSection } from './config/sidebarConfig';
 import BuyerDashboard from './components/roles/BuyerDashboard/BuyerDashboard';
+import BuyerSellerDashboard from './components/roles/BuyerSellerDashboard/BuyerSellerDashboard';
 import CompanyAdminDashboard from './components/roles/CompanyAdminDashboard/CompanyAdminDashboard';
 import CompanyOwnerDashboard from './components/roles/CompanyOwnerDashboard/CompanyOwnerDashboard';
 import DriverDashboard from './components/roles/DriverDashboard/DriverDashboard';
@@ -28,7 +29,7 @@ import AdminNotifications from './components/shared/sections/AdminNotifications/
 const ROLE_DASHBOARDS = {
   SELLER: { Component: SellerDashboard, labelKey: 'dash.role.seller' },
   BUYER: { Component: BuyerDashboard, labelKey: 'dash.role.buyer' },
-  SELLER_BUYER: { Component: SellerDashboard, labelKey: 'dash.role.sellerBuyer' },
+  SELLER_BUYER: { Component: BuyerSellerDashboard, labelKey: 'dash.role.sellerBuyer' },
   OWNER_COMPANY: { Component: CompanyOwnerDashboard, labelKey: 'dash.role.companyOwner' },
   COMPANY_OWNER: { Component: CompanyOwnerDashboard, labelKey: 'dash.role.companyOwner' },
   ADMIN_COMPANY: { Component: CompanyAdminDashboard, labelKey: 'dash.role.companyAdmin' },
@@ -47,6 +48,10 @@ const ADMIN_PAGES = ['favourites', 'addresses', 'notifications'];
 const MIGRATED_SECTIONS = ['orders', 'delivery', 'messages'];
 
 const COMPANY_ROLES = ['OWNER_COMPANY', 'COMPANY_OWNER', 'ADMIN_COMPANY', 'COMPANY_ADMIN'];
+
+const ORDER_ROLES = ['SELLER', 'BUYER', 'SELLER_BUYER', ...COMPANY_ROLES];
+
+const isOrderDashboardRole = (role) => ORDER_ROLES.includes(role);
 
 function MigratedSection({ section, language, subtitle }) {
   if (section === 'orders') {
@@ -112,7 +117,7 @@ function SharedSection({
 }) {
   const profile = data?.user?.profile ?? data?.seller?.profile ?? data?.profile ?? data?.user ?? {};
 
-  if (section === 'overview') return <OverviewSection t={t} role={role} />;
+  if (section === 'overview') return <OverviewSection t={t} role={role} data={data} language={language} />;
   if (section === 'profile') {
     return (
       <ProfileSection
@@ -182,7 +187,7 @@ export default function DashboardApp({
   const section = findDashboardSection(activeSection);
   const title = section ? t(section.labelKey) : t('dash.nav.overview');
   const isMigrated = MIGRATED_SECTIONS.includes(activeSection)
-    && !(COMPANY_ROLES.includes(dashboardRole) && activeSection === 'orders');
+    && !(isOrderDashboardRole(dashboardRole) && activeSection === 'orders');
   const isSharedSection = SHARED_SECTIONS.includes(activeSection);
   const isAdminPage = ADMIN_PAGES.includes(activeSection);
   const canOpenSection = (id) => Boolean(section_for_role(id, dashboardRole));

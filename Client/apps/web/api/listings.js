@@ -1,7 +1,7 @@
 import { del, get, patch, post } from './client';
 
 export function getCategories() {
-  return get('/admin/categories');
+  return get('/listings/categories', { auth: false });
 }
 
 export function createListing(formData) {

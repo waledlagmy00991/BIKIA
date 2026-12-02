@@ -20,6 +20,14 @@ import allowedTo from "../../middlewares/allowed.to.js";
 
 import { deleteListingController } from "./delete/delete.listing.controller.js";
 import generateError from "../../utils/generate.error.js";
+import asyncWrapper from "../../middlewares/async.wrapper.js";
+import { getAllCategoriesService } from "../admin/category/material.category.service.js";
+import {
+    getCompanyListingsService,
+    getListingByIdService,
+    getMarketplaceFiltersService,
+    getMarketplaceListingsService,
+} from "./read/listing.read.service.js";
 
 const router = Router();
 
@@ -29,6 +37,72 @@ const requireFixedPriceListing = (req, res, next) => {
     }
     next();
 };
+
+// Public read-only list of active allowed categories for marketplace filters & listing creation
+router.get(
+    "/categories",
+    asyncWrapper(async (req, res) => {
+        const categories = await getAllCategoriesService({
+            eligibility: "ALLOWED",
+            isActive: "true",
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Categories fetched successfully",
+            data: categories,
+        });
+    })
+);
+
+router.get(
+    "/filters",
+    asyncWrapper(async (req, res) => {
+        const filters = await getMarketplaceFiltersService();
+        return res.status(200).json({
+            success: true,
+            message: "Listing filters fetched successfully",
+            data: filters,
+        });
+    })
+);
+
+router.get(
+    "/mine",
+    verifyAccessToken,
+    asyncWrapper(async (req, res) => {
+        const listings = await getCompanyListingsService(req.userData.companyId);
+        return res.status(200).json({
+            success: true,
+            message: "Company listings fetched successfully",
+            data: listings,
+        });
+    })
+);
+
+router.get(
+    "/",
+    asyncWrapper(async (req, res) => {
+        const listings = await getMarketplaceListingsService(req.query);
+        return res.status(200).json({
+            success: true,
+            message: "Listings fetched successfully",
+            data: listings,
+        });
+    })
+);
+
+router.get(
+    "/:listingId",
+    asyncWrapper(async (req, res) => {
+        const listing = await getListingByIdService(req.params.listingId);
+        return res.status(200).json({
+            success: true,
+            message: "Listing fetched successfully",
+            data: listing,
+        });
+    })
+);
 
 router.use(verifyAccessToken);
 router.use(allowedTo("OWNER", "ADMIN","SELLER"));

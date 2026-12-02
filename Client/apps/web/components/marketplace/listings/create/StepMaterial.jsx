@@ -4,12 +4,11 @@ import { Choice, Field, Select, TextArea, TextInput } from './CreateFields';
 import {
   IMAGE_TYPES,
   LIMITS,
-  MATERIAL_CATEGORIES,
   MATERIAL_CONDITIONS,
   MATERIAL_SPECS,
-  OTHER_CATEGORY,
   VIDEO_TYPES,
   errorText,
+  isOtherCategory,
 } from '@/lib/listings/create';
 import s from './CreateListing.module.css';
 
@@ -60,7 +59,8 @@ const Cross = () => (
   </svg>
 );
 
-export default function StepMaterial({ form, set, errors, t, lang, categories = [] }) {
+export default function StepMaterial(props) {
+  const { form, set, errors, t, lang, categories = [], categoriesError = '', onRetryCategories } = props;
   const e = (k) => errorText(t, errors[k]);
   const specs = MATERIAL_SPECS[form.category];
   const [imgNote, setImgNote] = useState('');
@@ -213,23 +213,22 @@ export default function StepMaterial({ form, set, errors, t, lang, categories = 
         <TextInput id="lc-title" value={form.title} onChange={(v) => set({ title: v })} error={e('title')} placeholder={t('listings.new.ph.title')} />
       </Field>
 
-      <Field id="lc-category" label={t('listings.new.f.category')} error={e('category')} full>
-        <Select id="lc-category" value={form.category} onChange={(v) => set({ category: v, specification: '', customCategory: v === OTHER_CATEGORY ? form.customCategory : '', }) } error={e('category')} placeholder={t('listings.new.select')}>
-          {categories.length
-            ? categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))
-            : MATERIAL_CATEGORIES.map((x) => (
-                <option key={x} value={x}>
-                  {x === OTHER_CATEGORY ? t('listings.new.cat.other') : t(`listings.cat.${x}`)}
-                </option>
-              ))}
+      <Field id="lc-category" label={t('listings.new.f.category')} error={e('category') || categoriesError} full>
+        <Select id="lc-category" value={form.category} onChange={(v) => set({ category: v, specification: '', customCategory: isOtherCategory(v, categories) ? form.customCategory : '', }) } error={e('category') || categoriesError} placeholder={t('listings.new.select')}>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </Select>
+        {categoriesError && onRetryCategories && (
+          <button type="button" className={s.linkBtn} onClick={onRetryCategories}>
+            {t('common.retry') || 'Retry'}
+          </button>
+        )}
       </Field>
 
-      {form.category === OTHER_CATEGORY && (
+      {isOtherCategory(form.category, categories) && (
         <Field id="lc-customCategory" label={t('listings.new.f.customCategory')} error={e('customCategory')} full>
           <TextInput id="lc-customCategory" value={form.customCategory} onChange={(v) => set({ customCategory: v })} error={e('customCategory')} placeholder={t('listings.new.ph.customCategory')} maxLength={60} />
         </Field>

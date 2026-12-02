@@ -164,7 +164,7 @@ export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName =
   }, []);
 
   const avatar = profile.avatar ?? '';
-  const name = profile.name ?? userName;
+  const name = userName || profile.name;
 
   return (
     <Menu id="profile-menu" open={open} onToggle={onToggle} label={t('nav.profileMenu')} icon="user" triggerClass={styles.avatar} panelClass={styles.panelNarrow} avatar={avatar}>
@@ -172,7 +172,7 @@ export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName =
         <span className={styles.headAvatar}>
           {avatar ? <img className={styles.headAvatarImage} src={avatar} alt="" /> : <Icon name="user" size={20} />}
         </span>
-        <b>{name || t('nav.signedIn')}</b>
+        <b>{name}</b>
         {(role || profile.role) && (
           <span className={styles.headRole}>
             <RoleBadge t={t} role={role} fallback={profile.role ?? ''} />

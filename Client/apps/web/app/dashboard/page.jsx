@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: t("dash.title") };
+  return { title: t("nav.dashboard") };
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

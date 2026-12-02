@@ -45,6 +45,9 @@ const COMPANY_ROLES = [
 const OWNER_ROLES = ['COMPANY_OWNER', 'OWNER_COMPANY', 'OWNER'];
 
 const ROLE_LABEL_KEYS = {
+  SELLER: 'dash.role.seller',
+  BUYER: 'dash.role.buyer',
+  SELLER_BUYER: 'dash.role.sellerBuyer',
   COMPANY_OWNER: 'dash.role.companyOwner',
   COMPANY_ADMIN: 'dash.role.companyAdmin',
   PLATFORM_ADMIN: 'dash.role.websiteAdmin',
@@ -1832,6 +1835,8 @@ export default function DashboardClient({
         const roles = Array.isArray(user.roles) ? user.roles : [];
         if (roles.includes('OWNER')) setClientRole('COMPANY_OWNER');
         else if (roles.includes('ADMIN')) setClientRole('COMPANY_ADMIN');
+        else if (roles.includes('SITE_ADMIN') || roles.includes('SUPPORT_TEAM')) setClientRole('ADMIN_WEBSITE');
+        else if (roles.includes('SELLER') && roles.includes('BUYER')) setClientRole('SELLER_BUYER');
         else if (roles.includes('BUYER')) setClientRole('BUYER');
         else if (roles.includes('DRIVER')) setClientRole('DRIVER');
         else if (roles.includes('SELLER')) setClientRole('SELLER');
@@ -1845,6 +1850,12 @@ export default function DashboardClient({
   }, [profile, router]);
 
   const activeRole = clientRole ?? role;
+
+  useEffect(() => {
+    const key = ROLE_LABEL_KEYS[String(activeRole ?? '').toUpperCase()] ?? 'dash.title';
+    document.title = t(key);
+  }, [activeRole, t]);
+
   const requestedSection = searchParams.get('section');
   const navItems = navItemsForRole(activeRole);
   const defaultSection = 'home';
@@ -1896,9 +1907,9 @@ export default function DashboardClient({
   const sellerOrdersAvailable = stats.availability?.sellerOrders ?? false;
 
   return (
-    <DashboardShell activeSection={activeSection} onNavigate={navigate} role={role}>
+    <DashboardShell activeSection={activeSection} onNavigate={navigate} role={activeRole}>
       <div className="db-dashboardContent">
-        {activeSection === 'home' && kind === 'SUPPORT' && <SupportOverview role={role} />}
+        {activeSection === 'home' && kind === 'SUPPORT' && <SupportOverview role={activeRole} />}
         {activeSection === 'home' && kind !== 'SUPPORT' && <DashboardOverview stats={stats} role={kind} />}
         {kind === 'BUYER' && activeSection === 'orders' && (
           <DashboardView title={t('bd.nav.orders')}>
@@ -1949,7 +1960,7 @@ export default function DashboardClient({
         )}
         {activeSection === 'settings' && (
           <DashboardView title={t('bd.nav.settings')}>
-            <SettingsSection t={t} theme={theme} language={lang} role={role} settings={accountSettings} canEditBusiness={canEditBusiness} onThemeChange={changeTheme} onLanguageChange={setLang} onSave={onSaveSettings} />
+            <SettingsSection t={t} theme={theme} language={lang} role={activeRole} settings={accountSettings} canEditBusiness={canEditBusiness} onThemeChange={changeTheme} onLanguageChange={setLang} onSave={onSaveSettings} />
           </DashboardView>
         )}
         {activeSection === 'permissions' && canManagePermissions && (

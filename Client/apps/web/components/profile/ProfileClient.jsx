@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { getAccessToken } from '@/api/client';
 import { getSession, updateCompanyProfile, updateProfile, uploadAvatar, getCompanyMembers } from '@/api/auth';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import RoleBadge, { primaryRole, roleText } from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
+import { writeProfileUpdate } from '@/lib/profile-update';
 import s from './ProfileClient.module.css';
 
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -118,6 +120,7 @@ export default function ProfileClient() {
   const me = state.me;
   const company = state.company;
   const roles = Array.isArray(me?.roles) ? me.roles : [];
+  const userRole = primaryRole(roles);
   const isOwner = roles.includes('OWNER');
   const verified = String(company?.verificationStatus ?? '').toUpperCase() === 'VERIFIED';
 
@@ -158,6 +161,7 @@ export default function ProfileClient() {
       const url = res?.data?.user?.avatarUrl;
       if (url) {
         setState((st) => ({ ...st, me: { ...st.me, avatarUrl: url } }));
+        writeProfileUpdate({ avatar: url });
         setNotice({ kind: 'ok', text: t('prof.photoUpdated') });
       }
     } catch {
@@ -190,6 +194,7 @@ export default function ProfileClient() {
           : st.me,
       }));
       setNotice({ kind: 'ok', text: t('prof.saved') });
+      writeProfileUpdate({ name: form.name.trim() });
     } catch (err) {
       const msg = err?.data?.message;
       setNotice({ kind: 'error', text: typeof msg === 'string' && msg ? msg : t('prof.err.save') });
@@ -235,12 +240,7 @@ export default function ProfileClient() {
               {me.avatarUrl ? <img src={me.avatarUrl} alt={t('prof.photo')} /> : initials(me.name)}
             </span>
             <input ref={fileRef} type="file" accept={AVATAR_TYPES.join(',')} hidden onChange={pickAvatar} />
-            <button
-              type="button"
-              className={s.avatarEditBtn}
-              onClick={() => fileRef.current?.click()}
-              disabled={uploading}
-            >
+            <button type="button" className={s.avatarEditBtn} onClick={() => fileRef.current?.click()} disabled={uploading}>
               {uploading ? t('prof.uploading') : t('prof.changePhoto')}
             </button>
           </div>
@@ -248,11 +248,11 @@ export default function ProfileClient() {
             <h2 className={s.name}>{me.name}</h2>
             <p className={s.email}>{me.email}</p>
             <div className={s.badges}>
-              {roles.map((role) => (
-                <span key={role} className={s.badge}>
-                  {String(role)}
+              {userRole && (
+                <span className={s.roleBadge}>
+                  <RoleBadge t={t} role={userRole} />
                 </span>
-              ))}
+              )}
               {company && (
                 <Link href={`/companies/${company.id}`} className={s.companyLinkBadge}>
                   {company.name}
@@ -317,13 +317,7 @@ export default function ProfileClient() {
             </label>
             <label className="seller-field">
               <span>{c.companyDesc}</span>
-              <textarea
-                className={s.textarea}
-                rows={3}
-                value={companyForm.description}
-                onChange={setComp('description')}
-                maxLength={800}
-              />
+              <textarea className={s.textarea} rows={3} value={companyForm.description} onChange={setComp('description')} maxLength={800} />
             </label>
           </div>
           {companyNotice.text && (
@@ -360,7 +354,7 @@ export default function ProfileClient() {
                       <div className={s.badges}>
                         {memberRoles.map((role) => (
                           <span key={role} className={s.badge}>
-                            {String(role)}
+                            {roleText(t, role)}
                           </span>
                         ))}
                         {self && <span className={s.badge}>{t('prof.you')}</span>}
@@ -394,24 +388,11 @@ export default function ProfileClient() {
           </label>
           <label className="seller-field">
             <span>{t('prof.bio')}</span>
-            <textarea
-              className={s.textarea}
-              rows={4}
-              value={form.bio}
-              onChange={set('bio')}
-              maxLength={600}
-              placeholder={t('prof.bioPh')}
-            />
+            <textarea className={s.textarea} rows={4} value={form.bio} onChange={set('bio')} maxLength={600} placeholder={t('prof.bioPh')} />
           </label>
           <label className="seller-field">
             <span>{t('prof.interests')}</span>
-            <input
-              type="text"
-              value={form.interests}
-              onChange={set('interests')}
-              maxLength={300}
-              placeholder={t('prof.interestsPh')}
-            />
+            <input type="text" value={form.interests} onChange={set('interests')} maxLength={300} placeholder={t('prof.interestsPh')} />
           </label>
         </div>
         {notice.text && (

@@ -3,12 +3,15 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { getAccessToken } from '@/api/client';
-import { submitLogout } from '@/lib/auth/client';
+import { getMe } from '@/api/auth';
+import { getSessionUser, submitLogout } from '@/lib/auth/client';
+import { PROFILE_EVENT } from '@/lib/profile-update';
 import BikiaLogo from '@/components/brand/BikiaLogo';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { Icon } from './Icons';
 import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
+import { primaryRole } from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './Navbar.module.css';
@@ -24,15 +27,36 @@ const ITEMS = [
 
 export default function Navbar({ authenticated: initialAuthenticated = false, userName = '', role = '' }) {
   const [clientAuthed, setClientAuthed] = useState(false);
+  const [sessionRole, setSessionRole] = useState('');
+  const [sessionName, setSessionName] = useState('');
 
   useEffect(() => {
-    const sync = () => setClientAuthed(Boolean(getAccessToken()));
+    let live = true;
+    const sync = () => {
+      const user = getSessionUser();
+      setClientAuthed(Boolean(getAccessToken()));
+      setSessionRole(primaryRole(user?.roles));
+      if (!user) {
+        setSessionName('');
+        return;
+      }
+      getMe()
+        .then((result) => {
+          if (!live) return;
+          const me = result?.data?.user ?? result?.data ?? null;
+          setSessionName(me?.name ?? '');
+        })
+        .catch(() => {});
+    };
     sync();
     window.addEventListener('bikia-auth-change', sync);
     window.addEventListener('storage', sync);
+    window.addEventListener(PROFILE_EVENT, sync);
     return () => {
+      live = false;
       window.removeEventListener('bikia-auth-change', sync);
       window.removeEventListener('storage', sync);
+      window.removeEventListener(PROFILE_EVENT, sync);
     };
   }, []);
 
@@ -194,7 +218,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             </div>
             <div className={styles.wideOnly} data-tour="nav-account">
               {authenticated ? (
-                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={userName} role={role} />
+                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={userName || sessionName} role={role || sessionRole} />
               ) : (
                 <FlairButton href="/login" className={styles.navLogin}>
                   {t('nav.login') || 'Login'}

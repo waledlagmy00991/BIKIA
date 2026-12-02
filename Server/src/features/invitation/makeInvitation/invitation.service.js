@@ -15,8 +15,11 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
 
     const company = await prisma.company.findUnique({
         where: { id: companyId },
-        select: { verificationStatus: true },
+        select: { verificationStatus: true, isPlatformAccount: true },
     });
+    if (company?.isPlatformAccount) {
+        throw generateError("The platform company cannot invite marketplace members", 403);
+    }
     if (!company || company.verificationStatus !== "VERIFIED") {
         throw generateError("Your company must be verified to send invitations", 403);
     }
@@ -27,6 +30,9 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
      if (!existingRole) {
         throw generateError("Invalid role", 400);
     }
+     if (["SITE_ADMIN", "SUPPORT_TEAM"].includes(existingRole.name)) {
+         throw generateError("This platform role cannot be granted through a company invitation", 403);
+     }
 
     if (isAdmin && ["ADMIN", "OWNER"].includes(existingRole.name)) {
         throw generateError("You are not allowed to invite this role", 403);
@@ -36,6 +42,10 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
         where: { email: normalizedEmail },
         include : { roles: true },
     });
+
+    if (existingUser?.roles.some((role) => role.name === "SITE_ADMIN")) {
+        throw generateError("SITE_ADMIN users cannot join a company through invitations", 403);
+    }
 
     if(existingUser && existingUser.roles.some((role) => role.id === existingRole.id) ) {
         throw generateError("This user is already has this role", 400);

@@ -8,7 +8,9 @@ import asyncWrapper from '../middlewares/async.wrapper.js';
 const verifyAccessToken = asyncWrapper(async (req, res, next) => {
     if (!req.headers.authorization)
         throw generateError("Authorization is required", 401);
-    let token = req.headers.authorization.split(' ')[1];
+    const [scheme, token] = req.headers.authorization.split(" ");
+    if (scheme !== "Bearer")
+        throw generateError("Authorization must use a Bearer token", 401);
     if (!token)
         throw generateError("Access token is required", 401);
     let payload;
@@ -18,8 +20,30 @@ const verifyAccessToken = asyncWrapper(async (req, res, next) => {
         throw generateError("Invalid or expired access token", 401);
     }
 
-    // Used as auth middleware: controllers/allowedTo read req.user
-    req.userData = payload;
+    if (!payload || typeof payload !== "object" || !payload.userId) {
+        throw generateError("Access token does not identify a user", 401);
+    }
+
+    const user = await prisma.user.findUnique({
+        where: { id: payload.userId },
+        select: {
+            id: true,
+            companyId: true,
+            status: true,
+            roles: { select: { name: true } },
+        },
+    });
+
+    if (!user || user.status !== "ACTIVE") {
+        throw generateError("An active authenticated user is required", 401);
+    }
+
+    req.userData = {
+        ...payload,
+        userId: user.id,
+        companyId: user.companyId,
+        roles: user.roles.map((role) => role.name),
+    };
 
     next();
 });

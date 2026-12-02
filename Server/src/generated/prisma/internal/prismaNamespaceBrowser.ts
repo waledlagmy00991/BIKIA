@@ -60,7 +60,20 @@ export const ModelName = {
   Auction: 'Auction',
   Bid: 'Bid',
   AuctionDeposit: 'AuctionDeposit',
+  Wallet: 'Wallet',
+  CoinPurchase: 'CoinPurchase',
+  WalletTransaction: 'WalletTransaction',
   InspectionRequest: 'InspectionRequest',
+  Order: 'Order',
+  OrderDispute: 'OrderDispute',
+  SupportTicket: 'SupportTicket',
+  SupportTicketMessage: 'SupportTicketMessage',
+  SupportReport: 'SupportReport',
+  DisputeEvidence: 'DisputeEvidence',
+  SupportNote: 'SupportNote',
+  AdminAuditLog: 'AdminAuditLog',
+  AdminNotification: 'AdminNotification',
+  UserNotification: 'UserNotification',
   ListingHistory: 'ListingHistory',
   ListingMedia: 'ListingMedia',
   PurchaseRequest: 'PurchaseRequest',
@@ -93,6 +106,7 @@ export const CompanyScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   status: 'status',
+  isPlatformAccount: 'isPlatformAccount',
   description: 'description',
   phone: 'phone',
   country: 'country',
@@ -116,6 +130,7 @@ export const CompanyDocumentScalarFieldEnum = {
   reviewedAt: 'reviewedAt',
   reviewNotes: 'reviewNotes',
   reviewedById: 'reviewedById',
+  reviewedByAdminId: 'reviewedByAdminId',
   createdAt: 'createdAt'
 } as const
 
@@ -259,6 +274,58 @@ export const AuctionDepositScalarFieldEnum = {
 export type AuctionDepositScalarFieldEnum = (typeof AuctionDepositScalarFieldEnum)[keyof typeof AuctionDepositScalarFieldEnum]
 
 
+export const WalletScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  balance: 'balance',
+  lockedBalance: 'lockedBalance',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletScalarFieldEnum = (typeof WalletScalarFieldEnum)[keyof typeof WalletScalarFieldEnum]
+
+
+export const CoinPurchaseScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  purchasedById: 'purchasedById',
+  amountEgp: 'amountEgp',
+  spxAmount: 'spxAmount',
+  paymentProvider: 'paymentProvider',
+  providerPaymentId: 'providerPaymentId',
+  providerOrderId: 'providerOrderId',
+  providerTransactionId: 'providerTransactionId',
+  status: 'status',
+  paidAt: 'paidAt',
+  failureReason: 'failureReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CoinPurchaseScalarFieldEnum = (typeof CoinPurchaseScalarFieldEnum)[keyof typeof CoinPurchaseScalarFieldEnum]
+
+
+export const WalletTransactionScalarFieldEnum = {
+  id: 'id',
+  walletId: 'walletId',
+  coinPurchaseId: 'coinPurchaseId',
+  auctionDepositId: 'auctionDepositId',
+  orderId: 'orderId',
+  inspectionRequestId: 'inspectionRequestId',
+  actorUserId: 'actorUserId',
+  type: 'type',
+  amount: 'amount',
+  balanceAfter: 'balanceAfter',
+  lockedBalanceAfter: 'lockedBalanceAfter',
+  idempotencyKey: 'idempotencyKey',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
 export const InspectionRequestScalarFieldEnum = {
   id: 'id',
   auctionId: 'auctionId',
@@ -281,6 +348,168 @@ export const InspectionRequestScalarFieldEnum = {
 } as const
 
 export type InspectionRequestScalarFieldEnum = (typeof InspectionRequestScalarFieldEnum)[keyof typeof InspectionRequestScalarFieldEnum]
+
+
+export const OrderScalarFieldEnum = {
+  id: 'id',
+  auctionId: 'auctionId',
+  listingId: 'listingId',
+  winningBidId: 'winningBidId',
+  purchaseRequestId: 'purchaseRequestId',
+  buyerCompanyId: 'buyerCompanyId',
+  sellerCompanyId: 'sellerCompanyId',
+  buyerUserId: 'buyerUserId',
+  amount: 'amount',
+  escrowAmount: 'escrowAmount',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  productSnapshot: 'productSnapshot',
+  status: 'status',
+  shippingStatus: 'shippingStatus',
+  shippingCarrier: 'shippingCarrier',
+  trackingNumber: 'trackingNumber',
+  trackingUrl: 'trackingUrl',
+  shippedAt: 'shippedAt',
+  deliveredAt: 'deliveredAt',
+  paidAt: 'paidAt',
+  escrowReleaseAt: 'escrowReleaseAt',
+  completedAt: 'completedAt',
+  refundedAt: 'refundedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const OrderDisputeScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  openedById: 'openedById',
+  openedByCompanyId: 'openedByCompanyId',
+  status: 'status',
+  reason: 'reason',
+  resolution: 'resolution',
+  resolutionReason: 'resolutionReason',
+  resolvedById: 'resolvedById',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderDisputeScalarFieldEnum = (typeof OrderDisputeScalarFieldEnum)[keyof typeof OrderDisputeScalarFieldEnum]
+
+
+export const SupportTicketScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  subject: 'subject',
+  description: 'description',
+  status: 'status',
+  assignedToId: 'assignedToId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
+
+
+export const SupportTicketMessageScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  senderId: 'senderId',
+  message: 'message',
+  isInternal: 'isInternal',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportTicketMessageScalarFieldEnum = (typeof SupportTicketMessageScalarFieldEnum)[keyof typeof SupportTicketMessageScalarFieldEnum]
+
+
+export const SupportReportScalarFieldEnum = {
+  id: 'id',
+  reporterId: 'reporterId',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  reason: 'reason',
+  status: 'status',
+  resolvedById: 'resolvedById',
+  resolutionReason: 'resolutionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportReportScalarFieldEnum = (typeof SupportReportScalarFieldEnum)[keyof typeof SupportReportScalarFieldEnum]
+
+
+export const DisputeEvidenceScalarFieldEnum = {
+  id: 'id',
+  disputeId: 'disputeId',
+  submittedById: 'submittedById',
+  description: 'description',
+  url: 'url',
+  createdAt: 'createdAt'
+} as const
+
+export type DisputeEvidenceScalarFieldEnum = (typeof DisputeEvidenceScalarFieldEnum)[keyof typeof DisputeEvidenceScalarFieldEnum]
+
+
+export const SupportNoteScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportNoteScalarFieldEnum = (typeof SupportNoteScalarFieldEnum)[keyof typeof SupportNoteScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  action: 'action',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  reason: 'reason',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const AdminNotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  eventKey: 'eventKey',
+  type: 'type',
+  message: 'message',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  payload: 'payload',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminNotificationScalarFieldEnum = (typeof AdminNotificationScalarFieldEnum)[keyof typeof AdminNotificationScalarFieldEnum]
+
+
+export const UserNotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  eventKey: 'eventKey',
+  type: 'type',
+  message: 'message',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  payload: 'payload',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type UserNotificationScalarFieldEnum = (typeof UserNotificationScalarFieldEnum)[keyof typeof UserNotificationScalarFieldEnum]
 
 
 export const ListingHistoryScalarFieldEnum = {
@@ -318,7 +547,10 @@ export const PurchaseRequestScalarFieldEnum = {
   agreedUnitPrice: 'agreedUnitPrice',
   status: 'status',
   responseDeadline: 'responseDeadline',
+  paymentDeadline: 'paymentDeadline',
   respondedAt: 'respondedAt',
+  responseReason: 'responseReason',
+  inventoryReserved: 'inventoryReserved',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   listingId: 'listingId',
@@ -368,7 +600,9 @@ export const ListingReviewScalarFieldEnum = {
   reason: 'reason',
   createdAt: 'createdAt',
   listingId: 'listingId',
-  reviewerId: 'reviewerId'
+  reviewerId: 'reviewerId',
+  reviewerAdminId: 'reviewerAdminId',
+  reviewerSupportId: 'reviewerSupportId'
 } as const
 
 export type ListingReviewScalarFieldEnum = (typeof ListingReviewScalarFieldEnum)[keyof typeof ListingReviewScalarFieldEnum]

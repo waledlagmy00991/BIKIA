@@ -36,6 +36,7 @@ export type CompanyDocumentMinAggregateOutputType = {
   reviewedAt: Date | null
   reviewNotes: string | null
   reviewedById: string | null
+  reviewedByAdminId: string | null
   createdAt: Date | null
 }
 
@@ -51,6 +52,7 @@ export type CompanyDocumentMaxAggregateOutputType = {
   reviewedAt: Date | null
   reviewNotes: string | null
   reviewedById: string | null
+  reviewedByAdminId: string | null
   createdAt: Date | null
 }
 
@@ -66,6 +68,7 @@ export type CompanyDocumentCountAggregateOutputType = {
   reviewedAt: number
   reviewNotes: number
   reviewedById: number
+  reviewedByAdminId: number
   createdAt: number
   _all: number
 }
@@ -83,6 +86,7 @@ export type CompanyDocumentMinAggregateInputType = {
   reviewedAt?: true
   reviewNotes?: true
   reviewedById?: true
+  reviewedByAdminId?: true
   createdAt?: true
 }
 
@@ -98,6 +102,7 @@ export type CompanyDocumentMaxAggregateInputType = {
   reviewedAt?: true
   reviewNotes?: true
   reviewedById?: true
+  reviewedByAdminId?: true
   createdAt?: true
 }
 
@@ -113,6 +118,7 @@ export type CompanyDocumentCountAggregateInputType = {
   reviewedAt?: true
   reviewNotes?: true
   reviewedById?: true
+  reviewedByAdminId?: true
   createdAt?: true
   _all?: true
 }
@@ -201,6 +207,7 @@ export type CompanyDocumentGroupByOutputType = {
   reviewedAt: Date | null
   reviewNotes: string | null
   reviewedById: string | null
+  reviewedByAdminId: string | null
   createdAt: Date
   _count: CompanyDocumentCountAggregateOutputType | null
   _min: CompanyDocumentMinAggregateOutputType | null
@@ -237,9 +244,11 @@ export type CompanyDocumentWhereInput = {
   reviewedAt?: Prisma.DateTimeNullableFilter<"CompanyDocument"> | Date | string | null
   reviewNotes?: Prisma.StringNullableFilter<"CompanyDocument"> | string | null
   reviewedById?: Prisma.UuidNullableFilter<"CompanyDocument"> | string | null
+  reviewedByAdminId?: Prisma.UuidNullableFilter<"CompanyDocument"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompanyDocument"> | Date | string
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   reviewedBy?: Prisma.XOR<Prisma.SupportTeamNullableScalarRelationFilter, Prisma.SupportTeamWhereInput> | null
+  reviewedByAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type CompanyDocumentOrderByWithRelationInput = {
@@ -254,9 +263,11 @@ export type CompanyDocumentOrderByWithRelationInput = {
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   company?: Prisma.CompanyOrderByWithRelationInput
   reviewedBy?: Prisma.SupportTeamOrderByWithRelationInput
+  reviewedByAdmin?: Prisma.UserOrderByWithRelationInput
 }
 
 export type CompanyDocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -275,9 +286,11 @@ export type CompanyDocumentWhereUniqueInput = Prisma.AtLeast<{
   reviewedAt?: Prisma.DateTimeNullableFilter<"CompanyDocument"> | Date | string | null
   reviewNotes?: Prisma.StringNullableFilter<"CompanyDocument"> | string | null
   reviewedById?: Prisma.UuidNullableFilter<"CompanyDocument"> | string | null
+  reviewedByAdminId?: Prisma.UuidNullableFilter<"CompanyDocument"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompanyDocument"> | Date | string
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   reviewedBy?: Prisma.XOR<Prisma.SupportTeamNullableScalarRelationFilter, Prisma.SupportTeamWhereInput> | null
+  reviewedByAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "companyId_documentType">
 
 export type CompanyDocumentOrderByWithAggregationInput = {
@@ -292,6 +305,7 @@ export type CompanyDocumentOrderByWithAggregationInput = {
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CompanyDocumentCountOrderByAggregateInput
   _max?: Prisma.CompanyDocumentMaxOrderByAggregateInput
@@ -313,6 +327,7 @@ export type CompanyDocumentScalarWhereWithAggregatesInput = {
   reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CompanyDocument"> | Date | string | null
   reviewNotes?: Prisma.StringNullableWithAggregatesFilter<"CompanyDocument"> | string | null
   reviewedById?: Prisma.UuidNullableWithAggregatesFilter<"CompanyDocument"> | string | null
+  reviewedByAdminId?: Prisma.UuidNullableWithAggregatesFilter<"CompanyDocument"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CompanyDocument"> | Date | string
 }
 
@@ -329,6 +344,7 @@ export type CompanyDocumentCreateInput = {
   createdAt?: Date | string
   company: Prisma.CompanyCreateNestedOneWithoutDocumentsInput
   reviewedBy?: Prisma.SupportTeamCreateNestedOneWithoutReviewedCompanyDocumentsInput
+  reviewedByAdmin?: Prisma.UserCreateNestedOneWithoutReviewedCompanyDocumentsInput
 }
 
 export type CompanyDocumentUncheckedCreateInput = {
@@ -343,6 +359,7 @@ export type CompanyDocumentUncheckedCreateInput = {
   reviewedAt?: Date | string | null
   reviewNotes?: string | null
   reviewedById?: string | null
+  reviewedByAdminId?: string | null
   createdAt?: Date | string
 }
 
@@ -359,6 +376,7 @@ export type CompanyDocumentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneRequiredWithoutDocumentsNestedInput
   reviewedBy?: Prisma.SupportTeamUpdateOneWithoutReviewedCompanyDocumentsNestedInput
+  reviewedByAdmin?: Prisma.UserUpdateOneWithoutReviewedCompanyDocumentsNestedInput
 }
 
 export type CompanyDocumentUncheckedUpdateInput = {
@@ -373,6 +391,7 @@ export type CompanyDocumentUncheckedUpdateInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -388,6 +407,7 @@ export type CompanyDocumentCreateManyInput = {
   reviewedAt?: Date | string | null
   reviewNotes?: string | null
   reviewedById?: string | null
+  reviewedByAdminId?: string | null
   createdAt?: Date | string
 }
 
@@ -416,6 +436,7 @@ export type CompanyDocumentUncheckedUpdateManyInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -446,6 +467,7 @@ export type CompanyDocumentCountOrderByAggregateInput = {
   reviewedAt?: Prisma.SortOrder
   reviewNotes?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
+  reviewedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -461,6 +483,7 @@ export type CompanyDocumentMaxOrderByAggregateInput = {
   reviewedAt?: Prisma.SortOrder
   reviewNotes?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
+  reviewedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -476,6 +499,7 @@ export type CompanyDocumentMinOrderByAggregateInput = {
   reviewedAt?: Prisma.SortOrder
   reviewNotes?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
+  reviewedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -533,6 +557,48 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }
 
+export type CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput = {
+  create?: Prisma.XOR<Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput> | Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput[] | Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput[]
+  connectOrCreate?: Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput | Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput[]
+  createMany?: Prisma.CompanyDocumentCreateManyReviewedByAdminInputEnvelope
+  connect?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+}
+
+export type CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput = {
+  create?: Prisma.XOR<Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput> | Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput[] | Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput[]
+  connectOrCreate?: Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput | Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput[]
+  createMany?: Prisma.CompanyDocumentCreateManyReviewedByAdminInputEnvelope
+  connect?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+}
+
+export type CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput> | Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput[] | Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput[]
+  connectOrCreate?: Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput | Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput[]
+  upsert?: Prisma.CompanyDocumentUpsertWithWhereUniqueWithoutReviewedByAdminInput | Prisma.CompanyDocumentUpsertWithWhereUniqueWithoutReviewedByAdminInput[]
+  createMany?: Prisma.CompanyDocumentCreateManyReviewedByAdminInputEnvelope
+  set?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  disconnect?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  delete?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  connect?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  update?: Prisma.CompanyDocumentUpdateWithWhereUniqueWithoutReviewedByAdminInput | Prisma.CompanyDocumentUpdateWithWhereUniqueWithoutReviewedByAdminInput[]
+  updateMany?: Prisma.CompanyDocumentUpdateManyWithWhereWithoutReviewedByAdminInput | Prisma.CompanyDocumentUpdateManyWithWhereWithoutReviewedByAdminInput[]
+  deleteMany?: Prisma.CompanyDocumentScalarWhereInput | Prisma.CompanyDocumentScalarWhereInput[]
+}
+
+export type CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput> | Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput[] | Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput[]
+  connectOrCreate?: Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput | Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput[]
+  upsert?: Prisma.CompanyDocumentUpsertWithWhereUniqueWithoutReviewedByAdminInput | Prisma.CompanyDocumentUpsertWithWhereUniqueWithoutReviewedByAdminInput[]
+  createMany?: Prisma.CompanyDocumentCreateManyReviewedByAdminInputEnvelope
+  set?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  disconnect?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  delete?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  connect?: Prisma.CompanyDocumentWhereUniqueInput | Prisma.CompanyDocumentWhereUniqueInput[]
+  update?: Prisma.CompanyDocumentUpdateWithWhereUniqueWithoutReviewedByAdminInput | Prisma.CompanyDocumentUpdateWithWhereUniqueWithoutReviewedByAdminInput[]
+  updateMany?: Prisma.CompanyDocumentUpdateManyWithWhereWithoutReviewedByAdminInput | Prisma.CompanyDocumentUpdateManyWithWhereWithoutReviewedByAdminInput[]
+  deleteMany?: Prisma.CompanyDocumentScalarWhereInput | Prisma.CompanyDocumentScalarWhereInput[]
+}
+
 export type CompanyDocumentCreateNestedManyWithoutReviewedByInput = {
   create?: Prisma.XOR<Prisma.CompanyDocumentCreateWithoutReviewedByInput, Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByInput> | Prisma.CompanyDocumentCreateWithoutReviewedByInput[] | Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByInput[]
   connectOrCreate?: Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByInput | Prisma.CompanyDocumentCreateOrConnectWithoutReviewedByInput[]
@@ -587,6 +653,7 @@ export type CompanyDocumentCreateWithoutCompanyInput = {
   reviewNotes?: string | null
   createdAt?: Date | string
   reviewedBy?: Prisma.SupportTeamCreateNestedOneWithoutReviewedCompanyDocumentsInput
+  reviewedByAdmin?: Prisma.UserCreateNestedOneWithoutReviewedCompanyDocumentsInput
 }
 
 export type CompanyDocumentUncheckedCreateWithoutCompanyInput = {
@@ -600,6 +667,7 @@ export type CompanyDocumentUncheckedCreateWithoutCompanyInput = {
   reviewedAt?: Date | string | null
   reviewNotes?: string | null
   reviewedById?: string | null
+  reviewedByAdminId?: string | null
   createdAt?: Date | string
 }
 
@@ -644,7 +712,64 @@ export type CompanyDocumentScalarWhereInput = {
   reviewedAt?: Prisma.DateTimeNullableFilter<"CompanyDocument"> | Date | string | null
   reviewNotes?: Prisma.StringNullableFilter<"CompanyDocument"> | string | null
   reviewedById?: Prisma.UuidNullableFilter<"CompanyDocument"> | string | null
+  reviewedByAdminId?: Prisma.UuidNullableFilter<"CompanyDocument"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CompanyDocument"> | Date | string
+}
+
+export type CompanyDocumentCreateWithoutReviewedByAdminInput = {
+  id?: string
+  documentType: $Enums.CompanyDocumentType
+  url: string
+  publicId: string
+  resourceType?: string
+  status?: $Enums.DocumentStatus
+  expiresAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNotes?: string | null
+  createdAt?: Date | string
+  company: Prisma.CompanyCreateNestedOneWithoutDocumentsInput
+  reviewedBy?: Prisma.SupportTeamCreateNestedOneWithoutReviewedCompanyDocumentsInput
+}
+
+export type CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput = {
+  id?: string
+  companyId: string
+  documentType: $Enums.CompanyDocumentType
+  url: string
+  publicId: string
+  resourceType?: string
+  status?: $Enums.DocumentStatus
+  expiresAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNotes?: string | null
+  reviewedById?: string | null
+  createdAt?: Date | string
+}
+
+export type CompanyDocumentCreateOrConnectWithoutReviewedByAdminInput = {
+  where: Prisma.CompanyDocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput>
+}
+
+export type CompanyDocumentCreateManyReviewedByAdminInputEnvelope = {
+  data: Prisma.CompanyDocumentCreateManyReviewedByAdminInput | Prisma.CompanyDocumentCreateManyReviewedByAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type CompanyDocumentUpsertWithWhereUniqueWithoutReviewedByAdminInput = {
+  where: Prisma.CompanyDocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.CompanyDocumentUpdateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedUpdateWithoutReviewedByAdminInput>
+  create: Prisma.XOR<Prisma.CompanyDocumentCreateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedCreateWithoutReviewedByAdminInput>
+}
+
+export type CompanyDocumentUpdateWithWhereUniqueWithoutReviewedByAdminInput = {
+  where: Prisma.CompanyDocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.CompanyDocumentUpdateWithoutReviewedByAdminInput, Prisma.CompanyDocumentUncheckedUpdateWithoutReviewedByAdminInput>
+}
+
+export type CompanyDocumentUpdateManyWithWhereWithoutReviewedByAdminInput = {
+  where: Prisma.CompanyDocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.CompanyDocumentUpdateManyMutationInput, Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminInput>
 }
 
 export type CompanyDocumentCreateWithoutReviewedByInput = {
@@ -659,6 +784,7 @@ export type CompanyDocumentCreateWithoutReviewedByInput = {
   reviewNotes?: string | null
   createdAt?: Date | string
   company: Prisma.CompanyCreateNestedOneWithoutDocumentsInput
+  reviewedByAdmin?: Prisma.UserCreateNestedOneWithoutReviewedCompanyDocumentsInput
 }
 
 export type CompanyDocumentUncheckedCreateWithoutReviewedByInput = {
@@ -672,6 +798,7 @@ export type CompanyDocumentUncheckedCreateWithoutReviewedByInput = {
   expiresAt?: Date | string | null
   reviewedAt?: Date | string | null
   reviewNotes?: string | null
+  reviewedByAdminId?: string | null
   createdAt?: Date | string
 }
 
@@ -712,6 +839,7 @@ export type CompanyDocumentCreateManyCompanyInput = {
   reviewedAt?: Date | string | null
   reviewNotes?: string | null
   reviewedById?: string | null
+  reviewedByAdminId?: string | null
   createdAt?: Date | string
 }
 
@@ -727,6 +855,7 @@ export type CompanyDocumentUpdateWithoutCompanyInput = {
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedBy?: Prisma.SupportTeamUpdateOneWithoutReviewedCompanyDocumentsNestedInput
+  reviewedByAdmin?: Prisma.UserUpdateOneWithoutReviewedCompanyDocumentsNestedInput
 }
 
 export type CompanyDocumentUncheckedUpdateWithoutCompanyInput = {
@@ -740,11 +869,73 @@ export type CompanyDocumentUncheckedUpdateWithoutCompanyInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CompanyDocumentUncheckedUpdateManyWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumCompanyDocumentTypeFieldUpdateOperationsInput | $Enums.CompanyDocumentType
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDocumentStatusFieldUpdateOperationsInput | $Enums.DocumentStatus
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CompanyDocumentCreateManyReviewedByAdminInput = {
+  id?: string
+  companyId: string
+  documentType: $Enums.CompanyDocumentType
+  url: string
+  publicId: string
+  resourceType?: string
+  status?: $Enums.DocumentStatus
+  expiresAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  reviewNotes?: string | null
+  reviewedById?: string | null
+  createdAt?: Date | string
+}
+
+export type CompanyDocumentUpdateWithoutReviewedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumCompanyDocumentTypeFieldUpdateOperationsInput | $Enums.CompanyDocumentType
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDocumentStatusFieldUpdateOperationsInput | $Enums.DocumentStatus
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  company?: Prisma.CompanyUpdateOneRequiredWithoutDocumentsNestedInput
+  reviewedBy?: Prisma.SupportTeamUpdateOneWithoutReviewedCompanyDocumentsNestedInput
+}
+
+export type CompanyDocumentUncheckedUpdateWithoutReviewedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  documentType?: Prisma.EnumCompanyDocumentTypeFieldUpdateOperationsInput | $Enums.CompanyDocumentType
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumDocumentStatusFieldUpdateOperationsInput | $Enums.DocumentStatus
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.EnumCompanyDocumentTypeFieldUpdateOperationsInput | $Enums.CompanyDocumentType
   url?: Prisma.StringFieldUpdateOperationsInput | string
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -768,6 +959,7 @@ export type CompanyDocumentCreateManyReviewedByInput = {
   expiresAt?: Date | string | null
   reviewedAt?: Date | string | null
   reviewNotes?: string | null
+  reviewedByAdminId?: string | null
   createdAt?: Date | string
 }
 
@@ -783,6 +975,7 @@ export type CompanyDocumentUpdateWithoutReviewedByInput = {
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneRequiredWithoutDocumentsNestedInput
+  reviewedByAdmin?: Prisma.UserUpdateOneWithoutReviewedCompanyDocumentsNestedInput
 }
 
 export type CompanyDocumentUncheckedUpdateWithoutReviewedByInput = {
@@ -796,6 +989,7 @@ export type CompanyDocumentUncheckedUpdateWithoutReviewedByInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -810,6 +1004,7 @@ export type CompanyDocumentUncheckedUpdateManyWithoutReviewedByInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -827,9 +1022,11 @@ export type CompanyDocumentSelect<ExtArgs extends runtime.Types.Extensions.Inter
   reviewedAt?: boolean
   reviewNotes?: boolean
   reviewedById?: boolean
+  reviewedByAdminId?: boolean
   createdAt?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.CompanyDocument$reviewedByArgs<ExtArgs>
+  reviewedByAdmin?: boolean | Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["companyDocument"]>
 
 export type CompanyDocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -844,9 +1041,11 @@ export type CompanyDocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   reviewedAt?: boolean
   reviewNotes?: boolean
   reviewedById?: boolean
+  reviewedByAdminId?: boolean
   createdAt?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.CompanyDocument$reviewedByArgs<ExtArgs>
+  reviewedByAdmin?: boolean | Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["companyDocument"]>
 
 export type CompanyDocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -861,9 +1060,11 @@ export type CompanyDocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   reviewedAt?: boolean
   reviewNotes?: boolean
   reviewedById?: boolean
+  reviewedByAdminId?: boolean
   createdAt?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.CompanyDocument$reviewedByArgs<ExtArgs>
+  reviewedByAdmin?: boolean | Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["companyDocument"]>
 
 export type CompanyDocumentSelectScalar = {
@@ -878,21 +1079,25 @@ export type CompanyDocumentSelectScalar = {
   reviewedAt?: boolean
   reviewNotes?: boolean
   reviewedById?: boolean
+  reviewedByAdminId?: boolean
   createdAt?: boolean
 }
 
-export type CompanyDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "documentType" | "url" | "publicId" | "resourceType" | "status" | "expiresAt" | "reviewedAt" | "reviewNotes" | "reviewedById" | "createdAt", ExtArgs["result"]["companyDocument"]>
+export type CompanyDocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "documentType" | "url" | "publicId" | "resourceType" | "status" | "expiresAt" | "reviewedAt" | "reviewNotes" | "reviewedById" | "reviewedByAdminId" | "createdAt", ExtArgs["result"]["companyDocument"]>
 export type CompanyDocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.CompanyDocument$reviewedByArgs<ExtArgs>
+  reviewedByAdmin?: boolean | Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs>
 }
 export type CompanyDocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.CompanyDocument$reviewedByArgs<ExtArgs>
+  reviewedByAdmin?: boolean | Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs>
 }
 export type CompanyDocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.CompanyDocument$reviewedByArgs<ExtArgs>
+  reviewedByAdmin?: boolean | Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs>
 }
 
 export type $CompanyDocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -900,6 +1105,7 @@ export type $CompanyDocumentPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     company: Prisma.$CompanyPayload<ExtArgs>
     reviewedBy: Prisma.$SupportTeamPayload<ExtArgs> | null
+    reviewedByAdmin: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -913,6 +1119,7 @@ export type $CompanyDocumentPayload<ExtArgs extends runtime.Types.Extensions.Int
     reviewedAt: Date | null
     reviewNotes: string | null
     reviewedById: string | null
+    reviewedByAdminId: string | null
     createdAt: Date
   }, ExtArgs["result"]["companyDocument"]>
   composites: {}
@@ -1310,6 +1517,7 @@ export interface Prisma__CompanyDocumentClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reviewedBy<T extends Prisma.CompanyDocument$reviewedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDocument$reviewedByArgs<ExtArgs>>): Prisma.Prisma__SupportTeamClient<runtime.Types.Result.GetResult<Prisma.$SupportTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reviewedByAdmin<T extends Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDocument$reviewedByAdminArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1350,6 +1558,7 @@ export interface CompanyDocumentFieldRefs {
   readonly reviewedAt: Prisma.FieldRef<"CompanyDocument", 'DateTime'>
   readonly reviewNotes: Prisma.FieldRef<"CompanyDocument", 'String'>
   readonly reviewedById: Prisma.FieldRef<"CompanyDocument", 'String'>
+  readonly reviewedByAdminId: Prisma.FieldRef<"CompanyDocument", 'String'>
   readonly createdAt: Prisma.FieldRef<"CompanyDocument", 'DateTime'>
 }
     
@@ -1768,6 +1977,25 @@ export type CompanyDocument$reviewedByArgs<ExtArgs extends runtime.Types.Extensi
    */
   include?: Prisma.SupportTeamInclude<ExtArgs> | null
   where?: Prisma.SupportTeamWhereInput
+}
+
+/**
+ * CompanyDocument.reviewedByAdmin
+ */
+export type CompanyDocument$reviewedByAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

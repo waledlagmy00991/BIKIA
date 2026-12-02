@@ -50,6 +50,76 @@ export const AuctionDepositStatus = {
 export type AuctionDepositStatus = (typeof AuctionDepositStatus)[keyof typeof AuctionDepositStatus]
 
 
+export const CoinPurchaseStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type CoinPurchaseStatus = (typeof CoinPurchaseStatus)[keyof typeof CoinPurchaseStatus]
+
+
+export const WalletTransactionType = {
+  PURCHASE_CREDIT: 'PURCHASE_CREDIT',
+  PURCHASE_REFUND: 'PURCHASE_REFUND',
+  DEPOSIT_PAYMENT: 'DEPOSIT_PAYMENT',
+  DEPOSIT_REFUND: 'DEPOSIT_REFUND',
+  ADMIN_CREDIT: 'ADMIN_CREDIT',
+  ADMIN_DEBIT: 'ADMIN_DEBIT',
+  AUCTION_PAYMENT: 'AUCTION_PAYMENT',
+  FIXED_PRICE_PAYMENT: 'FIXED_PRICE_PAYMENT',
+  ESCROW_LOCK: 'ESCROW_LOCK',
+  ESCROW_RELEASE: 'ESCROW_RELEASE',
+  ESCROW_REFUND: 'ESCROW_REFUND',
+  DEPOSIT_RELEASE: 'DEPOSIT_RELEASE',
+  DEPOSIT_FORFEITURE: 'DEPOSIT_FORFEITURE',
+  INSPECTION_FEE_DEBIT: 'INSPECTION_FEE_DEBIT',
+  INSPECTION_FEE_CREDIT: 'INSPECTION_FEE_CREDIT'
+} as const
+
+export type WalletTransactionType = (typeof WalletTransactionType)[keyof typeof WalletTransactionType]
+
+
+export const OrderStatus = {
+  AWAITING_PAYMENT: 'AWAITING_PAYMENT',
+  ESCROW: 'ESCROW',
+  DISPUTED: 'DISPUTED',
+  COMPLETED: 'COMPLETED',
+  REFUNDED: 'REFUNDED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
+
+
+export const OrderShippingStatus = {
+  NOT_STARTED: 'NOT_STARTED',
+  PROCESSING: 'PROCESSING',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED'
+} as const
+
+export type OrderShippingStatus = (typeof OrderShippingStatus)[keyof typeof OrderShippingStatus]
+
+
+export const DisputeStatus = {
+  OPEN: 'OPEN',
+  RESOLVED: 'RESOLVED'
+} as const
+
+export type DisputeStatus = (typeof DisputeStatus)[keyof typeof DisputeStatus]
+
+
+export const DisputeResolution = {
+  SELLER_RELEASE: 'SELLER_RELEASE',
+  BUYER_REFUND: 'BUYER_REFUND'
+} as const
+
+export type DisputeResolution = (typeof DisputeResolution)[keyof typeof DisputeResolution]
+
+
 export const InspectionRequestStatus = {
   PENDING: 'PENDING',
   ASSIGNED: 'ASSIGNED',
@@ -197,3 +267,38 @@ export const UserStatus = {
 } as const
 
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
+
+
+export const SupportTicketStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  WAITING_FOR_USER: 'WAITING_FOR_USER',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type SupportTicketStatus = (typeof SupportTicketStatus)[keyof typeof SupportTicketStatus]
+
+
+export const ReportStatus = {
+  OPEN: 'OPEN',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  ESCALATED: 'ESCALATED',
+  RESOLVED: 'RESOLVED',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]
+
+
+export const ReportResourceType = {
+  LISTING: 'LISTING',
+  AUCTION: 'AUCTION',
+  ORDER: 'ORDER',
+  DISPUTE: 'DISPUTE',
+  USER: 'USER',
+  COMPANY: 'COMPANY',
+  OTHER: 'OTHER'
+} as const
+
+export type ReportResourceType = (typeof ReportResourceType)[keyof typeof ReportResourceType]

@@ -17,6 +17,8 @@ const createListingSchema = z
 
     type: z.enum(["FIXED", "DYNAMIC"]),
 
+    salesMethod: z.enum(["FIXED_PRICE", "AUCTION"]).default("FIXED_PRICE"),
+
     price: z.coerce
       .number()
       .positive("Price must be greater than zero"),

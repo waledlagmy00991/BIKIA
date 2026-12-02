@@ -1,73 +1,83 @@
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
-import { checkExists } from "../../../utils/check.model.existence.js";
+import { normalizeQuantity } from "../../auction/money.js";
+import { notifyCompanyMembers } from "../../notifications/user.notification.service.js";
 
-const createPurchaseRequestService = async ({ listingId, requestedQuantity, userId, companyId, roles, }) => {
+const createPurchaseRequestService = async ({
+    listingId,
+    requestedQuantity,
+    userId,
+    companyId,
+    db = prisma,
+}) => db.$transaction(async (tx) => {
+    const quantity = normalizeQuantity(requestedQuantity);
 
-    //Validate requested quantity
-    const quantity = Number(requestedQuantity);
-    if (!Number.isFinite(quantity) || quantity <= 0) { throw generateError("Requested quantity must be greater than zero", 400); }
+    await tx.$queryRaw`SELECT "id" FROM "Listing" WHERE "id" = ${listingId}::uuid FOR UPDATE`;
 
-    // check buyer company
-    const company = await checkExists(prisma.company, {
-        id: companyId,
-    });
-
-    if (!company) { throw generateError("Company not found", 404); }
-
+    const company = await tx.company.findUnique({ where: { id: companyId } });
+    if (!company) {
+        throw generateError("Company not found", 404);
+    }
+    if (company.isPlatformAccount) {
+        throw generateError("The platform company cannot create purchase requests", 403);
+    }
     if (company.verificationStatus !== "VERIFIED") {
         throw generateError("Your company must be verified to create purchase requests", 403);
     }
 
-    const listing = await checkExists(prisma.listing, { id: listingId, });
+    const listing = await tx.listing.findUnique({
+        where: { id: listingId },
+        include: { company: { select: { isPlatformAccount: true } } },
+    });
 
-    if (!listing) { throw generateError("Listing not found", 404); }
+    if (!listing) {
+        throw generateError("Listing not found", 404);
+    }
+    if (listing.company.isPlatformAccount) {
+        throw generateError("The platform company cannot sell marketplace listings", 409);
+    }
+    if (listing.salesMethod !== "FIXED_PRICE") {
+        throw generateError("Auction listings cannot use purchase requests", 409);
+    }
     if (listing.status !== "PUBLISHED") {
         throw generateError("This listing is not available for purchase", 400);
     }
     if (listing.companyId === companyId) {
         throw generateError("You cannot purchase from your own company", 403);
     }
-    // Check active purchase requests
-    const activeStatuses = ["PENDING", "APPROVED", "PRICE_CHANGE_PENDING"];
-    const existingRequest = await prisma.purchaseRequest.findFirst({
+
+    const activeRequest = await tx.purchaseRequest.findFirst({
         where: {
             listingId: listing.id,
             buyerCompanyId: companyId,
-            status: {
-                in: activeStatuses,
-            },
+            status: { in: ["PENDING", "APPROVED", "PRICE_CHANGE_PENDING"] },
         },
     });
-    if (existingRequest) {
+    if (activeRequest) {
         throw generateError("You already have an active purchase request for this listing", 409);
     }
 
-
-    //Check available quantity
-    const availableQuantity = Number(listing.availableQuantity);
-    if (availableQuantity <= 0) {
+    const availableQuantity = listing.availableQuantity;
+    if (availableQuantity.lessThanOrEqualTo(0)) {
         throw generateError("This listing has no available quantity", 400);
     }
-
-    if (quantity > availableQuantity) {
+    if (quantity.greaterThan(availableQuantity)) {
         throw generateError("Requested quantity exceeds available quantity", 400);
     }
-
-    if (listing.type === "FIXED") {
-        if (quantity !== availableQuantity) {
-            throw generateError("You must request the full available quantity for a fixed listing", 400);
-        }
+    if (listing.type === "FIXED" && !quantity.equals(availableQuantity)) {
+        throw generateError("You must request the full available quantity for a fixed listing", 400);
+    }
+    if (
+        listing.type === "DYNAMIC" &&
+        (!listing.minimumOrderQuantity || quantity.lessThan(listing.minimumOrderQuantity))
+    ) {
+        throw generateError(
+            `Minimum order quantity is ${listing.minimumOrderQuantity?.toString() ?? "not configured"}`,
+            400
+        );
     }
 
-    if (listing.type === "DYNAMIC") {
-        if (listing.minimumOrderQuantity === null) { throw generateError("Minimum order quantity is not configured", 400) }
-        const minimumQuantity = Number(listing.minimumOrderQuantity);
-        if (quantity < minimumQuantity) { throw generateError(`Minimum order quantity is ${minimumQuantity}`, 400) }
-    }
-
-
-    const purchaseRequest = await prisma.purchaseRequest.create({
+    const purchaseRequest = await tx.purchaseRequest.create({
         data: {
             requestedQuantity: quantity,
             listingPriceAtRequest: listing.price,
@@ -75,13 +85,19 @@ const createPurchaseRequestService = async ({ listingId, requestedQuantity, user
             listingId: listing.id,
             buyerCompanyId: company.id,
             buyerUserId: userId,
-            responseDeadline: null,
         },
     });
 
+    await notifyCompanyMembers(tx, listing.companyId, {
+        eventKey: `purchase-request-created:${purchaseRequest.id}`,
+        type: "PURCHASE_REQUEST_CREATED",
+        message: "A buyer submitted a purchase request for your listing.",
+        resourceType: "PurchaseRequest",
+        resourceId: purchaseRequest.id,
+        payload: { listingId: listing.id },
+    });
 
     return purchaseRequest;
-}
-
+});
 
 export { createPurchaseRequestService };

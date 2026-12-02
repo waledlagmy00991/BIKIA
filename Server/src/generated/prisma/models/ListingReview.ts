@@ -33,6 +33,8 @@ export type ListingReviewMinAggregateOutputType = {
   createdAt: Date | null
   listingId: string | null
   reviewerId: string | null
+  reviewerAdminId: string | null
+  reviewerSupportId: string | null
 }
 
 export type ListingReviewMaxAggregateOutputType = {
@@ -44,6 +46,8 @@ export type ListingReviewMaxAggregateOutputType = {
   createdAt: Date | null
   listingId: string | null
   reviewerId: string | null
+  reviewerAdminId: string | null
+  reviewerSupportId: string | null
 }
 
 export type ListingReviewCountAggregateOutputType = {
@@ -55,6 +59,8 @@ export type ListingReviewCountAggregateOutputType = {
   createdAt: number
   listingId: number
   reviewerId: number
+  reviewerAdminId: number
+  reviewerSupportId: number
   _all: number
 }
 
@@ -68,6 +74,8 @@ export type ListingReviewMinAggregateInputType = {
   createdAt?: true
   listingId?: true
   reviewerId?: true
+  reviewerAdminId?: true
+  reviewerSupportId?: true
 }
 
 export type ListingReviewMaxAggregateInputType = {
@@ -79,6 +87,8 @@ export type ListingReviewMaxAggregateInputType = {
   createdAt?: true
   listingId?: true
   reviewerId?: true
+  reviewerAdminId?: true
+  reviewerSupportId?: true
 }
 
 export type ListingReviewCountAggregateInputType = {
@@ -90,6 +100,8 @@ export type ListingReviewCountAggregateInputType = {
   createdAt?: true
   listingId?: true
   reviewerId?: true
+  reviewerAdminId?: true
+  reviewerSupportId?: true
   _all?: true
 }
 
@@ -174,6 +186,8 @@ export type ListingReviewGroupByOutputType = {
   createdAt: Date
   listingId: string
   reviewerId: string | null
+  reviewerAdminId: string | null
+  reviewerSupportId: string | null
   _count: ListingReviewCountAggregateOutputType | null
   _min: ListingReviewMinAggregateOutputType | null
   _max: ListingReviewMaxAggregateOutputType | null
@@ -206,8 +220,12 @@ export type ListingReviewWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ListingReview"> | Date | string
   listingId?: Prisma.UuidFilter<"ListingReview"> | string
   reviewerId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
+  reviewerAdminId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
+  reviewerSupportId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   reviewer?: Prisma.XOR<Prisma.SupportTeamNullableScalarRelationFilter, Prisma.SupportTeamWhereInput> | null
+  reviewerAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  reviewerSupport?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type ListingReviewOrderByWithRelationInput = {
@@ -219,8 +237,12 @@ export type ListingReviewOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewerAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewerSupportId?: Prisma.SortOrderInput | Prisma.SortOrder
   listing?: Prisma.ListingOrderByWithRelationInput
   reviewer?: Prisma.SupportTeamOrderByWithRelationInput
+  reviewerAdmin?: Prisma.UserOrderByWithRelationInput
+  reviewerSupport?: Prisma.UserOrderByWithRelationInput
 }
 
 export type ListingReviewWhereUniqueInput = Prisma.AtLeast<{
@@ -235,8 +257,12 @@ export type ListingReviewWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ListingReview"> | Date | string
   listingId?: Prisma.UuidFilter<"ListingReview"> | string
   reviewerId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
+  reviewerAdminId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
+  reviewerSupportId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   reviewer?: Prisma.XOR<Prisma.SupportTeamNullableScalarRelationFilter, Prisma.SupportTeamWhereInput> | null
+  reviewerAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  reviewerSupport?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type ListingReviewOrderByWithAggregationInput = {
@@ -248,6 +274,8 @@ export type ListingReviewOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewerAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewerSupportId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ListingReviewCountOrderByAggregateInput
   _max?: Prisma.ListingReviewMaxOrderByAggregateInput
   _min?: Prisma.ListingReviewMinOrderByAggregateInput
@@ -265,6 +293,8 @@ export type ListingReviewScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ListingReview"> | Date | string
   listingId?: Prisma.UuidWithAggregatesFilter<"ListingReview"> | string
   reviewerId?: Prisma.UuidNullableWithAggregatesFilter<"ListingReview"> | string | null
+  reviewerAdminId?: Prisma.UuidNullableWithAggregatesFilter<"ListingReview"> | string | null
+  reviewerSupportId?: Prisma.UuidNullableWithAggregatesFilter<"ListingReview"> | string | null
 }
 
 export type ListingReviewCreateInput = {
@@ -276,6 +306,8 @@ export type ListingReviewCreateInput = {
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutReviewsInput
   reviewer?: Prisma.SupportTeamCreateNestedOneWithoutListingReviewsInput
+  reviewerAdmin?: Prisma.UserCreateNestedOneWithoutAdminListingReviewsInput
+  reviewerSupport?: Prisma.UserCreateNestedOneWithoutSupportListingReviewsInput
 }
 
 export type ListingReviewUncheckedCreateInput = {
@@ -287,6 +319,8 @@ export type ListingReviewUncheckedCreateInput = {
   createdAt?: Date | string
   listingId: string
   reviewerId?: string | null
+  reviewerAdminId?: string | null
+  reviewerSupportId?: string | null
 }
 
 export type ListingReviewUpdateInput = {
@@ -298,6 +332,8 @@ export type ListingReviewUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutReviewsNestedInput
   reviewer?: Prisma.SupportTeamUpdateOneWithoutListingReviewsNestedInput
+  reviewerAdmin?: Prisma.UserUpdateOneWithoutAdminListingReviewsNestedInput
+  reviewerSupport?: Prisma.UserUpdateOneWithoutSupportListingReviewsNestedInput
 }
 
 export type ListingReviewUncheckedUpdateInput = {
@@ -309,6 +345,8 @@ export type ListingReviewUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
   reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingReviewCreateManyInput = {
@@ -320,6 +358,8 @@ export type ListingReviewCreateManyInput = {
   createdAt?: Date | string
   listingId: string
   reviewerId?: string | null
+  reviewerAdminId?: string | null
+  reviewerSupportId?: string | null
 }
 
 export type ListingReviewUpdateManyMutationInput = {
@@ -340,6 +380,8 @@ export type ListingReviewUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
   reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingReviewListRelationFilter = {
@@ -361,6 +403,8 @@ export type ListingReviewCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrder
+  reviewerAdminId?: Prisma.SortOrder
+  reviewerSupportId?: Prisma.SortOrder
 }
 
 export type ListingReviewMaxOrderByAggregateInput = {
@@ -372,6 +416,8 @@ export type ListingReviewMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrder
+  reviewerAdminId?: Prisma.SortOrder
+  reviewerSupportId?: Prisma.SortOrder
 }
 
 export type ListingReviewMinOrderByAggregateInput = {
@@ -383,6 +429,92 @@ export type ListingReviewMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   reviewerId?: Prisma.SortOrder
+  reviewerAdminId?: Prisma.SortOrder
+  reviewerSupportId?: Prisma.SortOrder
+}
+
+export type ListingReviewCreateNestedManyWithoutReviewerAdminInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput> | Prisma.ListingReviewCreateWithoutReviewerAdminInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerAdminInputEnvelope
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+}
+
+export type ListingReviewCreateNestedManyWithoutReviewerSupportInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput> | Prisma.ListingReviewCreateWithoutReviewerSupportInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerSupportInputEnvelope
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+}
+
+export type ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput> | Prisma.ListingReviewCreateWithoutReviewerAdminInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerAdminInputEnvelope
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+}
+
+export type ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput> | Prisma.ListingReviewCreateWithoutReviewerSupportInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerSupportInputEnvelope
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+}
+
+export type ListingReviewUpdateManyWithoutReviewerAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput> | Prisma.ListingReviewCreateWithoutReviewerAdminInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput[]
+  upsert?: Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerAdminInput | Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerAdminInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerAdminInputEnvelope
+  set?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  disconnect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  delete?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  update?: Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerAdminInput | Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerAdminInput[]
+  updateMany?: Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerAdminInput | Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerAdminInput[]
+  deleteMany?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
+}
+
+export type ListingReviewUpdateManyWithoutReviewerSupportNestedInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput> | Prisma.ListingReviewCreateWithoutReviewerSupportInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput[]
+  upsert?: Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerSupportInput | Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerSupportInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerSupportInputEnvelope
+  set?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  disconnect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  delete?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  update?: Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerSupportInput | Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerSupportInput[]
+  updateMany?: Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerSupportInput | Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerSupportInput[]
+  deleteMany?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
+}
+
+export type ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput> | Prisma.ListingReviewCreateWithoutReviewerAdminInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerAdminInput[]
+  upsert?: Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerAdminInput | Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerAdminInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerAdminInputEnvelope
+  set?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  disconnect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  delete?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  update?: Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerAdminInput | Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerAdminInput[]
+  updateMany?: Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerAdminInput | Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerAdminInput[]
+  deleteMany?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
+}
+
+export type ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput = {
+  create?: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput> | Prisma.ListingReviewCreateWithoutReviewerSupportInput[] | Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput[]
+  connectOrCreate?: Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput | Prisma.ListingReviewCreateOrConnectWithoutReviewerSupportInput[]
+  upsert?: Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerSupportInput | Prisma.ListingReviewUpsertWithWhereUniqueWithoutReviewerSupportInput[]
+  createMany?: Prisma.ListingReviewCreateManyReviewerSupportInputEnvelope
+  set?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  disconnect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  delete?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  connect?: Prisma.ListingReviewWhereUniqueInput | Prisma.ListingReviewWhereUniqueInput[]
+  update?: Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerSupportInput | Prisma.ListingReviewUpdateWithWhereUniqueWithoutReviewerSupportInput[]
+  updateMany?: Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerSupportInput | Prisma.ListingReviewUpdateManyWithWhereWithoutReviewerSupportInput[]
+  deleteMany?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
 }
 
 export type ListingReviewCreateNestedManyWithoutListingInput = {
@@ -477,6 +609,122 @@ export type EnumReviewStatusFieldUpdateOperationsInput = {
   set?: $Enums.ReviewStatus
 }
 
+export type ListingReviewCreateWithoutReviewerAdminInput = {
+  id?: string
+  type: $Enums.ReviewType
+  status: $Enums.ReviewStatus
+  findings?: string | null
+  reason?: string | null
+  createdAt?: Date | string
+  listing: Prisma.ListingCreateNestedOneWithoutReviewsInput
+  reviewer?: Prisma.SupportTeamCreateNestedOneWithoutListingReviewsInput
+  reviewerSupport?: Prisma.UserCreateNestedOneWithoutSupportListingReviewsInput
+}
+
+export type ListingReviewUncheckedCreateWithoutReviewerAdminInput = {
+  id?: string
+  type: $Enums.ReviewType
+  status: $Enums.ReviewStatus
+  findings?: string | null
+  reason?: string | null
+  createdAt?: Date | string
+  listingId: string
+  reviewerId?: string | null
+  reviewerSupportId?: string | null
+}
+
+export type ListingReviewCreateOrConnectWithoutReviewerAdminInput = {
+  where: Prisma.ListingReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput>
+}
+
+export type ListingReviewCreateManyReviewerAdminInputEnvelope = {
+  data: Prisma.ListingReviewCreateManyReviewerAdminInput | Prisma.ListingReviewCreateManyReviewerAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type ListingReviewCreateWithoutReviewerSupportInput = {
+  id?: string
+  type: $Enums.ReviewType
+  status: $Enums.ReviewStatus
+  findings?: string | null
+  reason?: string | null
+  createdAt?: Date | string
+  listing: Prisma.ListingCreateNestedOneWithoutReviewsInput
+  reviewer?: Prisma.SupportTeamCreateNestedOneWithoutListingReviewsInput
+  reviewerAdmin?: Prisma.UserCreateNestedOneWithoutAdminListingReviewsInput
+}
+
+export type ListingReviewUncheckedCreateWithoutReviewerSupportInput = {
+  id?: string
+  type: $Enums.ReviewType
+  status: $Enums.ReviewStatus
+  findings?: string | null
+  reason?: string | null
+  createdAt?: Date | string
+  listingId: string
+  reviewerId?: string | null
+  reviewerAdminId?: string | null
+}
+
+export type ListingReviewCreateOrConnectWithoutReviewerSupportInput = {
+  where: Prisma.ListingReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput>
+}
+
+export type ListingReviewCreateManyReviewerSupportInputEnvelope = {
+  data: Prisma.ListingReviewCreateManyReviewerSupportInput | Prisma.ListingReviewCreateManyReviewerSupportInput[]
+  skipDuplicates?: boolean
+}
+
+export type ListingReviewUpsertWithWhereUniqueWithoutReviewerAdminInput = {
+  where: Prisma.ListingReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ListingReviewUpdateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedUpdateWithoutReviewerAdminInput>
+  create: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerAdminInput>
+}
+
+export type ListingReviewUpdateWithWhereUniqueWithoutReviewerAdminInput = {
+  where: Prisma.ListingReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ListingReviewUpdateWithoutReviewerAdminInput, Prisma.ListingReviewUncheckedUpdateWithoutReviewerAdminInput>
+}
+
+export type ListingReviewUpdateManyWithWhereWithoutReviewerAdminInput = {
+  where: Prisma.ListingReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ListingReviewUpdateManyMutationInput, Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminInput>
+}
+
+export type ListingReviewScalarWhereInput = {
+  AND?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
+  OR?: Prisma.ListingReviewScalarWhereInput[]
+  NOT?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
+  id?: Prisma.UuidFilter<"ListingReview"> | string
+  type?: Prisma.EnumReviewTypeFilter<"ListingReview"> | $Enums.ReviewType
+  status?: Prisma.EnumReviewStatusFilter<"ListingReview"> | $Enums.ReviewStatus
+  findings?: Prisma.StringNullableFilter<"ListingReview"> | string | null
+  reason?: Prisma.StringNullableFilter<"ListingReview"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"ListingReview"> | Date | string
+  listingId?: Prisma.UuidFilter<"ListingReview"> | string
+  reviewerId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
+  reviewerAdminId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
+  reviewerSupportId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
+}
+
+export type ListingReviewUpsertWithWhereUniqueWithoutReviewerSupportInput = {
+  where: Prisma.ListingReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ListingReviewUpdateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedUpdateWithoutReviewerSupportInput>
+  create: Prisma.XOR<Prisma.ListingReviewCreateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedCreateWithoutReviewerSupportInput>
+}
+
+export type ListingReviewUpdateWithWhereUniqueWithoutReviewerSupportInput = {
+  where: Prisma.ListingReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ListingReviewUpdateWithoutReviewerSupportInput, Prisma.ListingReviewUncheckedUpdateWithoutReviewerSupportInput>
+}
+
+export type ListingReviewUpdateManyWithWhereWithoutReviewerSupportInput = {
+  where: Prisma.ListingReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ListingReviewUpdateManyMutationInput, Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportInput>
+}
+
 export type ListingReviewCreateWithoutListingInput = {
   id?: string
   type: $Enums.ReviewType
@@ -485,6 +733,8 @@ export type ListingReviewCreateWithoutListingInput = {
   reason?: string | null
   createdAt?: Date | string
   reviewer?: Prisma.SupportTeamCreateNestedOneWithoutListingReviewsInput
+  reviewerAdmin?: Prisma.UserCreateNestedOneWithoutAdminListingReviewsInput
+  reviewerSupport?: Prisma.UserCreateNestedOneWithoutSupportListingReviewsInput
 }
 
 export type ListingReviewUncheckedCreateWithoutListingInput = {
@@ -495,6 +745,8 @@ export type ListingReviewUncheckedCreateWithoutListingInput = {
   reason?: string | null
   createdAt?: Date | string
   reviewerId?: string | null
+  reviewerAdminId?: string | null
+  reviewerSupportId?: string | null
 }
 
 export type ListingReviewCreateOrConnectWithoutListingInput = {
@@ -523,20 +775,6 @@ export type ListingReviewUpdateManyWithWhereWithoutListingInput = {
   data: Prisma.XOR<Prisma.ListingReviewUpdateManyMutationInput, Prisma.ListingReviewUncheckedUpdateManyWithoutListingInput>
 }
 
-export type ListingReviewScalarWhereInput = {
-  AND?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
-  OR?: Prisma.ListingReviewScalarWhereInput[]
-  NOT?: Prisma.ListingReviewScalarWhereInput | Prisma.ListingReviewScalarWhereInput[]
-  id?: Prisma.UuidFilter<"ListingReview"> | string
-  type?: Prisma.EnumReviewTypeFilter<"ListingReview"> | $Enums.ReviewType
-  status?: Prisma.EnumReviewStatusFilter<"ListingReview"> | $Enums.ReviewStatus
-  findings?: Prisma.StringNullableFilter<"ListingReview"> | string | null
-  reason?: Prisma.StringNullableFilter<"ListingReview"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"ListingReview"> | Date | string
-  listingId?: Prisma.UuidFilter<"ListingReview"> | string
-  reviewerId?: Prisma.UuidNullableFilter<"ListingReview"> | string | null
-}
-
 export type ListingReviewCreateWithoutReviewerInput = {
   id?: string
   type: $Enums.ReviewType
@@ -545,6 +783,8 @@ export type ListingReviewCreateWithoutReviewerInput = {
   reason?: string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutReviewsInput
+  reviewerAdmin?: Prisma.UserCreateNestedOneWithoutAdminListingReviewsInput
+  reviewerSupport?: Prisma.UserCreateNestedOneWithoutSupportListingReviewsInput
 }
 
 export type ListingReviewUncheckedCreateWithoutReviewerInput = {
@@ -555,6 +795,8 @@ export type ListingReviewUncheckedCreateWithoutReviewerInput = {
   reason?: string | null
   createdAt?: Date | string
   listingId: string
+  reviewerAdminId?: string | null
+  reviewerSupportId?: string | null
 }
 
 export type ListingReviewCreateOrConnectWithoutReviewerInput = {
@@ -583,6 +825,102 @@ export type ListingReviewUpdateManyWithWhereWithoutReviewerInput = {
   data: Prisma.XOR<Prisma.ListingReviewUpdateManyMutationInput, Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerInput>
 }
 
+export type ListingReviewCreateManyReviewerAdminInput = {
+  id?: string
+  type: $Enums.ReviewType
+  status: $Enums.ReviewStatus
+  findings?: string | null
+  reason?: string | null
+  createdAt?: Date | string
+  listingId: string
+  reviewerId?: string | null
+  reviewerSupportId?: string | null
+}
+
+export type ListingReviewCreateManyReviewerSupportInput = {
+  id?: string
+  type: $Enums.ReviewType
+  status: $Enums.ReviewStatus
+  findings?: string | null
+  reason?: string | null
+  createdAt?: Date | string
+  listingId: string
+  reviewerId?: string | null
+  reviewerAdminId?: string | null
+}
+
+export type ListingReviewUpdateWithoutReviewerAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumReviewTypeFieldUpdateOperationsInput | $Enums.ReviewType
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  findings?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listing?: Prisma.ListingUpdateOneRequiredWithoutReviewsNestedInput
+  reviewer?: Prisma.SupportTeamUpdateOneWithoutListingReviewsNestedInput
+  reviewerSupport?: Prisma.UserUpdateOneWithoutSupportListingReviewsNestedInput
+}
+
+export type ListingReviewUncheckedUpdateWithoutReviewerAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumReviewTypeFieldUpdateOperationsInput | $Enums.ReviewType
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  findings?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ListingReviewUncheckedUpdateManyWithoutReviewerAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumReviewTypeFieldUpdateOperationsInput | $Enums.ReviewType
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  findings?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ListingReviewUpdateWithoutReviewerSupportInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumReviewTypeFieldUpdateOperationsInput | $Enums.ReviewType
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  findings?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listing?: Prisma.ListingUpdateOneRequiredWithoutReviewsNestedInput
+  reviewer?: Prisma.SupportTeamUpdateOneWithoutListingReviewsNestedInput
+  reviewerAdmin?: Prisma.UserUpdateOneWithoutAdminListingReviewsNestedInput
+}
+
+export type ListingReviewUncheckedUpdateWithoutReviewerSupportInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumReviewTypeFieldUpdateOperationsInput | $Enums.ReviewType
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  findings?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ListingReviewUncheckedUpdateManyWithoutReviewerSupportInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumReviewTypeFieldUpdateOperationsInput | $Enums.ReviewType
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  findings?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type ListingReviewCreateManyListingInput = {
   id?: string
   type: $Enums.ReviewType
@@ -591,6 +929,8 @@ export type ListingReviewCreateManyListingInput = {
   reason?: string | null
   createdAt?: Date | string
   reviewerId?: string | null
+  reviewerAdminId?: string | null
+  reviewerSupportId?: string | null
 }
 
 export type ListingReviewUpdateWithoutListingInput = {
@@ -601,6 +941,8 @@ export type ListingReviewUpdateWithoutListingInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewer?: Prisma.SupportTeamUpdateOneWithoutListingReviewsNestedInput
+  reviewerAdmin?: Prisma.UserUpdateOneWithoutAdminListingReviewsNestedInput
+  reviewerSupport?: Prisma.UserUpdateOneWithoutSupportListingReviewsNestedInput
 }
 
 export type ListingReviewUncheckedUpdateWithoutListingInput = {
@@ -611,6 +953,8 @@ export type ListingReviewUncheckedUpdateWithoutListingInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingReviewUncheckedUpdateManyWithoutListingInput = {
@@ -621,6 +965,8 @@ export type ListingReviewUncheckedUpdateManyWithoutListingInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingReviewCreateManyReviewerInput = {
@@ -631,6 +977,8 @@ export type ListingReviewCreateManyReviewerInput = {
   reason?: string | null
   createdAt?: Date | string
   listingId: string
+  reviewerAdminId?: string | null
+  reviewerSupportId?: string | null
 }
 
 export type ListingReviewUpdateWithoutReviewerInput = {
@@ -641,6 +989,8 @@ export type ListingReviewUpdateWithoutReviewerInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutReviewsNestedInput
+  reviewerAdmin?: Prisma.UserUpdateOneWithoutAdminListingReviewsNestedInput
+  reviewerSupport?: Prisma.UserUpdateOneWithoutSupportListingReviewsNestedInput
 }
 
 export type ListingReviewUncheckedUpdateWithoutReviewerInput = {
@@ -651,6 +1001,8 @@ export type ListingReviewUncheckedUpdateWithoutReviewerInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ListingReviewUncheckedUpdateManyWithoutReviewerInput = {
@@ -661,6 +1013,8 @@ export type ListingReviewUncheckedUpdateManyWithoutReviewerInput = {
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewerAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewerSupportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -674,8 +1028,12 @@ export type ListingReviewSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   listingId?: boolean
   reviewerId?: boolean
+  reviewerAdminId?: boolean
+  reviewerSupportId?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.ListingReview$reviewerArgs<ExtArgs>
+  reviewerAdmin?: boolean | Prisma.ListingReview$reviewerAdminArgs<ExtArgs>
+  reviewerSupport?: boolean | Prisma.ListingReview$reviewerSupportArgs<ExtArgs>
 }, ExtArgs["result"]["listingReview"]>
 
 export type ListingReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -687,8 +1045,12 @@ export type ListingReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   listingId?: boolean
   reviewerId?: boolean
+  reviewerAdminId?: boolean
+  reviewerSupportId?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.ListingReview$reviewerArgs<ExtArgs>
+  reviewerAdmin?: boolean | Prisma.ListingReview$reviewerAdminArgs<ExtArgs>
+  reviewerSupport?: boolean | Prisma.ListingReview$reviewerSupportArgs<ExtArgs>
 }, ExtArgs["result"]["listingReview"]>
 
 export type ListingReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -700,8 +1062,12 @@ export type ListingReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   listingId?: boolean
   reviewerId?: boolean
+  reviewerAdminId?: boolean
+  reviewerSupportId?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.ListingReview$reviewerArgs<ExtArgs>
+  reviewerAdmin?: boolean | Prisma.ListingReview$reviewerAdminArgs<ExtArgs>
+  reviewerSupport?: boolean | Prisma.ListingReview$reviewerSupportArgs<ExtArgs>
 }, ExtArgs["result"]["listingReview"]>
 
 export type ListingReviewSelectScalar = {
@@ -713,20 +1079,28 @@ export type ListingReviewSelectScalar = {
   createdAt?: boolean
   listingId?: boolean
   reviewerId?: boolean
+  reviewerAdminId?: boolean
+  reviewerSupportId?: boolean
 }
 
-export type ListingReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "status" | "findings" | "reason" | "createdAt" | "listingId" | "reviewerId", ExtArgs["result"]["listingReview"]>
+export type ListingReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "status" | "findings" | "reason" | "createdAt" | "listingId" | "reviewerId" | "reviewerAdminId" | "reviewerSupportId", ExtArgs["result"]["listingReview"]>
 export type ListingReviewInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.ListingReview$reviewerArgs<ExtArgs>
+  reviewerAdmin?: boolean | Prisma.ListingReview$reviewerAdminArgs<ExtArgs>
+  reviewerSupport?: boolean | Prisma.ListingReview$reviewerSupportArgs<ExtArgs>
 }
 export type ListingReviewIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.ListingReview$reviewerArgs<ExtArgs>
+  reviewerAdmin?: boolean | Prisma.ListingReview$reviewerAdminArgs<ExtArgs>
+  reviewerSupport?: boolean | Prisma.ListingReview$reviewerSupportArgs<ExtArgs>
 }
 export type ListingReviewIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   reviewer?: boolean | Prisma.ListingReview$reviewerArgs<ExtArgs>
+  reviewerAdmin?: boolean | Prisma.ListingReview$reviewerAdminArgs<ExtArgs>
+  reviewerSupport?: boolean | Prisma.ListingReview$reviewerSupportArgs<ExtArgs>
 }
 
 export type $ListingReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -734,6 +1108,8 @@ export type $ListingReviewPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     listing: Prisma.$ListingPayload<ExtArgs>
     reviewer: Prisma.$SupportTeamPayload<ExtArgs> | null
+    reviewerAdmin: Prisma.$UserPayload<ExtArgs> | null
+    reviewerSupport: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -744,6 +1120,8 @@ export type $ListingReviewPayload<ExtArgs extends runtime.Types.Extensions.Inter
     createdAt: Date
     listingId: string
     reviewerId: string | null
+    reviewerAdminId: string | null
+    reviewerSupportId: string | null
   }, ExtArgs["result"]["listingReview"]>
   composites: {}
 }
@@ -1140,6 +1518,8 @@ export interface Prisma__ListingReviewClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   listing<T extends Prisma.ListingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingDefaultArgs<ExtArgs>>): Prisma.Prisma__ListingClient<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reviewer<T extends Prisma.ListingReview$reviewerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingReview$reviewerArgs<ExtArgs>>): Prisma.Prisma__SupportTeamClient<runtime.Types.Result.GetResult<Prisma.$SupportTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reviewerAdmin<T extends Prisma.ListingReview$reviewerAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingReview$reviewerAdminArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reviewerSupport<T extends Prisma.ListingReview$reviewerSupportArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingReview$reviewerSupportArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1177,6 +1557,8 @@ export interface ListingReviewFieldRefs {
   readonly createdAt: Prisma.FieldRef<"ListingReview", 'DateTime'>
   readonly listingId: Prisma.FieldRef<"ListingReview", 'String'>
   readonly reviewerId: Prisma.FieldRef<"ListingReview", 'String'>
+  readonly reviewerAdminId: Prisma.FieldRef<"ListingReview", 'String'>
+  readonly reviewerSupportId: Prisma.FieldRef<"ListingReview", 'String'>
 }
     
 
@@ -1594,6 +1976,44 @@ export type ListingReview$reviewerArgs<ExtArgs extends runtime.Types.Extensions.
    */
   include?: Prisma.SupportTeamInclude<ExtArgs> | null
   where?: Prisma.SupportTeamWhereInput
+}
+
+/**
+ * ListingReview.reviewerAdmin
+ */
+export type ListingReview$reviewerAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * ListingReview.reviewerSupport
+ */
+export type ListingReview$reviewerSupportArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

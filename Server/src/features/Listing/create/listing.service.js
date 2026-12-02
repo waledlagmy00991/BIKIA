@@ -1,6 +1,7 @@
 import generateError from "../../../utils/generate.error.js";
 import { checkExists } from "../../../utils/check.model.existence.js";
 import prisma from "../../../config/db.js";
+import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
 const createListingService = async ({
     data,
     userId,
@@ -8,11 +9,27 @@ const createListingService = async ({
     media = { images: [], videos: [] },
     tx
 }) => {
-     const db    = tx || prisma;
+    if (!tx) {
+        return prisma.$transaction((transaction) =>
+            createListingService({
+                data,
+                userId,
+                companyId,
+                media,
+                tx: transaction,
+            })
+        );
+    }
+
+    const db = tx;
     // Check if company is verified
     const company = await checkExists(db.company, { id: companyId });
     if (!company) {
         throw generateError("Company not found", 404);
+    }
+
+    if (company.isPlatformAccount) {
+        throw generateError("The platform company cannot create marketplace listings", 403);
     }
 
     if (company.verificationStatus !== "VERIFIED") {
@@ -78,6 +95,14 @@ const createListingService = async ({
         include: {
             media: true
         }
+    });
+
+    await notifySiteAdmins(db, {
+        eventKey: `listing-submitted:${listing.id}`,
+        type: "LISTING_SUBMITTED",
+        message: "A listing was submitted for review.",
+        resourceType: "Listing",
+        resourceId: listing.id,
     });
 
     return listing;

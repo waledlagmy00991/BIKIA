@@ -14,6 +14,7 @@ model Company {
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   status             String              @default("unverified")
+  isPlatformAccount  Boolean             @default(false)
   description        String?
   phone              String              @unique
   country            String
@@ -28,60 +29,85 @@ model Company {
   bids               Bid[]
   inspectionRequests InspectionRequest[] @relation("InspectionRequestCompany")
   documents          CompanyDocument[]   @relation("CompanyDocuments")
+  wallet             Wallet?
+  coinPurchases      CoinPurchase[]
+  buyerOrders        Order[]             @relation("OrderBuyerCompany")
+  sellerOrders       Order[]             @relation("OrderSellerCompany")
+  openedDisputes     OrderDispute[]      @relation("DisputeOpeningCompany")
 }
 
 model CompanyDocument {
-  id           String              @id @default(uuid()) @db.Uuid
-  companyId    String              @db.Uuid
-  documentType CompanyDocumentType
-  url          String
-  publicId     String
-  resourceType String              @default("raw")
-  status       DocumentStatus      @default(PENDING)
-  expiresAt    DateTime?
-  reviewedAt   DateTime?
-  reviewNotes  String?
-  reviewedById String?             @db.Uuid
-  createdAt    DateTime            @default(now())
+  id                String              @id @default(uuid()) @db.Uuid
+  companyId         String              @db.Uuid
+  documentType      CompanyDocumentType
+  url               String
+  publicId          String
+  resourceType      String              @default("raw")
+  status            DocumentStatus      @default(PENDING)
+  expiresAt         DateTime?
+  reviewedAt        DateTime?
+  reviewNotes       String?
+  reviewedById      String?             @db.Uuid
+  reviewedByAdminId String?             @db.Uuid
+  createdAt         DateTime            @default(now())
 
-  company    Company      @relation("CompanyDocuments", fields: [companyId], references: [id], onDelete: Cascade)
-  reviewedBy SupportTeam? @relation("CompanyDocumentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  company         Company      @relation("CompanyDocuments", fields: [companyId], references: [id], onDelete: Cascade)
+  reviewedBy      SupportTeam? @relation("CompanyDocumentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedByAdmin User?        @relation("CompanyDocumentAdminReviewer", fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
 
   @@unique([companyId, documentType])
   @@index([companyId, status])
 }
 
 model User {
-  id                         String              @id @default(uuid()) @db.Uuid
+  id                         String                 @id @default(uuid()) @db.Uuid
   name                       String
-  email                      String              @unique
-  createdAt                  DateTime            @default(now())
-  phone                      String              @unique
-  updatedAt                  DateTime            @updatedAt
+  email                      String                 @unique
+  createdAt                  DateTime               @default(now())
+  phone                      String                 @unique
+  updatedAt                  DateTime               @updatedAt
   password                   String
-  status                     UserStatus          @default(PENDING)
+  status                     UserStatus             @default(PENDING)
   refreshToken               String?
   verifyMailToken            String?
   passwordChangedAt          DateTime?
   resetPasswordExpiresAt     DateTime?
-  resetPasswordToken         String?             @unique
+  resetPasswordToken         String?                @unique
   avatarUrl                  String?
   bio                        String?
   interests                  String?
-  companyId                  String              @db.Uuid
-  sentInvitations            Invitation[]        @relation("InvitationSender")
-  createdListings            Listing[]           @relation("ListingCreator")
-  managedListings            Listing[]           @relation("ListingManager")
-  listingHistories           ListingHistory[]    @relation("HistoryActor")
-  purchaseRequests           PurchaseRequest[]   @relation("BuyerUser")
-  respondedPurchaseRequests  PurchaseRequest[]   @relation("RequestResponder")
-  company                    Company             @relation("UserCompany", fields: [companyId], references: [id], onDelete: Cascade)
-  roles                      Role[]              @relation("RoleToUser")
-  bids                       Bid[]               @relation("Bidder")
-  auctionDeposits            AuctionDeposit[]    @relation("DepositOwner")
-  inspectionRequests         InspectionRequest[] @relation("InspectionRequester")
-  assignedInspections        InspectionRequest[] @relation("InspectionAssignee")
-  assignedInspectionRequests InspectionRequest[] @relation("InspectionAssigner")
+  companyId                  String                 @db.Uuid
+  sentInvitations            Invitation[]           @relation("InvitationSender")
+  createdListings            Listing[]              @relation("ListingCreator")
+  managedListings            Listing[]              @relation("ListingManager")
+  listingHistories           ListingHistory[]       @relation("HistoryActor")
+  purchaseRequests           PurchaseRequest[]      @relation("BuyerUser")
+  respondedPurchaseRequests  PurchaseRequest[]      @relation("RequestResponder")
+  company                    Company                @relation("UserCompany", fields: [companyId], references: [id], onDelete: Cascade)
+  roles                      Role[]                 @relation("RoleToUser")
+  bids                       Bid[]                  @relation("Bidder")
+  auctionDeposits            AuctionDeposit[]       @relation("DepositOwner")
+  inspectionRequests         InspectionRequest[]    @relation("InspectionRequester")
+  assignedInspections        InspectionRequest[]    @relation("InspectionAssignee")
+  assignedInspectionRequests InspectionRequest[]    @relation("InspectionAssigner")
+  coinPurchases              CoinPurchase[]         @relation("CoinPurchaseBuyer")
+  walletTransactions         WalletTransaction[]    @relation("WalletTransactionActor")
+  adminAuditLogs             AdminAuditLog[]        @relation("AdminAuditActor")
+  adminNotifications         AdminNotification[]    @relation("AdminNotificationUser")
+  notifications              UserNotification[]
+  openedDisputes             OrderDispute[]         @relation("DisputeOpener")
+  resolvedDisputes           OrderDispute[]         @relation("DisputeResolver")
+  reviewedCompanyDocuments   CompanyDocument[]      @relation("CompanyDocumentAdminReviewer")
+  adminListingReviews        ListingReview[]        @relation("ListingAdminReviewer")
+  buyerOrders                Order[]                @relation("OrderBuyerUser")
+  supportTickets             SupportTicket[]        @relation("SupportTicketOwner")
+  assignedSupportTickets     SupportTicket[]        @relation("SupportTicketAssignee")
+  supportTicketMessages      SupportTicketMessage[] @relation("SupportTicketMessageSender")
+  submittedReports           SupportReport[]        @relation("SupportReportReporter")
+  resolvedReports            SupportReport[]        @relation("SupportReportResolver")
+  disputeEvidence            DisputeEvidence[]      @relation("DisputeEvidenceSubmitter")
+  supportNotes               SupportNote[]          @relation("SupportNoteActor")
+  supportListingReviews      ListingReview[]        @relation("ListingSupportReviewer")
 }
 
 model Role {
@@ -151,6 +177,7 @@ model Listing {
   reservedQuantity       Decimal                @default(0) @db.Decimal(14, 3)
   salesMethod            SalesMethod            @default(FIXED_PRICE)
   auction                Auction?
+  orders                 Order[]
 
   @@index([companyId, status])
   @@index([categoryId, status])
@@ -186,6 +213,7 @@ model Auction {
   winnerBid          Bid?                @relation("AuctionWinnerBid", fields: [winnerBidId], references: [id], onDelete: SetNull)
   offeredToBid       Bid?                @relation("AuctionSecondBid", fields: [offeredToBidId], references: [id], onDelete: SetNull)
   inspectionRequests InspectionRequest[]
+  order              Order?
 
   @@index([status, startsAt])
   @@index([status, endsAt])
@@ -204,6 +232,7 @@ model Bid {
   company        Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
   winningFor     Auction? @relation("AuctionWinnerBid")
   secondOfferFor Auction? @relation("AuctionSecondBid")
+  order          Order?
 
   @@index([auctionId, amount])
   @@index([auctionId, createdAt])
@@ -225,9 +254,10 @@ model AuctionDeposit {
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
-  auction Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
-  user    User    @relation("DepositOwner", fields: [userId], references: [id], onDelete: Restrict)
-  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  auction            Auction             @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  user               User                @relation("DepositOwner", fields: [userId], references: [id], onDelete: Restrict)
+  company            Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  walletTransactions WalletTransaction[]
 
   // Enforces one participant per company in a given auction at DB level.
   @@unique([auctionId, companyId])
@@ -235,25 +265,93 @@ model AuctionDeposit {
   @@index([userId, status])
 }
 
+model Wallet {
+  id            String   @id @default(uuid()) @db.Uuid
+  companyId     String   @unique @db.Uuid
+  balance       Decimal  @default(0) @db.Decimal(18, 2)
+  lockedBalance Decimal  @default(0) @db.Decimal(18, 2)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  company      Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+}
+
+model CoinPurchase {
+  id                    String             @id @default(uuid()) @db.Uuid
+  companyId             String             @db.Uuid
+  purchasedById         String             @db.Uuid
+  amountEgp             Decimal            @db.Decimal(12, 2)
+  spxAmount             Decimal            @db.Decimal(12, 2)
+  paymentProvider       String             @default("PAYMOB")
+  providerPaymentId     String?            @unique
+  providerOrderId       String?            @unique
+  providerTransactionId String?            @unique
+  status                CoinPurchaseStatus @default(PENDING)
+  paidAt                DateTime?
+  failureReason         String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  company            Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  purchasedBy        User                @relation("CoinPurchaseBuyer", fields: [purchasedById], references: [id], onDelete: Restrict)
+  walletTransactions WalletTransaction[]
+
+  @@index([companyId, status, createdAt])
+  @@index([purchasedById, createdAt])
+}
+
+model WalletTransaction {
+  id                  String                @id @default(uuid()) @db.Uuid
+  walletId            String                @db.Uuid
+  coinPurchaseId      String?               @db.Uuid
+  auctionDepositId    String?               @db.Uuid
+  orderId             String?               @db.Uuid
+  inspectionRequestId String?               @db.Uuid
+  actorUserId         String?               @db.Uuid
+  type                WalletTransactionType
+  amount              Decimal               @db.Decimal(18, 2)
+  balanceAfter        Decimal               @db.Decimal(18, 2)
+  lockedBalanceAfter  Decimal?              @db.Decimal(18, 2)
+  idempotencyKey      String                @unique
+  description         String?
+  createdAt           DateTime              @default(now())
+
+  wallet            Wallet             @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  coinPurchase      CoinPurchase?      @relation(fields: [coinPurchaseId], references: [id], onDelete: Restrict)
+  auctionDeposit    AuctionDeposit?    @relation(fields: [auctionDepositId], references: [id], onDelete: Restrict)
+  order             Order?             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  inspectionRequest InspectionRequest? @relation(fields: [inspectionRequestId], references: [id], onDelete: Restrict)
+  actor             User?              @relation("WalletTransactionActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([walletId, createdAt])
+  @@index([coinPurchaseId])
+  @@index([auctionDepositId])
+  @@index([orderId])
+  @@index([inspectionRequestId])
+  @@index([actorUserId, createdAt])
+}
+
 model InspectionRequest {
-  id               String                  @id @default(uuid()) @db.Uuid
-  auctionId        String                  @db.Uuid
-  requestedById    String                  @db.Uuid
-  companyId        String                  @db.Uuid
-  assignedToId     String?                 @db.Uuid
-  assignedById     String?                 @db.Uuid
-  status           InspectionRequestStatus @default(PENDING)
-  paymentStatus    InspectionPaymentStatus @default(PENDING)
-  serviceFee       Decimal                 @db.Decimal(12, 2)
-  paymentReference String?
-  paidAt           DateTime?
-  scheduledAt      DateTime?
-  startedAt        DateTime?
-  completedAt      DateTime?
-  result           String?
-  internalNotes    String?
-  createdAt        DateTime                @default(now())
-  updatedAt        DateTime                @updatedAt
+  id                 String                  @id @default(uuid()) @db.Uuid
+  auctionId          String                  @db.Uuid
+  requestedById      String                  @db.Uuid
+  companyId          String                  @db.Uuid
+  assignedToId       String?                 @db.Uuid
+  assignedById       String?                 @db.Uuid
+  status             InspectionRequestStatus @default(PENDING)
+  paymentStatus      InspectionPaymentStatus @default(PENDING)
+  serviceFee         Decimal                 @db.Decimal(12, 2)
+  paymentReference   String?
+  paidAt             DateTime?
+  scheduledAt        DateTime?
+  startedAt          DateTime?
+  completedAt        DateTime?
+  result             String?
+  internalNotes      String?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  walletTransactions WalletTransaction[]
 
   auction    Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
   requester  User    @relation("InspectionRequester", fields: [requestedById], references: [id], onDelete: Restrict)
@@ -265,6 +363,210 @@ model InspectionRequest {
   @@index([companyId, status])
   @@index([assignedToId, status])
   @@index([requestedById, createdAt])
+}
+
+model Order {
+  id                String              @id @default(uuid()) @db.Uuid
+  auctionId         String?             @unique @db.Uuid
+  listingId         String              @db.Uuid
+  winningBidId      String?             @unique @db.Uuid
+  purchaseRequestId String?             @unique @db.Uuid
+  buyerCompanyId    String              @db.Uuid
+  sellerCompanyId   String              @db.Uuid
+  buyerUserId       String              @db.Uuid
+  amount            Decimal             @db.Decimal(18, 2)
+  escrowAmount      Decimal             @default(0) @db.Decimal(18, 2)
+  quantity          Decimal             @db.Decimal(14, 3)
+  unitPrice         Decimal?            @db.Decimal(12, 2)
+  productSnapshot   Json?
+  status            OrderStatus         @default(ESCROW)
+  shippingStatus    OrderShippingStatus @default(NOT_STARTED)
+  shippingCarrier   String?
+  trackingNumber    String?
+  trackingUrl       String?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
+  paidAt            DateTime?
+  escrowReleaseAt   DateTime?
+  completedAt       DateTime?
+  refundedAt        DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  auction            Auction?            @relation(fields: [auctionId], references: [id], onDelete: Restrict)
+  listing            Listing             @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  winningBid         Bid?                @relation(fields: [winningBidId], references: [id], onDelete: Restrict)
+  purchaseRequest    PurchaseRequest?    @relation(fields: [purchaseRequestId], references: [id], onDelete: Restrict)
+  buyerCompany       Company             @relation("OrderBuyerCompany", fields: [buyerCompanyId], references: [id], onDelete: Restrict)
+  sellerCompany      Company             @relation("OrderSellerCompany", fields: [sellerCompanyId], references: [id], onDelete: Restrict)
+  buyer              User                @relation("OrderBuyerUser", fields: [buyerUserId], references: [id], onDelete: Restrict)
+  dispute            OrderDispute?
+  walletTransactions WalletTransaction[]
+
+  @@index([buyerCompanyId, status, createdAt])
+  @@index([sellerCompanyId, status, createdAt])
+  @@index([status, escrowReleaseAt])
+  @@index([status, shippingStatus])
+}
+
+model OrderDispute {
+  id                String             @id @default(uuid()) @db.Uuid
+  orderId           String             @unique @db.Uuid
+  openedById        String             @db.Uuid
+  openedByCompanyId String             @db.Uuid
+  status            DisputeStatus      @default(OPEN)
+  reason            String
+  resolution        DisputeResolution?
+  resolutionReason  String?
+  resolvedById      String?            @db.Uuid
+  resolvedAt        DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  order           Order             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  openedBy        User              @relation("DisputeOpener", fields: [openedById], references: [id], onDelete: Restrict)
+  openedByCompany Company           @relation("DisputeOpeningCompany", fields: [openedByCompanyId], references: [id], onDelete: Restrict)
+  resolvedBy      User?             @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  evidence        DisputeEvidence[]
+
+  @@index([status, createdAt])
+  @@index([openedByCompanyId, createdAt])
+}
+
+model SupportTicket {
+  id           String              @id @default(uuid()) @db.Uuid
+  userId       String              @db.Uuid
+  subject      String
+  description  String
+  status       SupportTicketStatus @default(OPEN)
+  assignedToId String?             @db.Uuid
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  user       User                   @relation("SupportTicketOwner", fields: [userId], references: [id], onDelete: Cascade)
+  assignedTo User?                  @relation("SupportTicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages   SupportTicketMessage[]
+
+  @@index([userId, status, createdAt])
+  @@index([assignedToId, status])
+  @@index([status, createdAt])
+}
+
+model SupportTicketMessage {
+  id         String   @id @default(uuid()) @db.Uuid
+  ticketId   String   @db.Uuid
+  senderId   String   @db.Uuid
+  message    String
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender User          @relation("SupportTicketMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+model SupportReport {
+  id               String             @id @default(uuid()) @db.Uuid
+  reporterId       String             @db.Uuid
+  resourceType     ReportResourceType
+  resourceId       String             @db.Uuid
+  reason           String
+  status           ReportStatus       @default(OPEN)
+  resolvedById     String?            @db.Uuid
+  resolutionReason String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  reporter   User  @relation("SupportReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy User? @relation("SupportReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([resourceType, resourceId])
+  @@index([reporterId, createdAt])
+}
+
+model DisputeEvidence {
+  id            String   @id @default(uuid()) @db.Uuid
+  disputeId     String   @db.Uuid
+  submittedById String   @db.Uuid
+  description   String
+  url           String?
+  createdAt     DateTime @default(now())
+
+  dispute     OrderDispute @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  submittedBy User         @relation("DisputeEvidenceSubmitter", fields: [submittedById], references: [id], onDelete: Cascade)
+
+  @@index([disputeId, createdAt])
+}
+
+model SupportNote {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorId      String   @db.Uuid
+  resourceType String
+  resourceId   String   @db.Uuid
+  note         String
+  createdAt    DateTime @default(now())
+
+  actor User @relation("SupportNoteActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([resourceType, resourceId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model AdminAuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorId      String   @db.Uuid
+  action       String
+  resourceType String
+  resourceId   String?
+  reason       String?
+  details      Json?
+  createdAt    DateTime @default(now())
+
+  actor User @relation("AdminAuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([actorId, createdAt])
+  @@index([resourceType, resourceId, createdAt])
+  @@index([action, createdAt])
+}
+
+model AdminNotification {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  eventKey     String
+  type         String
+  message      String
+  resourceType String
+  resourceId   String
+  payload      Json?
+  readAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  user User @relation("AdminNotificationUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventKey])
+  @@index([userId, readAt, createdAt])
+  @@index([resourceType, resourceId])
+}
+
+model UserNotification {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  eventKey     String
+  type         String
+  message      String
+  resourceType String?
+  resourceId   String?
+  payload      Json?
+  readAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventKey])
+  @@index([userId, readAt, createdAt])
+  @@index([resourceType, resourceId])
 }
 
 model ListingHistory {
@@ -304,7 +606,10 @@ model PurchaseRequest {
   agreedUnitPrice       Decimal?              @db.Decimal(12, 2)
   status                PurchaseRequestStatus @default(PENDING)
   responseDeadline      DateTime?
+  paymentDeadline       DateTime?
   respondedAt           DateTime?
+  responseReason        String?               @db.VarChar(2000)
+  inventoryReserved     Boolean               @default(false)
   createdAt             DateTime              @default(now())
   updatedAt             DateTime              @updatedAt
   listingId             String                @db.Uuid
@@ -316,10 +621,12 @@ model PurchaseRequest {
   listing               Listing               @relation(fields: [listingId], references: [id])
   respondedBy           User?                 @relation("RequestResponder", fields: [respondedById], references: [id])
   listingSnapshot       Json?
+  order                 Order?
 
   @@index([listingId, status])
   @@index([buyerCompanyId, status])
   @@index([status, responseDeadline])
+  @@index([status, paymentDeadline])
 }
 
 model ListingDocument {
@@ -353,16 +660,20 @@ model SupportTeam {
 }
 
 model ListingReview {
-  id         String       @id @default(uuid()) @db.Uuid
-  type       ReviewType
-  status     ReviewStatus
-  findings   String?
-  reason     String?
-  createdAt  DateTime     @default(now())
-  listingId  String       @db.Uuid
-  reviewerId String?      @db.Uuid
-  listing    Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  reviewer   SupportTeam? @relation("ReviewReviewer", fields: [reviewerId], references: [id])
+  id                String       @id @default(uuid()) @db.Uuid
+  type              ReviewType
+  status            ReviewStatus
+  findings          String?
+  reason            String?
+  createdAt         DateTime     @default(now())
+  listingId         String       @db.Uuid
+  reviewerId        String?      @db.Uuid
+  reviewerAdminId   String?      @db.Uuid
+  reviewerSupportId String?      @db.Uuid
+  listing           Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reviewer          SupportTeam? @relation("ReviewReviewer", fields: [reviewerId], references: [id])
+  reviewerAdmin     User?        @relation("ListingAdminReviewer", fields: [reviewerAdminId], references: [id], onDelete: SetNull)
+  reviewerSupport   User?        @relation("ListingSupportReviewer", fields: [reviewerSupportId], references: [id], onDelete: SetNull)
 
   @@index([listingId, createdAt])
   @@index([status, type])
@@ -412,6 +723,58 @@ enum AuctionDepositStatus {
   REFUNDED
   FORFEITED
   FAILED
+}
+
+enum CoinPurchaseStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum WalletTransactionType {
+  PURCHASE_CREDIT
+  PURCHASE_REFUND
+  DEPOSIT_PAYMENT
+  DEPOSIT_REFUND
+  ADMIN_CREDIT
+  ADMIN_DEBIT
+  AUCTION_PAYMENT
+  FIXED_PRICE_PAYMENT
+  ESCROW_LOCK
+  ESCROW_RELEASE
+  ESCROW_REFUND
+  DEPOSIT_RELEASE
+  DEPOSIT_FORFEITURE
+  INSPECTION_FEE_DEBIT
+  INSPECTION_FEE_CREDIT
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  ESCROW
+  DISPUTED
+  COMPLETED
+  REFUNDED
+  CANCELLED
+}
+
+enum OrderShippingStatus {
+  NOT_STARTED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED
+}
+
+enum DisputeResolution {
+  SELLER_RELEASE
+  BUYER_REFUND
 }
 
 enum InspectionRequestStatus {
@@ -516,4 +879,30 @@ enum UserStatus {
   PENDING
   ACTIVE
   INACTIVE
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_USER
+  RESOLVED
+  CLOSED
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  ESCALATED
+  RESOLVED
+  DISMISSED
+}
+
+enum ReportResourceType {
+  LISTING
+  AUCTION
+  ORDER
+  DISPUTE
+  USER
+  COMPANY
+  OTHER
 }

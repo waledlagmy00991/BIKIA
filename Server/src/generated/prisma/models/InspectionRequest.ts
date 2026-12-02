@@ -320,6 +320,7 @@ export type InspectionRequestWhereInput = {
   internalNotes?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
   auction?: Prisma.XOR<Prisma.AuctionScalarRelationFilter, Prisma.AuctionWhereInput>
   requester?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
@@ -346,6 +347,7 @@ export type InspectionRequestOrderByWithRelationInput = {
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
   auction?: Prisma.AuctionOrderByWithRelationInput
   requester?: Prisma.UserOrderByWithRelationInput
   company?: Prisma.CompanyOrderByWithRelationInput
@@ -375,6 +377,7 @@ export type InspectionRequestWhereUniqueInput = Prisma.AtLeast<{
   internalNotes?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
   auction?: Prisma.XOR<Prisma.AuctionScalarRelationFilter, Prisma.AuctionWhereInput>
   requester?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
@@ -446,6 +449,7 @@ export type InspectionRequestCreateInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
   auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
@@ -472,6 +476,7 @@ export type InspectionRequestUncheckedCreateInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
 }
 
 export type InspectionRequestUpdateInput = {
@@ -488,6 +493,7 @@ export type InspectionRequestUpdateInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
   auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
@@ -514,6 +520,7 @@ export type InspectionRequestUncheckedUpdateInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
 }
 
 export type InspectionRequestCreateManyInput = {
@@ -582,6 +589,11 @@ export type InspectionRequestListRelationFilter = {
 
 export type InspectionRequestOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type InspectionRequestNullableScalarRelationFilter = {
+  is?: Prisma.InspectionRequestWhereInput | null
+  isNot?: Prisma.InspectionRequestWhereInput | null
 }
 
 export type InspectionRequestCountOrderByAggregateInput = {
@@ -865,6 +877,22 @@ export type InspectionRequestUncheckedUpdateManyWithoutAuctionNestedInput = {
   deleteMany?: Prisma.InspectionRequestScalarWhereInput | Prisma.InspectionRequestScalarWhereInput[]
 }
 
+export type InspectionRequestCreateNestedOneWithoutWalletTransactionsInput = {
+  create?: Prisma.XOR<Prisma.InspectionRequestCreateWithoutWalletTransactionsInput, Prisma.InspectionRequestUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.InspectionRequestCreateOrConnectWithoutWalletTransactionsInput
+  connect?: Prisma.InspectionRequestWhereUniqueInput
+}
+
+export type InspectionRequestUpdateOneWithoutWalletTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.InspectionRequestCreateWithoutWalletTransactionsInput, Prisma.InspectionRequestUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.InspectionRequestCreateOrConnectWithoutWalletTransactionsInput
+  upsert?: Prisma.InspectionRequestUpsertWithoutWalletTransactionsInput
+  disconnect?: Prisma.InspectionRequestWhereInput | boolean
+  delete?: Prisma.InspectionRequestWhereInput | boolean
+  connect?: Prisma.InspectionRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InspectionRequestUpdateToOneWithWhereWithoutWalletTransactionsInput, Prisma.InspectionRequestUpdateWithoutWalletTransactionsInput>, Prisma.InspectionRequestUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
 export type EnumInspectionRequestStatusFieldUpdateOperationsInput = {
   set?: $Enums.InspectionRequestStatus
 }
@@ -887,6 +915,7 @@ export type InspectionRequestCreateWithoutCompanyInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
   auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
@@ -911,6 +940,7 @@ export type InspectionRequestUncheckedCreateWithoutCompanyInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
 }
 
 export type InspectionRequestCreateOrConnectWithoutCompanyInput = {
@@ -977,6 +1007,7 @@ export type InspectionRequestCreateWithoutRequesterInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
   auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
@@ -1001,6 +1032,7 @@ export type InspectionRequestUncheckedCreateWithoutRequesterInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
 }
 
 export type InspectionRequestCreateOrConnectWithoutRequesterInput = {
@@ -1027,6 +1059,7 @@ export type InspectionRequestCreateWithoutAssignedToInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
   auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
@@ -1051,6 +1084,7 @@ export type InspectionRequestUncheckedCreateWithoutAssignedToInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
 }
 
 export type InspectionRequestCreateOrConnectWithoutAssignedToInput = {
@@ -1077,6 +1111,7 @@ export type InspectionRequestCreateWithoutAssignedByInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
   auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
@@ -1101,6 +1136,7 @@ export type InspectionRequestUncheckedCreateWithoutAssignedByInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
 }
 
 export type InspectionRequestCreateOrConnectWithoutAssignedByInput = {
@@ -1175,6 +1211,7 @@ export type InspectionRequestCreateWithoutAuctionInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
@@ -1199,6 +1236,7 @@ export type InspectionRequestUncheckedCreateWithoutAuctionInput = {
   internalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
 }
 
 export type InspectionRequestCreateOrConnectWithoutAuctionInput = {
@@ -1225,6 +1263,106 @@ export type InspectionRequestUpdateWithWhereUniqueWithoutAuctionInput = {
 export type InspectionRequestUpdateManyWithWhereWithoutAuctionInput = {
   where: Prisma.InspectionRequestScalarWhereInput
   data: Prisma.XOR<Prisma.InspectionRequestUpdateManyMutationInput, Prisma.InspectionRequestUncheckedUpdateManyWithoutAuctionInput>
+}
+
+export type InspectionRequestCreateWithoutWalletTransactionsInput = {
+  id?: string
+  status?: $Enums.InspectionRequestStatus
+  paymentStatus?: $Enums.InspectionPaymentStatus
+  serviceFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: string | null
+  paidAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  result?: string | null
+  internalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
+  company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
+  assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
+  assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedInspectionRequestsInput
+}
+
+export type InspectionRequestUncheckedCreateWithoutWalletTransactionsInput = {
+  id?: string
+  auctionId: string
+  requestedById: string
+  companyId: string
+  assignedToId?: string | null
+  assignedById?: string | null
+  status?: $Enums.InspectionRequestStatus
+  paymentStatus?: $Enums.InspectionPaymentStatus
+  serviceFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: string | null
+  paidAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  result?: string | null
+  internalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InspectionRequestCreateOrConnectWithoutWalletTransactionsInput = {
+  where: Prisma.InspectionRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.InspectionRequestCreateWithoutWalletTransactionsInput, Prisma.InspectionRequestUncheckedCreateWithoutWalletTransactionsInput>
+}
+
+export type InspectionRequestUpsertWithoutWalletTransactionsInput = {
+  update: Prisma.XOR<Prisma.InspectionRequestUpdateWithoutWalletTransactionsInput, Prisma.InspectionRequestUncheckedUpdateWithoutWalletTransactionsInput>
+  create: Prisma.XOR<Prisma.InspectionRequestCreateWithoutWalletTransactionsInput, Prisma.InspectionRequestUncheckedCreateWithoutWalletTransactionsInput>
+  where?: Prisma.InspectionRequestWhereInput
+}
+
+export type InspectionRequestUpdateToOneWithWhereWithoutWalletTransactionsInput = {
+  where?: Prisma.InspectionRequestWhereInput
+  data: Prisma.XOR<Prisma.InspectionRequestUpdateWithoutWalletTransactionsInput, Prisma.InspectionRequestUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
+export type InspectionRequestUpdateWithoutWalletTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInspectionRequestStatusFieldUpdateOperationsInput | $Enums.InspectionRequestStatus
+  paymentStatus?: Prisma.EnumInspectionPaymentStatusFieldUpdateOperationsInput | $Enums.InspectionPaymentStatus
+  serviceFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
+  assignedBy?: Prisma.UserUpdateOneWithoutAssignedInspectionRequestsNestedInput
+}
+
+export type InspectionRequestUncheckedUpdateWithoutWalletTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumInspectionRequestStatusFieldUpdateOperationsInput | $Enums.InspectionRequestStatus
+  paymentStatus?: Prisma.EnumInspectionPaymentStatusFieldUpdateOperationsInput | $Enums.InspectionPaymentStatus
+  serviceFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InspectionRequestCreateManyCompanyInput = {
@@ -1261,6 +1399,7 @@ export type InspectionRequestUpdateWithoutCompanyInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
   auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
@@ -1285,6 +1424,7 @@ export type InspectionRequestUncheckedUpdateWithoutCompanyInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
 }
 
 export type InspectionRequestUncheckedUpdateManyWithoutCompanyInput = {
@@ -1381,6 +1521,7 @@ export type InspectionRequestUpdateWithoutRequesterInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
   auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
@@ -1405,6 +1546,7 @@ export type InspectionRequestUncheckedUpdateWithoutRequesterInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
 }
 
 export type InspectionRequestUncheckedUpdateManyWithoutRequesterInput = {
@@ -1441,6 +1583,7 @@ export type InspectionRequestUpdateWithoutAssignedToInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
   auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
@@ -1465,6 +1608,7 @@ export type InspectionRequestUncheckedUpdateWithoutAssignedToInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
 }
 
 export type InspectionRequestUncheckedUpdateManyWithoutAssignedToInput = {
@@ -1501,6 +1645,7 @@ export type InspectionRequestUpdateWithoutAssignedByInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
   auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
@@ -1525,6 +1670,7 @@ export type InspectionRequestUncheckedUpdateWithoutAssignedByInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
 }
 
 export type InspectionRequestUncheckedUpdateManyWithoutAssignedByInput = {
@@ -1581,6 +1727,7 @@ export type InspectionRequestUpdateWithoutAuctionInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
@@ -1605,6 +1752,7 @@ export type InspectionRequestUncheckedUpdateWithoutAuctionInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
 }
 
 export type InspectionRequestUncheckedUpdateManyWithoutAuctionInput = {
@@ -1628,6 +1776,35 @@ export type InspectionRequestUncheckedUpdateManyWithoutAuctionInput = {
 }
 
 
+/**
+ * Count Type InspectionRequestCountOutputType
+ */
+
+export type InspectionRequestCountOutputType = {
+  walletTransactions: number
+}
+
+export type InspectionRequestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  walletTransactions?: boolean | InspectionRequestCountOutputTypeCountWalletTransactionsArgs
+}
+
+/**
+ * InspectionRequestCountOutputType without action
+ */
+export type InspectionRequestCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InspectionRequestCountOutputType
+   */
+  select?: Prisma.InspectionRequestCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InspectionRequestCountOutputType without action
+ */
+export type InspectionRequestCountOutputTypeCountWalletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletTransactionWhereInput
+}
+
 
 export type InspectionRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1648,11 +1825,13 @@ export type InspectionRequestSelect<ExtArgs extends runtime.Types.Extensions.Int
   internalNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  walletTransactions?: boolean | Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs>
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
   assignedBy?: boolean | Prisma.InspectionRequest$assignedByArgs<ExtArgs>
+  _count?: boolean | Prisma.InspectionRequestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inspectionRequest"]>
 
 export type InspectionRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1730,11 +1909,13 @@ export type InspectionRequestSelectScalar = {
 
 export type InspectionRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auctionId" | "requestedById" | "companyId" | "assignedToId" | "assignedById" | "status" | "paymentStatus" | "serviceFee" | "paymentReference" | "paidAt" | "scheduledAt" | "startedAt" | "completedAt" | "result" | "internalNotes" | "createdAt" | "updatedAt", ExtArgs["result"]["inspectionRequest"]>
 export type InspectionRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  walletTransactions?: boolean | Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs>
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
   assignedBy?: boolean | Prisma.InspectionRequest$assignedByArgs<ExtArgs>
+  _count?: boolean | Prisma.InspectionRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InspectionRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
@@ -1754,6 +1935,7 @@ export type InspectionRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.
 export type $InspectionRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "InspectionRequest"
   objects: {
+    walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
     auction: Prisma.$AuctionPayload<ExtArgs>
     requester: Prisma.$UserPayload<ExtArgs>
     company: Prisma.$CompanyPayload<ExtArgs>
@@ -2173,6 +2355,7 @@ readonly fields: InspectionRequestFieldRefs;
  */
 export interface Prisma__InspectionRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  walletTransactions<T extends Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auction<T extends Prisma.AuctionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuctionDefaultArgs<ExtArgs>>): Prisma.Prisma__AuctionClient<runtime.Types.Result.GetResult<Prisma.$AuctionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   requester<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -2623,6 +2806,30 @@ export type InspectionRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many InspectionRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * InspectionRequest.walletTransactions
+ */
+export type InspectionRequest$walletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletTransaction
+   */
+  select?: Prisma.WalletTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletTransaction
+   */
+  omit?: Prisma.WalletTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletTransactionInclude<ExtArgs> | null
+  where?: Prisma.WalletTransactionWhereInput
+  orderBy?: Prisma.WalletTransactionOrderByWithRelationInput | Prisma.WalletTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.WalletTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletTransactionScalarFieldEnum | Prisma.WalletTransactionScalarFieldEnum[]
 }
 
 /**

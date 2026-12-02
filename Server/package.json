@@ -10,7 +10,10 @@
     "scripts": {
         "dev": "nodemon src/server.js",
         "start": "node src/server.js",
-        "seed": "node prisma/seed.js"
+        "seed": "node prisma/seed.js",
+        "grant:site-admin": "node prisma/grant-site-admin.js",
+        "configure:platform-company": "node prisma/configure-platform-company.js",
+        "test": "node --test"
     },
     "repository": {
         "type": "git",

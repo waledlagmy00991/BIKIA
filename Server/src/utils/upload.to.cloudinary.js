@@ -2,13 +2,6 @@
 import cloudinary from "../config/cloudinary.js";
 import { Readable } from "node:stream";
 
-
-console.log("Cloudinary:", typeof cloudinary);
-console.log("Uploader:", typeof cloudinary?.uploader);
-console.log("Upload:", typeof cloudinary?.uploader?.upload);
-console.log("Upload Stream:", typeof cloudinary?.uploader?.upload_stream);
-
-
 const uploadToCloudinary = async (file, folder = "Bikia/listing") => {
     if (!file?.buffer) {
         throw new Error("Invalid file: buffer is missing");

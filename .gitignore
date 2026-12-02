@@ -31,3 +31,9 @@ npm-debug.log*
 prisma.txt
 explainForThem.js
 Docs/
+
+# Seed documentation requested for the backend development fixtures
+!Server/docs/
+Server/docs/*
+!Server/docs/SEED_DATA.md
+!Server/docs/SEED_CREDENTIALS.md

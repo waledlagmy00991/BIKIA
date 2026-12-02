@@ -1,77 +1,69 @@
-
 import prisma from "../../config/db.js";
-
-import { createAuctionService } from "./auction.service.js";
 import asyncWrapper from "../../middlewares/async.wrapper.js";
-import { createListingService } from "../Listing/create/listing.service.js";
-import validateListingMedia from "../../utils/validate.listing.media.js"
 import deleteFromCloudinary from "../../utils/delete.from.cloudinary.js";
-import handleListingMedia  from "../../utils/listing.media.handler.js";
+import handleListingMedia from "../../utils/listing.media.handler.js";
+import validateListingMedia from "../../utils/validate.listing.media.js";
+import { createListingService } from "../Listing/create/listing.service.js";
+import { createAuctionService } from "./auction.service.js";
 
 const createAuctionController = asyncWrapper(async (req, res) => {
     const { userId, companyId, roles } = req.userData;
-    const { listingData, auctionData } = req.body;
-
-
-    // Uploaded files from Multer
+    const listingData = req.validatedListingData;
+    const auctionData = req.validatedAuctionData;
     const images = req.files?.images || [];
     const videos = req.files?.videos || [];
+    const uploadedFiles = [];
+
+    console.log('req.validatedListingData', listingData);
+    console.log('req.validatedAuctionData', auctionData);
+    console.log('req.files', { images, videos });
 
 
     await validateListingMedia({ images, videos });
-    const uploadedFiles = [];
 
     try {
-
-        const { uploadedImages, uploadedVideos, failedVideos } = await handleListingMedia(images, videos);
-
-
-        // Create listing
-
+        const { uploadedImages, uploadedVideos, failedVideos } =
+            await handleListingMedia(images, videos);
+        uploadedFiles.push(...uploadedImages, ...uploadedVideos);
 
         const auction = await prisma.$transaction(async (tx) => {
+            const listing = await createListingService({
+                data: listingData,
+                userId,
+                companyId,
+                media: { images: uploadedImages, videos: uploadedVideos },
+                tx,
+            });
 
-            const listing = await createListingService(
-                {
-                    listingData, userId, companyId,
-                    media: { images: uploadedImages, videos: uploadedVideos },
-                    tx
-                });
-
-            const auction = await createAuctionService({
-                auctionData: auctionData,
+            return createAuctionService({
+                auctionData,
                 listingId: listing.id,
                 userId,
                 companyId,
                 roles,
-                tx
+                tx,
             });
-            return auction;
-        })
+        });
 
         return res.status(201).json({
             success: true,
-            message: "auction created successfully",
+            message: "Auction created successfully",
             data: auction,
-            warnings: failedVideos.length > 0
-                ? {
+            ...(failedVideos.length > 0 && {
+                warnings: {
                     message: "Some videos failed to upload",
                     failedVideosCount: failedVideos.length,
-                }
-                : undefined,
+                },
+            }),
         });
-
     } catch (error) {
-        // Delete successfully uploaded files if listing creation fails
         await Promise.allSettled(
             uploadedFiles.map((file) =>
                 deleteFromCloudinary(file.public_id, file.resource_type)
             )
         );
-
         throw error;
     }
-
 });
 
 export { createAuctionController };

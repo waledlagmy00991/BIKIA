@@ -3,6 +3,7 @@ import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 import uploadToCloudinary from "../../../utils/upload.to.cloudinary.js";
 import deleteFromCloudinary from "../../../utils/delete.from.cloudinary.js";
+import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
 
 const DOCUMENTS_FOLDER = "Bikia/company-documents";
 
@@ -13,15 +14,21 @@ const uploadCompanyDocumentsService = async ({
     // 1. Check company existence
     const company = await prisma.company.findUnique({
         where: { id: companyId },
-        select: { id: true },
+        select: { id: true, isPlatformAccount: true },
     });
 
     if (!company) {
         throw generateError("Company not found", 404);
     }
+    if (company.isPlatformAccount) {
+        throw generateError("The platform company cannot submit verification documents", 403);
+    }
 
     const commercialFile = files.commercialRegistration;
     const taxFile = files.taxRegistration;
+
+    console.log ('commercialFile', commercialFile);
+    console.log ('taxFile', taxFile);
 
     // 2. Get existing documents
     const existingDocuments = await prisma.companyDocument.findMany({
@@ -55,6 +62,7 @@ const uploadCompanyDocumentsService = async ({
         uploadedFiles.push(taxUpload);
 
         // 4. Save documents in database
+        const submittedAt = new Date();
         await prisma.$transaction(async (tx) => {
             await tx.companyDocument.upsert({
                 where: {
@@ -78,6 +86,7 @@ const uploadCompanyDocumentsService = async ({
                     status: "PENDING",
                     reviewedAt: null,
                     reviewedById: null,
+                    reviewedByAdminId: null,
                     reviewNotes: null,
                 },
             });
@@ -104,6 +113,7 @@ const uploadCompanyDocumentsService = async ({
                     status: "PENDING",
                     reviewedAt: null,
                     reviewedById: null,
+                    reviewedByAdminId: null,
                     reviewNotes: null,
                 },
             });
@@ -114,6 +124,14 @@ const uploadCompanyDocumentsService = async ({
                 data: {
                     verificationStatus: "PENDING",
                 },
+            });
+
+            await notifySiteAdmins(tx, {
+                eventKey: `company-verification-submitted:${companyId}:${submittedAt.getTime()}`,
+                type: "COMPANY_VERIFICATION_SUBMITTED",
+                message: "A company submitted verification documents for review.",
+                resourceType: "Company",
+                resourceId: companyId,
             });
         });
 
@@ -158,7 +176,7 @@ const getCompanyVerificationService = async (companyId) => {
         select: {
             id: true,
             verificationStatus: true,
-            companyDocuments: {
+            documents: {
                 select: {
                     id: true,
                     documentType: true,

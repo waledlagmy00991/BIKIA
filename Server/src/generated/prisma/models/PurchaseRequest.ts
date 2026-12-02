@@ -45,7 +45,10 @@ export type PurchaseRequestMinAggregateOutputType = {
   agreedUnitPrice: runtime.Decimal | null
   status: $Enums.PurchaseRequestStatus | null
   responseDeadline: Date | null
+  paymentDeadline: Date | null
   respondedAt: Date | null
+  responseReason: string | null
+  inventoryReserved: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   listingId: string | null
@@ -61,7 +64,10 @@ export type PurchaseRequestMaxAggregateOutputType = {
   agreedUnitPrice: runtime.Decimal | null
   status: $Enums.PurchaseRequestStatus | null
   responseDeadline: Date | null
+  paymentDeadline: Date | null
   respondedAt: Date | null
+  responseReason: string | null
+  inventoryReserved: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   listingId: string | null
@@ -77,7 +83,10 @@ export type PurchaseRequestCountAggregateOutputType = {
   agreedUnitPrice: number
   status: number
   responseDeadline: number
+  paymentDeadline: number
   respondedAt: number
+  responseReason: number
+  inventoryReserved: number
   createdAt: number
   updatedAt: number
   listingId: number
@@ -108,7 +117,10 @@ export type PurchaseRequestMinAggregateInputType = {
   agreedUnitPrice?: true
   status?: true
   responseDeadline?: true
+  paymentDeadline?: true
   respondedAt?: true
+  responseReason?: true
+  inventoryReserved?: true
   createdAt?: true
   updatedAt?: true
   listingId?: true
@@ -124,7 +136,10 @@ export type PurchaseRequestMaxAggregateInputType = {
   agreedUnitPrice?: true
   status?: true
   responseDeadline?: true
+  paymentDeadline?: true
   respondedAt?: true
+  responseReason?: true
+  inventoryReserved?: true
   createdAt?: true
   updatedAt?: true
   listingId?: true
@@ -140,7 +155,10 @@ export type PurchaseRequestCountAggregateInputType = {
   agreedUnitPrice?: true
   status?: true
   responseDeadline?: true
+  paymentDeadline?: true
   respondedAt?: true
+  responseReason?: true
+  inventoryReserved?: true
   createdAt?: true
   updatedAt?: true
   listingId?: true
@@ -244,7 +262,10 @@ export type PurchaseRequestGroupByOutputType = {
   agreedUnitPrice: runtime.Decimal | null
   status: $Enums.PurchaseRequestStatus
   responseDeadline: Date | null
+  paymentDeadline: Date | null
   respondedAt: Date | null
+  responseReason: string | null
+  inventoryReserved: boolean
   createdAt: Date
   updatedAt: Date
   listingId: string
@@ -284,7 +305,10 @@ export type PurchaseRequestWhereInput = {
   agreedUnitPrice?: Prisma.DecimalNullableFilter<"PurchaseRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFilter<"PurchaseRequest"> | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
+  paymentDeadline?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
   respondedAt?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
+  responseReason?: Prisma.StringNullableFilter<"PurchaseRequest"> | string | null
+  inventoryReserved?: Prisma.BoolFilter<"PurchaseRequest"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PurchaseRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PurchaseRequest"> | Date | string
   listingId?: Prisma.UuidFilter<"PurchaseRequest"> | string
@@ -296,6 +320,7 @@ export type PurchaseRequestWhereInput = {
   buyerUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   respondedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
 }
 
 export type PurchaseRequestOrderByWithRelationInput = {
@@ -305,7 +330,10 @@ export type PurchaseRequestOrderByWithRelationInput = {
   agreedUnitPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   responseDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  responseReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  inventoryReserved?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
@@ -317,6 +345,7 @@ export type PurchaseRequestOrderByWithRelationInput = {
   buyerUser?: Prisma.UserOrderByWithRelationInput
   listing?: Prisma.ListingOrderByWithRelationInput
   respondedBy?: Prisma.UserOrderByWithRelationInput
+  order?: Prisma.OrderOrderByWithRelationInput
 }
 
 export type PurchaseRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -329,7 +358,10 @@ export type PurchaseRequestWhereUniqueInput = Prisma.AtLeast<{
   agreedUnitPrice?: Prisma.DecimalNullableFilter<"PurchaseRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFilter<"PurchaseRequest"> | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
+  paymentDeadline?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
   respondedAt?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
+  responseReason?: Prisma.StringNullableFilter<"PurchaseRequest"> | string | null
+  inventoryReserved?: Prisma.BoolFilter<"PurchaseRequest"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PurchaseRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PurchaseRequest"> | Date | string
   listingId?: Prisma.UuidFilter<"PurchaseRequest"> | string
@@ -341,6 +373,7 @@ export type PurchaseRequestWhereUniqueInput = Prisma.AtLeast<{
   buyerUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   respondedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
 }, "id">
 
 export type PurchaseRequestOrderByWithAggregationInput = {
@@ -350,7 +383,10 @@ export type PurchaseRequestOrderByWithAggregationInput = {
   agreedUnitPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   responseDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  responseReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  inventoryReserved?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
@@ -375,7 +411,10 @@ export type PurchaseRequestScalarWhereWithAggregatesInput = {
   agreedUnitPrice?: Prisma.DecimalNullableWithAggregatesFilter<"PurchaseRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusWithAggregatesFilter<"PurchaseRequest"> | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.DateTimeNullableWithAggregatesFilter<"PurchaseRequest"> | Date | string | null
+  paymentDeadline?: Prisma.DateTimeNullableWithAggregatesFilter<"PurchaseRequest"> | Date | string | null
   respondedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PurchaseRequest"> | Date | string | null
+  responseReason?: Prisma.StringNullableWithAggregatesFilter<"PurchaseRequest"> | string | null
+  inventoryReserved?: Prisma.BoolWithAggregatesFilter<"PurchaseRequest"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PurchaseRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PurchaseRequest"> | Date | string
   listingId?: Prisma.UuidWithAggregatesFilter<"PurchaseRequest"> | string
@@ -392,7 +431,10 @@ export type PurchaseRequestCreateInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -400,6 +442,7 @@ export type PurchaseRequestCreateInput = {
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
   respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
+  order?: Prisma.OrderCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestUncheckedCreateInput = {
@@ -409,7 +452,10 @@ export type PurchaseRequestUncheckedCreateInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
@@ -417,6 +463,7 @@ export type PurchaseRequestUncheckedCreateInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestUpdateInput = {
@@ -426,7 +473,10 @@ export type PurchaseRequestUpdateInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -434,6 +484,7 @@ export type PurchaseRequestUpdateInput = {
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateInput = {
@@ -443,7 +494,10 @@ export type PurchaseRequestUncheckedUpdateInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -451,6 +505,7 @@ export type PurchaseRequestUncheckedUpdateInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestCreateManyInput = {
@@ -460,7 +515,10 @@ export type PurchaseRequestCreateManyInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
@@ -477,7 +535,10 @@ export type PurchaseRequestUpdateManyMutationInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -490,7 +551,10 @@ export type PurchaseRequestUncheckedUpdateManyInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -510,6 +574,11 @@ export type PurchaseRequestOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type PurchaseRequestNullableScalarRelationFilter = {
+  is?: Prisma.PurchaseRequestWhereInput | null
+  isNot?: Prisma.PurchaseRequestWhereInput | null
+}
+
 export type PurchaseRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   requestedQuantity?: Prisma.SortOrder
@@ -517,7 +586,10 @@ export type PurchaseRequestCountOrderByAggregateInput = {
   agreedUnitPrice?: Prisma.SortOrder
   status?: Prisma.SortOrder
   responseDeadline?: Prisma.SortOrder
+  paymentDeadline?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  responseReason?: Prisma.SortOrder
+  inventoryReserved?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
@@ -540,7 +612,10 @@ export type PurchaseRequestMaxOrderByAggregateInput = {
   agreedUnitPrice?: Prisma.SortOrder
   status?: Prisma.SortOrder
   responseDeadline?: Prisma.SortOrder
+  paymentDeadline?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  responseReason?: Prisma.SortOrder
+  inventoryReserved?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
@@ -556,7 +631,10 @@ export type PurchaseRequestMinOrderByAggregateInput = {
   agreedUnitPrice?: Prisma.SortOrder
   status?: Prisma.SortOrder
   responseDeadline?: Prisma.SortOrder
+  paymentDeadline?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  responseReason?: Prisma.SortOrder
+  inventoryReserved?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
@@ -739,6 +817,22 @@ export type PurchaseRequestUncheckedUpdateManyWithoutListingNestedInput = {
   deleteMany?: Prisma.PurchaseRequestScalarWhereInput | Prisma.PurchaseRequestScalarWhereInput[]
 }
 
+export type PurchaseRequestCreateNestedOneWithoutOrderInput = {
+  create?: Prisma.XOR<Prisma.PurchaseRequestCreateWithoutOrderInput, Prisma.PurchaseRequestUncheckedCreateWithoutOrderInput>
+  connectOrCreate?: Prisma.PurchaseRequestCreateOrConnectWithoutOrderInput
+  connect?: Prisma.PurchaseRequestWhereUniqueInput
+}
+
+export type PurchaseRequestUpdateOneWithoutOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.PurchaseRequestCreateWithoutOrderInput, Prisma.PurchaseRequestUncheckedCreateWithoutOrderInput>
+  connectOrCreate?: Prisma.PurchaseRequestCreateOrConnectWithoutOrderInput
+  upsert?: Prisma.PurchaseRequestUpsertWithoutOrderInput
+  disconnect?: Prisma.PurchaseRequestWhereInput | boolean
+  delete?: Prisma.PurchaseRequestWhereInput | boolean
+  connect?: Prisma.PurchaseRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PurchaseRequestUpdateToOneWithWhereWithoutOrderInput, Prisma.PurchaseRequestUpdateWithoutOrderInput>, Prisma.PurchaseRequestUncheckedUpdateWithoutOrderInput>
+}
+
 export type EnumPurchaseRequestStatusFieldUpdateOperationsInput = {
   set?: $Enums.PurchaseRequestStatus
 }
@@ -750,13 +844,17 @@ export type PurchaseRequestCreateWithoutBuyerCompanyInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
   respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
+  order?: Prisma.OrderCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestUncheckedCreateWithoutBuyerCompanyInput = {
@@ -766,13 +864,17 @@ export type PurchaseRequestUncheckedCreateWithoutBuyerCompanyInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestCreateOrConnectWithoutBuyerCompanyInput = {
@@ -811,7 +913,10 @@ export type PurchaseRequestScalarWhereInput = {
   agreedUnitPrice?: Prisma.DecimalNullableFilter<"PurchaseRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFilter<"PurchaseRequest"> | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
+  paymentDeadline?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
   respondedAt?: Prisma.DateTimeNullableFilter<"PurchaseRequest"> | Date | string | null
+  responseReason?: Prisma.StringNullableFilter<"PurchaseRequest"> | string | null
+  inventoryReserved?: Prisma.BoolFilter<"PurchaseRequest"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PurchaseRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PurchaseRequest"> | Date | string
   listingId?: Prisma.UuidFilter<"PurchaseRequest"> | string
@@ -828,13 +933,17 @@ export type PurchaseRequestCreateWithoutBuyerUserInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
   respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
+  order?: Prisma.OrderCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestUncheckedCreateWithoutBuyerUserInput = {
@@ -844,13 +953,17 @@ export type PurchaseRequestUncheckedCreateWithoutBuyerUserInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
   buyerCompanyId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestCreateOrConnectWithoutBuyerUserInput = {
@@ -870,13 +983,17 @@ export type PurchaseRequestCreateWithoutRespondedByInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
+  order?: Prisma.OrderCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestUncheckedCreateWithoutRespondedByInput = {
@@ -886,13 +1003,17 @@ export type PurchaseRequestUncheckedCreateWithoutRespondedByInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
   buyerCompanyId: string
   buyerUserId: string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestCreateOrConnectWithoutRespondedByInput = {
@@ -944,13 +1065,17 @@ export type PurchaseRequestCreateWithoutListingInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
+  order?: Prisma.OrderCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestUncheckedCreateWithoutListingInput = {
@@ -960,13 +1085,17 @@ export type PurchaseRequestUncheckedCreateWithoutListingInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   buyerCompanyId: string
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
 export type PurchaseRequestCreateOrConnectWithoutListingInput = {
@@ -995,6 +1124,102 @@ export type PurchaseRequestUpdateManyWithWhereWithoutListingInput = {
   data: Prisma.XOR<Prisma.PurchaseRequestUpdateManyMutationInput, Prisma.PurchaseRequestUncheckedUpdateManyWithoutListingInput>
 }
 
+export type PurchaseRequestCreateWithoutOrderInput = {
+  id?: string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  listingPriceAtRequest: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PurchaseRequestStatus
+  responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
+  respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
+  buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
+  listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
+  respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
+}
+
+export type PurchaseRequestUncheckedCreateWithoutOrderInput = {
+  id?: string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  listingPriceAtRequest: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: $Enums.PurchaseRequestStatus
+  responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
+  respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  listingId: string
+  buyerCompanyId: string
+  buyerUserId: string
+  respondedById?: string | null
+  listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+}
+
+export type PurchaseRequestCreateOrConnectWithoutOrderInput = {
+  where: Prisma.PurchaseRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.PurchaseRequestCreateWithoutOrderInput, Prisma.PurchaseRequestUncheckedCreateWithoutOrderInput>
+}
+
+export type PurchaseRequestUpsertWithoutOrderInput = {
+  update: Prisma.XOR<Prisma.PurchaseRequestUpdateWithoutOrderInput, Prisma.PurchaseRequestUncheckedUpdateWithoutOrderInput>
+  create: Prisma.XOR<Prisma.PurchaseRequestCreateWithoutOrderInput, Prisma.PurchaseRequestUncheckedCreateWithoutOrderInput>
+  where?: Prisma.PurchaseRequestWhereInput
+}
+
+export type PurchaseRequestUpdateToOneWithWhereWithoutOrderInput = {
+  where?: Prisma.PurchaseRequestWhereInput
+  data: Prisma.XOR<Prisma.PurchaseRequestUpdateWithoutOrderInput, Prisma.PurchaseRequestUncheckedUpdateWithoutOrderInput>
+}
+
+export type PurchaseRequestUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  listingPriceAtRequest?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
+  responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
+  buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
+  listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
+  respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
+}
+
+export type PurchaseRequestUncheckedUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  listingPriceAtRequest?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
+  responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
+  buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+}
+
 export type PurchaseRequestCreateManyBuyerCompanyInput = {
   id?: string
   requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1002,7 +1227,10 @@ export type PurchaseRequestCreateManyBuyerCompanyInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
@@ -1018,13 +1246,17 @@ export type PurchaseRequestUpdateWithoutBuyerCompanyInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateWithoutBuyerCompanyInput = {
@@ -1034,13 +1266,17 @@ export type PurchaseRequestUncheckedUpdateWithoutBuyerCompanyInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyInput = {
@@ -1050,7 +1286,10 @@ export type PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1066,7 +1305,10 @@ export type PurchaseRequestCreateManyBuyerUserInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
@@ -1082,7 +1324,10 @@ export type PurchaseRequestCreateManyRespondedByInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   listingId: string
@@ -1098,13 +1343,17 @@ export type PurchaseRequestUpdateWithoutBuyerUserInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateWithoutBuyerUserInput = {
@@ -1114,13 +1363,17 @@ export type PurchaseRequestUncheckedUpdateWithoutBuyerUserInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateManyWithoutBuyerUserInput = {
@@ -1130,7 +1383,10 @@ export type PurchaseRequestUncheckedUpdateManyWithoutBuyerUserInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1146,13 +1402,17 @@ export type PurchaseRequestUpdateWithoutRespondedByInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateWithoutRespondedByInput = {
@@ -1162,13 +1422,17 @@ export type PurchaseRequestUncheckedUpdateWithoutRespondedByInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateManyWithoutRespondedByInput = {
@@ -1178,7 +1442,10 @@ export type PurchaseRequestUncheckedUpdateManyWithoutRespondedByInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1194,7 +1461,10 @@ export type PurchaseRequestCreateManyListingInput = {
   agreedUnitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.PurchaseRequestStatus
   responseDeadline?: Date | string | null
+  paymentDeadline?: Date | string | null
   respondedAt?: Date | string | null
+  responseReason?: string | null
+  inventoryReserved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   buyerCompanyId: string
@@ -1210,13 +1480,17 @@ export type PurchaseRequestUpdateWithoutListingInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateWithoutListingInput = {
@@ -1226,13 +1500,17 @@ export type PurchaseRequestUncheckedUpdateWithoutListingInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
 export type PurchaseRequestUncheckedUpdateManyWithoutListingInput = {
@@ -1242,7 +1520,10 @@ export type PurchaseRequestUncheckedUpdateManyWithoutListingInput = {
   agreedUnitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumPurchaseRequestStatusFieldUpdateOperationsInput | $Enums.PurchaseRequestStatus
   responseDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1260,7 +1541,10 @@ export type PurchaseRequestSelect<ExtArgs extends runtime.Types.Extensions.Inter
   agreedUnitPrice?: boolean
   status?: boolean
   responseDeadline?: boolean
+  paymentDeadline?: boolean
   respondedAt?: boolean
+  responseReason?: boolean
+  inventoryReserved?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listingId?: boolean
@@ -1272,6 +1556,7 @@ export type PurchaseRequestSelect<ExtArgs extends runtime.Types.Extensions.Inter
   buyerUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   respondedBy?: boolean | Prisma.PurchaseRequest$respondedByArgs<ExtArgs>
+  order?: boolean | Prisma.PurchaseRequest$orderArgs<ExtArgs>
 }, ExtArgs["result"]["purchaseRequest"]>
 
 export type PurchaseRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1281,7 +1566,10 @@ export type PurchaseRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   agreedUnitPrice?: boolean
   status?: boolean
   responseDeadline?: boolean
+  paymentDeadline?: boolean
   respondedAt?: boolean
+  responseReason?: boolean
+  inventoryReserved?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listingId?: boolean
@@ -1302,7 +1590,10 @@ export type PurchaseRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   agreedUnitPrice?: boolean
   status?: boolean
   responseDeadline?: boolean
+  paymentDeadline?: boolean
   respondedAt?: boolean
+  responseReason?: boolean
+  inventoryReserved?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listingId?: boolean
@@ -1323,7 +1614,10 @@ export type PurchaseRequestSelectScalar = {
   agreedUnitPrice?: boolean
   status?: boolean
   responseDeadline?: boolean
+  paymentDeadline?: boolean
   respondedAt?: boolean
+  responseReason?: boolean
+  inventoryReserved?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   listingId?: boolean
@@ -1333,12 +1627,13 @@ export type PurchaseRequestSelectScalar = {
   listingSnapshot?: boolean
 }
 
-export type PurchaseRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestedQuantity" | "listingPriceAtRequest" | "agreedUnitPrice" | "status" | "responseDeadline" | "respondedAt" | "createdAt" | "updatedAt" | "listingId" | "buyerCompanyId" | "buyerUserId" | "respondedById" | "listingSnapshot", ExtArgs["result"]["purchaseRequest"]>
+export type PurchaseRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestedQuantity" | "listingPriceAtRequest" | "agreedUnitPrice" | "status" | "responseDeadline" | "paymentDeadline" | "respondedAt" | "responseReason" | "inventoryReserved" | "createdAt" | "updatedAt" | "listingId" | "buyerCompanyId" | "buyerUserId" | "respondedById" | "listingSnapshot", ExtArgs["result"]["purchaseRequest"]>
 export type PurchaseRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyerCompany?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   buyerUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   respondedBy?: boolean | Prisma.PurchaseRequest$respondedByArgs<ExtArgs>
+  order?: boolean | Prisma.PurchaseRequest$orderArgs<ExtArgs>
 }
 export type PurchaseRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyerCompany?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
@@ -1360,6 +1655,7 @@ export type $PurchaseRequestPayload<ExtArgs extends runtime.Types.Extensions.Int
     buyerUser: Prisma.$UserPayload<ExtArgs>
     listing: Prisma.$ListingPayload<ExtArgs>
     respondedBy: Prisma.$UserPayload<ExtArgs> | null
+    order: Prisma.$OrderPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1368,7 +1664,10 @@ export type $PurchaseRequestPayload<ExtArgs extends runtime.Types.Extensions.Int
     agreedUnitPrice: runtime.Decimal | null
     status: $Enums.PurchaseRequestStatus
     responseDeadline: Date | null
+    paymentDeadline: Date | null
     respondedAt: Date | null
+    responseReason: string | null
+    inventoryReserved: boolean
     createdAt: Date
     updatedAt: Date
     listingId: string
@@ -1774,6 +2073,7 @@ export interface Prisma__PurchaseRequestClient<T, Null = never, ExtArgs extends 
   buyerUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   listing<T extends Prisma.ListingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ListingDefaultArgs<ExtArgs>>): Prisma.Prisma__ListingClient<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   respondedBy<T extends Prisma.PurchaseRequest$respondedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseRequest$respondedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  order<T extends Prisma.PurchaseRequest$orderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseRequest$orderArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1809,7 +2109,10 @@ export interface PurchaseRequestFieldRefs {
   readonly agreedUnitPrice: Prisma.FieldRef<"PurchaseRequest", 'Decimal'>
   readonly status: Prisma.FieldRef<"PurchaseRequest", 'PurchaseRequestStatus'>
   readonly responseDeadline: Prisma.FieldRef<"PurchaseRequest", 'DateTime'>
+  readonly paymentDeadline: Prisma.FieldRef<"PurchaseRequest", 'DateTime'>
   readonly respondedAt: Prisma.FieldRef<"PurchaseRequest", 'DateTime'>
+  readonly responseReason: Prisma.FieldRef<"PurchaseRequest", 'String'>
+  readonly inventoryReserved: Prisma.FieldRef<"PurchaseRequest", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"PurchaseRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PurchaseRequest", 'DateTime'>
   readonly listingId: Prisma.FieldRef<"PurchaseRequest", 'String'>
@@ -2234,6 +2537,25 @@ export type PurchaseRequest$respondedByArgs<ExtArgs extends runtime.Types.Extens
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * PurchaseRequest.order
+ */
+export type PurchaseRequest$orderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
 }
 
 /**

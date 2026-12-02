@@ -17,10 +17,12 @@ const createListingController = asyncWrapper(async (req, res) => {
 
 
     await validateListingMedia({ images, videos });
+    const uploadedFiles = [];
 
     try {
 
         const { uploadedImages, uploadedVideos, failedVideos } = await handleListingMedia(images, videos);
+        uploadedFiles.push(...uploadedImages, ...uploadedVideos);
 
 
         // Create listing

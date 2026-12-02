@@ -4,6 +4,7 @@ import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 
 import deleteFromCloudinary from "../../../utils/delete.from.cloudinary.js";
+import { normalizeMoney, normalizeQuantity, toDecimal } from "../../auction/money.js";
 
 const ACTIVE_REQUEST_STATUSES = [
     "PENDING",
@@ -16,6 +17,7 @@ const COMMITTED_REQUEST_STATUSES = [
     "APPROVED",
     "PAID",
 ];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const MATERIAL_DETAIL_FIELDS = [
     "condition",
@@ -182,46 +184,21 @@ const updateListingService = async (
     /////////////////////////// VALIDATE NUMERIC FIELDS ///////////////////////////
 
     if (updateData.price !== undefined) {
-        updateData.price = Number(updateData.price);
-
-        if (
-            !Number.isFinite(updateData.price) ||
-            updateData.price <= 0
-        ) {
-            throw generateError("Invalid listing price", 400);
-        }
+        updateData.price = normalizeMoney(updateData.price, "Listing price");
     }
 
     if (updateData.totalQuantity !== undefined) {
-        updateData.totalQuantity = Number(
-            updateData.totalQuantity
+        updateData.totalQuantity = normalizeQuantity(
+            updateData.totalQuantity,
+            "Listing total quantity"
         );
-
-        if (
-            !Number.isFinite(updateData.totalQuantity) ||
-            updateData.totalQuantity <= 0
-        ) {
-            throw generateError(
-                "Invalid listing total quantity",
-                400
-            );
-        }
     }
 
     if (updateData.minimumOrderQuantity !== undefined) {
-        updateData.minimumOrderQuantity = Number(
-            updateData.minimumOrderQuantity
+        updateData.minimumOrderQuantity = normalizeQuantity(
+            updateData.minimumOrderQuantity,
+            "Listing minimum quantity"
         );
-
-        if (
-            !Number.isFinite(updateData.minimumOrderQuantity) ||
-            updateData.minimumOrderQuantity <= 0
-        ) {
-            throw generateError(
-                "Invalid listing minimum quantity",
-                400
-            );
-        }
     }
 
     /////////////////////////// UPDATE LISTING ///////////////////////////
@@ -230,6 +207,11 @@ const updateListingService = async (
 
     const updatedListing = await prisma.$transaction(
         async (tx) => {
+            if (typeof listingId !== "string" || !UUID_PATTERN.test(listingId)) {
+                throw generateError("listingId must be a valid UUID", 400);
+            }
+            await tx.$queryRaw`SELECT "id" FROM "Listing" WHERE "id" = ${listingId}::uuid FOR UPDATE`;
+
             // Find listing inside the user's company
             const listing = await tx.listing.findFirst({
                 where: {
@@ -240,11 +222,25 @@ const updateListingService = async (
                     media: true,
                     purchaseRequests: true,
                     category: true,
+                    auction: true,
+                    company: { select: { isPlatformAccount: true } },
                 },
             });
 
             if (!listing) {
                 throw generateError("Listing not found", 404);
+            }
+
+            if (listing.company.isPlatformAccount) {
+                throw generateError("The platform company cannot update marketplace listings", 403);
+            }
+
+            if (
+                listing.auction &&
+                ["SCHEDULED", "ACTIVE", "AWAITING_WINNER_PAYMENT", "OFFERED_TO_SECOND_BIDDER"]
+                    .includes(listing.auction.status)
+            ) {
+                throw generateError("An active auction listing cannot be modified", 409);
             }
 
             /////////////////////////// PERMISSIONS ///////////////////////////
@@ -301,8 +297,9 @@ const updateListingService = async (
                         "minimumOrderQuantity",
                     ].includes(field)
                 ) {
-                    hasChange =
-                        Number(newValue) !== Number(oldValue);
+                    hasChange = oldValue === null
+                        ? newValue !== null
+                        : !toDecimal(newValue).equals(toDecimal(oldValue));
                 } else {
                     hasChange = !areValuesEqual(
                         newValue,
@@ -368,43 +365,60 @@ const updateListingService = async (
                 );
             }
 
+            if (
+                listing.type === "FIXED" &&
+                isTotalQuantityChanged &&
+                committedRequests.length > 0
+            ) {
+                throw generateError(
+                    "Cannot change quantity while approved or paid purchase requests exist on a FIXED listing",
+                    409
+                );
+            }
+
             /////////////////////////// QUANTITY RULES ///////////////////////////
 
-            const currentTotalQuantity = Number(
-                listing.totalQuantity
-            );
-
-            const currentReservedQuantity = Number(
-                listing.reservedQuantity
-            );
-
+            const currentTotalQuantity = listing.totalQuantity;
+            const currentAvailableQuantity = listing.availableQuantity;
+            const currentReservedQuantity = listing.reservedQuantity;
             const newTotalQuantity = isTotalQuantityChanged
-                ? Number(effectiveUpdateData.totalQuantity)
+                ? toDecimal(effectiveUpdateData.totalQuantity)
                 : currentTotalQuantity;
+            const consumedQuantity = currentTotalQuantity
+                .minus(currentAvailableQuantity)
+                .minus(currentReservedQuantity);
+            if (consumedQuantity.lessThan(0)) {
+                throw generateError("Listing inventory is inconsistent", 409);
+            }
+            const openApprovedQuantity = committedRequests.reduce(
+                (total, request) => (
+                    request.status === "APPROVED" && !request.inventoryReserved
+                        ? total.plus(request.requestedQuantity)
+                        : total
+                ),
+                toDecimal(0)
+            );
+            const minimumAvailableQuantity = consumedQuantity
+                .plus(currentReservedQuantity)
+                .plus(openApprovedQuantity);
 
             if (listing.type === "DYNAMIC") {
-                // Total quantity cannot be less than reserved quantity
-                if (newTotalQuantity < currentReservedQuantity) {
+                if (newTotalQuantity.lessThan(minimumAvailableQuantity)) {
                     throw generateError(
-                        "Total quantity cannot be less than reserved quantity",
-                        400
+                        "Total quantity cannot be reduced below sold, reserved, and approved quantities",
+                        409
                     );
                 }
 
                 // Validate minimum order quantity
                 const newMinimumOrderQuantity =
                     isMinimumOrderQuantityChanged
-                        ? Number(
-                            effectiveUpdateData.minimumOrderQuantity
-                        )
-                        : listing.minimumOrderQuantity === null
-                            ? null
-                            : Number(listing.minimumOrderQuantity);
+                        ? toDecimal(effectiveUpdateData.minimumOrderQuantity)
+                        : listing.minimumOrderQuantity;
 
                 if (
                     newMinimumOrderQuantity === null ||
-                    !Number.isFinite(newMinimumOrderQuantity) ||
-                    newMinimumOrderQuantity <= 0
+                    newMinimumOrderQuantity.lessThanOrEqualTo(0)
                 ) {
                     throw generateError(
                         "Minimum order quantity must be greater than zero",
@@ -412,9 +426,7 @@ const updateListingService = async (
                     );
                 }
 
-                if (
-                    newMinimumOrderQuantity > newTotalQuantity
-                ) {
+                if (newMinimumOrderQuantity.greaterThan(newTotalQuantity)) {
                     throw generateError(
                         "Minimum order quantity cannot exceed total quantity",
                         400
@@ -476,7 +488,9 @@ const updateListingService = async (
             if (isTotalQuantityChanged) {
                 finalUpdateData.availableQuantity =
                     listing.type === "DYNAMIC"
-                        ? newTotalQuantity - currentReservedQuantity
+                        ? newTotalQuantity
+                            .minus(consumedQuantity)
+                            .minus(currentReservedQuantity)
                         : newTotalQuantity;
             }
 

@@ -229,6 +229,7 @@ export type BidWhereInput = {
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   winningFor?: Prisma.XOR<Prisma.AuctionNullableScalarRelationFilter, Prisma.AuctionWhereInput> | null
   secondOfferFor?: Prisma.XOR<Prisma.AuctionNullableScalarRelationFilter, Prisma.AuctionWhereInput> | null
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
 }
 
 export type BidOrderByWithRelationInput = {
@@ -243,6 +244,7 @@ export type BidOrderByWithRelationInput = {
   company?: Prisma.CompanyOrderByWithRelationInput
   winningFor?: Prisma.AuctionOrderByWithRelationInput
   secondOfferFor?: Prisma.AuctionOrderByWithRelationInput
+  order?: Prisma.OrderOrderByWithRelationInput
 }
 
 export type BidWhereUniqueInput = Prisma.AtLeast<{
@@ -260,6 +262,7 @@ export type BidWhereUniqueInput = Prisma.AtLeast<{
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   winningFor?: Prisma.XOR<Prisma.AuctionNullableScalarRelationFilter, Prisma.AuctionWhereInput> | null
   secondOfferFor?: Prisma.XOR<Prisma.AuctionNullableScalarRelationFilter, Prisma.AuctionWhereInput> | null
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
 }, "id">
 
 export type BidOrderByWithAggregationInput = {
@@ -297,6 +300,7 @@ export type BidCreateInput = {
   company: Prisma.CompanyCreateNestedOneWithoutBidsInput
   winningFor?: Prisma.AuctionCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidUncheckedCreateInput = {
@@ -308,6 +312,7 @@ export type BidUncheckedCreateInput = {
   createdAt?: Date | string
   winningFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidUpdateInput = {
@@ -319,6 +324,7 @@ export type BidUpdateInput = {
   company?: Prisma.CompanyUpdateOneRequiredWithoutBidsNestedInput
   winningFor?: Prisma.AuctionUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateInput = {
@@ -330,6 +336,7 @@ export type BidUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningFor?: Prisma.AuctionUncheckedUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUncheckedUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUncheckedUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidCreateManyInput = {
@@ -564,6 +571,22 @@ export type BidUncheckedUpdateManyWithoutAuctionNestedInput = {
   deleteMany?: Prisma.BidScalarWhereInput | Prisma.BidScalarWhereInput[]
 }
 
+export type BidCreateNestedOneWithoutOrderInput = {
+  create?: Prisma.XOR<Prisma.BidCreateWithoutOrderInput, Prisma.BidUncheckedCreateWithoutOrderInput>
+  connectOrCreate?: Prisma.BidCreateOrConnectWithoutOrderInput
+  connect?: Prisma.BidWhereUniqueInput
+}
+
+export type BidUpdateOneWithoutOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.BidCreateWithoutOrderInput, Prisma.BidUncheckedCreateWithoutOrderInput>
+  connectOrCreate?: Prisma.BidCreateOrConnectWithoutOrderInput
+  upsert?: Prisma.BidUpsertWithoutOrderInput
+  disconnect?: Prisma.BidWhereInput | boolean
+  delete?: Prisma.BidWhereInput | boolean
+  connect?: Prisma.BidWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BidUpdateToOneWithWhereWithoutOrderInput, Prisma.BidUpdateWithoutOrderInput>, Prisma.BidUncheckedUpdateWithoutOrderInput>
+}
+
 export type BidCreateWithoutCompanyInput = {
   id?: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -572,6 +595,7 @@ export type BidCreateWithoutCompanyInput = {
   user: Prisma.UserCreateNestedOneWithoutBidsInput
   winningFor?: Prisma.AuctionCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidUncheckedCreateWithoutCompanyInput = {
@@ -582,6 +606,7 @@ export type BidUncheckedCreateWithoutCompanyInput = {
   createdAt?: Date | string
   winningFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidCreateOrConnectWithoutCompanyInput = {
@@ -630,6 +655,7 @@ export type BidCreateWithoutUserInput = {
   company: Prisma.CompanyCreateNestedOneWithoutBidsInput
   winningFor?: Prisma.AuctionCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidUncheckedCreateWithoutUserInput = {
@@ -640,6 +666,7 @@ export type BidUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   winningFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidCreateOrConnectWithoutUserInput = {
@@ -676,6 +703,7 @@ export type BidCreateWithoutAuctionInput = {
   company: Prisma.CompanyCreateNestedOneWithoutBidsInput
   winningFor?: Prisma.AuctionCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidUncheckedCreateWithoutAuctionInput = {
@@ -686,6 +714,7 @@ export type BidUncheckedCreateWithoutAuctionInput = {
   createdAt?: Date | string
   winningFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutWinnerBidInput
   secondOfferFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidCreateOrConnectWithoutAuctionInput = {
@@ -706,6 +735,7 @@ export type BidCreateWithoutWinningForInput = {
   user: Prisma.UserCreateNestedOneWithoutBidsInput
   company: Prisma.CompanyCreateNestedOneWithoutBidsInput
   secondOfferFor?: Prisma.AuctionCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidUncheckedCreateWithoutWinningForInput = {
@@ -716,6 +746,7 @@ export type BidUncheckedCreateWithoutWinningForInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   secondOfferFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutOfferedToBidInput
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidCreateOrConnectWithoutWinningForInput = {
@@ -731,6 +762,7 @@ export type BidCreateWithoutSecondOfferForInput = {
   user: Prisma.UserCreateNestedOneWithoutBidsInput
   company: Prisma.CompanyCreateNestedOneWithoutBidsInput
   winningFor?: Prisma.AuctionCreateNestedOneWithoutWinnerBidInput
+  order?: Prisma.OrderCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidUncheckedCreateWithoutSecondOfferForInput = {
@@ -741,6 +773,7 @@ export type BidUncheckedCreateWithoutSecondOfferForInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   winningFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutWinnerBidInput
+  order?: Prisma.OrderUncheckedCreateNestedOneWithoutWinningBidInput
 }
 
 export type BidCreateOrConnectWithoutSecondOfferForInput = {
@@ -783,6 +816,7 @@ export type BidUpdateWithoutWinningForInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBidsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutBidsNestedInput
   secondOfferFor?: Prisma.AuctionUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateWithoutWinningForInput = {
@@ -793,6 +827,7 @@ export type BidUncheckedUpdateWithoutWinningForInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   secondOfferFor?: Prisma.AuctionUncheckedUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUncheckedUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUpsertWithoutSecondOfferForInput = {
@@ -814,6 +849,7 @@ export type BidUpdateWithoutSecondOfferForInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBidsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutBidsNestedInput
   winningFor?: Prisma.AuctionUpdateOneWithoutWinnerBidNestedInput
+  order?: Prisma.OrderUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateWithoutSecondOfferForInput = {
@@ -824,6 +860,67 @@ export type BidUncheckedUpdateWithoutSecondOfferForInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningFor?: Prisma.AuctionUncheckedUpdateOneWithoutWinnerBidNestedInput
+  order?: Prisma.OrderUncheckedUpdateOneWithoutWinningBidNestedInput
+}
+
+export type BidCreateWithoutOrderInput = {
+  id?: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  auction: Prisma.AuctionCreateNestedOneWithoutBidsInput
+  user: Prisma.UserCreateNestedOneWithoutBidsInput
+  company: Prisma.CompanyCreateNestedOneWithoutBidsInput
+  winningFor?: Prisma.AuctionCreateNestedOneWithoutWinnerBidInput
+  secondOfferFor?: Prisma.AuctionCreateNestedOneWithoutOfferedToBidInput
+}
+
+export type BidUncheckedCreateWithoutOrderInput = {
+  id?: string
+  auctionId: string
+  userId: string
+  companyId: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  winningFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutWinnerBidInput
+  secondOfferFor?: Prisma.AuctionUncheckedCreateNestedOneWithoutOfferedToBidInput
+}
+
+export type BidCreateOrConnectWithoutOrderInput = {
+  where: Prisma.BidWhereUniqueInput
+  create: Prisma.XOR<Prisma.BidCreateWithoutOrderInput, Prisma.BidUncheckedCreateWithoutOrderInput>
+}
+
+export type BidUpsertWithoutOrderInput = {
+  update: Prisma.XOR<Prisma.BidUpdateWithoutOrderInput, Prisma.BidUncheckedUpdateWithoutOrderInput>
+  create: Prisma.XOR<Prisma.BidCreateWithoutOrderInput, Prisma.BidUncheckedCreateWithoutOrderInput>
+  where?: Prisma.BidWhereInput
+}
+
+export type BidUpdateToOneWithWhereWithoutOrderInput = {
+  where?: Prisma.BidWhereInput
+  data: Prisma.XOR<Prisma.BidUpdateWithoutOrderInput, Prisma.BidUncheckedUpdateWithoutOrderInput>
+}
+
+export type BidUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  auction?: Prisma.AuctionUpdateOneRequiredWithoutBidsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutBidsNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutBidsNestedInput
+  winningFor?: Prisma.AuctionUpdateOneWithoutWinnerBidNestedInput
+  secondOfferFor?: Prisma.AuctionUpdateOneWithoutOfferedToBidNestedInput
+}
+
+export type BidUncheckedUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  winningFor?: Prisma.AuctionUncheckedUpdateOneWithoutWinnerBidNestedInput
+  secondOfferFor?: Prisma.AuctionUncheckedUpdateOneWithoutOfferedToBidNestedInput
 }
 
 export type BidCreateManyCompanyInput = {
@@ -842,6 +939,7 @@ export type BidUpdateWithoutCompanyInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBidsNestedInput
   winningFor?: Prisma.AuctionUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateWithoutCompanyInput = {
@@ -852,6 +950,7 @@ export type BidUncheckedUpdateWithoutCompanyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningFor?: Prisma.AuctionUncheckedUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUncheckedUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUncheckedUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateManyWithoutCompanyInput = {
@@ -878,6 +977,7 @@ export type BidUpdateWithoutUserInput = {
   company?: Prisma.CompanyUpdateOneRequiredWithoutBidsNestedInput
   winningFor?: Prisma.AuctionUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateWithoutUserInput = {
@@ -888,6 +988,7 @@ export type BidUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningFor?: Prisma.AuctionUncheckedUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUncheckedUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUncheckedUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateManyWithoutUserInput = {
@@ -914,6 +1015,7 @@ export type BidUpdateWithoutAuctionInput = {
   company?: Prisma.CompanyUpdateOneRequiredWithoutBidsNestedInput
   winningFor?: Prisma.AuctionUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateWithoutAuctionInput = {
@@ -924,6 +1026,7 @@ export type BidUncheckedUpdateWithoutAuctionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningFor?: Prisma.AuctionUncheckedUpdateOneWithoutWinnerBidNestedInput
   secondOfferFor?: Prisma.AuctionUncheckedUpdateOneWithoutOfferedToBidNestedInput
+  order?: Prisma.OrderUncheckedUpdateOneWithoutWinningBidNestedInput
 }
 
 export type BidUncheckedUpdateManyWithoutAuctionInput = {
@@ -948,6 +1051,7 @@ export type BidSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   winningFor?: boolean | Prisma.Bid$winningForArgs<ExtArgs>
   secondOfferFor?: boolean | Prisma.Bid$secondOfferForArgs<ExtArgs>
+  order?: boolean | Prisma.Bid$orderArgs<ExtArgs>
 }, ExtArgs["result"]["bid"]>
 
 export type BidSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -990,6 +1094,7 @@ export type BidInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   winningFor?: boolean | Prisma.Bid$winningForArgs<ExtArgs>
   secondOfferFor?: boolean | Prisma.Bid$secondOfferForArgs<ExtArgs>
+  order?: boolean | Prisma.Bid$orderArgs<ExtArgs>
 }
 export type BidIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
@@ -1010,6 +1115,7 @@ export type $BidPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     company: Prisma.$CompanyPayload<ExtArgs>
     winningFor: Prisma.$AuctionPayload<ExtArgs> | null
     secondOfferFor: Prisma.$AuctionPayload<ExtArgs> | null
+    order: Prisma.$OrderPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1417,6 +1523,7 @@ export interface Prisma__BidClient<T, Null = never, ExtArgs extends runtime.Type
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   winningFor<T extends Prisma.Bid$winningForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bid$winningForArgs<ExtArgs>>): Prisma.Prisma__AuctionClient<runtime.Types.Result.GetResult<Prisma.$AuctionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   secondOfferFor<T extends Prisma.Bid$secondOfferForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bid$secondOfferForArgs<ExtArgs>>): Prisma.Prisma__AuctionClient<runtime.Types.Result.GetResult<Prisma.$AuctionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  order<T extends Prisma.Bid$orderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bid$orderArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1888,6 +1995,25 @@ export type Bid$secondOfferForArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.AuctionInclude<ExtArgs> | null
   where?: Prisma.AuctionWhereInput
+}
+
+/**
+ * Bid.order
+ */
+export type Bid$orderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
 }
 
 /**

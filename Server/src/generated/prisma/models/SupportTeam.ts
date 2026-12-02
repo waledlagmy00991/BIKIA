@@ -407,10 +407,6 @@ export type SupportTeamUpdateOneWithoutReviewedDocumentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SupportTeamUpdateToOneWithWhereWithoutReviewedDocumentsInput, Prisma.SupportTeamUpdateWithoutReviewedDocumentsInput>, Prisma.SupportTeamUncheckedUpdateWithoutReviewedDocumentsInput>
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type SupportTeamCreateNestedOneWithoutListingReviewsInput = {
   create?: Prisma.XOR<Prisma.SupportTeamCreateWithoutListingReviewsInput, Prisma.SupportTeamUncheckedCreateWithoutListingReviewsInput>
   connectOrCreate?: Prisma.SupportTeamCreateOrConnectWithoutListingReviewsInput

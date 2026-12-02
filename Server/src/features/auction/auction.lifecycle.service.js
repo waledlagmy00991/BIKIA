@@ -11,7 +11,7 @@ import { normalizeMoney, sameMoney, toDecimal } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
 
 const AUCTION_DURATION_MS = 48 * 60 * 60 * 1000;
-const INITIAL_SCHEDULE_DELAY_MS = 5 * 24 * 60 * 60 * 1000;
+const INITIAL_PARTICIPATION_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_MS = 24 * 60 * 60 * 1000;
 const ANTI_SNIPE_WINDOW_MS = 5 * 60 * 1000;
@@ -70,6 +70,15 @@ const getAuction = (tx, auctionId) => tx.auction.findUnique({
         deposits: true,
     },
 });
+
+const countPaidParticipantCompanies = (auction) => new Set(
+    auction.deposits
+        .filter((deposit) =>
+            deposit.status === "PAID" &&
+            deposit.companyId !== auction.listing.companyId
+        )
+        .map((deposit) => deposit.companyId)
+).size;
 
 const refundOrForfeitDeposit = async (tx, {
     deposit,
@@ -209,9 +218,18 @@ const joinAuction = async ({
 
     if (
         auction.status !== "SCHEDULED" ||
-        (auction.startsAt && auction.startsAt <= now) ||
         auction.listing.status !== "PUBLISHED"
     ) {
+        throw generateError("This auction is not accepting participants", 409);
+    }
+    if (
+        auction.usesPublicationBasedSchedule !== true ||
+        !auction.originalParticipationDeadline ||
+        !auction.participationDeadline
+    ) {
+        throw generateError("This auction's participation schedule is not initialized", 409);
+    }
+    if (auction.participationDeadline <= now) {
         throw generateError("This auction is not accepting participants", 409);
     }
 
@@ -223,6 +241,14 @@ const joinAuction = async ({
     if (existingDeposit) {
         throw generateError("This company has already joined the auction", 409);
     }
+
+    const paidParticipantsBeforeJoin = countPaidParticipantCompanies(auction);
+    const shouldExtendParticipation =
+        paidParticipantsBeforeJoin === 1 &&
+        !auction.participationExtendedAt &&
+        now.getTime() >=
+            auction.originalParticipationDeadline.getTime() - JOIN_EXTENSION_WINDOW_MS &&
+        now < auction.originalParticipationDeadline;
 
     const { wallet: platformWallet } = await getPlatformWallet(tx);
     const deposit = await tx.auctionDeposit.create({
@@ -279,31 +305,17 @@ const joinAuction = async ({
         resourceId: auctionId,
     });
 
-    const participants = await tx.auctionDeposit.count({
-        where: { auctionId, status: "PAID" },
-    });
-
-    let updatedAuction = auction;
-    if (participants >= 2) {
-        let startsAt = auction.startsAt;
-        if (!startsAt) {
-            startsAt = new Date(now.getTime() + INITIAL_SCHEDULE_DELAY_MS);
-        } else if (startsAt.getTime() - now.getTime() <= JOIN_EXTENSION_WINDOW_MS) {
-            startsAt = new Date(now.getTime() + JOIN_EXTENSION_MS);
-        }
-
-        if (startsAt !== auction.startsAt) {
-            const endsAt = new Date(startsAt.getTime() + AUCTION_DURATION_MS);
-            updatedAuction = await tx.auction.update({
-                where: { id: auctionId },
-                data: {
-                    startsAt,
-                    endsAt,
-                    originalEndsAt: endsAt,
-                },
-            });
-        }
-    }
+    const updatedAuction = shouldExtendParticipation
+        ? await tx.auction.update({
+            where: { id: auctionId },
+            data: {
+                participationDeadline: new Date(
+                    auction.originalParticipationDeadline.getTime() + JOIN_EXTENSION_MS
+                ),
+                participationExtendedAt: now,
+            },
+        })
+        : auction;
 
     return {
         deposit: paidDeposit,
@@ -766,7 +778,13 @@ const cancelAuctionInTransaction = async (tx, {
 const startAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
     await lockAuction(tx, auctionId);
     const auction = await getAuction(tx, auctionId);
-    if (!auction || auction.status !== "SCHEDULED" || !auction.startsAt || auction.startsAt > now) {
+    if (
+        !auction ||
+        auction.status !== "SCHEDULED" ||
+        auction.usesPublicationBasedSchedule !== true ||
+        !auction.participationDeadline ||
+        auction.participationDeadline > now
+    ) {
         return false;
     }
 
@@ -779,13 +797,24 @@ const startAuction = async (db, auctionId, now) => db.$transaction(async (tx) =>
         return true;
     }
 
+    if (countPaidParticipantCompanies(auction) < 2) {
+        await cancelAuctionInTransaction(tx, {
+            auctionId,
+            reason: "INSUFFICIENT_PARTICIPANTS",
+            now,
+        });
+        return true;
+    }
+
+    const startsAt = now;
+    const endsAt = new Date(startsAt.getTime() + AUCTION_DURATION_MS);
     await tx.auction.update({
         where: { id: auctionId },
         data: {
             status: "ACTIVE",
-            endsAt: auction.endsAt || new Date(auction.startsAt.getTime() + AUCTION_DURATION_MS),
-            originalEndsAt: auction.originalEndsAt ||
-                new Date(auction.startsAt.getTime() + AUCTION_DURATION_MS),
+            startsAt,
+            endsAt,
+            originalEndsAt: endsAt,
         },
     });
     return true;
@@ -927,14 +956,35 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
     return true;
 });
 
-const processAuctionDeadlines = async ({ db = prisma, now = new Date(), batchSize = 100 } = {}) => {
+const processAuctionDeadlines = async ({
+    db = prisma,
+    now = new Date(),
+    batchSize = 100,
+    logger = console,
+} = {}) => {
     const due = await db.auction.findMany({
         where: {
             OR: [
-                { status: "SCHEDULED", startsAt: { lte: now } },
-                { status: "ACTIVE", endsAt: { lte: now } },
-                { status: "AWAITING_WINNER_PAYMENT", winnerPaymentDeadline: { lte: now } },
-                { status: "OFFERED_TO_SECOND_BIDDER", secondBidderPaymentDeadline: { lte: now } },
+                {
+                    status: "SCHEDULED",
+                    usesPublicationBasedSchedule: true,
+                    participationDeadline: { lte: now },
+                },
+                {
+                    status: "ACTIVE",
+                    usesPublicationBasedSchedule: true,
+                    endsAt: { lte: now },
+                },
+                {
+                    status: "AWAITING_WINNER_PAYMENT",
+                    usesPublicationBasedSchedule: true,
+                    winnerPaymentDeadline: { lte: now },
+                },
+                {
+                    status: "OFFERED_TO_SECOND_BIDDER",
+                    usesPublicationBasedSchedule: true,
+                    secondBidderPaymentDeadline: { lte: now },
+                },
             ],
         },
         select: { id: true, status: true },
@@ -944,12 +994,16 @@ const processAuctionDeadlines = async ({ db = prisma, now = new Date(), batchSiz
 
     let processed = 0;
     for (const auction of due) {
-        if (auction.status === "SCHEDULED") {
-            processed += Number(await startAuction(db, auction.id, now));
-        } else if (auction.status === "ACTIVE") {
-            processed += Number(await endAuction(db, auction.id, now));
-        } else {
-            processed += Number(await handlePaymentDeadline(db, auction.id, now));
+        try {
+            if (auction.status === "SCHEDULED") {
+                processed += Number(await startAuction(db, auction.id, now));
+            } else if (auction.status === "ACTIVE") {
+                processed += Number(await endAuction(db, auction.id, now));
+            } else {
+                processed += Number(await handlePaymentDeadline(db, auction.id, now));
+            }
+        } catch (error) {
+            logger.error(`Auction lifecycle processing failed for ${auction.id}`, error);
         }
     }
     return processed;
@@ -1137,8 +1191,8 @@ const expireApprovedPurchaseRequests = async ({
     return expired;
 };
 
-const runAuctionLifecycle = async ({ db = prisma, now = new Date() } = {}) => {
-    const auctionsProcessed = await processAuctionDeadlines({ db, now });
+const runAuctionLifecycle = async ({ db = prisma, now = new Date(), logger = console } = {}) => {
+    const auctionsProcessed = await processAuctionDeadlines({ db, now, logger });
     const escrowsReleased = await releaseMatureEscrows({ db, now });
     const purchaseRequestsExpired = await expireApprovedPurchaseRequests({ db, now });
     return { auctionsProcessed, escrowsReleased, purchaseRequestsExpired };
@@ -1148,7 +1202,7 @@ export {
     ANTI_SNIPE_WINDOW_MS,
     AUCTION_DURATION_MS,
     ESCROW_PERIOD_MS,
-    INITIAL_SCHEDULE_DELAY_MS,
+    INITIAL_PARTICIPATION_WINDOW_MS,
     INSPECTION_FEE_SPX,
     JOIN_EXTENSION_MS,
     JOIN_EXTENSION_WINDOW_MS,

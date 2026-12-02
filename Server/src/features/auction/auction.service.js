@@ -91,6 +91,7 @@ const createAuctionService = async ({
             depositPercentage: 7.5,
             depositAmount: calculateDeposit(price),
             status: "SCHEDULED",
+            usesPublicationBasedSchedule: true,
         },
         include: { listing: true },
     });

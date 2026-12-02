@@ -50,6 +50,10 @@ export type AuctionMinAggregateOutputType = {
   minimumBidIncrement: runtime.Decimal | null
   depositPercentage: runtime.Decimal | null
   depositAmount: runtime.Decimal | null
+  originalParticipationDeadline: Date | null
+  participationDeadline: Date | null
+  participationExtendedAt: Date | null
+  usesPublicationBasedSchedule: boolean | null
   startsAt: Date | null
   endsAt: Date | null
   originalEndsAt: Date | null
@@ -71,6 +75,10 @@ export type AuctionMaxAggregateOutputType = {
   minimumBidIncrement: runtime.Decimal | null
   depositPercentage: runtime.Decimal | null
   depositAmount: runtime.Decimal | null
+  originalParticipationDeadline: Date | null
+  participationDeadline: Date | null
+  participationExtendedAt: Date | null
+  usesPublicationBasedSchedule: boolean | null
   startsAt: Date | null
   endsAt: Date | null
   originalEndsAt: Date | null
@@ -92,6 +100,10 @@ export type AuctionCountAggregateOutputType = {
   minimumBidIncrement: number
   depositPercentage: number
   depositAmount: number
+  originalParticipationDeadline: number
+  participationDeadline: number
+  participationExtendedAt: number
+  usesPublicationBasedSchedule: number
   startsAt: number
   endsAt: number
   originalEndsAt: number
@@ -131,6 +143,10 @@ export type AuctionMinAggregateInputType = {
   minimumBidIncrement?: true
   depositPercentage?: true
   depositAmount?: true
+  originalParticipationDeadline?: true
+  participationDeadline?: true
+  participationExtendedAt?: true
+  usesPublicationBasedSchedule?: true
   startsAt?: true
   endsAt?: true
   originalEndsAt?: true
@@ -152,6 +168,10 @@ export type AuctionMaxAggregateInputType = {
   minimumBidIncrement?: true
   depositPercentage?: true
   depositAmount?: true
+  originalParticipationDeadline?: true
+  participationDeadline?: true
+  participationExtendedAt?: true
+  usesPublicationBasedSchedule?: true
   startsAt?: true
   endsAt?: true
   originalEndsAt?: true
@@ -173,6 +193,10 @@ export type AuctionCountAggregateInputType = {
   minimumBidIncrement?: true
   depositPercentage?: true
   depositAmount?: true
+  originalParticipationDeadline?: true
+  participationDeadline?: true
+  participationExtendedAt?: true
+  usesPublicationBasedSchedule?: true
   startsAt?: true
   endsAt?: true
   originalEndsAt?: true
@@ -281,6 +305,10 @@ export type AuctionGroupByOutputType = {
   minimumBidIncrement: runtime.Decimal
   depositPercentage: runtime.Decimal
   depositAmount: runtime.Decimal
+  originalParticipationDeadline: Date | null
+  participationDeadline: Date | null
+  participationExtendedAt: Date | null
+  usesPublicationBasedSchedule: boolean | null
   startsAt: Date | null
   endsAt: Date | null
   originalEndsAt: Date | null
@@ -325,6 +353,10 @@ export type AuctionWhereInput = {
   minimumBidIncrement?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  participationDeadline?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  participationExtendedAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.BoolNullableFilter<"Auction"> | boolean | null
   startsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   originalEndsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
@@ -353,6 +385,10 @@ export type AuctionOrderByWithRelationInput = {
   minimumBidIncrement?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
+  originalParticipationDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  participationDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  participationExtendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  usesPublicationBasedSchedule?: Prisma.SortOrderInput | Prisma.SortOrder
   startsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -386,6 +422,10 @@ export type AuctionWhereUniqueInput = Prisma.AtLeast<{
   minimumBidIncrement?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  participationDeadline?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  participationExtendedAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.BoolNullableFilter<"Auction"> | boolean | null
   startsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   originalEndsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
@@ -412,6 +452,10 @@ export type AuctionOrderByWithAggregationInput = {
   minimumBidIncrement?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
+  originalParticipationDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  participationDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  participationExtendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  usesPublicationBasedSchedule?: Prisma.SortOrderInput | Prisma.SortOrder
   startsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -441,6 +485,10 @@ export type AuctionScalarWhereWithAggregatesInput = {
   minimumBidIncrement?: Prisma.DecimalWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
+  participationDeadline?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
+  participationExtendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.BoolNullableWithAggregatesFilter<"Auction"> | boolean | null
   startsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
   originalEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
@@ -461,6 +509,10 @@ export type AuctionCreateInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -487,6 +539,10 @@ export type AuctionUncheckedCreateInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -511,6 +567,10 @@ export type AuctionUpdateInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -537,6 +597,10 @@ export type AuctionUncheckedUpdateInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -562,6 +626,10 @@ export type AuctionCreateManyInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -582,6 +650,10 @@ export type AuctionUpdateManyMutationInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -601,6 +673,10 @@ export type AuctionUncheckedUpdateManyInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -627,6 +703,10 @@ export type AuctionCountOrderByAggregateInput = {
   minimumBidIncrement?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
+  originalParticipationDeadline?: Prisma.SortOrder
+  participationDeadline?: Prisma.SortOrder
+  participationExtendedAt?: Prisma.SortOrder
+  usesPublicationBasedSchedule?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrder
@@ -656,6 +736,10 @@ export type AuctionMaxOrderByAggregateInput = {
   minimumBidIncrement?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
+  originalParticipationDeadline?: Prisma.SortOrder
+  participationDeadline?: Prisma.SortOrder
+  participationExtendedAt?: Prisma.SortOrder
+  usesPublicationBasedSchedule?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrder
@@ -677,6 +761,10 @@ export type AuctionMinOrderByAggregateInput = {
   minimumBidIncrement?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
+  originalParticipationDeadline?: Prisma.SortOrder
+  participationDeadline?: Prisma.SortOrder
+  participationExtendedAt?: Prisma.SortOrder
+  usesPublicationBasedSchedule?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrder
@@ -733,6 +821,10 @@ export type AuctionUncheckedUpdateOneWithoutListingNestedInput = {
   delete?: Prisma.AuctionWhereInput | boolean
   connect?: Prisma.AuctionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AuctionUpdateToOneWithWhereWithoutListingInput, Prisma.AuctionUpdateWithoutListingInput>, Prisma.AuctionUncheckedUpdateWithoutListingInput>
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
 }
 
 export type EnumAuctionStatusFieldUpdateOperationsInput = {
@@ -868,6 +960,10 @@ export type AuctionCreateWithoutListingInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -892,6 +988,10 @@ export type AuctionUncheckedCreateWithoutListingInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -932,6 +1032,10 @@ export type AuctionUpdateWithoutListingInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -956,6 +1060,10 @@ export type AuctionUncheckedUpdateWithoutListingInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -980,6 +1088,10 @@ export type AuctionCreateWithoutBidsInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1005,6 +1117,10 @@ export type AuctionUncheckedCreateWithoutBidsInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1033,6 +1149,10 @@ export type AuctionCreateWithoutWinnerBidInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1058,6 +1178,10 @@ export type AuctionUncheckedCreateWithoutWinnerBidInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1086,6 +1210,10 @@ export type AuctionCreateWithoutOfferedToBidInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1111,6 +1239,10 @@ export type AuctionUncheckedCreateWithoutOfferedToBidInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1150,6 +1282,10 @@ export type AuctionUpdateWithoutBidsInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1175,6 +1311,10 @@ export type AuctionUncheckedUpdateWithoutBidsInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1209,6 +1349,10 @@ export type AuctionUpdateWithoutWinnerBidInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1234,6 +1378,10 @@ export type AuctionUncheckedUpdateWithoutWinnerBidInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1268,6 +1416,10 @@ export type AuctionUpdateWithoutOfferedToBidInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1293,6 +1445,10 @@ export type AuctionUncheckedUpdateWithoutOfferedToBidInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1316,6 +1472,10 @@ export type AuctionCreateWithoutDepositsInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1341,6 +1501,10 @@ export type AuctionUncheckedCreateWithoutDepositsInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1380,6 +1544,10 @@ export type AuctionUpdateWithoutDepositsInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1405,6 +1573,10 @@ export type AuctionUncheckedUpdateWithoutDepositsInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1428,6 +1600,10 @@ export type AuctionCreateWithoutInspectionRequestsInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1453,6 +1629,10 @@ export type AuctionUncheckedCreateWithoutInspectionRequestsInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1492,6 +1672,10 @@ export type AuctionUpdateWithoutInspectionRequestsInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1517,6 +1701,10 @@ export type AuctionUncheckedUpdateWithoutInspectionRequestsInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1540,6 +1728,10 @@ export type AuctionCreateWithoutOrderInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1565,6 +1757,10 @@ export type AuctionUncheckedCreateWithoutOrderInput = {
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Date | string | null
+  participationDeadline?: Date | string | null
+  participationExtendedAt?: Date | string | null
+  usesPublicationBasedSchedule?: boolean | null
   startsAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
@@ -1604,6 +1800,10 @@ export type AuctionUpdateWithoutOrderInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1629,6 +1829,10 @@ export type AuctionUncheckedUpdateWithoutOrderInput = {
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalParticipationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  participationExtendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  usesPublicationBasedSchedule?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1702,6 +1906,10 @@ export type AuctionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   minimumBidIncrement?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
+  originalParticipationDeadline?: boolean
+  participationDeadline?: boolean
+  participationExtendedAt?: boolean
+  usesPublicationBasedSchedule?: boolean
   startsAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
@@ -1731,6 +1939,10 @@ export type AuctionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   minimumBidIncrement?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
+  originalParticipationDeadline?: boolean
+  participationDeadline?: boolean
+  participationExtendedAt?: boolean
+  usesPublicationBasedSchedule?: boolean
   startsAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
@@ -1755,6 +1967,10 @@ export type AuctionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   minimumBidIncrement?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
+  originalParticipationDeadline?: boolean
+  participationDeadline?: boolean
+  participationExtendedAt?: boolean
+  usesPublicationBasedSchedule?: boolean
   startsAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
@@ -1779,6 +1995,10 @@ export type AuctionSelectScalar = {
   minimumBidIncrement?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
+  originalParticipationDeadline?: boolean
+  participationDeadline?: boolean
+  participationExtendedAt?: boolean
+  usesPublicationBasedSchedule?: boolean
   startsAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
@@ -1792,7 +2012,7 @@ export type AuctionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "startingPrice" | "reservePrice" | "minimumBidIncrement" | "depositPercentage" | "depositAmount" | "startsAt" | "endsAt" | "originalEndsAt" | "status" | "cancellationReason" | "winnerBidId" | "offeredToBidId" | "winnerPaymentDeadline" | "secondBidderPaymentDeadline" | "createdAt" | "updatedAt", ExtArgs["result"]["auction"]>
+export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "startingPrice" | "reservePrice" | "minimumBidIncrement" | "depositPercentage" | "depositAmount" | "originalParticipationDeadline" | "participationDeadline" | "participationExtendedAt" | "usesPublicationBasedSchedule" | "startsAt" | "endsAt" | "originalEndsAt" | "status" | "cancellationReason" | "winnerBidId" | "offeredToBidId" | "winnerPaymentDeadline" | "secondBidderPaymentDeadline" | "createdAt" | "updatedAt", ExtArgs["result"]["auction"]>
 export type AuctionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   bids?: boolean | Prisma.Auction$bidsArgs<ExtArgs>
@@ -1833,6 +2053,10 @@ export type $AuctionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     minimumBidIncrement: runtime.Decimal
     depositPercentage: runtime.Decimal
     depositAmount: runtime.Decimal
+    originalParticipationDeadline: Date | null
+    participationDeadline: Date | null
+    participationExtendedAt: Date | null
+    usesPublicationBasedSchedule: boolean | null
     startsAt: Date | null
     endsAt: Date | null
     originalEndsAt: Date | null
@@ -2281,6 +2505,10 @@ export interface AuctionFieldRefs {
   readonly minimumBidIncrement: Prisma.FieldRef<"Auction", 'Decimal'>
   readonly depositPercentage: Prisma.FieldRef<"Auction", 'Decimal'>
   readonly depositAmount: Prisma.FieldRef<"Auction", 'Decimal'>
+  readonly originalParticipationDeadline: Prisma.FieldRef<"Auction", 'DateTime'>
+  readonly participationDeadline: Prisma.FieldRef<"Auction", 'DateTime'>
+  readonly participationExtendedAt: Prisma.FieldRef<"Auction", 'DateTime'>
+  readonly usesPublicationBasedSchedule: Prisma.FieldRef<"Auction", 'Boolean'>
   readonly startsAt: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly endsAt: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly originalEndsAt: Prisma.FieldRef<"Auction", 'DateTime'>

@@ -1,0 +1,1026 @@
+{
+  "info": {
+    "_postman_id": "bc039b6c-8dd1-4e4b-b019-15e9015518d9",
+    "name": "BIKIA Auction Lifecycle",
+    "description": "Manual, ordered test requests for the existing BIKIA auction API. Do not run the entire collection with Collection Runner: several requests create accounts, upload files, debit test SPX wallets, or create orders. No request script sends another request.\n\nImportant implementation limitation: POST /api/auctions creates its listing with status PENDING_AI_REVIEW. The only registered listing-review route is PATCH /api/support/listings/:listingId/review; it accepts SITE_ADMIN or SUPPORT_TEAM but only handles PENDING_MANUAL_REVIEW listings. No registered API or AI worker transitions a newly created listing from PENDING_AI_REVIEW to PENDING_MANUAL_REVIEW. Therefore fresh listing publication cannot complete through the current routes alone; the review request below is usable only after the actual backend has moved the listing to PENDING_MANUAL_REVIEW. Do not invent or manually call a status-transition route.\n\nTimeline: publication starts a five-day participation window. To test the extension, send Buyer 2's join request during the final 24 hours, before the original deadline. The worker runs automatically every 15 seconds; there is no lifecycle trigger endpoint. Without controlled test timestamps, wait for the real deadline. If two distinct companies have PAID deposits, the worker activates bidding for 48 hours; otherwise it cancels and refunds PAID deposits. Bids within the final five minutes can extend the end time. The selected winner has 24 hours to pay; escrow release is worker-driven 14 days after payment.\n\nSafety: join requests debit each participant's SPX wallet, and winner payment debits the winning SPX wallet. Those requests are guarded by allowTestWalletDebits, which defaults to false. Wallet top-ups are included only in the optional development MOCK folder and are guarded by backendNodeEnv=development, backendPaymentMode=MOCK, and allowMockFunding=true. Set those only after independently confirming the server's mode and target database. Never use these requests against production or a real Paymob setup. Refunds are automatic worker outcomes; no refund endpoint is called by this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Accounts and tokens",
+      "description": "Use registration and email verification only for new test accounts; existing active users can go directly to Login. Registration sends an email and returns no verification token. Copy the token from the email into the matching environment variable before sending Verify Email. New users receive OWNER role, which the auction implementation accepts for seller creation and participation. SITE_ADMIN must already be provisioned; there is no public registration/role-grant endpoint.",
+      "item": [
+        {
+          "name": "Register seller company and owner (new account only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyData\": {\n    \"name\": \"{{sellerCompanyName}}\",\n    \"email\": \"{{sellerCompanyEmail}}\",\n    \"phone\": \"{{sellerCompanyPhone}}\",\n    \"country\": \"{{testCountry}}\",\n    \"city\": \"{{testCity}}\",\n    \"street\": \"{{testStreet}}\",\n    \"description\": \"Postman auction lifecycle seller test company\"\n  },\n  \"userData\": {\n    \"name\": \"{{sellerUserName}}\",\n    \"email\": \"{{sellerEmail}}\",\n    \"phone\": \"{{sellerPhone}}\",\n    \"password\": \"{{sellerPassword}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Public. Requires unique company/user emails and a mail service configured to send the verification link. Password must be at least 8 characters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registration returns 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify seller email (paste token from email)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/verify-email?token={{sellerEmailVerificationToken}}",
+            "description": "Public. The token is not returned by Register; paste it from the received verification email. Response contains a top-level accessToken and refreshToken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Email verification returns 200\", function () { pm.response.to.have.status(200); });",
+                  "if (body.accessToken) pm.environment.set(\"sellerToken\", body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login seller",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{sellerEmail}}\",\n  \"password\": \"{{sellerPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Requires an ACTIVE user. Stores data.accessToken, data.user.id, and data.company.id as sellerToken, sellerUserId, and sellerCompanyId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Seller login returns 200\", function () { pm.response.to.have.status(200); });",
+                  "if (body.data && body.data.accessToken) {",
+                  "  pm.environment.set(\"sellerToken\", body.data.accessToken);",
+                  "  pm.environment.set(\"sellerUserId\", body.data.user.id);",
+                  "  pm.environment.set(\"sellerCompanyId\", body.data.company.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register buyer 1 company and owner (new account only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyData\": {\n    \"name\": \"{{buyerOneCompanyName}}\",\n    \"email\": \"{{buyerOneCompanyEmail}}\",\n    \"phone\": \"{{buyerOneCompanyPhone}}\",\n    \"country\": \"{{testCountry}}\",\n    \"city\": \"{{testCity}}\",\n    \"street\": \"{{testStreet}}\",\n    \"description\": \"Postman auction lifecycle buyer one test company\"\n  },\n  \"userData\": {\n    \"name\": \"{{buyerOneUserName}}\",\n    \"email\": \"{{buyerOneEmail}}\",\n    \"phone\": \"{{buyerOnePhone}}\",\n    \"password\": \"{{buyerOnePassword}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Public; sends a verification email. Replace the .invalid example email with an inbox you control."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registration returns 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify buyer 1 email (paste token from email)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/verify-email?token={{buyerOneEmailVerificationToken}}",
+            "description": "Public. Paste the token from the buyer 1 verification email."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Email verification returns 200\", function () { pm.response.to.have.status(200); });",
+                  "if (body.accessToken) pm.environment.set(\"buyerOneToken\", body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login buyer 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{buyerOneEmail}}\",\n  \"password\": \"{{buyerOnePassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Stores data.accessToken, data.user.id, and data.company.id as buyerOneToken, buyerOneUserId, and buyerOneCompanyId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Buyer 1 login returns 200\", function () { pm.response.to.have.status(200); });",
+                  "if (body.data && body.data.accessToken) {",
+                  "  pm.environment.set(\"buyerOneToken\", body.data.accessToken);",
+                  "  pm.environment.set(\"buyerOneUserId\", body.data.user.id);",
+                  "  pm.environment.set(\"buyerOneCompanyId\", body.data.company.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register buyer 2 company and owner (new account only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyData\": {\n    \"name\": \"{{buyerTwoCompanyName}}\",\n    \"email\": \"{{buyerTwoCompanyEmail}}\",\n    \"phone\": \"{{buyerTwoCompanyPhone}}\",\n    \"country\": \"{{testCountry}}\",\n    \"city\": \"{{testCity}}\",\n    \"street\": \"{{testStreet}}\",\n    \"description\": \"Postman auction lifecycle buyer two test company\"\n  },\n  \"userData\": {\n    \"name\": \"{{buyerTwoUserName}}\",\n    \"email\": \"{{buyerTwoEmail}}\",\n    \"phone\": \"{{buyerTwoPhone}}\",\n    \"password\": \"{{buyerTwoPassword}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Public; sends a verification email. Replace the .invalid example email with an inbox you control."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registration returns 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify buyer 2 email (paste token from email)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/verify-email?token={{buyerTwoEmailVerificationToken}}",
+            "description": "Public. Paste the token from the buyer 2 verification email."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Email verification returns 200\", function () { pm.response.to.have.status(200); });",
+                  "if (body.accessToken) pm.environment.set(\"buyerTwoToken\", body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login buyer 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{buyerTwoEmail}}\",\n  \"password\": \"{{buyerTwoPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Stores data.accessToken, data.user.id, and data.company.id as buyerTwoToken, buyerTwoUserId, and buyerTwoCompanyId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Buyer 2 login returns 200\", function () { pm.response.to.have.status(200); });",
+                  "if (body.data && body.data.accessToken) {",
+                  "  pm.environment.set(\"buyerTwoToken\", body.data.accessToken);",
+                  "  pm.environment.set(\"buyerTwoUserId\", body.data.user.id);",
+                  "  pm.environment.set(\"buyerTwoCompanyId\", body.data.company.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login existing SITE_ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{siteAdminEmail}}\",\n  \"password\": \"{{siteAdminPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "SITE_ADMIN must already exist and be active; there is no public endpoint to grant this role. Stores data.accessToken as siteAdminToken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"SITE_ADMIN login returns 200\", function () { pm.response.to.have.status(200); });",
+                  "if (body.data && body.data.accessToken) {",
+                  "  pm.environment.set(\"siteAdminToken\", body.data.accessToken);",
+                  "  pm.environment.set(\"siteAdminUserId\", body.data.user.id);",
+                  "  pm.test(\"Logged-in account has SITE_ADMIN role\", function () { pm.expect(body.data.user.roles).to.include(\"SITE_ADMIN\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Verify seller and buyer companies",
+      "description": "Each seller/buyer company must be VERIFIED before creating listings or joining. Upload both required documents for each company, then approve from a SITE_ADMIN account. Company document upload requires Cloudinary and two files; no files or credentials are bundled.",
+      "item": [
+        {
+          "name": "Upload seller verification documents",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "commercialRegistration", "type": "file", "src": null, "description": "PDF/JPEG/PNG/WEBP, max 5 MB" },
+                { "key": "taxRegistration", "type": "file", "src": null, "description": "PDF/JPEG/PNG/WEBP, max 5 MB" }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/company-verification/documents",
+            "description": "OWNER or ADMIN bearer token. Select both files manually in Postman; the exact file field names are required."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Documents accepted\", function () { pm.response.to.have.status(201); });"] } }]
+        },
+        {
+          "name": "Upload buyer 1 verification documents",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "commercialRegistration", "type": "file", "src": null, "description": "PDF/JPEG/PNG/WEBP, max 5 MB" },
+                { "key": "taxRegistration", "type": "file", "src": null, "description": "PDF/JPEG/PNG/WEBP, max 5 MB" }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/company-verification/documents",
+            "description": "OWNER or ADMIN bearer token. Select both files manually in Postman."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Documents accepted\", function () { pm.response.to.have.status(201); });"] } }]
+        },
+        {
+          "name": "Upload buyer 2 verification documents",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerTwoToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "commercialRegistration", "type": "file", "src": null, "description": "PDF/JPEG/PNG/WEBP, max 5 MB" },
+                { "key": "taxRegistration", "type": "file", "src": null, "description": "PDF/JPEG/PNG/WEBP, max 5 MB" }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/company-verification/documents",
+            "description": "OWNER or ADMIN bearer token. Select both files manually in Postman."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Documents accepted\", function () { pm.response.to.have.status(201); });"] } }]
+        },
+        {
+          "name": "Approve seller company verification",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{siteAdminToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVE\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/admin/companies/{{sellerCompanyId}}/verification",
+            "description": "SITE_ADMIN only. Both company documents must be submitted. For rejection use decision REJECT and a non-empty reason."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Seller company verified\", function () { pm.response.to.have.status(200); pm.expect(body.data.verificationStatus).to.eql(\"VERIFIED\"); });"] } }]
+        },
+        {
+          "name": "Approve buyer 1 company verification",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{siteAdminToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVE\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/admin/companies/{{buyerOneCompanyId}}/verification",
+            "description": "SITE_ADMIN only; requires both company documents."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Buyer 1 company verified\", function () { pm.response.to.have.status(200); pm.expect(body.data.verificationStatus).to.eql(\"VERIFIED\"); });"] } }]
+        },
+        {
+          "name": "Approve buyer 2 company verification",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{siteAdminToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVE\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/admin/companies/{{buyerTwoCompanyId}}/verification",
+            "description": "SITE_ADMIN only; requires both company documents."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Buyer 2 company verified\", function () { pm.response.to.have.status(200); pm.expect(body.data.verificationStatus).to.eql(\"VERIFIED\"); });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "03 - Optional wallet funding (development MOCK only)",
+      "description": "Optional. The purchase endpoint calls Paymob unless the backend itself is in NODE_ENV=development and PAYMENT_MODE=MOCK. These requests are blocked by default with Postman pre-request guards. Verify the backend mode out of band before setting backendNodeEnv=development, backendPaymentMode=MOCK, and allowMockFunding=true. Create purchase for EGP 10.00-100000.00; in MOCK mode 1 EGP credits 1 SPX after the separate mock confirmation. Never execute against a real payment mode.",
+      "item": [
+        {
+          "name": "Create buyer 1 mock SPX top-up (guarded)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amountEgp\": \"{{mockTopUpAmountEgp}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/coin-purchases",
+            "description": "Creates a mock purchase only when the server is configured for development MOCK mode. Saves data.id as buyerOneCoinPurchaseId."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"backendNodeEnv\") !== \"development\" || pm.environment.get(\"backendPaymentMode\") !== \"MOCK\" || pm.environment.get(\"allowMockFunding\") !== \"true\") { throw new Error(\"Blocked: confirm the server is development MOCK mode and explicitly enable allowMockFunding first.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Mock top-up purchase created\", function () { pm.response.to.have.status(201); pm.expect(body.data.paymentMode).to.eql(\"MOCK\"); });",
+                  "if (body.data && body.data.id) pm.environment.set(\"buyerOneCoinPurchaseId\", body.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm buyer 1 mock top-up (guarded)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"outcome\": \"success\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mock-payments/{{buyerOneCoinPurchaseId}}",
+            "description": "Mock-only. Credits test SPX; manually send after confirming the development MOCK backend."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"backendNodeEnv\") !== \"development\" || pm.environment.get(\"backendPaymentMode\") !== \"MOCK\" || pm.environment.get(\"allowMockFunding\") !== \"true\") { throw new Error(\"Blocked: mock funding is disabled by default.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Mock top-up processed\", function () { pm.response.to.have.status(200); pm.expect(body.data.status).to.eql(\"PAID\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create buyer 2 mock SPX top-up (guarded)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerTwoToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amountEgp\": \"{{mockTopUpAmountEgp}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/coin-purchases",
+            "description": "Creates a mock purchase only when the server is configured for development MOCK mode. Saves data.id as buyerTwoCoinPurchaseId."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"backendNodeEnv\") !== \"development\" || pm.environment.get(\"backendPaymentMode\") !== \"MOCK\" || pm.environment.get(\"allowMockFunding\") !== \"true\") { throw new Error(\"Blocked: confirm the server is development MOCK mode and explicitly enable allowMockFunding first.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Mock top-up purchase created\", function () { pm.response.to.have.status(201); pm.expect(body.data.paymentMode).to.eql(\"MOCK\"); });",
+                  "if (body.data && body.data.id) pm.environment.set(\"buyerTwoCoinPurchaseId\", body.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm buyer 2 mock top-up (guarded)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerTwoToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"outcome\": \"success\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/mock-payments/{{buyerTwoCoinPurchaseId}}",
+            "description": "Mock-only. Credits test SPX; manually send after confirming the development MOCK backend."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"backendNodeEnv\") !== \"development\" || pm.environment.get(\"backendPaymentMode\") !== \"MOCK\" || pm.environment.get(\"allowMockFunding\") !== \"true\") { throw new Error(\"Blocked: mock funding is disabled by default.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Mock top-up processed\", function () { pm.response.to.have.status(200); pm.expect(body.data.status).to.eql(\"PAID\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Category, create auction, and listing review",
+      "description": "Use SITE_ADMIN to select an active, non-PROHIBITED category. Auction creation uses multipart/form-data with JSON text fields listingData and auctionData plus at least 3 images and 1 video. Media requires Cloudinary. Fresh listings are PENDING_AI_REVIEW; the support listing review endpoint below requires PENDING_MANUAL_REVIEW and the implementation currently has no API transition between these states.",
+      "item": [
+        {
+          "name": "List active categories and save eligible categoryId",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{siteAdminToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/categories?isActive=true",
+            "description": "SITE_ADMIN only because category routes are mounted behind the admin role middleware. Saves the first active category whose eligibility is not PROHIBITED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Active categories returned\", function () { pm.response.to.have.status(200); pm.expect(body.data).to.be.an(\"array\"); });",
+                  "if (Array.isArray(body.data)) {",
+                  "  const category = body.data.find((item) => item.isActive && item.eligibility !== \"PROHIBITED\");",
+                  "  if (category) pm.environment.set(\"categoryId\", category.id);",
+                  "  pm.test(\"At least one eligible active category exists\", function () { pm.expect(category, \"Create/activate a permitted category with SITE_ADMIN if none exists\").to.exist; });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create auction listing",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "listingData",
+                  "value": "{\"title\":\"{{auctionListingTitle}}\",\"description\":\"Postman test listing for sorted recycled aluminum stock. This description satisfies the minimum listing length.\",\"salesMethod\":\"AUCTION\",\"totalQuantity\":100,\"unit\":\"kg\",\"condition\":\"Sorted, dry, and ready for processing\",\"storageRequirements\":\"Keep dry and covered\",\"defects\":\"None reported\",\"specifications\":{\"material\":\"aluminum\",\"grade\":\"mixed\"},\"governorate\":\"{{testGovernorate}}\",\"city\":\"{{testCity}}\",\"fullAddress\":\"{{testStreet}}\",\"shippingResponsibility\":\"SELLER\",\"categoryId\":\"{{categoryId}}\"}",
+                  "type": "text",
+                  "description": "JSON object. Backend forces listing type FIXED and listing price = auctionData.startingPrice."
+                },
+                {
+                  "key": "auctionData",
+                  "value": "{\"startingPrice\":{{auctionStartingPrice}},\"reservePrice\":{{auctionReservePrice}}}",
+                  "type": "text",
+                  "description": "startingPrice > 0; reservePrice must be null/omitted or >= startingPrice."
+                },
+                { "key": "images", "type": "file", "src": null, "description": "Image 1: JPEG/PNG/WEBP, max 10 MB." },
+                { "key": "images", "type": "file", "src": null, "description": "Image 2: JPEG/PNG/WEBP, max 10 MB." },
+                { "key": "images", "type": "file", "src": null, "description": "Image 3: JPEG/PNG/WEBP, max 10 MB." },
+                { "key": "videos", "type": "file", "src": null, "description": "Required: MP4/QuickTime/WebM, 5-60 seconds, max 100 MB." }
+              ]
+            },
+            "url": "{{baseUrl}}/auctions",
+            "description": "OWNER/ADMIN/SELLER bearer role; company must be VERIFIED. Select 3-10 images and 1-2 videos (each video 5-60 seconds). Multer accepts up to 12 files and 100 MB/file; application validation limits images to 10 MB and videos to 100 MB. Saves response data.id as auctionId, data.listingId (or data.listing.id) as listingId, and deposit/minimum bid details."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"categoryId\")) throw new Error(\"Run List active categories first and choose an eligible categoryId.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Auction created\", function () { pm.response.to.have.status(201); pm.expect(body.data.id).to.be.a(\"string\"); });",
+                  "if (body.data) {",
+                  "  pm.environment.set(\"auctionId\", body.data.id);",
+                  "  pm.environment.set(\"listingId\", body.data.listingId || (body.data.listing && body.data.listing.id) || \"\");",
+                  "  pm.environment.set(\"auctionStartingPrice\", String(body.data.startingPrice));",
+                  "  pm.environment.set(\"minimumBidIncrement\", String(body.data.minimumBidIncrement));",
+                  "  pm.environment.set(\"depositAmount\", String(body.data.depositAmount));",
+                  "  pm.test(\"New listing awaits review\", function () { pm.expect(body.data.listing.status).to.eql(\"PENDING_AI_REVIEW\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inspect newly created listing as SITE_ADMIN",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{siteAdminToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/listings/{{listingId}}",
+            "description": "Confirms the actual listing status. Fresh auction listings start at PENDING_AI_REVIEW."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Listing found\", function () { pm.response.to.have.status(200); pm.expect(body.data.id).to.eql(pm.environment.get(\"listingId\")); });"] } }]
+        },
+        {
+          "name": "Review and publish listing (only when PENDING_MANUAL_REVIEW)",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{siteAdminToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVE\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/support/listings/{{listingId}}/review",
+            "description": "This is the actual registered review path; its staff middleware allows SITE_ADMIN or SUPPORT_TEAM. The service requires PENDING_MANUAL_REVIEW. A fresh listing from Create Auction is PENDING_AI_REVIEW, so this normally returns 409 until a genuine upstream AI/manual-review process changes its state. No API in the current route set performs that transition."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Listing published by review\", function () { pm.response.to.have.status(200); pm.expect(body.data.status).to.eql(\"PUBLISHED\"); });"] } }]
+        },
+        {
+          "name": "Get published auction and save original deadline",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}",
+            "description": "Requires the related listing to be PUBLISHED. Saves data.originalParticipationDeadline and data.participationDeadline. Original deadline is publishedAt + five days."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Published auction returned\", function () { pm.response.to.have.status(200); pm.expect(body.data.id).to.eql(pm.environment.get(\"auctionId\")); });",
+                  "if (body.data) {",
+                  "  pm.environment.set(\"originalParticipationDeadline\", body.data.originalParticipationDeadline || \"\");",
+                  "  pm.environment.set(\"participationDeadline\", body.data.participationDeadline || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Participation and 24-hour extension",
+      "description": "Each successful join immediately debits auction.depositAmount from that company's SPX wallet and marks its deposit PAID; there is no separate deposit-payment endpoint. Both companies must be distinct, VERIFIED, active, and have enough SPX. Enable allowTestWalletDebits only for the dedicated test database. Join Buyer 1 first. Send Buyer 2's request only during the final 24 hours of the original deadline and before that deadline. The request asserts the new deadline is exactly original + 24 hours.",
+      "item": [
+        {
+          "name": "Join as buyer 1 (debits test SPX)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}/participants",
+            "description": "No request body. Saves data.deposit.id as buyerOneDepositId. Requires ACTIVE user, BUYER/ADMIN/OWNER role, VERIFIED non-seller company, published listing, scheduled auction, open participation window, and sufficient wallet balance."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"allowTestWalletDebits\") !== \"true\") throw new Error(\"Blocked: set allowTestWalletDebits=true only after confirming the dedicated test database.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Buyer 1 joined and deposit is PAID\", function () { pm.response.to.have.status(201); pm.expect(body.data.deposit.status).to.eql(\"PAID\"); });",
+                  "if (body.data && body.data.deposit) pm.environment.set(\"buyerOneDepositId\", body.data.deposit.id);",
+                  "if (body.data && body.data.auction) pm.test(\"First join leaves publication-based deadline unchanged\", function () { pm.expect(Date.parse(body.data.auction.participationDeadline)).to.eql(Date.parse(pm.environment.get(\"originalParticipationDeadline\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join as buyer 2 during final 24 hours (one-time extension)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerTwoToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}/participants",
+            "description": "No request body. Must be sent with two distinct verified companies and during the final 24 hours before the original deadline. Saves data.deposit.id as buyerTwoDepositId and the effective participation deadline."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"allowTestWalletDebits\") !== \"true\") throw new Error(\"Blocked: enable test wallet debits only for the dedicated test database.\");",
+                  "const deadline = Date.parse(pm.environment.get(\"originalParticipationDeadline\"));",
+                  "if (!Number.isFinite(deadline)) throw new Error(\"Fetch the published auction first to populate originalParticipationDeadline.\");",
+                  "const now = Date.now();",
+                  "if (now < deadline - 24 * 60 * 60 * 1000 || now >= deadline) throw new Error(\"This request must be sent during the final 24 hours before the original participation deadline.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Buyer 2 joined and deposit is PAID\", function () { pm.response.to.have.status(201); pm.expect(body.data.deposit.status).to.eql(\"PAID\"); });",
+                  "if (body.data && body.data.deposit) pm.environment.set(\"buyerTwoDepositId\", body.data.deposit.id);",
+                  "if (body.data && body.data.auction) {",
+                  "  pm.environment.set(\"participationDeadline\", body.data.auction.participationDeadline);",
+                  "  const original = Date.parse(pm.environment.get(\"originalParticipationDeadline\"));",
+                  "  const expected = original + 24 * 60 * 60 * 1000;",
+                  "  pm.test(\"One-time deadline extension is exactly 24h\", function () { pm.expect(Date.parse(body.data.auction.participationDeadline)).to.eql(expected); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get auction status and deadlines",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}",
+            "description": "Poll this endpoint to inspect status, participant's ownDeposit, originalParticipationDeadline, participationDeadline, startsAt, and endsAt."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Auction details returned\", function () { pm.response.to.have.status(200); pm.expect(body.data.id).to.eql(pm.environment.get(\"auctionId\")); });", "if (body.data && body.data.participationDeadline) pm.environment.set(\"participationDeadline\", body.data.participationDeadline);"] } }]
+        }
+      ]
+    },
+    {
+      "name": "06 - Worker outcome and refund verification",
+      "description": "There is no registered API endpoint to execute the lifecycle worker. It runs automatically every 15 seconds. Wait until participationDeadline, then poll Get Auction. For activation, expectedLifecycleOutcome=ACTIVE. For a separate cancellation run, use a fresh auction, join only Buyer 1, skip Buyer 2, set expectedLifecycleOutcome=CANCELLED, and wait until the deadline. The optional refund query is SITE_ADMIN-only and verifies ledger credits; it does not trigger a refund.",
+      "item": [
+        {
+          "name": "Poll for activation or cancellation",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}",
+            "description": "Expected state is controlled by expectedLifecycleOutcome (ACTIVE for two paid companies, CANCELLED for fewer than two). Activation begins at worker processing time and starts a 48-hour bid window."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Auction reached expected worker outcome\", function () { pm.response.to.have.status(200); pm.expect(body.data.status).to.eql(pm.environment.get(\"expectedLifecycleOutcome\")); });"] } }]
+        },
+        {
+          "name": "Verify buyer 1 deposit refund (cancellation path)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{siteAdminToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/wallet-transactions?companyId={{buyerOneCompanyId}}&type=DEPOSIT_REFUND",
+            "description": "SITE_ADMIN-only read. After worker cancellation, inspect data.items for a wallet transaction whose auctionDeposit.id matches buyerOneDepositId and whose type is DEPOSIT_REFUND."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Refund ledger query returned\", function () { pm.response.to.have.status(200); pm.expect(body.data.items).to.be.an(\"array\"); });", "if (Array.isArray(body.data.items)) pm.test(\"Buyer 1 refund ledger entry exists\", function () { pm.expect(body.data.items.some((item) => item.auctionDeposit && item.auctionDeposit.id === pm.environment.get(\"buyerOneDepositId\"))).to.eql(true); });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "07 - Bidding, winner payment, and order",
+      "description": "Run only after status is ACTIVE. Example prices use startingPrice 1000 SPX and the backend's resulting minimum increment 100 SPX: bids are 1100 then 1200 (reserve price). The second bid request selects Buyer 2 as the expected winner. Place bids well before the final five-minute anti-sniping window unless intentionally testing that rule. The winner payment request debits internal SPX and creates ESCROW; it is guarded by allowTestWalletDebits.",
+      "item": [
+        {
+          "name": "Place first bid (Buyer 1)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": {{firstBidAmount}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auctions/{{auctionId}}/bids",
+            "description": "Requires ACTIVE auction and a PAID deposit. Pre-request script computes startingPrice + minimumBidIncrement from saved create response values."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const start = Number(pm.environment.get(\"auctionStartingPrice\"));",
+                  "const increment = Number(pm.environment.get(\"minimumBidIncrement\"));",
+                  "if (!Number.isFinite(start) || !Number.isFinite(increment)) throw new Error(\"Create the auction first to save startingPrice and minimumBidIncrement.\");",
+                  "pm.environment.set(\"firstBidAmount\", (start + increment).toFixed(2));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"First bid accepted\", function () { pm.response.to.have.status(201); pm.expect(body.data.bid.id).to.be.a(\"string\"); });",
+                  "if (body.data && body.data.bid) pm.environment.set(\"firstBidId\", body.data.bid.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Outbid with Buyer 2 (select Buyer 2 as winner)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerTwoToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": {{secondBidAmount}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auctions/{{auctionId}}/bids",
+            "description": "Must be at least the previous bid plus minimumBidIncrement. Saves winnerToken=buyerTwoToken for the later winner-payment request."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const first = Number(pm.environment.get(\"firstBidAmount\"));",
+                  "const increment = Number(pm.environment.get(\"minimumBidIncrement\"));",
+                  "if (!Number.isFinite(first) || !Number.isFinite(increment)) throw new Error(\"Place Buyer 1's bid first.\");",
+                  "pm.environment.set(\"secondBidAmount\", (first + increment).toFixed(2));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Buyer 2 outbid accepted\", function () { pm.response.to.have.status(201); pm.expect(body.data.bid.companyId).to.eql(pm.environment.get(\"buyerTwoCompanyId\")); });",
+                  "if (body.data && body.data.bid) {",
+                  "  pm.environment.set(\"secondBidId\", body.data.bid.id);",
+                  "  pm.environment.set(\"winningBidderToken\", pm.environment.get(\"buyerTwoToken\"));",
+                  "  pm.environment.set(\"winningCompanyId\", pm.environment.get(\"buyerTwoCompanyId\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List auction bids",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerOneToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}/bids",
+            "description": "Returns up to 100 bids ordered by amount descending, then creation time."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Auction bids returned\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().data).to.be.an(\"array\"); });"] } }]
+        },
+        {
+          "name": "Poll for auction end and winner payment window",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{buyerTwoToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}",
+            "description": "After endsAt (normally 48 hours after activation), the worker changes status to AWAITING_WINNER_PAYMENT if the highest bid meets reserve. The selected bidder then has 24 hours. If there is no qualifying bid, the worker closes NO_SALE and refunds deposits."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Auction details returned\", function () { pm.response.to.have.status(200); });", "if (body.data && body.data.winnerPaymentDeadline) pm.environment.set(\"winnerPaymentDeadline\", body.data.winnerPaymentDeadline);"] } }]
+        },
+        {
+          "name": "Pay as selected auction winner (test SPX debit)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{winningBidderToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/auctions/{{auctionId}}/pay",
+            "description": "No request body. Only the selected winning company can pay during its 24-hour deadline. Debits the internal SPX wallet, creates an ESCROW order, forfeits the winner's deposit, refunds other paid deposits, and changes the Auction to SOLD. Guarded by allowTestWalletDebits."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.environment.get(\"allowTestWalletDebits\") !== \"true\") throw new Error(\"Blocked: enable test wallet debits only for the dedicated test database.\");",
+                  "if (!pm.environment.get(\"winningBidderToken\")) throw new Error(\"Place the intended winning bid first to set the winner token.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Winner payment created order\", function () { pm.response.to.have.status(201); pm.expect(body.data.status).to.eql(\"ESCROW\"); });",
+                  "if (body.data && body.data.id) pm.environment.set(\"orderId\", body.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get auction order",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{winningBidderToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "description": "Buyer or seller company member can inspect the resulting order."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Order is in escrow\", function () { pm.response.to.have.status(200); pm.expect(body.data.status).to.eql(\"ESCROW\"); });", "if (body.data && body.data.escrowReleaseAt) pm.environment.set(\"escrowReleaseAt\", body.data.escrowReleaseAt);"] } }]
+        },
+        {
+          "name": "Mark auction order processing (seller)",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"shippingStatus\": \"PROCESSING\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/orders/{{orderId}}/shipping",
+            "description": "SELLER/ADMIN/OWNER role. Start with PROCESSING; the implementation does not allow moving directly from NOT_STARTED to SHIPPED."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Shipping updated\", function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Mark auction order shipped (seller)",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"shippingStatus\": \"SHIPPED\",\n  \"carrier\": \"Test Carrier\",\n  \"trackingNumber\": \"TEST-TRACKING-001\",\n  \"trackingUrl\": \"https://example.invalid/track/TEST-TRACKING-001\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/orders/{{orderId}}/shipping",
+            "description": "Send after Mark auction order processing. Requires HTTPS trackingUrl. This does not release escrow."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Order marked shipped\", function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Confirm delivery (buyer)",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{winningBidderToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders/{{orderId}}/delivery/confirm",
+            "description": "BUYER/ADMIN/OWNER role. Confirms delivery but does not immediately release escrow; worker settlement is scheduled for escrowReleaseAt (14 days after winner payment)."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Delivery confirmed\", function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Poll for escrow settlement (after escrowReleaseAt)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{winningBidderToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "description": "Read-only. After escrowReleaseAt (14 days after winner payment), the lifecycle worker releases escrow and marks the order completed. There is no endpoint to force settlement; poll after the stored timestamp."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Escrow released and order completed\", function () { pm.response.to.have.status(200); pm.expect(body.data.status).to.eql(\"COMPLETED\"); });"] } }]
+        }
+      ]
+    }
+  ]
+}

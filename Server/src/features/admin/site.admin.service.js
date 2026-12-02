@@ -1,7 +1,10 @@
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { resolveOrderDispute } from "../auction/order.service.js";
-import { cancelAuctionInTransaction } from "../auction/auction.lifecycle.service.js";
+import {
+    cancelAuctionInTransaction,
+    INITIAL_PARTICIPATION_WINDOW_MS,
+} from "../auction/auction.lifecycle.service.js";
 import { notifySiteAdmins, writeAdminAudit } from "./admin.audit.service.js";
 import { notifyCompanyMembers } from "../notifications/user.notification.service.js";
 
@@ -434,6 +437,7 @@ const reviewListing = async ({
     requireManualReview = false,
     allowAuctionCancellation = true,
     db = prisma,
+    now = new Date(),
 }) => {
     const allowedDecisions = reviewerType === "SUPPORT"
         ? ["APPROVE", "REJECT", "REQUEST_CHANGES"]
@@ -497,9 +501,28 @@ const reviewListing = async ({
             where: { id: listingId },
             data: {
                 status,
-                publishedAt: decision === "APPROVE" ? new Date() : null,
+                publishedAt: decision === "APPROVE" ? now : null,
             },
         });
+        if (
+            decision === "APPROVE" &&
+            listing.auction?.status === "SCHEDULED" &&
+            listing.auction.usesPublicationBasedSchedule === true &&
+            !listing.auction.originalParticipationDeadline &&
+            !listing.auction.participationDeadline
+        ) {
+            const originalParticipationDeadline = new Date(
+                now.getTime() + INITIAL_PARTICIPATION_WINDOW_MS
+            );
+            await tx.auction.update({
+                where: { id: listing.auction.id },
+                data: {
+                    originalParticipationDeadline,
+                    participationDeadline: originalParticipationDeadline,
+                    participationExtendedAt: null,
+                },
+            });
+        }
         const review = await tx.listingReview.create({
             data: {
                 listingId,

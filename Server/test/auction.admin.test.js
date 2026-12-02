@@ -300,21 +300,26 @@ test("an auction participant without a paid deposit cannot place a bid", async (
     assert.equal(state.bids.length, 0);
 });
 
-test("auction deadlines start scheduled auctions and close active auctions without bids", async () => {
+test("auction deadlines activate eligible scheduled auctions and close active auctions without bids", async () => {
     const now = new Date("2026-11-30T12:00:00.000Z");
     const auctions = new Map([
         ["scheduled", {
             id: "scheduled",
             status: "SCHEDULED",
-            startsAt: new Date(now.getTime() - 1_000),
+            usesPublicationBasedSchedule: true,
+            participationDeadline: new Date(now.getTime() - 1_000),
             endsAt: null,
             originalEndsAt: null,
-            listing: { status: "PUBLISHED" },
-            deposits: [],
+            listing: { companyId: "seller-company", status: "PUBLISHED" },
+            deposits: [
+                { companyId: "buyer-one", status: "PAID" },
+                { companyId: "buyer-two", status: "PAID" },
+            ],
         }],
         ["active", {
             id: "active",
             status: "ACTIVE",
+            usesPublicationBasedSchedule: true,
             startsAt: new Date(now.getTime() - 60_000),
             endsAt: new Date(now.getTime() - 1_000),
             listing: { status: "PUBLISHED" },
@@ -361,6 +366,11 @@ test("auction deadlines start scheduled auctions and close active auctions witho
 
     assert.equal(await processAuctionDeadlines({ db, now }), 2);
     assert.equal(auctions.get("scheduled").status, "ACTIVE");
+    assert.equal(auctions.get("scheduled").startsAt.getTime(), now.getTime());
+    assert.equal(
+        auctions.get("scheduled").endsAt.getTime(),
+        now.getTime() + 48 * 60 * 60 * 1000
+    );
     assert.equal(auctions.get("active").status, "NO_SALE");
 });
 

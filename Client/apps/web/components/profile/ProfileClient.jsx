@@ -112,7 +112,7 @@ export default function ProfileClient() {
   }, [load]);
 
   const me = state.me;
-  const company = state.company;
+  const company = state.company?.isPlatformAccount ? null : state.company;
   const summary = state.summary;
   const roles = Array.isArray(me?.roles) ? me.roles : [];
   const isOwner = roles.includes('OWNER');

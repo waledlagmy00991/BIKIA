@@ -9,7 +9,7 @@ export function getMyListing(listingId) {
 }
 
 export function createListing(formData) {
-  return post('/api/listings', formData);
+  return post('/listings/', formData);
 }
 
 export function updateListing(listingId, data) {

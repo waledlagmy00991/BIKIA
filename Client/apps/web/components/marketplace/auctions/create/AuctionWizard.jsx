@@ -124,7 +124,13 @@ export default function AuctionWizard() {
     setSending(true);
     setBanner('');
     try {
-      const body = await createAuction(buildAuctionFormData(form, categories));
+      let resolvedCategories = categories;
+      if (!resolvedCategories.length) {
+        const res = await getCategories().catch(() => null);
+        resolvedCategories = Array.isArray(res?.data) ? res.data : [];
+        if (resolvedCategories.length) setCategories(resolvedCategories);
+      }
+      const body = await createAuction(buildAuctionFormData(form, resolvedCategories));
       const auction = body?.data;
       if (!auction?.id || !auction?.title) {
         setBanner('auc.new.err.submit');

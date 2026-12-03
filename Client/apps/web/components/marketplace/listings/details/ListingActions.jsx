@@ -52,8 +52,9 @@ export default function ListingActions({ listing, viewerInspection }) {
   const [buyOpen, setBuyOpen] = useState(false);
   const [buyState, setBuyState] = useState('idle');
   const [buyError, setBuyError] = useState('');
-  const minimumOrder = toNumber(listing.minimumOrder) || 1;
+  const isFixed = String(listing.quantityMode ?? listing.type ?? '').toLowerCase() === 'fixed';
   const availableQuantity = toNumber(listing.quantity);
+  const minimumOrder = isFixed && availableQuantity > 0 ? availableQuantity : toNumber(listing.minimumOrder) || 1;
   const [quantity, setQuantity] = useState(String(minimumOrder));
   const [note, setNote] = useState('');
   const requestedQuantity = clampQuantity(quantity, minimumOrder, availableQuantity);
@@ -103,7 +104,7 @@ export default function ListingActions({ listing, viewerInspection }) {
       logAction('listings.purchaseRequest', { id: String(listing.id), quantity: requestedQuantity });
       setBuyState('sent');
     } catch (err) {
-      setBuyError(err?.data?.code ?? 'unavailableService');
+      setBuyError(err?.data?.code ? t(`orders.err.${err.data.code}`) : err?.message || t('orders.err.unavailableService'));
       setBuyState('idle');
     }
   };
@@ -224,7 +225,7 @@ export default function ListingActions({ listing, viewerInspection }) {
                 <p className={styles.buyTotal}>
                   {t('listings.buy.total')}: <b>{estimatedTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })} {t('auc.unit.egp')}</b>
                 </p>
-                {buyError && <p className={styles.buyError}>{t(`orders.err.${buyError}`)}</p>}
+                {buyError && <p className={styles.buyError}>{buyError}</p>}
               </>
             )}
             <div className={styles.buyActions}>

@@ -38,6 +38,7 @@ import AdminAddresses from '../../../Dashboard/components/shared/sections/AdminA
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
 import { ConfirmDialog, Modal, Toast } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
+import WebsiteAdminDashboard from '../../../Dashboard/components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
 
 const STATUS_ICON = {
@@ -2335,6 +2336,17 @@ export default function DashboardClient({
   const sellerRequests = activeStats.sellerRequests ?? [];
   const sellerAuctions = activeStats.myAuctions ?? [];
   const sellerOrdersAvailable = activeStats.availability?.sellerOrders ?? false;
+
+  if (['PLATFORM_ADMIN', 'SITE_ADMIN', 'ADMIN_WEBSITE'].includes(activeRole)) {
+    return (
+      <WebsiteAdminDashboard
+        theme={theme}
+        language={lang}
+        roleLabel={t('dash.role.websiteAdmin')}
+        t={t}
+      />
+    );
+  }
 
   return (
     <DashboardShell activeSection={activeSection} onNavigate={navigate} role={activeRole}>

@@ -17,6 +17,7 @@ export const START_MODES = ['now', 'later'];
 export const LIMITS = {
   titleMin: LISTING_LIMITS.titleMin,
   titleMax: LISTING_LIMITS.titleMax,
+  descriptionMin: LISTING_LIMITS.descriptionMin,
   descriptionMax: 500,
   notesMax: LISTING_LIMITS.notesMax,
   imagesMin: LISTING_LIMITS.imagesMin,
@@ -130,9 +131,13 @@ const validators = {
       if (!asText(form.customCategory)) errors.customCategory = REQUIRED;
       else if (asText(form.customCategory).length > 60) errors.customCategory = 'listings.new.err.long';
     }
-    if (!asText(form.description)) errors.description = REQUIRED;
-    else if (asText(form.description).length > LIMITS.descriptionMax) {
-      errors.description = { key: 'listings.new.err.notes', vars: { max: LIMITS.descriptionMax } };
+    const desc = asText(form.description);
+    if (!desc) errors.description = REQUIRED;
+    else if (desc.length < LIMITS.descriptionMin || desc.length > LIMITS.descriptionMax) {
+      errors.description = {
+        key: 'listings.new.err.description',
+        vars: { min: LIMITS.descriptionMin, max: LIMITS.descriptionMax },
+      };
     }
     if (!oneOf(form.condition, MATERIAL_CONDITIONS)) errors.condition = REQUIRED;
     if (form.images.length < LIMITS.imagesMin) {
@@ -260,8 +265,7 @@ export function buildAuctionFormData(form, categories = [], now = Date.now()) {
   const country = asText(form.country);
   const city = asText(form.city);
   const fullAddress = [city, country].filter(Boolean).join(', ') || city || country;
-  const rawDesc = asText(form.description);
-  const description = rawDesc.length >= 30 ? rawDesc : rawDesc.padEnd(30, ' ');
+  const description = asText(form.description);
   const listingData = {
     title: asText(form.title),
     description,

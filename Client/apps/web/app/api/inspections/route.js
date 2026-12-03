@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { currentSubject, unauthorized } from '@/lib/inspections/api';
 import { backendConfigIssue } from '@/lib/auth/server/config';
-import { bearerToken } from '@/lib/auth/server/bearer';
+import { bearerAuthHeader } from '@/lib/auth/server/bearer';
 import { backendMessage, callBackend } from '@/lib/backend/client';
 
 const fail = (status, error) => NextResponse.json({ error }, { status });
@@ -17,7 +17,7 @@ export async function GET(request) {
     const value = searchParams.get(key);
     if (value) query[key] = value;
   }
-  const auth = bearerToken(request);
+  const auth = bearerAuthHeader(request);
   if (!auth) return fail(401, 'Sign in required.');
 
   const result = await callBackend('/inspections', {
@@ -54,7 +54,7 @@ export async function POST(request) {
 
   if (backendConfigIssue('Inspections')) return fail(501, 'Inspections are unavailable right now.');
 
-  const auth = bearerToken(request);
+  const auth = bearerAuthHeader(request);
   const result = await callBackend(path, {
     method: 'POST',
     json,

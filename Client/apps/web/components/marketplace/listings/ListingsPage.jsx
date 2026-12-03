@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { cookies } from 'next/headers';
 import { getLang, getT } from '@/lib/i18n/server';
 import CreateListingButton from './CreateListingButton';
 import { DEFAULT_SORT, PRICE_MIN, PRICE_MAX, isFiltered, parseFilters } from '@bikia/catalog/listings';
@@ -27,18 +28,40 @@ const toHref = (f, ceiling = PRICE_MAX) => {
   return qs ? `/listings?${qs}` : '/listings';
 };
 
+async function getViewerIds() {
+  try {
+    const store = await cookies();
+    const token = store.get('bikia_access_token')?.value;
+    const part = token?.split('.')[1];
+    if (!part) return { userId: null, companyId: null };
+    const payload = JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
+    return {
+      userId: payload?.userId != null ? String(payload.userId) : payload?.sub != null ? String(payload.sub) : null,
+      companyId: payload?.companyId != null ? String(payload.companyId) : null,
+    };
+  } catch {
+    return { userId: null, companyId: null };
+  }
+}
+
 export default async function ListingsPage({ params }) {
   const t = await getT();
   const lang = await getLang();
   const options = await getFilterOptions();
+  const viewer = await getViewerIds();
   const rawMaxParam = params?.maxPrice != null && String(params.maxPrice).trim() !== '';
   const rawMinParam = params?.minPrice != null && String(params.minPrice).trim() !== '';
   const searchBound = Number.MAX_SAFE_INTEGER;
   const queryFilters = parseFilters(params, searchBound);
-  const results = await searchListings({
+  const allResults = await searchListings({
     ...queryFilters,
     maxPrice: rawMaxParam ? queryFilters.maxPrice : null,
     ceiling: searchBound,
+  });
+  const results = allResults.filter((item) => {
+    if (viewer.companyId && item.companyId && String(item.companyId) === viewer.companyId) return false;
+    if (viewer.userId && item.createdById && String(item.createdById) === viewer.userId) return false;
+    return true;
   });
   const displayedMax = results.reduce((max, item) => {
     const val = Number(item.priceValue ?? String(item.price ?? '0').replace(/,/g, ''));

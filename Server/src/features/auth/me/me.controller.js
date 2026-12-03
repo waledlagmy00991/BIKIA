@@ -49,6 +49,7 @@ const meController = asyncWrapper(async (req , res )=>{
                     phone: user.company.phone,
                     status: user.company.status,
                     verificationStatus: user.company.verificationStatus,
+                    isPlatformAccount: user.company.isPlatformAccount,
                 }
             }
         })

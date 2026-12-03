@@ -15,9 +15,13 @@ function formatEndsOn(formatter, value, fallback) {
   return Number.isFinite(parsed) ? formatter.format(parsed) : fallback;
 }
 
-export default async function AuctionResults({ filters, t, lang, filtered }) {
+export default async function AuctionResults({ filters, t, lang, filtered, viewer = {} }) {
   const now = Date.now();
-  const all = await listAuctions(now);
+  const all = (await listAuctions(now)).filter((auction) => {
+    if (viewer.companyId && auction.sellerCompanyId && String(auction.sellerCompanyId) === viewer.companyId) return false;
+    if (viewer.userId && auction.creatorId && String(auction.creatorId) === viewer.userId) return false;
+    return true;
+  });
   const visible = filterAuctions(all, filters, now);
   const endsOn = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 

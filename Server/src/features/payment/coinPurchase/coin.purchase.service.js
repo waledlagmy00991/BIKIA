@@ -31,7 +31,7 @@ const parseAmountEgp = (value) => {
     };
 };
 
-const getActiveCompanyMember = async (db, userId) => {
+const getActiveCompanyMember = async (db, userId, { allowPlatformAccount = false } = {}) => {
     const user = await db.user.findUnique({
         where: { id: userId },
         select: {
@@ -65,11 +65,16 @@ const getActiveCompanyMember = async (db, userId) => {
         throw generateError("User is not associated with a company", 403);
     }
 
-    if (user.company.isPlatformAccount) {
+    if (user.company.isPlatformAccount && !allowPlatformAccount) {
         throw generateError("The platform company cannot purchase SPX", 403);
     }
 
-    if (!user.roles.some(({ name }) => AUTHORIZED_PURCHASE_ROLES.has(name))) {
+    const roleNames = user.roles.map(({ name }) => name);
+    const allowed = user.company.isPlatformAccount
+        ? roleNames.includes("SITE_ADMIN")
+        : roleNames.some((name) => AUTHORIZED_PURCHASE_ROLES.has(name));
+
+    if (!allowed) {
         throw generateError("You are not allowed to purchase SPX for this company", 403);
     }
 
@@ -196,7 +201,7 @@ const getCoinPurchaseStatusService = async ({ purchaseId, userId, db = prisma })
 };
 
 const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = process.env }) => {
-    const user = await getActiveCompanyMember(db, userId);
+    const user = await getActiveCompanyMember(db, userId, { allowPlatformAccount: true });
 
     const [wallet, recentPurchases, recentTransactions] = await Promise.all([
         db.wallet.findUnique({

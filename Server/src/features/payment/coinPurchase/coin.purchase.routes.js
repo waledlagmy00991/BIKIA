@@ -12,9 +12,15 @@ import {
 const router = Router();
 const authorizedRoles = ["OWNER", "ADMIN", "BUYER"];
 
-router.use(verifyAccessToken, allowedTo(...authorizedRoles));
+router.use(verifyAccessToken);
 
-router.get("/wallet", getCompanyWalletSummaryController);
+router.get(
+    "/wallet",
+    allowedTo(...authorizedRoles, "SITE_ADMIN"),
+    getCompanyWalletSummaryController
+);
+
+router.use(allowedTo(...authorizedRoles));
 
 router.post(
     "/",

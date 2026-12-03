@@ -148,7 +148,11 @@ export default function ListingWizard() {
     setSending(true);
     setBanner('');
     try {
-      await createListing(buildListingFormData(form, categories));
+      const body = await createListing(buildListingFormData(form, categories));
+      if (!body?.data?.id) {
+        setBanner('listings.new.err.submit');
+        return;
+      }
       setDone(STEP_COUNT);
       setSubmitted(buildPendingListing(form));
       requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));

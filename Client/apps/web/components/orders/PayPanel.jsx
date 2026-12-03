@@ -49,7 +49,7 @@ export default function PayPanel({ request, onChanged }) {
       });
       reload();
     } catch (err) {
-      setError(err?.data?.code ?? 'unavailableService');
+      setError(err?.data?.code ? t(`orders.err.${err.data.code}`) : err?.message || t('orders.err.unavailableService'));
     } finally {
       setBusy(false);
     }
@@ -98,7 +98,7 @@ export default function PayPanel({ request, onChanged }) {
         </div>
       )}
       {!accepted && MESSAGES[request.status] && <p className={styles.info}>{t(MESSAGES[request.status])}</p>}
-      {error && <p className={styles.error}>{t(`orders.err.${error}`)}</p>}
+      {error && <p className={styles.error}>{error}</p>}
     </article>
   );
 }

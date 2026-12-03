@@ -28,7 +28,9 @@ import styles from './AuctionDetails.module.css';
 const CONDITIONS = ['new', 'used', 'scrap'];
 
 function formatDateTime(lang, value) {
-  return new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+  const parsed = Date.parse(value ?? '');
+  if (!Number.isFinite(parsed)) return '—';
+  return new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(parsed));
 }
 
 function inspectionFrom(payload) {
@@ -53,13 +55,15 @@ export default function AuctionDetails({ auction }) {
   const state = auctionState(auction);
 
   useEffect(() => {
-    const rawId = getSessionUser()?.userId;
+    const sessionUser = getSessionUser();
+    const rawId = sessionUser?.userId;
     if (rawId == null) return undefined;
     const viewerId = String(rawId);
+    const viewerCompanyId = String(sessionUser?.companyId ?? rawId);
     let alive = true;
     setViewer({
-      deposit: auctionViewerDeposit(auction, viewerId),
-      settlement: auctionViewerSettlement(auction, viewerId),
+      deposit: auctionViewerDeposit(auction, viewerCompanyId),
+      settlement: auctionViewerSettlement(auction, viewerCompanyId),
       inspection: null,
       sellerDecision: auctionSellerDecision(auction, viewerId),
       canChooseSellerAction: auctionSellerChoices(auction, viewerId),
@@ -117,7 +121,7 @@ export default function AuctionDetails({ auction }) {
   return (
     <main className={sharedStyles.page}>
       <Link href="/auctions" className={styles.detailsBack}>
-        ← {t('auctions.title')}
+        ← {t('auctions.back')}
       </Link>
       <article className={styles.detailCard}>
         <div className={styles.detailMedia}>
@@ -138,7 +142,7 @@ export default function AuctionDetails({ auction }) {
             </strong>
             <div className={styles.bidSummary}>
               <small>
-                {t('auc.details.companies')}: {ranking.length}
+                {t('auc.details.companies')}: {visibleAuction.participantCount ?? ranking.length}
               </small>
               {active && (
                 <small>
@@ -175,7 +179,7 @@ export default function AuctionDetails({ auction }) {
               </div>
               {active && (
                 <div className={styles.actionSlot}>
-                  <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} />
+                  <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} canBid={active} />
                 </div>
               )}
             </div>

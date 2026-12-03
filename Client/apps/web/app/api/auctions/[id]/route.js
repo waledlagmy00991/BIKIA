@@ -1,18 +1,31 @@
 import { NextResponse } from 'next/server';
 import { currentSubject, unauthorized } from '@/lib/auctions/api';
-import { backendConfigIssue } from '@/lib/auth/server/config';
-import { bearerToken } from '@/lib/auth/server/bearer';
-import { backendMessage, callBackend } from '@/lib/backend/client';
+import { getAuction } from '@/lib/auctions/backend';
+import { bearerAuthHeader } from '@/lib/auth/server/bearer';
+import { backendBase, backendMessage, callBackend } from '@/lib/backend/client';
 
 const ACTION_PATHS = {
   deposit: 'participants',
   bid: 'bids',
   pay: 'pay',
-  'accept-offer': 'accept-offer',
+  'accept-offer': 'pay',
   'seller-decision': 'seller-decision',
 };
 
-const fail = (status, error) => NextResponse.json({ error }, { status });
+function errorCodeFromMessage(message) {
+  const lower = String(message ?? '').toLowerCase();
+  if (lower.includes('deposit') && lower.includes('forfeit')) return 'depositForfeited';
+  if (lower.includes('deposit')) return 'depositRequired';
+  if (lower.includes('increment')) return 'invalidStep';
+  if (lower.includes('at least') || lower.includes('higher than') || lower.includes('minimum')) return 'belowMinimum';
+  if (lower.includes('own auction') || lower.includes('not allowed')) return 'notAllowed';
+  if (lower.includes('not currently open') || lower.includes('not open') || lower.includes('ended')) return 'closed';
+  if (lower.includes('expired') || lower.includes('window')) return 'expired';
+  if (lower.includes('verified') || lower.includes('sign in')) return 'auth';
+  return undefined;
+}
+
+const fail = (status, error, code) => NextResponse.json({ error, ...(code ? { code } : {}) }, { status });
 
 function invalidAction() {
   return NextResponse.json({ error: 'Choose a valid auction action.', code: 'invalidState' }, { status: 400 });
@@ -24,6 +37,15 @@ function actionPayload(payload) {
   return {};
 }
 
+export async function GET(request, { params }) {
+  if (!backendBase()) return fail(501, 'Auctions are unavailable right now.');
+  const { id } = await params;
+  const auth = bearerAuthHeader(request);
+  const auction = await getAuction(id, Date.now(), auth);
+  if (!auction) return fail(404, 'Auction not found.', 'notFound');
+  return NextResponse.json({ success: true, data: auction });
+}
+
 export async function POST(request, { params }) {
   const subject = currentSubject(request);
   if (!subject) return unauthorized();
@@ -32,9 +54,9 @@ export async function POST(request, { params }) {
   const payload = await request.json().catch(() => null);
   const path = ACTION_PATHS[payload?.action];
   if (!path) return invalidAction();
-  if (backendConfigIssue('Auctions')) return fail(501, 'Auctions are unavailable right now.');
+  if (!backendBase()) return fail(501, 'Auctions are unavailable right now.');
 
-  const auth = bearerToken(request);
+  const auth = bearerAuthHeader(request);
   const result = await callBackend(`/auctions/${encodeURIComponent(id)}/${path}`, {
     method: 'POST',
     json: actionPayload(payload),
@@ -48,5 +70,5 @@ export async function POST(request, { params }) {
 
   const status = [400, 401, 403, 409, 422].includes(result.status) ? result.status : 502;
   const message = backendMessage(result.data, 'The auction action could not be completed.');
-  return fail(status, message);
+  return fail(status, message, errorCodeFromMessage(message));
 }

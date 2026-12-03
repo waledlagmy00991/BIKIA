@@ -9,9 +9,9 @@ export function resendInvitation(data) {
 }
 
 export function acceptInvitation(token) {
-  return post(`/invitations/accept?token=${encodeURIComponent(token)}`, undefined, { auth: false });
+  return post(`/api/invitations/accept?token=${encodeURIComponent(token)}`, undefined, { auth: false });
 }
 
 export function completeInvitation(data) {
-  return post('/invitations/complete', data, { auth: false });
+  return post('/api/invitations/complete', data, { auth: false });
 }

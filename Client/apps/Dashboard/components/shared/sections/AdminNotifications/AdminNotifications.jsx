@@ -1,9 +1,20 @@
 import { useCallback, useMemo, useState } from 'react';
+import { createTranslator } from '@bikia/i18n/dictionaries';
 import { Modal, Toast } from '../Orders/components/Feedback';
-import { useStrings } from '../Orders/useStrings';
 import PageIntro from '../AdminShared/PageIntro';
 import '../AdminShared/admin-sections.css';
-import { MOCK_NOTIFICATIONS, NTF_STRINGS } from './strings';
+
+const H = 3600 * 1000;
+const DEFAULT_NOTIFICATIONS = [
+  { id: 'n1', type: 'accepted', ago: 0.4 * H, read: false, ref: 'ORD-1042', target: 'orders', bodyKey: 'mock.n1' },
+  { id: 'n2', type: 'auction', ago: 2 * H, read: false, ref: 'AUC-311', target: 'auctions', bodyKey: 'mock.n2' },
+  { id: 'n3', type: 'message', ago: 5 * H, read: false, ref: '', target: '', bodyKey: 'mock.n3' },
+  { id: 'n4', type: 'shipped', ago: 26 * H, read: true, ref: 'ORD-1038', target: 'orders', bodyKey: 'mock.n4' },
+  { id: 'n5', type: 'won', ago: 50 * H, read: true, ref: 'AUC-298', target: 'auctions', bodyKey: 'mock.n5' },
+  { id: 'n6', type: 'processing', ago: 52 * H, read: true, ref: 'ORD-1031', target: 'orders', bodyKey: 'mock.n6' },
+  { id: 'n7', type: 'rejected', ago: 96 * H, read: true, ref: 'ORD-1027', target: 'orders', bodyKey: 'mock.n7' },
+  { id: 'n8', type: 'delivered', ago: 140 * H, read: true, ref: 'ORD-1019', target: 'orders', bodyKey: 'mock.n8' },
+];
 
 const TONE = { accepted: 'ok', rejected: 'bad', processing: 'warn', shipped: 'info', delivered: 'ok', auction: 'warn', won: 'ok', message: 'info' };
 const ICON = {
@@ -28,11 +39,10 @@ function TypeIcon({ type }) {
 // Notifications: mock data + local state. `onNavigate(sectionId)` switches dashboard sections.
 // `canOpen(sectionId)` says whether the current role can see that section.
 export default function AdminNotifications({ lang = 'en', onNavigate, canOpen = () => true }) {
-  const { s, date, dir } = useStrings(NTF_STRINGS, lang);
-  const L = lang === 'ar' ? 'ar' : 'en';
+  const { s, date, dir } = createTranslator(lang, 'ntf');
   const [items, setItems] = useState(() => {
     const now = Date.now();
-    return MOCK_NOTIFICATIONS.map((n) => ({ ...n, at: now - n.ago }));
+    return DEFAULT_NOTIFICATIONS.map((n) => ({ ...n, at: now - n.ago }));
   });
   const [filter, setFilter] = useState('all');
   const [detail, setDetail] = useState(null);
@@ -87,7 +97,7 @@ export default function AdminNotifications({ lang = 'en', onNavigate, canOpen = 
                     {s(`t_${n.type}`)}
                     {!n.read && <span className="ntf-new">{s('newBadge')}</span>}
                   </span>
-                  <span className="ntf-body">{n.body[L]}</span>
+                  <span className="ntf-body">{s(n.bodyKey)}</span>
                   <time className="ntf-time" dateTime={new Date(n.at).toISOString()}>{date(n.at, true)}</time>
                 </span>
               </button>
@@ -113,7 +123,7 @@ export default function AdminNotifications({ lang = 'en', onNavigate, canOpen = 
           }
         >
           <h3 className="ux-modalTitle">{s(`t_${detail.type}`)}</h3>
-          <p className="so-text">{detail.body[L]}</p>
+          <p className="so-text">{s(detail.bodyKey)}</p>
           <dl className="ux-detail">
             <div><dt>{s('type')}</dt><dd>{s(`t_${detail.type}`)}</dd></div>
             <div><dt>{s('received')}</dt><dd>{date(detail.at, true)}</dd></div>

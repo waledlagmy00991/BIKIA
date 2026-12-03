@@ -1370,14 +1370,12 @@ html:not([data-theme="light"]) .db-statLabel {
  * MIT License, Copyright (c) Gidarx (Gidarx)
  */
 .bikia-stat-card {
-    --stat-bg:
-        radial-gradient(140% 115% at 100% 0%, color-mix(in srgb, var(--stat-accent-color) 20%, transparent), transparent 58%),
-        linear-gradient(160deg, color-mix(in srgb, var(--stat-accent-color) 12%, #111612), #090c0a 76%);
-    --stat-ink: #eef0ea;
-    --stat-title: #ffffff;
-    --stat-mut: #aab3aa;
-    --stat-line: color-mix(in srgb, var(--stat-accent-color) 22%, rgba(255, 255, 255, .08));
-    --stat-accent-color: var(--stat-accent, #8fe05e);
+    --stat-accent: #e0a94d;
+    --stat-surface: #121518;
+    --stat-ink: #e5e7eb;
+    --stat-title: #f8fafc;
+    --stat-mut: #94a3b8;
+    --stat-line: rgba(255, 255, 255, .08);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1385,40 +1383,35 @@ html:not([data-theme="light"]) .db-statLabel {
     block-size: 100%;
     padding: 20px;
     overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--stat-accent-color) 34%, var(--stat-line));
-    border-radius: var(--dash-radius, 20px);
-    background: var(--stat-bg);
+    border: 1px solid var(--stat-line);
+    border-radius: var(--dash-radius, 18px);
+    background: var(--stat-surface);
     color: var(--stat-ink);
     font: inherit;
     text-align: start;
     cursor: pointer;
-    box-shadow: 0 20px 44px -24px rgba(0, 0, 0, .85), inset 0 1px 0 color-mix(in srgb, var(--stat-accent-color) 12%, rgba(255, 255, 255, .05));
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .72);
     transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 
-.bikia-stat-card::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: 18px;
-    block-size: 2px;
-    border-radius: 0 0 3px 3px;
-    background: linear-gradient(90deg, transparent, var(--stat-accent-color), transparent);
-    opacity: .8;
-    pointer-events: none;
+[data-theme="light"] .bikia-stat-card {
+    --stat-accent: #b87e1b;
+    --stat-surface: #ffffff;
+    --stat-ink: #1e293b;
+    --stat-title: #0f172a;
+    --stat-mut: #64748b;
+    --stat-line: rgba(15, 23, 42, .1);
+    box-shadow: 0 14px 32px -20px rgba(15, 23, 42, .16);
 }
 
 .bikia-stat-card:hover,
 .bikia-stat-card-active {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--stat-accent-color) 48%, var(--stat-line));
-    box-shadow: 0 26px 52px -22px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .08);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--stat-accent) 42%, var(--stat-line));
 }
 
 .bikia-stat-card:focus-visible {
-    outline: 2px solid var(--stat-accent-color);
+    outline: 2px solid var(--stat-accent);
     outline-offset: 2px;
 }
 
@@ -1430,15 +1423,15 @@ html:not([data-theme="light"]) .db-statLabel {
     block-size: 240px;
     transform: translateX(-50%);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--stat-accent-color) 16%, transparent);
+    background: color-mix(in srgb, var(--stat-accent) 9%, transparent);
     filter: blur(48px);
     pointer-events: none;
-    transition: background-color .7s ease;
+    transition: background-color .6s ease;
 }
 
 .bikia-stat-card:hover .bikia-stat-glow,
 .bikia-stat-card-active .bikia-stat-glow {
-    background: color-mix(in srgb, var(--stat-accent-color) 26%, transparent);
+    background: color-mix(in srgb, var(--stat-accent) 15%, transparent);
 }
 
 .bikia-stat-inner {
@@ -1470,17 +1463,17 @@ html:not([data-theme="light"]) .db-statLabel {
     flex: none;
     align-items: center;
     justify-content: center;
-    inline-size: 38px;
-    block-size: 38px;
+    inline-size: 36px;
+    block-size: 36px;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--stat-accent-color) 14%, transparent);
-    color: var(--stat-accent-color);
+    background: color-mix(in srgb, var(--stat-accent) 12%, transparent);
+    color: var(--stat-accent);
     transition: transform .25s ease, background-color .25s ease;
 }
 
 .bikia-stat-card:hover .bikia-stat-iconBox {
-    transform: scale(1.06);
-    background: color-mix(in srgb, var(--stat-accent-color) 24%, transparent);
+    transform: scale(1.05);
+    background: color-mix(in srgb, var(--stat-accent) 20%, transparent);
 }
 
 .bikia-stat-titles {
@@ -1504,12 +1497,12 @@ html:not([data-theme="light"]) .db-statLabel {
 
 .bikia-stat-badge {
     flex: none;
-    padding: 3px 10px;
+    padding: 3px 9px;
     border: 1px solid var(--stat-line);
     border-radius: 999px;
     color: var(--stat-mut);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .bikia-stat-metrics {
@@ -1554,11 +1547,11 @@ html:not([data-theme="light"]) .db-statLabel {
 }
 
 .bikia-stat-delta[data-tone='positive'] {
-    color: #8fe05e;
+    color: var(--stat-accent);
 }
 
 .bikia-stat-delta[data-tone='negative'] {
-    color: #ff8f7a;
+    color: #e07a6f;
 }
 
 .bikia-stat-spark {
@@ -1586,15 +1579,15 @@ html:not([data-theme="light"]) .db-statLabel {
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: var(--stat-accent-color);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--stat-accent-color) 75%, transparent);
+    background: var(--stat-accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--stat-accent) 65%, transparent);
 }
 
 .bikia-stat-dotPulse {
     position: absolute;
     inset: -4px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--stat-accent-color) 32%, transparent);
+    background: color-mix(in srgb, var(--stat-accent) 28%, transparent);
     animation: bikiaStatPulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
 }
 
@@ -1804,4 +1797,31 @@ html:not([data-theme="light"]) .db-statLabel {
 .db-rolePane {
     display: grid;
     gap: 16px;
+}
+
+.db-myListingFoot {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 10px;
+    margin-top: auto;
+    padding: 12px 14px 2px;
+    border-block-start: 1px solid var(--line);
+}
+
+.db-myListingMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.db-myListingBtns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.db-myListingBtns > * {
+    flex: 1 1 110px;
 }

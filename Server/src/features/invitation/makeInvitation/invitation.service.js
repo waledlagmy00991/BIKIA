@@ -2,6 +2,7 @@
 import { randomBytes, createHash } from "node:crypto";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
+import { resolveInvitationRoleTransition } from "../../../utils/role.policy.js";
 
 const createInvitationService = async ({ email, roleName, companyId, invitedById, inviterRoles, }) => {
     const normalizedEmail = email.trim().toLowerCase();
@@ -50,9 +51,13 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
     if (
         existingUser &&
         existingUser.companyId === companyId &&
-        existingUser.roles.some((role) => role.id === existingRole.id)
+        existingUser.status !== "INACTIVE"
     ) {
-        throw generateError("This user already has this role", 400);
+        resolveInvitationRoleTransition({
+            sameCompany: true,
+            existingRoleNames: existingUser.roles.map((role) => role.name),
+            invitedRoleName: existingRole.name,
+        });
     }
 
     const existingInvitation = await prisma.invitation.findFirst({

@@ -23,7 +23,7 @@ export default function AuctionCard({ auction, state, endsOn }) {
         <span className={styles.cat}>{auction.category}</span>
         <h3>{auction.title}</h3>
         <p className={styles.meta}>
-          {auction.location} · {auction.quantity} {auction.unit}
+          {auction.location} · {t('auc.form.quantity')}: {auction.quantity} {auction.unit}
         </p>
 
         <div className={styles.priceRow}>

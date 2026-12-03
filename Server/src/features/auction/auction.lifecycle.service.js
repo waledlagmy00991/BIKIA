@@ -207,11 +207,14 @@ const joinAuction = async ({
         throw generateError("Auction not found", 404);
     }
 
-    if (
-        auction.status !== "SCHEDULED" ||
-        (auction.startsAt && auction.startsAt <= now) ||
-        auction.listing.status !== "PUBLISHED"
-    ) {
+    const isScheduledOpen =
+        auction.status === "SCHEDULED" &&
+        (!auction.startsAt || auction.startsAt > now);
+    const isActiveOpen =
+        auction.status === "ACTIVE" &&
+        (!auction.endsAt || auction.endsAt > now);
+
+    if ((!isScheduledOpen && !isActiveOpen) || auction.listing.status !== "PUBLISHED") {
         throw generateError("This auction is not accepting participants", 409);
     }
 
@@ -284,7 +287,7 @@ const joinAuction = async ({
     });
 
     let updatedAuction = auction;
-    if (participants >= 2) {
+    if (auction.status === "SCHEDULED" && participants >= 2) {
         let startsAt = auction.startsAt;
         if (!startsAt) {
             startsAt = new Date(now.getTime() + INITIAL_SCHEDULE_DELAY_MS);
@@ -369,6 +372,14 @@ const placeBid = async ({
         throw generateError(`Bid must be at least ${minimumBid.toFixed(2)} SPX`, 400);
     }
 
+    const offsetFromMinimum = amount.minus(minimumBid);
+    if (minimumBidIncrement.greaterThan(0) && !offsetFromMinimum.mod(minimumBidIncrement).isZero()) {
+        throw generateError(
+            `Bid must increase in steps of ${minimumBidIncrement.toFixed(2)} SPX`,
+            400
+        );
+    }
+
     const bid = await tx.bid.create({
         data: { auctionId, userId: user.id, companyId, amount },
     });
@@ -422,13 +433,28 @@ const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
                     select: {
                         id: true,
                         title: true,
+                        description: true,
                         price: true,
                         totalQuantity: true,
                         unit: true,
+                        condition: true,
                         city: true,
                         governorate: true,
+                        companyId: true,
+                        createdById: true,
+                        category: { select: { id: true, name: true } },
+                        company: { select: { id: true, name: true } },
                         media: { orderBy: { displayOrder: "asc" } },
                     },
+                },
+                bids: {
+                    take: 1,
+                    orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
+                    select: { amount: true, createdAt: true },
+                },
+                deposits: {
+                    where: { status: "PAID" },
+                    select: { id: true },
                 },
                 _count: { select: { bids: true, deposits: true } },
             },
@@ -439,7 +465,16 @@ const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
         db.auction.count({ where }),
     ]);
 
-    return { items, page: safePage, limit: safeLimit, total };
+    const normalizedItems = items.map((item) => {
+        const { bids: topBids, deposits: paidDeposits, ...rest } = item;
+        return {
+            ...rest,
+            highestBid: topBids?.[0] ?? null,
+            participantCount: paidDeposits ? paidDeposits.length : (item._count?.deposits ?? 0),
+        };
+    });
+
+    return { items: normalizedItems, page: safePage, limit: safeLimit, total };
 };
 
 const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
@@ -458,6 +493,10 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
                     condition: true,
                     city: true,
                     governorate: true,
+                    companyId: true,
+                    createdById: true,
+                    category: { select: { id: true, name: true } },
+                    company: { select: { id: true, name: true } },
                     media: { orderBy: { displayOrder: "asc" } },
                 },
             },
@@ -469,7 +508,7 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
         throw generateError("Auction not found", 404);
     }
 
-    const [highestBid, ownDeposit] = await Promise.all([
+    const [highestBid, ownDeposit, participantCount, winnerBid, offeredToBid] = await Promise.all([
         db.bid.findFirst({
             where: { auctionId },
             orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
@@ -481,9 +520,24 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
                 select: { status: true, amount: true, paidAt: true },
             })
             : null,
+        db.auctionDeposit.count({
+            where: { auctionId, status: "PAID" },
+        }),
+        auction.winnerBidId
+            ? db.bid.findUnique({
+                where: { id: auction.winnerBidId },
+                select: { id: true, companyId: true, amount: true, createdAt: true },
+            })
+            : null,
+        auction.offeredToBidId
+            ? db.bid.findUnique({
+                where: { id: auction.offeredToBidId },
+                select: { id: true, companyId: true, amount: true, createdAt: true },
+            })
+            : null,
     ]);
 
-    return { ...auction, highestBid, ownDeposit };
+    return { ...auction, highestBid, ownDeposit, participantCount, winnerBid, offeredToBid };
 };
 
 const getAuctionBids = async ({ auctionId, db = prisma }) => {

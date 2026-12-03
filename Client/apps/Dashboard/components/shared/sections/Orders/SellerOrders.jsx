@@ -5,9 +5,8 @@ import OrdersToolbar from './components/OrdersToolbar';
 import OrderCard from './components/OrderCard';
 import OrderDetailsModal from './components/OrderDetailsModal';
 import EmptyState from './components/EmptyState';
+import { createTranslator } from '@bikia/i18n/dictionaries';
 import { DAY, IN_TAB, TABS } from './constants';
-import { STRINGS } from './strings';
-import { useStrings } from './useStrings';
 
 const NO_ORDERS = []; // stable default: a fresh [] each render re-triggered the sync effect endlessly
 
@@ -15,7 +14,7 @@ const NO_ORDERS = []; // stable default: a fresh [] each render re-triggered the
 // Props: orders (array, default []), lang ('en'|'ar'),
 // callbacks: onAccept(order), onDecline(order), onCancel(order), onShipStatusChange(order, status).
 export default function SellerOrders({ orders: ordersProp = NO_ORDERS, lang = 'en', onAccept, onDecline, onCancel, onShipStatusChange }) {
-  const { s, money, date, dir } = useStrings(STRINGS, lang);
+  const { s, money, date, dir } = createTranslator(lang, 'ord');
   const [orders, setOrders] = useState(ordersProp);
   const [now, setNow] = useState(0);
   const [tab, setTab] = useState('requests');

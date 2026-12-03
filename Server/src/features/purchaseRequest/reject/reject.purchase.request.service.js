@@ -35,7 +35,8 @@ const rejectPurchaseRequestService = async ({
     if (request.listing.companyId !== companyId) {
         throw generateError("You cannot reject requests for another company's listing", 403);
     }
-    if (roles.includes("SELLER") && request.listing.managerId !== userId) {
+    const isOwnerOrAdmin = roles.some((role) => ["OWNER", "ADMIN"].includes(role));
+    if (!isOwnerOrAdmin && roles.includes("SELLER") && request.listing.managerId !== userId) {
         throw generateError("You are not responsible for this listing", 403);
     }
 

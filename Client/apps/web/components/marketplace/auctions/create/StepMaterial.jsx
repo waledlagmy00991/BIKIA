@@ -5,6 +5,7 @@ import { MATERIAL_CATEGORIES, MATERIAL_CONDITIONS, OTHER_CATEGORY, errorText } f
 import { LIMITS } from '@/lib/auctions/create';
 import s from '../../listings/create/CreateListing.module.css';
 import AuctionPhotos from './AuctionPhotos';
+import AuctionVideos from './AuctionVideos';
 
 export default function StepMaterial({ form, set, errors, t }) {
   const e = (key) => errorText(t, errors[key]);
@@ -38,6 +39,7 @@ export default function StepMaterial({ form, set, errors, t }) {
       </Field>
 
       <AuctionPhotos images={form.images} set={set} error={e('images')} t={t} />
+      <AuctionVideos videos={form.videos} set={set} error={e('videos')} t={t} />
     </div>
   );
 }

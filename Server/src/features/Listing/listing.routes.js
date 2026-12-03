@@ -23,6 +23,7 @@ import generateError from "../../utils/generate.error.js";
 import asyncWrapper from "../../middlewares/async.wrapper.js";
 import { getAllCategoriesService } from "../admin/category/material.category.service.js";
 import {
+    getCompanyListingByIdService,
     getCompanyListingsService,
     getListingByIdService,
     getMarketplaceFiltersService,
@@ -76,6 +77,25 @@ router.get(
             success: true,
             message: "Company listings fetched successfully",
             data: listings,
+        });
+    })
+);
+
+router.get(
+    "/mine/:listingId",
+    verifyAccessToken,
+    allowedTo("OWNER", "ADMIN", "SELLER"),
+    asyncWrapper(async (req, res) => {
+        const listing = await getCompanyListingByIdService(
+            req.params.listingId,
+            req.userData.companyId,
+            req.userData.userId,
+            req.userData.roles
+        );
+        return res.status(200).json({
+            success: true,
+            message: "Company listing fetched successfully",
+            data: listing,
         });
     })
 );

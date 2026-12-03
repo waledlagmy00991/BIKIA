@@ -69,30 +69,39 @@ html[data-theme='light'] .seller-profile button {
 }
 
 .seller-field input,
-.seller-field select {
+.seller-field select,
+.seller-field textarea {
   width: 100%;
   min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  color: #fff;
+  padding: 10px 14px;
+  border: 1px solid var(--field-line, var(--line));
+  border-radius: 12px;
+  background: var(--field-bg-soft, var(--bg));
+  color: var(--ink);
   font: inherit;
+  font-size: 14.5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-html[data-theme='light'] .seller-field input,
-html[data-theme='light'] .seller-field select {
-  color: var(--ink);
+.seller-field input:hover,
+.seller-field select:hover,
+.seller-field textarea:hover,
+.seller-settings-field input:hover,
+.seller-settings-field select:hover,
+.seller-settings-field textarea:hover {
+  border-color: var(--field-line-hover, var(--field-line, var(--line)));
 }
 
 .seller-field input:focus,
 .seller-field select:focus,
+.seller-field textarea:focus,
 .seller-settings-field input:focus,
 .seller-settings-field select:focus,
 .seller-settings-field textarea:focus {
   border-color: var(--neon);
-  outline: 2px solid var(--neon);
-  outline-offset: 1px;
+  background: var(--field-bg-focus, var(--field-bg-soft));
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 22%, transparent);
 }
 
 .seller-field input:disabled {
@@ -255,12 +264,30 @@ html[data-theme='light'] .seller-field span {
 .seller-settings-field textarea {
   width: 100%;
   min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--ink-strong);
+  padding: 10px 14px;
+  border: 1px solid var(--field-line, var(--line));
+  border-radius: 12px;
+  background: var(--field-bg-soft, var(--bg));
+  color: var(--ink-strong, var(--ink));
   font: inherit;
+  font-size: 14.5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.seller-flair-button {
+  --btn-radius: 999px;
+  --btn-padding: 0 20px;
+  --btn-font: 14px;
+  --btn-weight: 700;
+  --btn-line: var(--neon);
+  --btn-ink: var(--ink-strong, var(--ink));
+  --btn-bg: transparent;
+  min-height: 42px;
+}
+
+.seller-flair-soft {
+  --btn-line: var(--field-line, var(--line));
+  --btn-ink: var(--ink);
 }
 
 .seller-settings-field textarea {

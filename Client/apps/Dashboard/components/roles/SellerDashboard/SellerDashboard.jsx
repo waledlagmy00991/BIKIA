@@ -373,7 +373,6 @@ function SellerOrderCard({
 
 export default function SellerDashboard({
   title,
-  roleLabel,
   activeSection,
   t,
   language = 'en',
@@ -431,7 +430,7 @@ export default function SellerDashboard({
 
   if (!['orders', 'listings', 'auctions'].includes(activeSection)) {
     return (
-      <DashboardSection title={title} subtitle={roleLabel}>
+      <DashboardSection title={title}>
         <EmptySection title={title} message={sectionEmptyMessage(activeSection, t)} t={t} actions={sectionHasItemActions(activeSection)} />
       </DashboardSection>
     );
@@ -530,7 +529,7 @@ export default function SellerDashboard({
   }
 
   return (
-    <DashboardSection title={title} subtitle={roleLabel}>
+    <DashboardSection title={title}>
       {content}
     </DashboardSection>
   );

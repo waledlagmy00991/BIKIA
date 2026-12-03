@@ -26,7 +26,7 @@ export default function BuyerSellerDashboard({
 
   if (activeSection === 'overview') {
     return (
-      <DashboardSection title={title} subtitle={roleLabel}>
+      <DashboardSection title={title}>
         <OverviewSection t={t} role="SELLER_BUYER" data={data} language={language} />
       </DashboardSection>
     );
@@ -134,7 +134,7 @@ export default function BuyerSellerDashboard({
   }
 
   return (
-    <DashboardSection title={title} subtitle={roleLabel}>
+    <DashboardSection title={title}>
       <EmptySection title={title} message={sectionEmptyMessage(activeSection, t)} t={t} />
     </DashboardSection>
   );

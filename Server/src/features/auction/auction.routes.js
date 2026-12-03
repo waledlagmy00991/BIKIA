@@ -2,7 +2,7 @@ import express from "express";
 import { createAuctionController } from "./auction.controller.js";
 import upload from "../../middlewares/upload.middleware.js";
 import allowedTo from "../../middlewares/allowed.to.js";
-import { verifyAccessToken } from "../../middlewares/verify.tokens.js";
+import { optionalAccessToken, verifyAccessToken } from "../../middlewares/verify.tokens.js";
 import {
     getAuctionBidsController,
     getAuctionController,
@@ -16,18 +16,18 @@ import {
 import { validateAuctionCreation } from "./auction.validator.js";
 
 const router = express.Router();
-router.use(verifyAccessToken);
 
 router.get("/", validateAuctionStatus, listAuctionsController);
 router.get("/:auctionId/bids", getAuctionBidsController);
-router.get("/:auctionId", getAuctionController);
-router.post("/:auctionId/participants", joinAuctionController);
-router.post("/:auctionId/bids", placeBidController);
-router.post("/:auctionId/inspections", requestInspectionController);
-router.post("/:auctionId/pay", payAuctionWinnerController);
+router.get("/:auctionId", optionalAccessToken, getAuctionController);
+router.post("/:auctionId/participants", verifyAccessToken, joinAuctionController);
+router.post("/:auctionId/bids", verifyAccessToken, placeBidController);
+router.post("/:auctionId/inspections", verifyAccessToken, requestInspectionController);
+router.post("/:auctionId/pay", verifyAccessToken, payAuctionWinnerController);
 
 router.post(
     "/",
+    verifyAccessToken,
     allowedTo("OWNER", "ADMIN", "SELLER"),
     upload.fields([
         { name: "images", maxCount: 10 },

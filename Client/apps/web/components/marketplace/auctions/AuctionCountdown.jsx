@@ -20,14 +20,21 @@ export default function AuctionCountdown({ auction, state, endsOn }) {
   const [left, setLeft] = useState(null);
 
   useEffect(() => {
-    const target = state === 'upcoming' ? Date.parse(auction.startAt) : Date.parse(auction.endAt);
+    const target = state === 'upcoming' ? Date.parse(auction.startAt ?? '') : Date.parse(auction.endAt ?? '');
+    if (!Number.isFinite(target)) {
+      setLeft(null);
+      return undefined;
+    }
     const tick = () => setLeft(Math.max(0, target - Date.now()));
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, [auction.startAt, auction.endAt, state]);
 
-  const text = state === 'ended' ? `${t('auc.state.ended')} · ${endsOn}` : `${t(state === 'upcoming' ? 'auc.startsIn' : 'auc.endsIn')} ${left === null ? endsOn : remaining(left, t)}`;
+  const countdownLabel = left === null ? endsOn : remaining(left, t);
+  const text = state === 'ended'
+    ? `${t('auc.state.ended')} · ${endsOn}`
+    : `${t(state === 'upcoming' ? 'auc.startsIn' : 'auc.endsIn')} ${countdownLabel}`;
 
   return <p className={styles.timer}>{text}</p>;
 }

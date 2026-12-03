@@ -1,6 +1,7 @@
 import asyncWrapper from "../../../middlewares/async.wrapper.js";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
+import { validateRoleCombination } from "../../../utils/role.policy.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -122,8 +123,8 @@ const requireValidMemberTarget = async (req) => {
 
 const updateCompanyMember = asyncWrapper(async (req, res) => {
   const { targetUser, actorIsOwner } = await requireValidMemberTarget(req);
-  const { name, email, role, roleName } = req.body ?? {};
-  const requestedRole = roleName ?? role;
+  const { name, email, role, roleName, roles: rawRoles } = req.body ?? {};
+  const requestedRoleInput = rawRoles !== undefined ? rawRoles : (roleName ?? role);
 
   const updates = {};
 
@@ -152,20 +153,31 @@ const updateCompanyMember = asyncWrapper(async (req, res) => {
     }
   }
 
-  if (requestedRole !== undefined) {
-    const normalizedRole = String(requestedRole).trim().toUpperCase();
+  if (requestedRoleInput !== undefined) {
+    const expanded = Array.isArray(requestedRoleInput)
+      ? requestedRoleInput
+      : String(requestedRoleInput).trim().toUpperCase() === "SELLER_BUYER"
+        ? ["SELLER", "BUYER"]
+        : [requestedRoleInput];
+    const validatedRoles = validateRoleCombination(expanded);
     const allowedSet = actorIsOwner ? OWNER_ASSIGNABLE_ROLES : ADMIN_ASSIGNABLE_ROLES;
-    if (!allowedSet.has(normalizedRole)) {
-      throw generateError("You are not allowed to assign this role", 403);
+    for (const roleItem of validatedRoles) {
+      if (!allowedSet.has(roleItem)) {
+        throw generateError("You are not allowed to assign this role", 403);
+      }
     }
-    const roleRecord = await prisma.role.findUnique({
-      where: { name: normalizedRole },
-      select: { id: true },
-    });
-    if (!roleRecord) {
+    const roleRecords = await Promise.all(
+      validatedRoles.map((name) =>
+        prisma.role.findUnique({
+          where: { name },
+          select: { id: true },
+        })
+      )
+    );
+    if (roleRecords.some((item) => !item)) {
       throw generateError("Invalid role", 400);
     }
-    updates.roles = { set: [{ id: roleRecord.id }] };
+    updates.roles = { set: roleRecords.map((item) => ({ id: item.id })) };
   }
 
   if (Object.keys(updates).length === 0) {

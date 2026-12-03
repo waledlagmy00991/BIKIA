@@ -4,29 +4,63 @@ export const PROFILE_KEY = 'bikia:profile-update';
 export const PROFILE_EVENT = 'bikia:profile-updated';
 
 let cache = null;
+let cacheKey = '';
 
-export function readProfileUpdate() {
-  if (cache) return cache;
-  if (typeof window === 'undefined') return {};
+function decodeCurrentUserId() {
+  if (typeof window === 'undefined') return '';
   try {
-    const value = JSON.parse(window.localStorage.getItem(PROFILE_KEY) ?? '{}');
+    const token = window.localStorage.getItem('bikia_access_token');
+    if (!token) return '';
+    const part = token.split('.')[1];
+    if (!part) return '';
+    const padded = part.replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(padded + '='.repeat((4 - (padded.length % 4)) % 4)));
+    return String(payload?.userId ?? payload?.sub ?? '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function storageKey(explicitUserId) {
+  const userId = String(explicitUserId ?? decodeCurrentUserId()).trim();
+  return userId ? `${PROFILE_KEY}:${userId}` : '';
+}
+
+export function readProfileUpdate(explicitUserId) {
+  if (typeof window === 'undefined') return {};
+  const key = storageKey(explicitUserId);
+  if (!key) {
+    cache = {};
+    cacheKey = '';
+    return {};
+  }
+  if (cache && cacheKey === key) return cache;
+  try {
+    const value = JSON.parse(window.localStorage.getItem(key) ?? '{}');
     cache = value && typeof value === 'object' ? value : {};
+    cacheKey = key;
   } catch {
     cache = {};
+    cacheKey = key;
   }
   return cache;
 }
 
-export function reloadProfileUpdate() {
+export function reloadProfileUpdate(explicitUserId) {
   cache = null;
-  return readProfileUpdate();
+  cacheKey = '';
+  return readProfileUpdate(explicitUserId);
 }
 
-export function writeProfileUpdate(update) {
-  const next = { ...readProfileUpdate(), ...update };
+export function writeProfileUpdate(update, explicitUserId) {
+  if (typeof window === 'undefined') return {};
+  const key = storageKey(explicitUserId);
+  if (!key) return {};
+  const next = { ...readProfileUpdate(explicitUserId), ...update };
   cache = next;
+  cacheKey = key;
   try {
-    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(key, JSON.stringify(next));
   } catch {
     cache = next;
   }

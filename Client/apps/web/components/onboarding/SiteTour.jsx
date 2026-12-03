@@ -10,84 +10,13 @@ const STORAGE_KEY = 'bikia_site_tour_done';
 const SKIP_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/dashboard'];
 
 const STEPS = [
-  {
-    id: 'welcome',
-    target: null,
-    en: {
-      title: 'Welcome to Bikia',
-      body: 'Your B2B circular-economy marketplace for industrial and recyclable materials. Let us show you around in a few seconds.',
-    },
-    ar: {
-      title: 'أهلاً بك في بيكيا',
-      body: 'منصتك لتداول المواد الصناعية وإعادة التدوير بين الشركات. خلينا نوريك أهم أجزاء الموقع في ثواني.',
-    },
-  },
-  {
-    id: 'listings',
-    target: '[data-tour="nav-listings"]',
-    en: {
-      title: 'Browse & Post Listings',
-      body: 'Explore available materials by category, city, and price, or create your own listing and send purchase requests.',
-    },
-    ar: {
-      title: 'تصفح وأضف الإعلانات',
-      body: 'استعرض المواد المتاحة حسب التصنيف والمدينة والسعر، أو أنشئ إعلانك الخاص وابعت طلبات الشراء.',
-    },
-  },
-  {
-    id: 'auctions',
-    target: '[data-tour="nav-auctions"]',
-    en: {
-      title: 'Live Auctions',
-      body: 'Join active auctions, place competitive bids, and follow auction statuses in real time.',
-    },
-    ar: {
-      title: 'المزادات المباشرة',
-      body: 'شارك في المزادات المفتوحة، قدّم عروضك، وتابع حالة المزاد لحظة بلحظة.',
-    },
-  },
-  {
-    id: 'about',
-    target: '[data-tour="nav-about"]',
-    en: {
-      title: 'About Bikia',
-      body: 'Learn how our circular marketplace connects verified companies and streamlines sustainable trading.',
-    },
-    ar: {
-      title: 'عن بيكيا',
-      body: 'تعرّف على فكرة المنصة وإزاي بنربط الشركات الموثوقة لتسهيل التجارة المستدامة.',
-    },
-  },
-  {
-    id: 'controls',
-    target: '[data-tour="nav-controls"]',
-    en: {
-      title: 'Language & Theme',
-      body: 'Switch anytime between Arabic and English, or toggle between Dark and Light mode.',
-    },
-    ar: {
-      title: 'اللغة والمظهر',
-      body: 'بدّل في أي وقت بين العربية والإنجليزية، أو بين الوضع الليلي والنهاري.',
-    },
-  },
-  {
-    id: 'account',
-    target: '[data-tour="nav-account"]',
-    en: {
-      title: 'Your Account',
-      body: 'Sign in or create a company account to manage your listings, purchase requests, and dashboard.',
-    },
-    ar: {
-      title: 'حسابك الشخصي',
-      body: 'سجّل دخولك أو أنشئ حساب شركتك لإدارة إعلاناتك وطلبات الشراء ولوحة التحكم.',
-    },
-  },
+  { id: 'welcome', target: null },
+  { id: 'listings', target: '[data-tour="nav-listings"]' },
+  { id: 'auctions', target: '[data-tour="nav-auctions"]' },
+  { id: 'about', target: '[data-tour="nav-about"]' },
+  { id: 'controls', target: '[data-tour="nav-controls"]' },
+  { id: 'account', target: '[data-tour="nav-account"]' },
 ];
-
-const COPY = {
-  en: { skip: 'Skip', back: 'Back', next: 'Next', done: 'Got it' },
-  ar: { skip: 'تخطي', back: 'السابق', next: 'التالي', done: 'فهمت' },
-};
 
 function isVisible(el) {
   if (!el) return false;
@@ -112,7 +41,7 @@ function computeCardPosition(rect) {
 
 export default function SiteTour() {
   const pathname = usePathname();
-  const { lang } = usePreferences();
+  const { lang, t } = usePreferences();
   const [open, setOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState(null);
@@ -185,14 +114,14 @@ export default function SiteTour() {
 
   const current = STEPS[stepIndex];
   const locale = lang === 'ar' ? 'ar' : 'en';
-  const text = current[locale];
-  const labels = COPY[locale];
+  const titleText = t(`tour.${current.id}.title`);
+  const bodyText = t(`tour.${current.id}.body`);
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === STEPS.length - 1;
   const cardStyle = computeCardPosition(rect);
 
   return (
-    <div className={styles.overlay} dir={DIRS[locale]} lang={locale} role="dialog" aria-modal="true" aria-label={text.title}>
+    <div className={styles.overlay} dir={DIRS[locale]} lang={locale} role="dialog" aria-modal="true" aria-label={titleText}>
       {!rect && <div className={styles.backdrop} onClick={finish} />}
       {rect && (
         <div
@@ -206,17 +135,17 @@ export default function SiteTour() {
             {stepIndex + 1} / {STEPS.length}
           </span>
           <button type="button" className={styles.skipTop} onClick={finish}>
-            {labels.skip}
+            {t('tour.skip')}
           </button>
         </div>
-        <h2 className={styles.title}>{text.title}</h2>
-        <p className={styles.body}>{text.body}</p>
+        <h2 className={styles.title}>{titleText}</h2>
+        <p className={styles.body}>{bodyText}</p>
         <div className={styles.actions}>
           <div />
           <div className={styles.navBtns}>
             {!isFirst && (
               <button type="button" className={styles.btnSecondary} onClick={() => setStepIndex((i) => i - 1)}>
-                {labels.back}
+                {t('tour.back')}
               </button>
             )}
             <button
@@ -224,7 +153,7 @@ export default function SiteTour() {
               className={styles.btnPrimary}
               onClick={() => (isLast ? finish() : setStepIndex((i) => i + 1))}
             >
-              {isLast ? labels.done : labels.next}
+              {isLast ? t('tour.done') : t('tour.next')}
             </button>
           </div>
         </div>

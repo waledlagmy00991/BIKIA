@@ -92,10 +92,16 @@ function forfeitDeposit(auction, participantId, now) {
 }
 
 export function auctionState(auction, now = Date.now()) {
-  const start = Date.parse(auction.startAt);
-  const end = Date.parse(auction.endAt);
-  if (now < start) return 'upcoming';
+  const status = String(auction?.status ?? '').toUpperCase();
+  if (status === 'ENDED' || status === 'CANCELLED') return 'ended';
+  const start = Date.parse(auction?.startAt ?? '');
+  const end = Date.parse(auction?.endAt ?? '');
+  if (!Number.isFinite(end)) {
+    return status === 'ACTIVE' ? 'live' : 'upcoming';
+  }
+  if (Number.isFinite(start) && now < start) return 'upcoming';
   if (now >= end) return 'ended';
+  if (!Number.isFinite(start) && status !== 'ACTIVE') return 'upcoming';
   return end - now <= ENDING_SOON_MS ? 'ending' : 'live';
 }
 
@@ -104,16 +110,23 @@ export function isActive(state) {
 }
 
 export function nextBid(auction) {
+  if (auction?.minimumNextBid != null && Number.isFinite(Number(auction.minimumNextBid))) {
+    return Number(auction.minimumNextBid);
+  }
   const currentBid = Number(auction.currentBid ?? auction.startingPrice);
   const startingPrice = Number(auction.startingPrice);
-  const hasBids = Number(auction.bids) > 0 || currentBid > startingPrice;
-  return hasBids ? currentBid + Number(auction.increment) : startingPrice;
+  const increment = Number(auction.increment ?? auction.minimumBidIncrement ?? 0);
+  const base = Number.isFinite(currentBid) && currentBid > startingPrice ? currentBid : startingPrice;
+  return base + increment;
 }
 
 export function calculateAuctionDeposit(auction) {
+  if (auction?.depositAmount != null && Number.isFinite(Number(auction.depositAmount))) {
+    return Number(auction.depositAmount);
+  }
   const startingPrice = Number(auction.startingPrice);
-  const deposit = startingPrice * 0.075;
-  return Math.max(100, Math.ceil(deposit / 100) * 100);
+  const deposit = Math.ceil((startingPrice * 0.075) / 10) * 10;
+  return Math.max(10, deposit);
 }
 
 export function payAuctionDeposit(auction, { actorId, actorName, now = Date.now() }) {
@@ -150,8 +163,13 @@ export function placeAuctionBid(auction, { actorId, actorName, amount, now = Dat
   if (participant?.deposit?.status !== 'held') return fail('depositRequired');
 
   const bidAmount = Number(amount);
+  const minimum = nextBid(auction);
+  const increment = Number(auction.increment);
   if (!Number.isFinite(bidAmount)) return fail('invalidAmount');
-  if (bidAmount < nextBid(auction)) return fail('belowMinimum');
+  if (bidAmount < minimum) return fail('belowMinimum');
+  if (Number.isFinite(increment) && increment > 0 && Math.abs((bidAmount - minimum) % increment) > 1e-6) {
+    return fail('invalidStep');
+  }
 
   const previousEndAt = Date.parse(auction.endAt);
   const shouldExtend = previousEndAt - now <= AUCTION_EXTENSION_WINDOW_MS;
@@ -345,6 +363,21 @@ export function acceptSecondBidderOffer(auction, { actorId, now = Date.now() }) 
 
 export function auctionViewerDeposit(auction, viewerId) {
   if (!viewerId) return null;
+  if (auction?.viewerDeposit) return { ...auction.viewerDeposit };
+  const rawOwn = auction?.ownDeposit;
+  if (rawOwn && typeof rawOwn === 'object') {
+    const rawStatus = String(rawOwn.status ?? '').toUpperCase();
+    const status = rawStatus === 'PAID' || rawStatus === 'APPLIED'
+      ? 'held'
+      : rawStatus === 'FORFEITED'
+        ? 'forfeited'
+        : String(rawOwn.status ?? '').toLowerCase();
+    return {
+      amount: rawOwn.amount != null ? Number(rawOwn.amount) : calculateAuctionDeposit(auction),
+      status,
+      paidAt: rawOwn.paidAt ?? null,
+    };
+  }
   const participant = findParticipant(auction, viewerId);
   return participant?.deposit ? { ...participant.deposit } : null;
 }
@@ -385,7 +418,7 @@ export function publicAuction(auction) {
   delete visible.sellerDecision;
   return {
     ...visible,
-    participantCount: rankAuctionParticipants(auction).length,
+    participantCount: auction.participantCount ?? rankAuctionParticipants(auction).length,
     extensionCount: auction.extensions?.length ?? 0,
   };
 }
@@ -415,4 +448,4 @@ export function filterAuctions(list, filters, now = Date.now()) {
     .sort(SORTERS[filters.sort] ?? SORTERS[DEFAULT_AUCTION_SORT]);
 }
 
-export const auctionCategories = (list) => [...new Set(list.map((auction) => auction.category))].sort();
+export const auctionCategories = (list) => [...new Set(list.map((auction) => auction.category).filter(Boolean))].sort();

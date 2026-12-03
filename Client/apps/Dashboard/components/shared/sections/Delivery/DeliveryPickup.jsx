@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { createTranslator, governoratesFor } from '@bikia/i18n/dictionaries';
 import Icon from '../icons';
-import { useStrings } from '../Orders/useStrings';
-import { DELIVERY_STRINGS, GOVERNORATES } from './strings';
 import './delivery.css';
 
 const STEPS = { delivery: ['confirmed', 'preparing', 'out', 'delivered'], pickup: ['confirmed', 'preparing', 'ready', 'collected'] };
@@ -25,10 +24,10 @@ function Field({ label, optional, hint, children, wide, htmlFor }) {
 }
 
 export default function DeliveryPickup({ lang = 'en' }) {
-  const { s, dir } = useStrings(DELIVERY_STRINGS, lang);
+  const { s, dir } = createTranslator(lang, 'deliv');
   const [mode, setMode] = useState('delivery');
   const [filter, setFilter] = useState('all');
-  const governorates = GOVERNORATES[lang] ?? GOVERNORATES.en;
+  const governorates = governoratesFor(lang);
 
   return (
     <div className="dp-root" dir={dir}>

@@ -211,11 +211,8 @@
     }
 
     .detailActions {
-        flex-wrap: wrap;
-    }
-
-    .detailActions>* {
-        flex-basis: 100%;
+        flex-wrap: nowrap;
+        gap: 10px;
     }
 }
 

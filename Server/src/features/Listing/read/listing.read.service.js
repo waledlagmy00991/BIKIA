@@ -210,7 +210,7 @@ export async function getMarketplaceFiltersService() {
   return {
     categories,
     conditions: Array.from(seenConditions),
-    priceMax: maxPrice > DEFAULT_PRICE_MAX ? Math.ceil(maxPrice) : DEFAULT_PRICE_MAX,
+    priceMax: maxPrice > 0 ? Math.ceil(maxPrice) : 0,
   };
 }
 
@@ -240,10 +240,39 @@ export async function getCompanyListingsService(companyId) {
     where: {
       companyId,
       salesMethod: "FIXED_PRICE",
+      status: { not: "ARCHIVED" },
     },
     include: LISTING_INCLUDE,
     orderBy: [{ createdAt: "desc" }],
   });
 
   return rows.map(serializeListing);
+}
+
+export async function getCompanyListingByIdService(listingId, companyId, userId, roles = []) {
+  if (!UUID_PATTERN.test(String(listingId ?? ""))) {
+    throw generateError("Listing not found", 404);
+  }
+
+  const listing = await prisma.listing.findFirst({
+    where: {
+      id: listingId,
+      companyId,
+      salesMethod: "FIXED_PRICE",
+      status: { not: "ARCHIVED" },
+    },
+    include: LISTING_INCLUDE,
+  });
+
+  if (!listing) {
+    throw generateError("Listing not found", 404);
+  }
+
+  const roleList = Array.isArray(roles) ? roles : [roles];
+  const isOwnerOrAdmin = roleList.some((r) => ["OWNER", "ADMIN"].includes(String(r ?? "").toUpperCase()));
+  if (!isOwnerOrAdmin && listing.createdById !== userId) {
+    throw generateError("You are not allowed to manage this listing", 403);
+  }
+
+  return serializeListing(listing);
 }

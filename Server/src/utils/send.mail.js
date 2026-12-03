@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 
-const sendMail = async (to, subject, html) => {
+const sendMail = async (to, subject, html, options = {}) => {
     const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {
@@ -9,14 +9,18 @@ const sendMail = async (to, subject, html) => {
         },
     });
 
+    const fromDisplay = options.fromName
+        ? `"${String(options.fromName).replace(/["\r\n]/g, "")}" <${process.env.EMAIL_USER}>`
+        : `"Bikia" <${process.env.EMAIL_USER}>`;
+
     const mailOptions = {
-        from: `"Bikia" <${process.env.EMAIL_USER}>`,
+        from: fromDisplay,
         to: to,
         subject,
         html,
+        ...(options.replyTo ? { replyTo: options.replyTo } : {}),
     };
     await transporter.sendMail(mailOptions);
-
-}
+};
 
 export default sendMail;

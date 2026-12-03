@@ -10,7 +10,7 @@ import {
   STEPS,
   STEP_COUNT,
   STEP_PERCENT,
-  buildAuctionPayload,
+  buildAuctionFormData,
   formatWhen,
   initialForm,
   validateAll,
@@ -18,6 +18,7 @@ import {
 } from '@/lib/auctions/create';
 import { logAction } from '@/lib/log';
 import { createAuction } from '@/api/auctions';
+import { getCategories } from '@/api/listings';
 import styles from '../auctions.module.css';
 import s from '../../listings/create/CreateListing.module.css';
 import a from './AuctionWizard.module.css';
@@ -51,14 +52,22 @@ export default function AuctionWizard() {
   const [fromReview, setFromReview] = useState(false);
   const [submitted, setSubmitted] = useState(null);
   const [sending, setSending] = useState(false);
+  const [categories, setCategories] = useState([]);
   const topRef = useRef(null);
   const bodyRef = useRef(null);
   const formRef = useRef(form);
   formRef.current = form;
 
+  useEffect(() => {
+    getCategories()
+      .then((res) => setCategories(Array.isArray(res?.data) ? res.data : []))
+      .catch(() => setCategories([]));
+  }, []);
+
   useEffect(
     () => () => {
       formRef.current.images.forEach((image) => URL.revokeObjectURL(image.url));
+      formRef.current.videos.forEach((video) => URL.revokeObjectURL(video.url));
     },
     [],
   );
@@ -115,9 +124,9 @@ export default function AuctionWizard() {
     setSending(true);
     setBanner('');
     try {
-      const body = await createAuction(buildAuctionPayload(form));
+      const body = await createAuction(buildAuctionFormData(form, categories));
       const auction = body?.data;
-      if (!auction?.id || !auction?.title || !auction?.endAt) {
+      if (!auction?.id || !auction?.title) {
         setBanner('auc.new.err.submit');
         return;
       }
@@ -125,8 +134,8 @@ export default function AuctionWizard() {
       setDone(STEP_COUNT);
       setSubmitted(auction);
       scrollTop();
-    } catch {
-      setBanner('auc.new.err.submit');
+    } catch (err) {
+      setBanner(err?.message || 'auc.new.err.submit');
     } finally {
       setSending(false);
     }
@@ -134,6 +143,7 @@ export default function AuctionWizard() {
 
   const reset = () => {
     form.images.forEach((image) => URL.revokeObjectURL(image.url));
+    form.videos.forEach((video) => URL.revokeObjectURL(video.url));
     setForm(initialForm());
     setStep(1);
     setDone(0);
@@ -156,7 +166,7 @@ export default function AuctionWizard() {
       <main className={styles.page}>
         <div className={s.wizard} ref={topRef} dir={DIRS[lang]} lang={lang}>
           <Link href="/auctions" className={styles.back}>
-            ← {t('auctions.title')}
+            ← {t('auctions.back')}
           </Link>
           <h1 className={styles.formTitle}>{t('auc.form.title')}</h1>
           <div className={s.card} role="alert">
@@ -171,7 +181,7 @@ export default function AuctionWizard() {
     <main className={styles.page}>
       <div className={s.wizard} ref={topRef} dir={DIRS[lang]} lang={lang}>
         <Link href="/auctions" className={styles.back}>
-          ← {t('auctions.title')}
+          ← {t('auctions.back')}
         </Link>
         <h1 className={styles.formTitle}>{t('auc.form.title')}</h1>
         <p className={styles.sub}>{t('auc.new.sub')}</p>

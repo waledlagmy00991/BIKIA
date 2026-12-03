@@ -14,6 +14,7 @@ import {
 } from "../src/features/auction/auction.lifecycle.service.js";
 import { getPlatformWallet } from "../src/features/auction/platform.company.service.js";
 import adminRoutes from "../src/features/admin/admin.routes.js";
+import auctionRoutes from "../src/features/auction/auction.routes.js";
 import { resolveAdminDispute } from "../src/features/admin/site.admin.service.js";
 
 const PLATFORM_COMPANY_ID = "b1c2d3e4-0123-4567-89ab-cdef01234567";
@@ -282,6 +283,24 @@ test("a paid auction participant can bid and the anti-sniping window extends the
     );
 });
 
+test("bids that do not increase by the auction increment step are rejected", async () => {
+    const now = new Date("2026-11-30T12:00:00.000Z");
+    const { db, state } = makeBidDb({ now });
+
+    await assert.rejects(
+        placeBid({
+            auctionId: "auction-1",
+            amount: 115,
+            userId: "buyer-user",
+            companyId: "buyer-company",
+            db,
+            now,
+        }),
+        { status: 400 }
+    );
+    assert.equal(state.bids.length, 0);
+});
+
 test("an auction participant without a paid deposit cannot place a bid", async () => {
     const now = new Date("2026-11-30T12:00:00.000Z");
     const { db, state } = makeBidDb({ now, existingDeposit: false });
@@ -477,4 +496,86 @@ test("SITE_ADMIN routes reject regular and inactive accounts", async (t) => {
     assert.equal((await request("buyer-user")).status, 403);
     assert.equal((await request("inactive-user")).status, 401);
     assert.equal((await request("site-admin-user")).status, 404);
+});
+
+test("Public GET /api/auctions and GET /api/auctions/:auctionId succeed without auth", async (t) => {
+    const auctionId = "11111111-1111-4111-8111-111111111111";
+    const sampleAuction = {
+        id: auctionId,
+        listingId: "22222222-2222-4222-8222-222222222222",
+        status: "ACTIVE",
+        startingPrice: "10000",
+        minimumBidIncrement: "1000",
+        depositAmount: "750",
+        startsAt: new Date(Date.now() - 60_000),
+        endsAt: new Date(Date.now() + 3_600_000),
+        listing: {
+            id: "22222222-2222-4222-8222-222222222222",
+            title: "Test Public Auction",
+            description: "Sample published auction material.",
+            price: "10000",
+            totalQuantity: "500",
+            unit: "kg",
+            condition: "SCRAP",
+            city: "Cairo",
+            governorate: "Cairo",
+            companyId: "seller-company",
+            createdById: "seller-user",
+            category: { id: "cat-1", name: "Metals" },
+            company: { id: "seller-company", name: "BIKIA Seller" },
+            media: [],
+        },
+        bids: [{ amount: "12000", createdAt: new Date() }],
+        deposits: [{ id: "dep-1" }],
+        _count: { bids: 1, deposits: 1 },
+    };
+
+    const auctionDelegate = prisma.auction;
+    const bidDelegate = prisma.bid;
+    const depositDelegate = prisma.auctionDeposit;
+    const originals = {
+        findMany: auctionDelegate.findMany,
+        count: auctionDelegate.count,
+        findFirst: auctionDelegate.findFirst,
+        bidFindFirst: bidDelegate.findFirst,
+        depositCount: depositDelegate.count,
+    };
+
+    auctionDelegate.findMany = async () => [sampleAuction];
+    auctionDelegate.count = async () => 1;
+    auctionDelegate.findFirst = async () => sampleAuction;
+    bidDelegate.findFirst = async () => ({ amount: "12000", createdAt: new Date() });
+    depositDelegate.count = async () => 1;
+
+    t.after(() => {
+        auctionDelegate.findMany = originals.findMany;
+        auctionDelegate.count = originals.count;
+        auctionDelegate.findFirst = originals.findFirst;
+        bidDelegate.findFirst = originals.bidFindFirst;
+        depositDelegate.count = originals.depositCount;
+    });
+
+    const app = express();
+    app.use("/api/auctions", auctionRoutes);
+    app.use((error, req, res, next) => {
+        res.status(error.status || 500).json({ success: false, message: error.message });
+    });
+    const server = app.listen(0);
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    await new Promise((resolve) => server.once("listening", resolve));
+    const base = `http://127.0.0.1:${server.address().port}/api/auctions`;
+
+    const listRes = await fetch(base);
+    assert.equal(listRes.status, 200);
+    const listBody = await listRes.json();
+    assert.equal(listBody.success, true);
+    assert.equal(listBody.data.items.length, 1);
+    assert.equal(listBody.data.items[0].highestBid.amount, "12000");
+
+    const detailRes = await fetch(`${base}/${auctionId}`);
+    assert.equal(detailRes.status, 200);
+    const detailBody = await detailRes.json();
+    assert.equal(detailBody.success, true);
+    assert.equal(detailBody.data.ownDeposit, null);
+    assert.equal(detailBody.data.participantCount, 1);
 });

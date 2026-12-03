@@ -6,7 +6,7 @@ import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
 
 const MIN_PURCHASE_PIASTERS = 1_000;
 const MAX_PURCHASE_PIASTERS = 10_000_000;
-const AUTHORIZED_PURCHASE_ROLES = new Set(["OWNER", "ADMIN", "BUYER", "SELLER"]);
+const AUTHORIZED_PURCHASE_ROLES = new Set(["OWNER", "ADMIN", "BUYER"]);
 
 const parseAmountEgp = (value) => {
     const amount = typeof value === "number" ? String(value) : value;
@@ -195,6 +195,68 @@ const getCoinPurchaseStatusService = async ({ purchaseId, userId, db = prisma })
     };
 };
 
+const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = process.env }) => {
+    const user = await getActiveCompanyMember(db, userId);
+
+    const [wallet, recentPurchases, recentTransactions] = await Promise.all([
+        db.wallet.findUnique({
+            where: { companyId: user.companyId },
+            select: {
+                balance: true,
+                lockedBalance: true,
+                updatedAt: true,
+            },
+        }),
+        db.coinPurchase.findMany({
+            where: { companyId: user.companyId },
+            orderBy: { createdAt: "desc" },
+            take: 10,
+            select: {
+                id: true,
+                amountEgp: true,
+                spxAmount: true,
+                paymentProvider: true,
+                status: true,
+                paidAt: true,
+                failureReason: true,
+                createdAt: true,
+            },
+        }),
+        db.walletTransaction.findMany({
+            where: { wallet: { companyId: user.companyId } },
+            orderBy: { createdAt: "desc" },
+            take: 10,
+            select: {
+                id: true,
+                type: true,
+                amount: true,
+                balanceAfter: true,
+                lockedBalanceAfter: true,
+                description: true,
+                createdAt: true,
+            },
+        }),
+    ]);
+
+    return {
+        availableBalance: wallet?.balance?.toString?.() ?? "0.00",
+        reservedBalance: wallet?.lockedBalance?.toString?.() ?? "0.00",
+        currency: "SPX",
+        paymentMode: isMockPaymentMode(env) ? "MOCK" : "PAYMOB",
+        recentPurchases: recentPurchases.map((p) => ({
+            ...p,
+            amountEgp: p.amountEgp?.toString?.() ?? p.amountEgp,
+            spxAmount: p.spxAmount?.toString?.() ?? p.spxAmount,
+        })),
+        recentTransactions: recentTransactions.map((tx) => ({
+            ...tx,
+            amount: tx.amount?.toString?.() ?? tx.amount,
+            balanceAfter: tx.balanceAfter?.toString?.() ?? tx.balanceAfter,
+            lockedBalanceAfter: tx.lockedBalanceAfter?.toString?.() ?? tx.lockedBalanceAfter,
+        })),
+    };
+};
+
 export {
     AUTHORIZED_PURCHASE_ROLES,
     MAX_PURCHASE_PIASTERS,
@@ -202,5 +264,6 @@ export {
     createCoinPurchaseService,
     getActiveCompanyMember,
     getCoinPurchaseStatusService,
+    getCompanyWalletSummaryService,
     parseAmountEgp,
 };

@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import { getAccessToken } from '@/api/client';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { ensureAccessToken } from '@/api/client';
 import { getDashboardStats } from '@/api/dashboard';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import StatCard from '../../../Dashboard/components/shared/StatCard';
@@ -102,7 +102,7 @@ function buildView(metric, stats, format) {
         .replace('{pending}', stats.orders?.pending ?? 0),
       scope: t('bd.scope.overall'),
       available: ordersAvailable || auctionsAvailable,
-      tone: 'green',
+      tone: 'amber',
       section: 'orders',
       primaryLabel: t('bd.stat.orders'),
       primaryValue: number(stats.orders?.total ?? 0),
@@ -127,7 +127,7 @@ function buildView(metric, stats, format) {
         .replace('{seller}', stats.deals?.asSeller ?? 0),
       scope: t('bd.scope.overall'),
       available: ordersAvailable,
-      tone: 'teal',
+      tone: 'blue',
       section: 'orders',
       primaryLabel: t('bd.stat.deals'),
       primaryValue: number(stats.deals?.total ?? 0),
@@ -174,7 +174,7 @@ function buildView(metric, stats, format) {
       subtitle: t('bd.stat.lifetime'),
       scope: t('bd.scope.buying'),
       available: ordersAvailable,
-      tone: 'indigo',
+      tone: 'slate',
       section: 'orders',
       primaryLabel: t('bd.purchases'),
       primaryValue: money(stats.totals?.purchases ?? 0),
@@ -200,7 +200,7 @@ function buildView(metric, stats, format) {
       subtitle: t('bd.stat.monthSub'),
       scope: t('bd.scope.overall'),
       available: ordersAvailable,
-      tone: 'rose',
+      tone: 'copper',
       section: 'orders',
       primaryLabel: t('bd.sales'),
       primaryValue: money(stats.month?.sales ?? 0),
@@ -229,7 +229,7 @@ function buildView(metric, stats, format) {
       subtitle: t('bd.stat.requestsSub'),
       scope: t('bd.scope.selling'),
       available: ordersAvailable,
-      tone: 'orange',
+      tone: 'amber',
       section: 'orders',
       primaryLabel: t('bd.stat.requests'),
       primaryValue: number(stats.pendingRequests ?? 0),
@@ -252,7 +252,7 @@ function buildView(metric, stats, format) {
       subtitle: t('bd.stat.listingsSub'),
       scope: t('bd.scope.selling'),
       available: listingsAvailable,
-      tone: 'cyan',
+      tone: 'blue',
       section: 'listings',
       primaryLabel: t('bd.stat.listings'),
       primaryValue: number(stats.activeListings ?? 0),
@@ -304,6 +304,174 @@ function buildView(metric, stats, format) {
   return views[metric] ?? views.orders;
 }
 
+function smoothChartPath(coords) {
+  if (!coords.length) return '';
+  if (coords.length === 1) return `M${coords[0].x},${coords[0].y}`;
+  let path = `M${coords[0].x},${coords[0].y}`;
+  for (let i = 0; i < coords.length - 1; i += 1) {
+    const curr = coords[i];
+    const next = coords[i + 1];
+    const cx = Number(((curr.x + next.x) / 2).toFixed(2));
+    path += ` C${cx},${curr.y} ${cx},${next.y} ${next.x},${next.y}`;
+  }
+  return path;
+}
+
+function MetricChart({ metric, stats, available, format, lang }) {
+  const { t, money, number, date } = format;
+  const [range, setRange] = useState('monthly');
+  const [active, setActive] = useState(null);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
+  const compact = useMemo(
+    () => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }),
+    [locale],
+  );
+  const points = useMemo(() => (Array.isArray(stats?.chart?.[range]) ? stats.chart[range] : []), [stats, range]);
+  const seriesKeys = useMemo(() => {
+    if (metric === 'sales' || metric === 'listings') return [{ key: 'sales', label: t('bd.sales'), money: true, color: '#d9a84e' }];
+    if (metric === 'purchases') return [{ key: 'purchases', label: t('bd.purchases'), money: true, color: '#6ba7e8' }];
+    if (metric === 'month' || metric === 'deals') {
+      return [
+        { key: 'sales', label: t('bd.sales'), money: true, color: '#d9a84e' },
+        { key: 'purchases', label: t('bd.purchases'), money: true, color: '#6ba7e8' },
+      ];
+    }
+    return [{ key: 'orders', label: t('bd.orders'), money: false, color: '#6ba7e8' }];
+  }, [metric, t]);
+
+  const width = 680;
+  const height = 248;
+  const model = useMemo(() => {
+    const pad = { top: 18, right: 20, bottom: 34, left: 54 };
+    const innerW = width - pad.left - pad.right;
+    const innerH = height - pad.top - pad.bottom;
+    const rawMax = Math.max(0, ...seriesKeys.flatMap((s) => points.map((pt) => Number(pt[s.key] ?? 0))));
+    const top = rawMax > 0 ? Math.ceil(rawMax * 1.15) : 4;
+    const count = points.length;
+    const xAt = (idx) => pad.left + (count <= 1 ? innerW / 2 : (idx / (count - 1)) * innerW);
+    const yAt = (val) => pad.top + innerH - (val / top) * innerH;
+    const lines = seriesKeys.map((s) => {
+      const coords = points.map((pt, idx) => ({
+        x: Number(xAt(idx).toFixed(2)),
+        y: Number(yAt(Number(pt[s.key] ?? 0)).toFixed(2)),
+      }));
+      const line = smoothChartPath(coords);
+      const area = coords.length >= 2
+        ? `${line} L${coords[coords.length - 1].x},${pad.top + innerH} L${coords[0].x},${pad.top + innerH} Z`
+        : '';
+      return { ...s, coords, line, area };
+    });
+    return { pad, innerH, top, xAt, yAt, lines, hasData: rawMax > 0 && count > 0 };
+  }, [points, seriesKeys]);
+
+  const pad = model.pad;
+
+  const label = (pt) =>
+    range === 'monthly'
+      ? date(pt.at, { month: 'short', timeZone: 'UTC' })
+      : date(pt.end, { day: 'numeric', month: 'short' });
+
+  const longLabel = (pt) =>
+    range === 'monthly'
+      ? date(pt.at, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+      : date(pt.end, { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const tooltipPoint = active != null ? points[active] : null;
+
+  return (
+    <section className="db-section" aria-label={t('bd.chart.title')}>
+      <div className="db-sectionHead">
+        <div>
+          <h2 className="db-sectionTitle">{t('bd.chart.title')}</h2>
+          <p className="db-sectionSub">{t('bd.chart.sub')}</p>
+        </div>
+        {available && points.length > 0 && (
+          <div className="db-segment" role="group" aria-label={t('bd.chart.range')}>
+            {['monthly', 'weekly'].map((key) => (
+              <button key={key} type="button" className="db-segBtn" aria-pressed={range === key} onClick={() => { setActive(null); setRange(key); }}>
+                {t(`bd.chart.${key}`)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {!available || !points.length ? (
+        <p className="db-chartNote">{t('bd.chart.unavailable')}</p>
+      ) : (
+        <>
+          <div dir="ltr" className="db-plot db-drawn" onPointerLeave={() => setActive(null)}>
+            <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} aria-hidden="true">
+              <defs>
+                {model.lines.map((s) => (
+                  <linearGradient key={s.key} id={`${uid}-${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={s.color} stopOpacity="0.24" />
+                    <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+                  </linearGradient>
+                ))}
+              </defs>
+              {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+                const val = model.top * ratio;
+                const y = model.yAt(val);
+                return (
+                  <g key={ratio}>
+                    <line className="db-grid" x1={pad.left} x2={width - pad.right} y1={y} y2={y} />
+                    <text className="db-axis" x={pad.left - 10} y={y + 4} textAnchor="end">
+                      {compact.format(Math.round(val))}
+                    </text>
+                  </g>
+                );
+              })}
+              {points.map((pt, idx) => (
+                <text key={pt.at ?? idx} className="db-axis" x={model.xAt(idx)} y={height - 10} textAnchor="middle">
+                  {label(pt)}
+                </text>
+              ))}
+              {model.hasData &&
+                model.lines.map((s) => (
+                  <g key={s.key}>
+                    {s.area && <path d={s.area} fill={`url(#${uid}-${s.key})`} />}
+                    <path d={s.line} fill="none" stroke={s.color} strokeWidth="2.8" strokeLinecap="round" />
+                    {s.coords.map((coord, idx) => (
+                      <circle key={idx} cx={coord.x} cy={coord.y} r={active === idx ? 5.5 : 3.8} fill={s.color} onPointerEnter={() => setActive(idx)} />
+                    ))}
+                  </g>
+                ))}
+            </svg>
+            {model.hasData && tooltipPoint && (
+              <div className="db-tooltip" style={{ insetInlineStart: Math.min(Math.max(model.xAt(active), 90), width - 90) }} role="status">
+                <strong>{longLabel(tooltipPoint)}</strong>
+                {model.lines.map((s) => (
+                  <span key={s.key} className="db-tipRow">
+                    <i style={{ background: s.color }} aria-hidden="true" />
+                    {s.label}
+                    <b>{s.money ? money(tooltipPoint[s.key] ?? 0) : `${number(tooltipPoint[s.key] ?? 0)} ${t('bd.chart.ordersUnit')}`}</b>
+                  </span>
+                ))}
+              </div>
+            )}
+            {!model.hasData && (
+              <div className="db-chartEmpty" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <strong>{t('bd.chart.empty')}</strong>
+                <span>{t('bd.chart.emptyText')}</span>
+              </div>
+            )}
+          </div>
+          <ul className="db-legend">
+            {model.lines.map((s) => (
+              <li key={s.key}>
+                <i style={{ background: s.color }} aria-hidden="true" />
+                {s.label}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function StatDetailsClient({ metric }) {
   const activeMetric = resolveMetric(metric);
   const router = useRouter();
@@ -313,7 +481,8 @@ export default function StatDetailsClient({ metric }) {
   const [error, setError] = useState('');
 
   const loadStats = useCallback(async () => {
-    if (!getAccessToken()) {
+    const token = await ensureAccessToken();
+    if (!token) {
       router.replace(`/login?next=/dashboard/stats/${encodeURIComponent(activeMetric)}`);
       return;
     }
@@ -403,6 +572,8 @@ export default function StatDetailsClient({ metric }) {
               </dl>
             </div>
           </section>
+
+          <MetricChart metric={activeMetric} stats={stats} available={view.available} format={format} lang={lang} />
 
           <section className="db-section">
             <div className="db-sectionHead">

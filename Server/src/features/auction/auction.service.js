@@ -32,8 +32,17 @@ const createAuctionService = async ({
         throw generateError("Auction creation requires a database transaction", 500);
     }
 
-    const { startingPrice, reservePrice } = auctionData;
+    const { startingPrice, reservePrice, minimumBidIncrement, startsAt, endsAt } = auctionData;
     const price = normalizeMoney(startingPrice, "Starting price");
+    const increment = minimumBidIncrement !== undefined
+        ? normalizeMoney(minimumBidIncrement, "Bid increment")
+        : calculateBidIncrement(price);
+    const parsedStart = startsAt ? new Date(startsAt) : null;
+    const parsedEnd = endsAt ? new Date(endsAt) : null;
+    const now = new Date();
+    const initialStatus = parsedStart && parsedStart <= now && parsedEnd && parsedEnd > now
+        ? "ACTIVE"
+        : "SCHEDULED";
 
     if (!listingId || price.greaterThan("9999999999.99")) {
         throw generateError("A valid listing and starting price are required", 400);
@@ -87,10 +96,12 @@ const createAuctionService = async ({
             listingId,
             startingPrice: price,
             reservePrice: validatedReservePrice,
-            minimumBidIncrement: calculateBidIncrement(price),
+            minimumBidIncrement: increment,
             depositPercentage: 7.5,
             depositAmount: calculateDeposit(price),
-            status: "SCHEDULED",
+            ...(parsedStart && { startsAt: parsedStart }),
+            ...(parsedEnd && { endsAt: parsedEnd, originalEndsAt: parsedEnd }),
+            status: initialStatus,
         },
         include: { listing: true },
     });

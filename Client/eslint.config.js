@@ -10,6 +10,7 @@ const prettierOptions = {
   printWidth: 120,
   trailingComma: 'all',
   bracketSameLine: true,
+  endOfLine: 'auto',
 };
 
 module.exports = [

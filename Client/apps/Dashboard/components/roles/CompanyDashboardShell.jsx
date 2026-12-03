@@ -155,7 +155,6 @@ export default function CompanyDashboardShell({
   handleDecline,
   handlePay,
   handleCancel,
-  onUpdateMember,
   onRemoveMember,
   onInviteMember,
 }) {
@@ -187,12 +186,11 @@ export default function CompanyDashboardShell({
   if (activeSection === 'permissions') {
     return (
       <div className={dashboardClass}>
-        <DashboardSection title={title} subtitle={roleLabel}>
+        <DashboardSection title={title}>
           <PermissionsSection
             t={t}
             data={data}
             showAdmins={showAdmins}
-            onUpdateMember={onUpdateMember}
             onRemoveMember={onRemoveMember}
             onInviteMember={onInviteMember}
           />
@@ -203,7 +201,7 @@ export default function CompanyDashboardShell({
 
   return (
     <div className={dashboardClass}>
-      <DashboardSection title={title} subtitle={roleLabel}>
+      <DashboardSection title={title}>
         <SectionView
           section={activeSection}
           title={title}

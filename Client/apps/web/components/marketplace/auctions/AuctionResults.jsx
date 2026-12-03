@@ -10,6 +10,11 @@ const SECTIONS = [
   { key: 'ended', match: (state) => state === 'ended' },
 ];
 
+function formatEndsOn(formatter, value, fallback) {
+  const parsed = Date.parse(value ?? '');
+  return Number.isFinite(parsed) ? formatter.format(parsed) : fallback;
+}
+
 export default async function AuctionResults({ filters, t, lang, filtered }) {
   const now = Date.now();
   const all = await listAuctions(now);
@@ -40,11 +45,15 @@ export default async function AuctionResults({ filters, t, lang, filtered }) {
           <span>{items.length}</span>
         </h2>
         <ul className={styles.grid}>
-          {items.map((auction) => (
-            <li key={auction.id}>
-              <AuctionCard auction={auction} state={auctionState(auction, now)} endsOn={endsOn.format(Date.parse(auction.endAt))} />
-            </li>
-          ))}
+          {items.map((auction) => {
+            const state = auctionState(auction, now);
+            const endLabel = formatEndsOn(endsOn, auction.endAt, t(`auc.state.${state}`));
+            return (
+              <li key={auction.id}>
+                <AuctionCard auction={auction} state={state} endsOn={endLabel} />
+              </li>
+            );
+          })}
         </ul>
       </section>
     );

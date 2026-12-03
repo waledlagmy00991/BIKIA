@@ -25,20 +25,6 @@ const DEFAULT_ICON = (
   </svg>
 );
 
-const TONE_ACCENTS = {
-  green: '#8fe05e',
-  teal: '#3fd4b4',
-  gold: '#e3b341',
-  indigo: '#7c8cf8',
-  rose: '#e57ca8',
-  red: '#f06e6e',
-  violet: '#a688fa',
-  orange: '#ef8b42',
-  amber: '#d9a84e',
-  cyan: '#48cae4',
-  blue: '#6ba7e8',
-};
-
 function buildSparkline(series) {
   const values = Array.isArray(series)
     ? series.map((item) => Number(item)).filter((item) => Number.isFinite(item))
@@ -46,10 +32,10 @@ function buildSparkline(series) {
 
   if (values.length < 2) {
     return {
-      linePath: 'M0,85 L300,85',
-      areaPath: 'M0,100 L0,85 L300,85 L300,100 Z',
+      linePath: 'M0,84 L300,84',
+      areaPath: 'M0,100 L0,84 L300,84 L300,100 Z',
       endX: 300,
-      endY: 85,
+      endY: 84,
     };
   }
 
@@ -58,7 +44,7 @@ function buildSparkline(series) {
   const span = max - min;
   const coords = values.map((val, index) => {
     const x = (index / (values.length - 1)) * 300;
-    const y = span === 0 ? 85 : 85 - ((val - min) / span) * 65;
+    const y = span === 0 ? 84 : 84 - ((val - min) / span) * 62;
     return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };
   });
 
@@ -82,7 +68,6 @@ export default function StatCard({
   subtitle,
   scope,
   icon,
-  tone,
   value,
   primaryLabel,
   primaryValue,
@@ -100,20 +85,17 @@ export default function StatCard({
   ariaLabel,
 }) {
   const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const accentColor = TONE_ACCENTS[tone];
   const heading = title ?? label ?? '';
   const sub = subtitle ?? scope ?? '';
   const mainLabel = primaryLabel ?? label ?? '';
   const mainValue = available ? (primaryValue ?? value ?? '—') : unavailableText;
   const hasSecondary = secondaryLabel != null || secondaryValue != null;
   const { linePath, areaPath, endX, endY } = buildSparkline(available ? series : []);
-  const styleVars = accentColor ? { '--stat-accent': accentColor } : undefined;
 
   return (
     <button
       type="button"
       className={`bikia-stat-card${active ? ' bikia-stat-card-active' : ''}`}
-      style={styleVars}
       onClick={onClick}
       aria-expanded={onClick ? active : undefined}
       aria-label={ariaLabel ?? (heading ? String(heading) : undefined)}
@@ -162,11 +144,11 @@ export default function StatCard({
           <svg className="bikia-stat-svg" viewBox="0 0 300 100" preserveAspectRatio="none">
             <defs>
               <linearGradient id={`bikia-grad-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--stat-accent, var(--neon))" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="var(--stat-accent, var(--neon))" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--stat-accent)" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="var(--stat-accent)" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <path d={linePath} fill="none" stroke="var(--stat-accent, var(--neon))" strokeWidth="2.2" />
+            <path d={linePath} fill="none" stroke="var(--stat-accent)" strokeWidth="2" />
             <path d={areaPath} fill={`url(#bikia-grad-${gradientId})`} />
           </svg>
           <div className="bikia-stat-dotWrap" style={{ left: `${(endX / 300) * 100}%`, top: `${endY}%` }}>

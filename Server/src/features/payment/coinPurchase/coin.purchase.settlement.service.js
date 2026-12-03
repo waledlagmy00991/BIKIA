@@ -50,7 +50,9 @@ const settleCoinPurchaseSuccess = async ({
         throw generateError("Coin purchase has already been processed", 409);
     }
 
-    await getPlatformWallet(tx, env);
+    if (env.PLATFORM_COMPANY_ID) {
+        await getPlatformWallet(tx, env);
+    }
 
     const company = await tx.company.findUnique({
         where: { id: purchase.companyId },

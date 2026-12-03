@@ -1,0 +1,36 @@
+/* start spot card */
+.spotCard {
+    --mx: -999px;
+    --my: -999px;
+    isolation: isolate;
+}
+
+.glow {
+    position: absolute;
+    inset: 1px;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        var(--spot-size, 240px) circle at var(--mx) var(--my),
+        color-mix(in srgb, var(--neon) 20%, transparent),
+        transparent 70%
+    );
+    transition: opacity .3s ease;
+}
+
+.spotCard:hover .glow {
+    opacity: 1;
+}
+
+.inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* end spot card */

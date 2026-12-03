@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConfirmDialog, Modal, Toast } from '../Feedback';
 import { useSellerT } from '../useSellerT';
-import { ORDERS_STRINGS } from './orders-strings';
 import { SHIP_ALL, SHIP_STEPS, buildMockOrders } from './mock-orders';
 import styles from './SellerOrders.module.css';
 
@@ -59,7 +58,7 @@ function Field({ label, children }) {
 }
 
 export default function SellerOrders() {
-  const { s, money, date } = useSellerT(ORDERS_STRINGS);
+  const { s, money, date } = useSellerT('sellerOrd');
   const [orders, setOrders] = useState(null);
   const [now, setNow] = useState(0);
   const [tab, setTab] = useState('requests');

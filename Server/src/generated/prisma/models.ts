@@ -11,6 +11,7 @@
 export type * from './models/Company.ts'
 export type * from './models/CompanyDocument.ts'
 export type * from './models/User.ts'
+export type * from './models/Address.ts'
 export type * from './models/Role.ts'
 export type * from './models/Invitation.ts'
 export type * from './models/Listing.ts'

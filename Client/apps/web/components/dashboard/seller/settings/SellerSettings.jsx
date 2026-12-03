@@ -5,7 +5,6 @@ import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { ConfirmDialog, Toast } from '../Feedback';
 import { useSellerT } from '../useSellerT';
 import { INITIAL_SETTINGS, VALIDATORS, validatePassword } from './mock-settings';
-import { SETTINGS_STRINGS } from './settings-strings';
 import styles from './SellerSettings.module.css';
 
 const SECTIONS = ['account', 'business', 'security', 'notifications', 'shipping', 'payment', 'appearance', 'privacy'];
@@ -57,7 +56,7 @@ function ImagePicker({ label, value, onPick, onClear, s, round, initials }) {
 }
 
 export default function SellerSettings({ onThemeChange, onLanguageChange }) {
-  const { s } = useSellerT(SETTINGS_STRINGS);
+  const { s } = useSellerT('sellerSet');
   const prefs = usePreferences();
   const { lang, theme } = prefs;
   const setLang = onLanguageChange ?? prefs.setLang;

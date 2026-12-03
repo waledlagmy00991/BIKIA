@@ -51,7 +51,6 @@ const DASHBOARD_GROUPS = [
       section('messages', 'bd.nav.chat', 'messages', ALL_ROLES),
       section('notifications', 'bd.nav.notifications', 'notifications', ALL_ROLES),
       section('permissions', 'dash.nav.permissions', 'permissions', COMPANY_ROLES),
-      section('profile', 'bd.nav.profile', 'profile', ALL_ROLES),
       section('settings', 'bd.nav.settings', 'settings', ALL_ROLES),
       section('wallet', 'dash.nav.wallet', 'wallet', BUYER_MENU_ROLES),
     ],

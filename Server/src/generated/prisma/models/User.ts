@@ -309,6 +309,7 @@ export type UserWhereInput = {
   disputeEvidence?: Prisma.DisputeEvidenceListRelationFilter
   supportNotes?: Prisma.SupportNoteListRelationFilter
   supportListingReviews?: Prisma.ListingReviewListRelationFilter
+  addresses?: Prisma.AddressListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -360,6 +361,7 @@ export type UserOrderByWithRelationInput = {
   disputeEvidence?: Prisma.DisputeEvidenceOrderByRelationAggregateInput
   supportNotes?: Prisma.SupportNoteOrderByRelationAggregateInput
   supportListingReviews?: Prisma.ListingReviewOrderByRelationAggregateInput
+  addresses?: Prisma.AddressOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -414,6 +416,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   disputeEvidence?: Prisma.DisputeEvidenceListRelationFilter
   supportNotes?: Prisma.SupportNoteListRelationFilter
   supportListingReviews?: Prisma.ListingReviewListRelationFilter
+  addresses?: Prisma.AddressListRelationFilter
 }, "id" | "email" | "phone" | "resetPasswordToken">
 
 export type UserOrderByWithAggregationInput = {
@@ -510,6 +513,7 @@ export type UserCreateInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -560,6 +564,7 @@ export type UserUncheckedCreateInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -610,6 +615,7 @@ export type UserUpdateInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -660,6 +666,7 @@ export type UserUncheckedUpdateInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -861,6 +868,20 @@ export type UserUpdateOneWithoutReviewedCompanyDocumentsNestedInput = {
 
 export type EnumUserStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserStatus
+}
+
+export type UserCreateNestedOneWithoutAddressesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAddressesInput, Prisma.UserUncheckedCreateWithoutAddressesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAddressesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAddressesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAddressesInput, Prisma.UserUncheckedCreateWithoutAddressesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAddressesInput
+  upsert?: Prisma.UserUpsertWithoutAddressesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAddressesInput, Prisma.UserUpdateWithoutAddressesInput>, Prisma.UserUncheckedUpdateWithoutAddressesInput>
 }
 
 export type UserCreateNestedManyWithoutRolesInput = {
@@ -1360,6 +1381,7 @@ export type UserCreateWithoutCompanyInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompanyInput = {
@@ -1409,6 +1431,7 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompanyInput = {
@@ -1507,6 +1530,7 @@ export type UserCreateWithoutReviewedCompanyDocumentsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedCompanyDocumentsInput = {
@@ -1556,6 +1580,7 @@ export type UserUncheckedCreateWithoutReviewedCompanyDocumentsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedCompanyDocumentsInput = {
@@ -1621,6 +1646,7 @@ export type UserUpdateWithoutReviewedCompanyDocumentsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedCompanyDocumentsInput = {
@@ -1660,6 +1686,223 @@ export type UserUncheckedUpdateWithoutReviewedCompanyDocumentsInput = {
   notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAddressesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  interests?: string | null
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutRespondedByInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserUncheckedCreateWithoutAddressesInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  phone: string
+  updatedAt?: Date | string
+  password: string
+  status?: $Enums.UserStatus
+  refreshToken?: string | null
+  verifyMailToken?: string | null
+  passwordChangedAt?: Date | string | null
+  resetPasswordExpiresAt?: Date | string | null
+  resetPasswordToken?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  interests?: string | null
+  companyId: string
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  createdListings?: Prisma.ListingUncheckedCreateNestedManyWithoutCreatedByInput
+  managedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutManagerInput
+  listingHistories?: Prisma.ListingHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerUserInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutRespondedByInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutUserInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutUserInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutRequesterInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedToInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutAssignedByInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutPurchasedByInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutActorInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  adminListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerAdminInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  assignedSupportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutAssignedToInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutSenderInput
+  submittedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutReporterInput
+  resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
+  disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
+  supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+}
+
+export type UserCreateOrConnectWithoutAddressesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAddressesInput, Prisma.UserUncheckedCreateWithoutAddressesInput>
+}
+
+export type UserUpsertWithoutAddressesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAddressesInput, Prisma.UserUncheckedUpdateWithoutAddressesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAddressesInput, Prisma.UserUncheckedCreateWithoutAddressesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAddressesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAddressesInput, Prisma.UserUncheckedUpdateWithoutAddressesInput>
+}
+
+export type UserUpdateWithoutAddressesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutRespondedByNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutReviewedByAdminNestedInput
+  adminListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerAdminNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  assignedSupportTickets?: Prisma.SupportTicketUpdateManyWithoutAssignedToNestedInput
+  supportTicketMessages?: Prisma.SupportTicketMessageUpdateManyWithoutSenderNestedInput
+  submittedReports?: Prisma.SupportReportUpdateManyWithoutReporterNestedInput
+  resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
+  disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
+  supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAddressesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyMailToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interests?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdListings?: Prisma.ListingUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedListings?: Prisma.ListingUncheckedUpdateManyWithoutManagerNestedInput
+  listingHistories?: Prisma.ListingHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerUserNestedInput
+  respondedPurchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutRespondedByNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutUserNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutUserNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  assignedInspections?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedToNestedInput
+  assignedInspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutPurchasedByNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutActorNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  adminNotifications?: Prisma.AdminNotificationUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  resolvedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCompanyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutReviewedByAdminNestedInput
   adminListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerAdminNestedInput
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
@@ -1719,6 +1962,7 @@ export type UserCreateWithoutRolesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -1768,6 +2012,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -1838,6 +2083,7 @@ export type UserCreateWithoutSentInvitationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -1887,6 +2133,7 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -1952,6 +2199,7 @@ export type UserUpdateWithoutSentInvitationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -2001,6 +2249,7 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedListingsInput = {
@@ -2050,6 +2299,7 @@ export type UserCreateWithoutCreatedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedListingsInput = {
@@ -2099,6 +2349,7 @@ export type UserUncheckedCreateWithoutCreatedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedListingsInput = {
@@ -2153,6 +2404,7 @@ export type UserCreateWithoutManagedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutManagedListingsInput = {
@@ -2202,6 +2454,7 @@ export type UserUncheckedCreateWithoutManagedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutManagedListingsInput = {
@@ -2267,6 +2520,7 @@ export type UserUpdateWithoutCreatedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedListingsInput = {
@@ -2316,6 +2570,7 @@ export type UserUncheckedUpdateWithoutCreatedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutManagedListingsInput = {
@@ -2376,6 +2631,7 @@ export type UserUpdateWithoutManagedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedListingsInput = {
@@ -2425,6 +2681,7 @@ export type UserUncheckedUpdateWithoutManagedListingsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBidsInput = {
@@ -2474,6 +2731,7 @@ export type UserCreateWithoutBidsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBidsInput = {
@@ -2523,6 +2781,7 @@ export type UserUncheckedCreateWithoutBidsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBidsInput = {
@@ -2588,6 +2847,7 @@ export type UserUpdateWithoutBidsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBidsInput = {
@@ -2637,6 +2897,7 @@ export type UserUncheckedUpdateWithoutBidsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuctionDepositsInput = {
@@ -2686,6 +2947,7 @@ export type UserCreateWithoutAuctionDepositsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuctionDepositsInput = {
@@ -2735,6 +2997,7 @@ export type UserUncheckedCreateWithoutAuctionDepositsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuctionDepositsInput = {
@@ -2800,6 +3063,7 @@ export type UserUpdateWithoutAuctionDepositsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuctionDepositsInput = {
@@ -2849,6 +3113,7 @@ export type UserUncheckedUpdateWithoutAuctionDepositsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCoinPurchasesInput = {
@@ -2898,6 +3163,7 @@ export type UserCreateWithoutCoinPurchasesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCoinPurchasesInput = {
@@ -2947,6 +3213,7 @@ export type UserUncheckedCreateWithoutCoinPurchasesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCoinPurchasesInput = {
@@ -3012,6 +3279,7 @@ export type UserUpdateWithoutCoinPurchasesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCoinPurchasesInput = {
@@ -3061,6 +3329,7 @@ export type UserUncheckedUpdateWithoutCoinPurchasesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWalletTransactionsInput = {
@@ -3110,6 +3379,7 @@ export type UserCreateWithoutWalletTransactionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWalletTransactionsInput = {
@@ -3159,6 +3429,7 @@ export type UserUncheckedCreateWithoutWalletTransactionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWalletTransactionsInput = {
@@ -3224,6 +3495,7 @@ export type UserUpdateWithoutWalletTransactionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
@@ -3273,6 +3545,7 @@ export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInspectionRequestsInput = {
@@ -3322,6 +3595,7 @@ export type UserCreateWithoutInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInspectionRequestsInput = {
@@ -3371,6 +3645,7 @@ export type UserUncheckedCreateWithoutInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInspectionRequestsInput = {
@@ -3425,6 +3700,7 @@ export type UserCreateWithoutAssignedInspectionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedInspectionsInput = {
@@ -3474,6 +3750,7 @@ export type UserUncheckedCreateWithoutAssignedInspectionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedInspectionsInput = {
@@ -3528,6 +3805,7 @@ export type UserCreateWithoutAssignedInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedInspectionRequestsInput = {
@@ -3577,6 +3855,7 @@ export type UserUncheckedCreateWithoutAssignedInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedInspectionRequestsInput = {
@@ -3642,6 +3921,7 @@ export type UserUpdateWithoutInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInspectionRequestsInput = {
@@ -3691,6 +3971,7 @@ export type UserUncheckedUpdateWithoutInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedInspectionsInput = {
@@ -3751,6 +4032,7 @@ export type UserUpdateWithoutAssignedInspectionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedInspectionsInput = {
@@ -3800,6 +4082,7 @@ export type UserUncheckedUpdateWithoutAssignedInspectionsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedInspectionRequestsInput = {
@@ -3860,6 +4143,7 @@ export type UserUpdateWithoutAssignedInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedInspectionRequestsInput = {
@@ -3909,6 +4193,7 @@ export type UserUncheckedUpdateWithoutAssignedInspectionRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBuyerOrdersInput = {
@@ -3958,6 +4243,7 @@ export type UserCreateWithoutBuyerOrdersInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBuyerOrdersInput = {
@@ -4007,6 +4293,7 @@ export type UserUncheckedCreateWithoutBuyerOrdersInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBuyerOrdersInput = {
@@ -4072,6 +4359,7 @@ export type UserUpdateWithoutBuyerOrdersInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBuyerOrdersInput = {
@@ -4121,6 +4409,7 @@ export type UserUncheckedUpdateWithoutBuyerOrdersInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenedDisputesInput = {
@@ -4170,6 +4459,7 @@ export type UserCreateWithoutOpenedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenedDisputesInput = {
@@ -4219,6 +4509,7 @@ export type UserUncheckedCreateWithoutOpenedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenedDisputesInput = {
@@ -4273,6 +4564,7 @@ export type UserCreateWithoutResolvedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedDisputesInput = {
@@ -4322,6 +4614,7 @@ export type UserUncheckedCreateWithoutResolvedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedDisputesInput = {
@@ -4387,6 +4680,7 @@ export type UserUpdateWithoutOpenedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedDisputesInput = {
@@ -4436,6 +4730,7 @@ export type UserUncheckedUpdateWithoutOpenedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResolvedDisputesInput = {
@@ -4496,6 +4791,7 @@ export type UserUpdateWithoutResolvedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedDisputesInput = {
@@ -4545,6 +4841,7 @@ export type UserUncheckedUpdateWithoutResolvedDisputesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupportTicketsInput = {
@@ -4594,6 +4891,7 @@ export type UserCreateWithoutSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupportTicketsInput = {
@@ -4643,6 +4941,7 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupportTicketsInput = {
@@ -4697,6 +4996,7 @@ export type UserCreateWithoutAssignedSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedSupportTicketsInput = {
@@ -4746,6 +5046,7 @@ export type UserUncheckedCreateWithoutAssignedSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedSupportTicketsInput = {
@@ -4811,6 +5112,7 @@ export type UserUpdateWithoutSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupportTicketsInput = {
@@ -4860,6 +5162,7 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedSupportTicketsInput = {
@@ -4920,6 +5223,7 @@ export type UserUpdateWithoutAssignedSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedSupportTicketsInput = {
@@ -4969,6 +5273,7 @@ export type UserUncheckedUpdateWithoutAssignedSupportTicketsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupportTicketMessagesInput = {
@@ -5018,6 +5323,7 @@ export type UserCreateWithoutSupportTicketMessagesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupportTicketMessagesInput = {
@@ -5067,6 +5373,7 @@ export type UserUncheckedCreateWithoutSupportTicketMessagesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupportTicketMessagesInput = {
@@ -5132,6 +5439,7 @@ export type UserUpdateWithoutSupportTicketMessagesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupportTicketMessagesInput = {
@@ -5181,6 +5489,7 @@ export type UserUncheckedUpdateWithoutSupportTicketMessagesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubmittedReportsInput = {
@@ -5230,6 +5539,7 @@ export type UserCreateWithoutSubmittedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubmittedReportsInput = {
@@ -5279,6 +5589,7 @@ export type UserUncheckedCreateWithoutSubmittedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubmittedReportsInput = {
@@ -5333,6 +5644,7 @@ export type UserCreateWithoutResolvedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedReportsInput = {
@@ -5382,6 +5694,7 @@ export type UserUncheckedCreateWithoutResolvedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedReportsInput = {
@@ -5447,6 +5760,7 @@ export type UserUpdateWithoutSubmittedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
@@ -5496,6 +5810,7 @@ export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResolvedReportsInput = {
@@ -5556,6 +5871,7 @@ export type UserUpdateWithoutResolvedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedReportsInput = {
@@ -5605,6 +5921,7 @@ export type UserUncheckedUpdateWithoutResolvedReportsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDisputeEvidenceInput = {
@@ -5654,6 +5971,7 @@ export type UserCreateWithoutDisputeEvidenceInput = {
   resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDisputeEvidenceInput = {
@@ -5703,6 +6021,7 @@ export type UserUncheckedCreateWithoutDisputeEvidenceInput = {
   resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDisputeEvidenceInput = {
@@ -5768,6 +6087,7 @@ export type UserUpdateWithoutDisputeEvidenceInput = {
   resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDisputeEvidenceInput = {
@@ -5817,6 +6137,7 @@ export type UserUncheckedUpdateWithoutDisputeEvidenceInput = {
   resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupportNotesInput = {
@@ -5866,6 +6187,7 @@ export type UserCreateWithoutSupportNotesInput = {
   resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupportNotesInput = {
@@ -5915,6 +6237,7 @@ export type UserUncheckedCreateWithoutSupportNotesInput = {
   resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupportNotesInput = {
@@ -5980,6 +6303,7 @@ export type UserUpdateWithoutSupportNotesInput = {
   resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupportNotesInput = {
@@ -6029,6 +6353,7 @@ export type UserUncheckedUpdateWithoutSupportNotesInput = {
   resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminAuditLogsInput = {
@@ -6078,6 +6403,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
@@ -6127,6 +6453,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminAuditLogsInput = {
@@ -6192,6 +6519,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
@@ -6241,6 +6569,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminNotificationsInput = {
@@ -6290,6 +6619,7 @@ export type UserCreateWithoutAdminNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminNotificationsInput = {
@@ -6339,6 +6669,7 @@ export type UserUncheckedCreateWithoutAdminNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminNotificationsInput = {
@@ -6404,6 +6735,7 @@ export type UserUpdateWithoutAdminNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminNotificationsInput = {
@@ -6453,6 +6785,7 @@ export type UserUncheckedUpdateWithoutAdminNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -6502,6 +6835,7 @@ export type UserCreateWithoutNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -6551,6 +6885,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -6616,6 +6951,7 @@ export type UserUpdateWithoutNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -6665,6 +7001,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutListingHistoriesInput = {
@@ -6714,6 +7051,7 @@ export type UserCreateWithoutListingHistoriesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutListingHistoriesInput = {
@@ -6763,6 +7101,7 @@ export type UserUncheckedCreateWithoutListingHistoriesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutListingHistoriesInput = {
@@ -6828,6 +7167,7 @@ export type UserUpdateWithoutListingHistoriesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingHistoriesInput = {
@@ -6877,6 +7217,7 @@ export type UserUncheckedUpdateWithoutListingHistoriesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPurchaseRequestsInput = {
@@ -6926,6 +7267,7 @@ export type UserCreateWithoutPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
@@ -6975,6 +7317,7 @@ export type UserUncheckedCreateWithoutPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -7029,6 +7372,7 @@ export type UserCreateWithoutRespondedPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
@@ -7078,6 +7422,7 @@ export type UserUncheckedCreateWithoutRespondedPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRespondedPurchaseRequestsInput = {
@@ -7143,6 +7488,7 @@ export type UserUpdateWithoutPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
@@ -7192,6 +7538,7 @@ export type UserUncheckedUpdateWithoutPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRespondedPurchaseRequestsInput = {
@@ -7252,6 +7599,7 @@ export type UserUpdateWithoutRespondedPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
@@ -7301,6 +7649,7 @@ export type UserUncheckedUpdateWithoutRespondedPurchaseRequestsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminListingReviewsInput = {
@@ -7350,6 +7699,7 @@ export type UserCreateWithoutAdminListingReviewsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminListingReviewsInput = {
@@ -7399,6 +7749,7 @@ export type UserUncheckedCreateWithoutAdminListingReviewsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
   supportListingReviews?: Prisma.ListingReviewUncheckedCreateNestedManyWithoutReviewerSupportInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminListingReviewsInput = {
@@ -7453,6 +7804,7 @@ export type UserCreateWithoutSupportListingReviewsInput = {
   resolvedReports?: Prisma.SupportReportCreateNestedManyWithoutResolvedByInput
   disputeEvidence?: Prisma.DisputeEvidenceCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteCreateNestedManyWithoutActorInput
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupportListingReviewsInput = {
@@ -7502,6 +7854,7 @@ export type UserUncheckedCreateWithoutSupportListingReviewsInput = {
   resolvedReports?: Prisma.SupportReportUncheckedCreateNestedManyWithoutResolvedByInput
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedCreateNestedManyWithoutSubmittedByInput
   supportNotes?: Prisma.SupportNoteUncheckedCreateNestedManyWithoutActorInput
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupportListingReviewsInput = {
@@ -7567,6 +7920,7 @@ export type UserUpdateWithoutAdminListingReviewsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminListingReviewsInput = {
@@ -7616,6 +7970,7 @@ export type UserUncheckedUpdateWithoutAdminListingReviewsInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSupportListingReviewsInput = {
@@ -7676,6 +8031,7 @@ export type UserUpdateWithoutSupportListingReviewsInput = {
   resolvedReports?: Prisma.SupportReportUpdateManyWithoutResolvedByNestedInput
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupportListingReviewsInput = {
@@ -7725,6 +8081,7 @@ export type UserUncheckedUpdateWithoutSupportListingReviewsInput = {
   resolvedReports?: Prisma.SupportReportUncheckedUpdateManyWithoutResolvedByNestedInput
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyCompanyInput = {
@@ -7793,6 +8150,7 @@ export type UserUpdateWithoutCompanyInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompanyInput = {
@@ -7842,6 +8200,7 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutCompanyInput = {
@@ -7910,6 +8269,7 @@ export type UserUpdateWithoutRolesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -7959,6 +8319,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   disputeEvidence?: Prisma.DisputeEvidenceUncheckedUpdateManyWithoutSubmittedByNestedInput
   supportNotes?: Prisma.SupportNoteUncheckedUpdateManyWithoutActorNestedInput
   supportListingReviews?: Prisma.ListingReviewUncheckedUpdateManyWithoutReviewerSupportNestedInput
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRolesInput = {
@@ -8017,6 +8378,7 @@ export type UserCountOutputType = {
   disputeEvidence: number
   supportNotes: number
   supportListingReviews: number
+  addresses: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8050,6 +8412,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   disputeEvidence?: boolean | UserCountOutputTypeCountDisputeEvidenceArgs
   supportNotes?: boolean | UserCountOutputTypeCountSupportNotesArgs
   supportListingReviews?: boolean | UserCountOutputTypeCountSupportListingReviewsArgs
+  addresses?: boolean | UserCountOutputTypeCountAddressesArgs
 }
 
 /**
@@ -8272,6 +8635,13 @@ export type UserCountOutputTypeCountSupportListingReviewsArgs<ExtArgs extends ru
   where?: Prisma.ListingReviewWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAddressesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AddressWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -8322,6 +8692,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   disputeEvidence?: boolean | Prisma.User$disputeEvidenceArgs<ExtArgs>
   supportNotes?: boolean | Prisma.User$supportNotesArgs<ExtArgs>
   supportListingReviews?: boolean | Prisma.User$supportListingReviewsArgs<ExtArgs>
+  addresses?: boolean | Prisma.User$addressesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -8420,6 +8791,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   disputeEvidence?: boolean | Prisma.User$disputeEvidenceArgs<ExtArgs>
   supportNotes?: boolean | Prisma.User$supportNotesArgs<ExtArgs>
   supportListingReviews?: boolean | Prisma.User$supportListingReviewsArgs<ExtArgs>
+  addresses?: boolean | Prisma.User$addressesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8463,6 +8835,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     disputeEvidence: Prisma.$DisputeEvidencePayload<ExtArgs>[]
     supportNotes: Prisma.$SupportNotePayload<ExtArgs>[]
     supportListingReviews: Prisma.$ListingReviewPayload<ExtArgs>[]
+    addresses: Prisma.$AddressPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -8907,6 +9280,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   disputeEvidence<T extends Prisma.User$disputeEvidenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$disputeEvidenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportNotes<T extends Prisma.User$supportNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportListingReviews<T extends Prisma.User$supportListingReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportListingReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  addresses<T extends Prisma.User$addressesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$addressesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AddressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10071,6 +10445,30 @@ export type User$supportListingReviewsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.ListingReviewScalarFieldEnum | Prisma.ListingReviewScalarFieldEnum[]
+}
+
+/**
+ * User.addresses
+ */
+export type User$addressesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Address
+   */
+  select?: Prisma.AddressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Address
+   */
+  omit?: Prisma.AddressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AddressInclude<ExtArgs> | null
+  where?: Prisma.AddressWhereInput
+  orderBy?: Prisma.AddressOrderByWithRelationInput | Prisma.AddressOrderByWithRelationInput[]
+  cursor?: Prisma.AddressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AddressScalarFieldEnum | Prisma.AddressScalarFieldEnum[]
 }
 
 /**

@@ -162,7 +162,12 @@
     background: radial-gradient(ellipse at 70% 20%, color-mix(in srgb, var(--neon) 18%, transparent), transparent 65%), var(--field-bg-soft);
 }
 
-.favoriteButton {
+.cardContent .favoriteButton {
+    --btn-radius: 50%;
+    --btn-padding: 0;
+    --btn-line: var(--line);
+    --btn-bg: color-mix(in srgb, var(--card) 88%, transparent);
+    --btn-ink: var(--ink);
     position: absolute;
     z-index: 2;
     inset-block-start: 10px;
@@ -171,16 +176,14 @@
     place-items: center;
     width: 36px;
     height: 36px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--card) 88%, transparent);
-    color: var(--ink);
     cursor: pointer;
     backdrop-filter: blur(8px);
 }
 
-.favoriteButton[aria-pressed="true"] {
-    color: #e25461;
+.cardContent .favoriteButton[aria-pressed="true"] {
+    --btn-ink: #e25461;
+    --btn-line: color-mix(in srgb, #e25461 55%, var(--line));
+    --flair: #e25461;
 }
 
 .cardBody {
@@ -253,6 +256,17 @@
 .cardMeta span+span::before {
     content: "·";
     margin-right: 10px;
+}
+
+.cardQty {
+    margin: 0;
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.cardQty b {
+    color: var(--ink-strong);
+    font-weight: 700;
 }
 
 .cardPrice {

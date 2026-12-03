@@ -5,23 +5,20 @@ import { generateAccessToken } from '../utils/generate.jwt.js';
 import { hashRefreshToken } from '../utils/hashing.js';
 import { generateRefreshToken } from '../utils/generate.jwt.js';
 import asyncWrapper from '../middlewares/async.wrapper.js';
-const verifyAccessToken = asyncWrapper(async (req, res, next) => {
-    if (!req.headers.authorization)
-        throw generateError("Authorization is required", 401);
-    const [scheme, token] = req.headers.authorization.split(" ");
-    if (scheme !== "Bearer")
-        throw generateError("Authorization must use a Bearer token", 401);
-    if (!token)
-        throw generateError("Access token is required", 401);
+const resolveAccessUser = async (authorization) => {
+    if (!authorization) return null;
+    const [scheme, token] = authorization.split(" ");
+    if (scheme !== "Bearer" || !token) return null;
+
     let payload;
     try {
         payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
     } catch {
-        throw generateError("Access token is invalid or expired", 401);
+        return null;
     }
 
     if (!payload || typeof payload !== "object" || !payload.userId) {
-        throw generateError("Access token does not identify a user", 401);
+        return null;
     }
 
     const user = await prisma.user.findUnique({
@@ -35,16 +32,49 @@ const verifyAccessToken = asyncWrapper(async (req, res, next) => {
     });
 
     if (!user || user.status !== "ACTIVE") {
-        throw generateError("An active authenticated user is required", 401);
+        return null;
     }
 
-    req.userData = {
+    return {
         ...payload,
         userId: user.id,
         companyId: user.companyId,
         roles: user.roles.map((role) => role.name),
     };
+};
 
+const verifyAccessToken = asyncWrapper(async (req, res, next) => {
+    if (!req.headers.authorization)
+        throw generateError("Authorization is required", 401);
+    const [scheme, token] = req.headers.authorization.split(" ");
+    if (scheme !== "Bearer")
+        throw generateError("Authorization must use a Bearer token", 401);
+    if (!token)
+        throw generateError("Access token is required", 401);
+
+    let payload;
+    try {
+        payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
+    } catch {
+        throw generateError("Access token is invalid or expired", 401);
+    }
+
+    if (!payload || typeof payload !== "object" || !payload.userId) {
+        throw generateError("Access token does not identify a user", 401);
+    }
+
+    const userData = await resolveAccessUser(req.headers.authorization);
+    if (!userData) {
+        throw generateError("An active authenticated user is required", 401);
+    }
+
+    req.userData = userData;
+
+    next();
+});
+
+const optionalAccessToken = asyncWrapper(async (req, res, next) => {
+    req.userData = await resolveAccessUser(req.headers.authorization);
     next();
 });
 
@@ -97,4 +127,4 @@ const verifyMailToken = asyncWrapper(async (req, res, next) => {
     res.status(200).json({ message: "User verified successfully", accessToken: req.accessToken, refreshToken: refreshToken });
 });
 
-export { verifyAccessToken, verifyMailToken };
+export { verifyAccessToken, optionalAccessToken, verifyMailToken };

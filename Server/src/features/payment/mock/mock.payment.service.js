@@ -4,7 +4,7 @@ import { getActiveCompanyMember } from "../coinPurchase/coin.purchase.service.js
 import { settleCoinPurchaseSuccess } from "../coinPurchase/coin.purchase.settlement.service.js";
 import { ensureMockPaymentMode } from "./mock.payment.config.js";
 
-const MOCK_PAYMENT_ROLES = ["OWNER", "ADMIN", "BUYER", "SELLER"];
+const MOCK_PAYMENT_ROLES = ["OWNER", "ADMIN", "BUYER"];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const simulateMockPaymentService = async ({

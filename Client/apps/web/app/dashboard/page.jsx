@@ -435,24 +435,43 @@ function tokenPayload(token) {
   }
 }
 
+function normalizeSsrRole(roles = []) {
+  const normalized = (Array.isArray(roles) ? roles : [])
+    .map((item) => String(item ?? "").trim().toUpperCase())
+    .filter(Boolean);
+  if (normalized.some((r) => ["OWNER", "COMPANY_OWNER", "OWNER_COMPANY"].includes(r))) return "COMPANY_OWNER";
+  if (normalized.some((r) => ["ADMIN", "COMPANY_ADMIN", "ADMIN_COMPANY"].includes(r))) return "COMPANY_ADMIN";
+  if (normalized.some((r) => ["SITE_ADMIN", "PLATFORM_ADMIN", "ADMIN_WEBSITE"].includes(r))) return "PLATFORM_ADMIN";
+  if (normalized.some((r) => ["SUPPORT_TEAM", "SUPPORT"].includes(r))) return "SUPPORT";
+  if (normalized.includes("SELLER") && normalized.includes("BUYER")) return "SELLER_BUYER";
+  if (normalized.includes("BUYER")) return "BUYER";
+  if (normalized.includes("DRIVER")) return "DRIVER";
+  if (normalized.includes("SELLER")) return "SELLER";
+  return "SELLER";
+}
+
 async function loadDashboardStats() {
   const store = await cookies();
   const token = store.get("bikia_access_token")?.value ?? "";
   const payload = tokenPayload(token);
   const subject = payload?.userId ?? payload?.sub ?? null;
   const companyId = payload?.companyId ?? null;
-  if (!subject) return loadGuestDashboardStats();
-  return loadRemoteDashboardStats(subject, Date.now(), {
+  const ssrRole = normalizeSsrRole(payload?.roles);
+  if (!subject) {
+    return { stats: await loadGuestDashboardStats(), ssrRole };
+  }
+  const stats = await loadRemoteDashboardStats(subject, Date.now(), {
     authHeader: `Bearer ${token}`,
     companyId,
   });
+  return { stats, ssrRole };
 }
 
 export default async function Dashboard() {
-  const stats = await loadDashboardStats();
+  const { stats, ssrRole } = await loadDashboardStats();
   return (
     <main>
-      <DashboardClient stats={stats} role="SELLER" profile={null} />
+      <DashboardClient stats={stats} role={ssrRole} profile={null} />
     </main>
   );
 }

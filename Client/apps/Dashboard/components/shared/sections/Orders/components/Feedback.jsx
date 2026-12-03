@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import FlairButton from '@bikia/ui/FlairButton';
+import '../styles/seller-orders.css';
 
 export function Toast({ toast, onClose }) {
   useEffect(() => {
@@ -49,8 +51,8 @@ export function ConfirmDialog({ title, text, confirmLabel, cancelLabel, danger =
       closeLabel={cancelLabel}
       footer={
         <>
-          <button type="button" className="so-btn" onClick={onCancel}>{cancelLabel}</button>
-          <button type="button" className={`so-btn ${danger ? 'so-danger' : 'so-primary'}`} onClick={onConfirm} disabled={confirmDisabled}>{confirmLabel}</button>
+          <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm" onClick={onCancel}>{cancelLabel}</FlairButton>
+          <FlairButton type="button" className={`ux-btnFlair ux-btnFlairSm ${danger ? 'ux-btnFlairDanger' : ''}`} onClick={onConfirm} disabled={confirmDisabled}>{confirmLabel}</FlairButton>
         </>
       }
     >

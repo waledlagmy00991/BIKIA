@@ -20,6 +20,17 @@ import updateProfileController from "./profile/update.profile.controller.js";
 import uploadAvatarController from "./profile/upload.avatar.controller.js";
 import { updateProfileSchema } from "./profile/profile.validator.js";
 import {
+  listAddresses,
+  createAddress,
+  updateAddress,
+  setDefaultAddress,
+  deleteAddress,
+} from "./addresses/address.controller.js";
+import {
+  createAddressSchema,
+  updateAddressSchema,
+} from "./addresses/address.validator.js";
+import {
   listCompanyMembers,
   removeCompanyMember,
   updateCompanyMember,
@@ -50,6 +61,13 @@ router.post(
   upload.fields([{ name: "avatar", maxCount: 1 }]),
   uploadAvatarController
 );
+
+// Saved user addresses
+router.get("/addresses", verifyAccessToken, listAddresses);
+router.post("/addresses", verifyAccessToken, validateSchema(createAddressSchema), createAddress);
+router.patch("/addresses/:addressId", verifyAccessToken, validateSchema(updateAddressSchema), updateAddress);
+router.patch("/addresses/:addressId/default", verifyAccessToken, setDefaultAddress);
+router.delete("/addresses/:addressId", verifyAccessToken, deleteAddress);
 
 // Company team (same-company members) & Company profile (OWNER only)
 router.get(

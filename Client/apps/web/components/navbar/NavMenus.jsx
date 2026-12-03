@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { submitLogout } from '@/lib/auth/client';
-import { PROFILE_EVENT, readProfileUpdate, reloadProfileUpdate } from '@/lib/profile-update';
+import { PROFILE_EVENT, reloadProfileUpdate } from '@/lib/profile-update';
 import { Icon } from './Icons';
 import FlairButton from '@bikia/ui/FlairButton';
 import RoleBadge, { roleText } from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
@@ -152,18 +152,20 @@ export function ProfileMenu({ open, onToggle, activeHref, onNavigate, userName =
   const [profile, setProfile] = useState({});
 
   useEffect(() => {
-    const sync = (event) => setProfile(event?.detail ?? readProfileUpdate());
+    const sync = (event) => setProfile(event?.detail ?? reloadProfileUpdate());
     const syncStorage = () => setProfile(reloadProfileUpdate());
-    setProfile(readProfileUpdate());
+    setProfile(reloadProfileUpdate());
     window.addEventListener(PROFILE_EVENT, sync);
+    window.addEventListener('bikia-auth-change', syncStorage);
     window.addEventListener('storage', syncStorage);
     return () => {
       window.removeEventListener(PROFILE_EVENT, sync);
+      window.removeEventListener('bikia-auth-change', syncStorage);
       window.removeEventListener('storage', syncStorage);
     };
   }, []);
 
-  const avatar = profile.avatar || avatarUrl || '';
+  const avatar = avatarUrl || profile.avatar || '';
   const name = profile.name || userName;
   const effectiveRole = role || profile.role || '';
   const roleLabelText = effectiveRole ? roleText(t, effectiveRole, profile.role ?? '') : '';

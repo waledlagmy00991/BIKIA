@@ -54,7 +54,7 @@ export default function FilterPanel({ t, f, options, ceiling }) {
 
             <fieldset className={styles.fGroup}>
               <legend className={styles.fLabel}>{t('listings.filter.price')}</legend>
-              <PriceRange key={`${f.minPrice}-${f.maxPrice}`} min={f.minPrice} max={Math.min(f.maxPrice, ceiling)} ceiling={ceiling} step={PRICE_STEP} minLabel={t('listings.filter.minPrice')} maxLabel={t('listings.filter.maxPrice')} />
+              <PriceRange key={`${f.minPrice}-${f.maxPrice}-${ceiling}`} min={f.minPrice} max={ceiling > 0 ? Math.min(f.maxPrice, ceiling) : 0} ceiling={ceiling} step={ceiling > 0 ? Math.max(1, Math.min(PRICE_STEP, Math.floor(ceiling / 20) || 1)) : 1} minLabel={t('listings.filter.minPrice')} maxLabel={t('listings.filter.maxPrice')} />
             </fieldset>
 
             <div className={styles.fGroup}>

@@ -22,6 +22,11 @@ export const LIMITS = {
   imagesMin: LISTING_LIMITS.imagesMin,
   imagesMax: LISTING_LIMITS.imagesMax,
   imageBytes: LISTING_LIMITS.imageBytes,
+  videosMin: LISTING_LIMITS.videosMin,
+  videosMax: LISTING_LIMITS.videosMax,
+  videoMin: LISTING_LIMITS.videoMin,
+  videoMax: LISTING_LIMITS.videoMax,
+  videoBytes: LISTING_LIMITS.videoBytes,
   priceMax: LISTING_LIMITS.priceMax,
   quantityMax: LISTING_LIMITS.quantityMax,
 };
@@ -33,6 +38,7 @@ export const initialForm = () => ({
   description: '',
   condition: '',
   images: [],
+  videos: [],
 
   quantity: '',
   unit: '',
@@ -134,6 +140,15 @@ const validators = {
     } else if (form.images.length > LIMITS.imagesMax) {
       errors.images = { key: 'listings.new.err.imagesMax', vars: { max: LIMITS.imagesMax } };
     }
+    if (form.videos.length < LIMITS.videosMin) {
+      errors.videos = 'listings.new.err.videoRequired';
+    } else if (form.videos.length > LIMITS.videosMax) {
+      errors.videos = { key: 'listings.new.err.videosMax', vars: { max: LIMITS.videosMax } };
+    } else if (form.videos.some((video) => !(video.duration >= LIMITS.videoMin))) {
+      errors.videos = { key: 'listings.new.err.videoShort', vars: { min: LIMITS.videoMin } };
+    } else if (form.videos.some((video) => video.duration > LIMITS.videoMax)) {
+      errors.videos = { key: 'listings.new.err.videoLong', vars: { max: LIMITS.videoMax } };
+    }
     return errors;
   },
 
@@ -197,6 +212,24 @@ export function validateAll(form) {
   return null;
 }
 
+const CATEGORY_NAMES = {
+  metals: 'Metals',
+  plastics: 'Plastics',
+  paper: 'Paper & Cardboard',
+  glass: 'Glass',
+  leather: 'Leather',
+  wood: 'Wood',
+  others: 'Others',
+};
+
+function resolveCategoryId(slug, categories = []) {
+  const target = (CATEGORY_NAMES[slug] ?? String(slug ?? '')).toLowerCase();
+  const match = categories.find((item) => item?.name?.toLowerCase() === target);
+  if (match?.id) return match.id;
+  const fallback = categories.find((item) => item?.name?.toLowerCase() === 'others');
+  return fallback?.id ?? categories[0]?.id ?? '';
+}
+
 export function buildAuctionPayload(form, now = Date.now()) {
   const { start, end } = resolveWindow(form, now);
   const reserve = reserveValue(form);
@@ -207,6 +240,7 @@ export function buildAuctionPayload(form, now = Date.now()) {
     description: asText(form.description),
     condition: form.condition,
     images: form.images.map((image) => image.file.name),
+    videos: form.videos.map((video) => video.file.name),
     quantity: Number(form.quantity),
     unit: form.unit,
     quantityNotes: asText(form.quantityNotes),
@@ -218,4 +252,46 @@ export function buildAuctionPayload(form, now = Date.now()) {
     country: asText(form.country),
     city: asText(form.city),
   };
+}
+
+export function buildAuctionFormData(form, categories = [], now = Date.now()) {
+  const { start, end } = resolveWindow(form, now);
+  const reserve = reserveValue(form);
+  const country = asText(form.country);
+  const city = asText(form.city);
+  const fullAddress = [city, country].filter(Boolean).join(', ') || city || country;
+  const rawDesc = asText(form.description);
+  const description = rawDesc.length >= 30 ? rawDesc : rawDesc.padEnd(30, ' ');
+  const listingData = {
+    title: asText(form.title),
+    description,
+    type: 'FIXED',
+    salesMethod: 'AUCTION',
+    price: Number(form.startPrice),
+    totalQuantity: Number(form.quantity),
+    unit: form.unit,
+    condition: String(form.condition || 'used').toUpperCase(),
+    governorate: country,
+    city,
+    fullAddress,
+    shippingResponsibility: 'ANY',
+    categoryId: resolveCategoryId(form.category, categories),
+  };
+  const auctionData = {
+    startingPrice: Number(form.startPrice),
+    reservePrice: reserve ? Number(reserve) : null,
+    minimumBidIncrement: Number(form.increment),
+    startsAt: new Date(start).toISOString(),
+    endsAt: new Date(end).toISOString(),
+  };
+  const body = new FormData();
+  body.append('listingData', JSON.stringify(listingData));
+  body.append('auctionData', JSON.stringify(auctionData));
+  form.images.forEach((image) => {
+    if (image?.file) body.append('images', image.file);
+  });
+  form.videos.forEach((video) => {
+    if (video?.file) body.append('videos', video.file);
+  });
+  return body;
 }

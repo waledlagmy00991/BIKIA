@@ -1,14 +1,13 @@
 import { useState } from 'react';
+import { createTranslator } from '@bikia/i18n/dictionaries';
 import PageHeader from './components/PageHeader';
 import HubTabs from './components/HubTabs';
 import SellerOrders from './SellerOrders';
-import { STRINGS } from './strings';
-import { useStrings } from './useStrings';
 
 // Full page body as in the screenshots: title + subtitle, "My purchases / Seller orders" switch, then the orders UI.
 // `children` = your own "My purchases" (buyer) view, optional. Remaining props go to <SellerOrders />.
 export default function SellerOrdersPage({ children = null, lang = 'en', defaultView = 'seller', ...ordersProps }) {
-  const { s } = useStrings(STRINGS, lang);
+  const { s } = createTranslator(lang, 'ord');
   const [view, setView] = useState(defaultView);
   return (
     <main className="so-page">

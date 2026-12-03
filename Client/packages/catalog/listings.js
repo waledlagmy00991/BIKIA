@@ -47,17 +47,17 @@ const normalizeListing = (listing) => ({
   type: typeof listing.type === 'string' ? listing.type.trim().toLowerCase() : listing.type,
   location: listing.location ?? [listing.city, listing.governorate ?? listing.country].filter(Boolean).join(', '),
   quantity: listing.quantity ?? '',
+  priceValue: Number(listing.price ?? 0),
   price: Number(listing.price ?? 0).toLocaleString('en-US'),
   unit: listing.unit ?? '',
   images: listingImages(listing),
-  rating: Number(listing.rating ?? listing.averageRating ?? 0),
-  ratingCount: Number(listing.ratingCount ?? listing.reviewsCount ?? 0),
 });
 
-export function parseFilters(params = {}) {
+export function parseFilters(params = {}, ceiling = PRICE_MAX) {
+  const bound = ceiling > 0 ? ceiling : PRICE_MAX;
   const { q, category, type, minPrice, maxPrice, country, city, condition, sort } = params;
-  const lo = Math.min(Math.max(amount(minPrice) ?? PRICE_MIN, PRICE_MIN), PRICE_MAX);
-  const hi = Math.min(Math.max(amount(maxPrice) ?? PRICE_MAX, PRICE_MIN), PRICE_MAX);
+  const lo = Math.min(Math.max(amount(minPrice) ?? PRICE_MIN, PRICE_MIN), bound);
+  const hi = Math.min(Math.max(amount(maxPrice) ?? bound, PRICE_MIN), bound);
 
   return {
     q: text(q, 80),
@@ -110,18 +110,20 @@ export async function searchListings({
   category = '',
   type = '',
   minPrice = PRICE_MIN,
-  maxPrice = PRICE_MAX,
+  maxPrice = null,
+  ceiling = PRICE_MAX,
   country = '',
   city = '',
   condition = '',
   sort = DEFAULT_SORT,
 } = {}) {
   const p = new URLSearchParams();
+  const bound = ceiling > 0 ? ceiling : PRICE_MAX;
   if (q) p.set('q', q);
   if (category) p.set('categoryId', category);
   if (type) p.set('type', type);
   if (minPrice > PRICE_MIN) p.set('minPrice', String(minPrice));
-  if (maxPrice < PRICE_MAX) p.set('maxPrice', String(maxPrice));
+  if (maxPrice != null && maxPrice < bound) p.set('maxPrice', String(maxPrice));
   if (country) p.set('governorate', country);
   if (city) p.set('city', city);
   if (condition) p.set('condition', condition);

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import FlairButton from '@bikia/ui/FlairButton';
 import { createListing, getCategories } from '@/api/listings';
-import { getAccessToken } from '@/api/client';
+import { ensureAccessToken } from '@/api/client';
 import { useCreateEligibility } from '@/lib/auth/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { DIRS } from '@bikia/i18n/config';
@@ -67,9 +67,11 @@ export default function ListingWizard() {
   formRef.current = form;
 
   useEffect(() => {
-    if (!getAccessToken()) {
-      router.replace('/login?next=/listings/new');
-    }
+    ensureAccessToken().then((token) => {
+      if (!token) {
+        router.replace('/login?next=/listings/new');
+      }
+    });
   }, [router]);
 
   const loadCategories = useCallback(() => {

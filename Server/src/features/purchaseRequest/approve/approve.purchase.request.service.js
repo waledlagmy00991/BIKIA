@@ -42,7 +42,8 @@ const approvePurchaseRequestService = async ({
     if (listing.companyId !== companyId) {
         throw generateError("You cannot approve requests for another company's listing", 403);
     }
-    if (roles.includes("SELLER") && listing.managerId !== userId) {
+    const isOwnerOrAdmin = roles.some((role) => ["OWNER", "ADMIN"].includes(role));
+    if (!isOwnerOrAdmin && roles.includes("SELLER") && listing.managerId !== userId) {
         throw generateError("You are not responsible for this listing", 403);
     }
     if (listing.salesMethod !== "FIXED_PRICE" || listing.status !== "PUBLISHED") {

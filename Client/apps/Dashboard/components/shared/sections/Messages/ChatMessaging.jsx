@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { createTranslator } from '@bikia/i18n/dictionaries';
 import Icon from '../icons';
-import { useStrings } from '../Orders/useStrings';
-import { CHAT_STRINGS } from './strings';
 import './chat.css';
 
 const TABS = ['all', 'unread', 'orders'];
@@ -11,7 +10,7 @@ const SHARED_FIELDS = ['id', 'item', 'qty', 'total', 'status', 'delivery'];
 const INFO_FIELDS = [['infoBuyer', 'user'], ['infoCompany', 'building'], ['infoOrder', 'receipt'], ['infoStarted', 'clock'], ['infoStatus', 'info']];
 
 export default function ChatMessaging({ lang = 'en' }) {
-  const { s, dir } = useStrings(CHAT_STRINGS, lang);
+  const { s, dir } = createTranslator(lang, 'chat');
   const [tab, setTab] = useState('all');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);

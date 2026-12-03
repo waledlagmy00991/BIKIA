@@ -109,6 +109,32 @@
   filter: brightness(1.07);
   border-color: transparent;
 }
+.ux-btnFlair {
+  --btn-radius: 999px;
+  --btn-padding: 0 20px;
+  --btn-font: 13.5px;
+  --btn-weight: 700;
+  --btn-line: var(--neon);
+  --btn-ink: var(--ink-strong, var(--ink));
+  --btn-bg: transparent;
+  min-block-size: 42px;
+}
+.ux-btnFlairSm {
+  --btn-padding: 0 14px;
+  --btn-font: 12.5px;
+  min-block-size: 34px;
+}
+.ux-btnFlairSoft {
+  --btn-line: var(--field-line, var(--line));
+  --btn-ink: var(--ink);
+}
+.ux-btnFlairDanger {
+  --btn-line: var(--bad);
+  --btn-ink: var(--bad);
+}
+.ux-btnFlairDanger [class*="flair"]::before {
+  background: var(--bad);
+}
 .ux-btnDanger {
   color: var(--bad);
   border-color: color-mix(in srgb, var(--bad) 40%, transparent);
@@ -388,18 +414,25 @@
 .ux-field select,
 .ux-field textarea {
   inline-size: 100%;
-  min-block-size: 42px;
-  padding: 10px 12px;
+  min-block-size: 44px;
+  padding: 10px 14px;
   border: 1px solid var(--field-line, var(--line));
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--field-bg-soft, var(--card));
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 14.5px;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.ux-field input:hover,
+.ux-field select:hover,
+.ux-field textarea:hover {
+  border-color: var(--field-line-hover, var(--field-line));
 }
 .ux-field textarea {
   resize: vertical;
+  min-block-size: 88px;
 }
 .ux-field select option {
   background: var(--menu-bg, var(--card));
@@ -410,6 +443,7 @@
 .ux-field textarea:focus {
   outline: none;
   border-color: var(--neon);
+  background: var(--field-bg-focus, var(--field-bg-soft));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 22%, transparent);
 }
 .ux-field [aria-invalid="true"] {

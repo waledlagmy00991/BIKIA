@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n/server';
+import { auctionState } from '@bikia/catalog/auctions';
+import { listAuctions } from '@/lib/auctions/backend';
 import { getFilterOptions, searchListings } from '@/lib/listings/backend';
 import CtaContent from './CtaContent';
 import { STATS } from '@/lib/home/stats';
@@ -133,36 +135,44 @@ export async function FeaturedSection() {
         {listings.length > 0 ? (
           <>
             <ul className={styles.listGrid}>
-              {listings.map((l, i) => (
-                <Reveal as="li" key={l.id} delay={(i % 3) * 90} className={styles.listItem}>
-                  <Link href={l.href} className={styles.listCard}>
-                    <span className={styles.listMedia}>{l.image ? <img src={l.image} alt="" loading="lazy" decoding="async" /> : <HomeIcon name="boxes" size={44} />}</span>
-                    <span className={styles.listBody}>
-                      {l.category && <span className={styles.tag}>{t(`listings.cat.${l.category}`)}</span>}
-                      <span className={styles.listTitle}>{l.title}</span>
-                      <span className={styles.listMeta}>
-                        {l.priceLabel && <span className={styles.price}>{l.priceLabel}</span>}
-                        {l.quantity && (
-                          <span>
-                            <HomeIcon name="weight" size={16} />
-                            {l.quantity}
-                          </span>
-                        )}
-                        {l.location && (
-                          <span>
-                            <HomeIcon name="pin" size={16} />
-                            {l.location}
-                          </span>
-                        )}
+              {listings.map((l, i) => {
+                const cover = l.images?.[0] || l.image;
+                const catKey = `listings.cat.${l.category}`;
+                const catLabel = l.category ? (t(catKey) !== catKey ? t(catKey) : l.category) : '';
+                const priceLabel = l.priceLabel || (l.price ? `${l.price} ${t('auc.unit.egp')}${l.unit ? ` / ${l.unit}` : ''}` : '');
+                return (
+                  <Reveal as="li" key={l.id} delay={(i % 3) * 90} className={styles.listItem}>
+                    <Link href={l.href} className={styles.listCard}>
+                      <span className={styles.listMedia}>
+                        {cover ? <img src={cover} alt={l.title || ''} loading="lazy" decoding="async" /> : <HomeIcon name="boxes" size={44} />}
                       </span>
-                      <span className={styles.listCta}>
-                        {t('h.feat.view')}
-                        <HomeIcon name="arrow" size={16} className={styles.flip} />
+                      <span className={styles.listBody}>
+                        {catLabel && <span className={styles.tag}>{catLabel}</span>}
+                        <span className={styles.listTitle}>{l.title}</span>
+                        <span className={styles.listMeta}>
+                          {priceLabel && <span className={styles.price}>{priceLabel}</span>}
+                          {l.quantity && (
+                            <span>
+                              <HomeIcon name="weight" size={16} />
+                              {t('listings.quantity')}: {l.quantity}
+                            </span>
+                          )}
+                          {l.location && (
+                            <span>
+                              <HomeIcon name="pin" size={16} />
+                              {l.location}
+                            </span>
+                          )}
+                        </span>
+                        <span className={styles.listCta}>
+                          {t('h.feat.view')}
+                          <HomeIcon name="arrow" size={16} className={styles.flip} />
+                        </span>
                       </span>
-                    </span>
-                  </Link>
-                </Reveal>
-              ))}
+                    </Link>
+                  </Reveal>
+                );
+              })}
             </ul>
             <Link href="/listings" className={styles.linkAll}>
               {t('h.feat.all')}
@@ -228,9 +238,6 @@ export async function WhySection() {
             </Reveal>
           ))}
         </ul>
-        <Reveal as="p" className={styles.note}>
-          {t('home.note')} <Link href="/register">{t('home.noteLink')}</Link>
-        </Reveal>
       </div>
     </section>
   );
@@ -238,6 +245,62 @@ export async function WhySection() {
 
 export async function AuctionsSection() {
   const t = await getT();
+  const now = Date.now();
+  const auctions = (await listAuctions(now)).slice(0, 6);
+
+  if (auctions.length > 0) {
+    return (
+      <section className={`${styles.section} ${styles.alt}`} aria-labelledby="auc-title">
+        <div className={styles.container}>
+          <Head id="auc-title" eyebrow={t('h.auc.eyebrow')} title={t('h.auc.title')} />
+          <ul className={styles.listGrid}>
+            {auctions.map((auction, i) => {
+              const state = auctionState(auction, now);
+              const cover = auction.image || auction.images?.[0];
+              const price = `${Number(auction.currentBid ?? 0).toLocaleString('en-US')} ${t('auc.unit.egp')}`;
+              return (
+                <Reveal as="li" key={auction.id} delay={(i % 3) * 90} className={styles.listItem}>
+                  <Link href={`/auctions/${auction.id}`} className={styles.listCard}>
+                    <span className={styles.listMedia}>
+                      {cover ? <img src={cover} alt={auction.title || ''} loading="lazy" decoding="async" /> : <HomeIcon name="gavel" size={44} />}
+                    </span>
+                    <span className={styles.listBody}>
+                      <span className={styles.tag}>
+                        {auction.category} · {t(`auc.state.${state}`)}
+                      </span>
+                      <span className={styles.listTitle}>{auction.title}</span>
+                      <span className={styles.listMeta}>
+                        <span className={styles.price}>{price}</span>
+                        <span>
+                          <HomeIcon name="weight" size={16} />
+                          {t('listings.quantity')}: {auction.quantity} {auction.unit}
+                        </span>
+                        {auction.location && (
+                          <span>
+                            <HomeIcon name="pin" size={16} />
+                            {auction.location}
+                          </span>
+                        )}
+                      </span>
+                      <span className={styles.listCta}>
+                        {t('auc.viewDetails')}
+                        <HomeIcon name="arrow" size={16} className={styles.flip} />
+                      </span>
+                    </span>
+                  </Link>
+                </Reveal>
+              );
+            })}
+          </ul>
+          <Link href="/auctions" className={styles.linkAll}>
+            {t('h.auc.cta')}
+            <HomeIcon name="arrow" size={18} className={styles.flip} />
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={`${styles.section} ${styles.alt}`} aria-labelledby="auc-title">
       <div className={`${styles.container} ${styles.aucWrap}`}>

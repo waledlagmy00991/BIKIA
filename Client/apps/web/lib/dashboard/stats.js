@@ -1,5 +1,5 @@
 import { listBuyerRequests, listSellerRequests } from '@/lib/orders/backend';
-import { listAuctions, getAuction } from '@/lib/auctions/backend';
+import { getAuction, listAuctions, normalizeAuction } from '@/lib/auctions/backend';
 import { callBackend } from '@/lib/backend/client';
 import { searchListings } from '@/lib/listings/backend';
 import { AUCTION_SETTLEMENT_STATES, auctionState } from '@bikia/catalog/auctions';
@@ -246,7 +246,11 @@ function buildDashboardStats({
   const isListingActive = (listing) =>
     ['active', 'published'].includes(String(listing.status ?? 'active').toLowerCase());
   const activeListings = myListings.filter(isListingActive);
-  const myAuctions = auctions.filter((auction) => String(auction.creatorId) === subject);
+  const myAuctions = auctions.filter(
+    (auction) =>
+      String(auction.creatorId ?? '') === subject ||
+      (companyId && String(auction.sellerCompanyId ?? '') === String(companyId)),
+  );
   const incoming = incomingRequests(sellerRequests);
 
   const activity = [
@@ -326,40 +330,83 @@ function normalizeBackendOrder(order) {
   };
 }
 
-async function fetchBackendOrders(authHeader, companyId) {
+function mapPrStatus(pr) {
+  const orderStatus = String(pr.orderStatus ?? '').toUpperCase();
+  if (['ESCROW', 'COMPLETED', 'DISPUTED'].includes(orderStatus)) return REQUEST_STATUS.PAID;
+  const raw = String(pr.status ?? '').toLowerCase();
+  if (raw === 'approved') return REQUEST_STATUS.ACCEPTED;
+  if (raw === 'rejected') return REQUEST_STATUS.REJECTED;
+  if (raw === 'cancelled') return REQUEST_STATUS.CANCELLED;
+  if (raw === 'expired') return REQUEST_STATUS.EXPIRED;
+  if (raw === 'paid') return REQUEST_STATUS.PAID;
+  return REQUEST_STATUS.PENDING;
+}
+
+function normalizeBackendPurchaseRequest(pr) {
+  return {
+    id: String(pr.id),
+    listingId: String(pr.listingId ?? ''),
+    listingTitle: pr.listingTitle ?? '',
+    buyerId: String(pr.buyerId ?? ''),
+    buyer: pr.buyerName ?? '',
+    sellerId: String(pr.sellerId ?? ''),
+    quantity: finite(pr.quantity),
+    acceptedQuantity: finite(pr.acceptedQuantity ?? pr.quantity),
+    unit: pr.unit ?? '',
+    unitPrice: finite(pr.unitPrice),
+    acceptedUnitPrice: finite(pr.acceptedUnitPrice ?? pr.unitPrice),
+    total: pr.total == null ? null : finite(pr.total),
+    status: mapPrStatus(pr),
+    paidAt: pr.paidAt ?? null,
+    createdAt: pr.createdAt ?? null,
+    deadline: pr.paymentDeadline ?? pr.responseDeadline ?? null,
+  };
+}
+
+async function fetchBackendOrdersAndRequests(authHeader, companyId) {
   if (!authHeader || !companyId) return { ok: false, buyer: [], seller: [] };
-  const result = await callBackend('/orders', {
-    headers: { Authorization: authHeader },
-    query: { limit: 100 },
-  });
-  if (!result || result.status !== 200) return { ok: false, buyer: [], seller: [] };
-  const items = Array.isArray(result.data?.data?.items)
-    ? result.data.data.items
-    : Array.isArray(result.data?.data)
-      ? result.data.data
-      : [];
+  const [ordersRes, prRes] = await Promise.all([
+    callBackend('/orders', { headers: { Authorization: authHeader }, query: { limit: 100 } }),
+    callBackend('/purchase-requests', { headers: { Authorization: authHeader } }),
+  ]);
   const buyer = [];
   const seller = [];
-  for (const order of items) {
-    const normalized = normalizeBackendOrder(order);
-    if (String(order.buyerCompanyId ?? '') === companyId) buyer.push(normalized);
-    if (String(order.sellerCompanyId ?? '') === companyId) seller.push(normalized);
+  const prOk = prRes?.status === 200;
+  if (prOk) {
+    const data = prRes.data?.data ?? {};
+    for (const pr of Array.isArray(data.buyer) ? data.buyer : []) buyer.push(normalizeBackendPurchaseRequest(pr));
+    for (const pr of Array.isArray(data.seller) ? data.seller : []) seller.push(normalizeBackendPurchaseRequest(pr));
   }
-  return { ok: true, buyer, seller };
+  const ordersOk = ordersRes?.status === 200;
+  if (ordersOk) {
+    const items = Array.isArray(ordersRes.data?.data?.items)
+      ? ordersRes.data.data.items
+      : Array.isArray(ordersRes.data?.data)
+        ? ordersRes.data.data
+        : [];
+    for (const order of items) {
+      if (order.purchaseRequestId && prOk) continue;
+      const normalized = normalizeBackendOrder(order);
+      if (String(order.buyerCompanyId ?? '') === companyId) buyer.push(normalized);
+      if (String(order.sellerCompanyId ?? '') === companyId) seller.push(normalized);
+    }
+  }
+  return { ok: Boolean(ordersOk || prOk), buyer, seller };
 }
 
 async function fetchBackendAuctions(authHeader) {
   if (!authHeader) return { ok: false, items: [] };
   const result = await callBackend('/auctions', {
     headers: { Authorization: authHeader },
+    query: { limit: 100 },
   });
   if (!result || result.status !== 200) return { ok: false, items: [] };
-  const items = Array.isArray(result.data?.data?.items)
+  const rawItems = Array.isArray(result.data?.data?.items)
     ? result.data.data.items
     : Array.isArray(result.data?.data)
       ? result.data.data
       : [];
-  return { ok: true, items };
+  return { ok: true, items: rawItems.map(normalizeAuction).filter(Boolean) };
 }
 
 async function fetchBackendMyListings(authHeader) {
@@ -369,13 +416,20 @@ async function fetchBackendMyListings(authHeader) {
   });
   if (!result || result.status !== 200) return { ok: false, items: null };
   const rows = Array.isArray(result.data?.data) ? result.data.data : [];
-  const items = rows.map((listing) => ({
-    ...listing,
-    href: `/listings/${listing.id}`,
-    category: listing.category?.name ?? listing.category ?? '',
-    price: Number(listing.price ?? 0).toLocaleString('en-US'),
-    priceValue: Number(listing.price ?? 0),
-  }));
+  const items = rows.map((listing) => {
+    const mediaImages = Array.isArray(listing.media)
+      ? listing.media.filter((item) => item?.url && (!item.type || item.type === 'IMAGE')).map((item) => item.url)
+      : [];
+    return {
+      ...listing,
+      href: `/listings/${listing.id}`,
+      category: listing.category?.name ?? listing.category ?? '',
+      price: Number(listing.price ?? 0).toLocaleString('en-US'),
+      priceValue: Number(listing.price ?? 0),
+      images: mediaImages.length ? mediaImages : (listing.images ?? []),
+      image: mediaImages[0] ?? listing.image ?? '',
+    };
+  });
   return { ok: true, items };
 }
 
@@ -383,7 +437,7 @@ export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
   const [buyer, seller, backendOrders] = await Promise.all([
     listBuyerRequests(subject).catch(() => ({ ok: false })),
     listSellerRequests(subject).catch(() => ({ ok: false })),
-    fetchBackendOrders(auth.authHeader, auth.companyId).catch(() => ({ ok: false, buyer: [], seller: [] })),
+    fetchBackendOrdersAndRequests(auth.authHeader, auth.companyId).catch(() => ({ ok: false, buyer: [], seller: [] })),
   ]);
   const [listingsResult, myListingsResult, auctionsResult, backendAuctions] = await Promise.all([
     searchListings({}).catch(() => null),
@@ -391,7 +445,7 @@ export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
     listAuctions(now).catch(() => null),
     fetchBackendAuctions(auth.authHeader).catch(() => ({ ok: false, items: [] })),
   ]);
-  const rawAuctions = auctionsResult ?? (backendAuctions.ok ? backendAuctions.items : null);
+  const rawAuctions = backendAuctions.ok ? backendAuctions.items : auctionsResult;
   const auctions = rawAuctions
     ? await Promise.all(
         rawAuctions.map((auction) =>

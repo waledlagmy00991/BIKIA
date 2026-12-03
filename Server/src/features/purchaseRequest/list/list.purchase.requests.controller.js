@@ -1,0 +1,85 @@
+import asyncWrapper from "../../../middlewares/async.wrapper.js";
+import { prisma } from "../../../config/db.js";
+
+const serializePurchaseRequest = (req) => ({
+    id: req.id,
+    listingId: req.listingId,
+    listingTitle: req.listing?.title ?? req.listingSnapshot?.title ?? "",
+    unit: req.listing?.unit ?? req.listingSnapshot?.unit ?? "",
+    sellerId: req.listing?.companyId ?? "",
+    sellerName: req.listing?.company?.name ?? "",
+    buyerId: req.buyerCompanyId ?? "",
+    buyerUserId: req.buyerUserId ?? "",
+    buyerName: req.buyerCompany?.name ?? req.buyerUser?.name ?? req.buyerUser?.email ?? "",
+    quantity: Number(req.requestedQuantity ?? 0),
+    acceptedQuantity: Number(req.requestedQuantity ?? 0),
+    unitPrice: Number(req.listingPriceAtRequest ?? 0),
+    acceptedUnitPrice: req.agreedUnitPrice != null ? Number(req.agreedUnitPrice) : Number(req.listingPriceAtRequest ?? 0),
+    total: req.order ? Number(req.order.amount ?? 0) : null,
+    status: String(req.status ?? "PENDING").toLowerCase(),
+    createdAt: req.createdAt,
+    respondedAt: req.respondedAt ?? null,
+    responseDeadline: req.responseDeadline ?? null,
+    paymentDeadline: req.paymentDeadline ?? null,
+    paidAt: req.order?.paidAt ?? null,
+    orderStatus: req.order?.status ?? null,
+});
+
+const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
+    const { userId, companyId, roles = [] } = req.userData;
+    const isOwnerOrAdmin = roles.some((role) => ["OWNER", "ADMIN"].includes(role));
+    const canSell = isOwnerOrAdmin || roles.includes("SELLER");
+    const canBuy = isOwnerOrAdmin || roles.includes("BUYER");
+
+    const include = {
+        listing: {
+            select: {
+                id: true,
+                title: true,
+                unit: true,
+                companyId: true,
+                company: { select: { name: true } },
+            },
+        },
+        buyerCompany: { select: { name: true } },
+        buyerUser: { select: { id: true, name: true, email: true } },
+        order: { select: { id: true, status: true, amount: true, paidAt: true } },
+    };
+
+    const [buyerRows, sellerRows] = await Promise.all([
+        canBuy && companyId
+            ? prisma.purchaseRequest.findMany({
+                where: { buyerCompanyId: companyId },
+                include,
+                orderBy: { createdAt: "desc" },
+                take: 50,
+            })
+            : [],
+        canSell && companyId
+            ? prisma.purchaseRequest.findMany({
+                where: {
+                    listing: {
+                        companyId,
+                        ...(!isOwnerOrAdmin && roles.includes("SELLER")
+                            ? { OR: [{ managerId: userId }, { createdById: userId }] }
+                            : {}),
+                    },
+                },
+                include,
+                orderBy: { createdAt: "desc" },
+                take: 50,
+            })
+            : [],
+    ]);
+
+    return res.status(200).json({
+        success: true,
+        message: "Purchase requests retrieved successfully",
+        data: {
+            buyer: buyerRows.map(serializePurchaseRequest),
+            seller: sellerRows.map(serializePurchaseRequest),
+        },
+    });
+});
+
+export { listPurchaseRequestsController };

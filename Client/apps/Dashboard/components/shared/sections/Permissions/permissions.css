@@ -164,3 +164,18 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.permissions-removeButton {
+  --btn-radius: 999px;
+  --btn-padding: 0 16px;
+  --btn-font: 13px;
+  --btn-weight: 700;
+  --btn-line: var(--bad, #ff8f7a);
+  --btn-ink: var(--bad, #ff8f7a);
+  --btn-bg: transparent;
+  min-height: 36px;
+}
+
+.permissions-removeButton [class*="flair"]::before {
+  background: var(--bad, #ff8f7a);
+}

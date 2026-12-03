@@ -64,3 +64,23 @@ export function forgotPassword({ email }) {
 export function resetPassword(token, { newPassword }) {
   return post(`/auth/reset-password?token=${encodeURIComponent(token)}`, { newPassword }, { auth: false });
 }
+
+export function getAddresses() {
+  return get('/auth/addresses');
+}
+
+export function createAddress(payload) {
+  return post('/auth/addresses', payload);
+}
+
+export function updateAddress(addressId, payload) {
+  return patch(`/auth/addresses/${encodeURIComponent(addressId)}`, payload);
+}
+
+export function setDefaultAddress(addressId) {
+  return patch(`/auth/addresses/${encodeURIComponent(addressId)}/default`, {});
+}
+
+export function deleteAddress(addressId) {
+  return del(`/auth/addresses/${encodeURIComponent(addressId)}`);
+}

@@ -20,7 +20,7 @@ const createListingService = async ({
             })
         );
     }
-
+ console.log("createListingService called with data:");
     const db = tx;
     // Check if company is verified
     const company = await checkExists(db.company, { id: companyId });

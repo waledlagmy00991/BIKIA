@@ -9,7 +9,7 @@ export default async function ListingsResults({ resultsPromise, t, filtered }) {
     return (
       <ul className={styles.grid}>
         {results.map((l) => (
-          <ListingCard key={l.id} listing={l} labels={{ favorite: t('listings.favorite'), removeFavorite: t('listings.removeFavorite'), noImage: t('listings.noImage'), noRatings: t('listings.noRatings'), viewDetails: t('listings.viewDetails') }} />
+          <ListingCard key={l.id} listing={l} labels={{ favorite: t('listings.favorite'), removeFavorite: t('listings.removeFavorite'), noImage: t('listings.noImage'), viewDetails: t('listings.viewDetails'), quantity: t('listings.quantity'), currency: t('auc.unit.egp') }} />
         ))}
       </ul>
     );

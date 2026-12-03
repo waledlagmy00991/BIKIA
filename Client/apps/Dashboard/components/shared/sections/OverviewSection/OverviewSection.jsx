@@ -1,9 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getAccessToken } from '../../../../../web/api/client';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { ensureAccessToken } from '../../../../../web/api/client';
 import { getDashboardStats } from '../../../../../web/api/dashboard';
 import StatCard from '../../StatCard';
+
+const CHART_W = 680;
+const CHART_H = 240;
+const PAD = { top: 20, right: 20, bottom: 34, left: 52 };
 
 function formatMoney(value, language, currency) {
   const num = Number(value);
@@ -31,6 +35,19 @@ function growthLabel(points, pick) {
   };
 }
 
+function smoothPath(coords) {
+  if (!coords.length) return '';
+  if (coords.length === 1) return `M${coords[0].x},${coords[0].y}`;
+  let path = `M${coords[0].x},${coords[0].y}`;
+  for (let i = 0; i < coords.length - 1; i += 1) {
+    const curr = coords[i];
+    const next = coords[i + 1];
+    const cx = Number(((curr.x + next.x) / 2).toFixed(2));
+    path += ` C${cx},${curr.y} ${cx},${next.y} ${next.x},${next.y}`;
+  }
+  return path;
+}
+
 function buildCards(stats, t, language) {
   if (!stats) return [];
   const currency = t('auc.unit.egp');
@@ -55,14 +72,8 @@ function buildCards(stats, t, language) {
       secondaryTone: purchasesDelta?.tone ?? 'neutral',
       series: monthly.map((p) => Number(p.sales ?? 0) + Number(p.purchases ?? 0)),
       available: ordersOk,
-      tone: 'rose',
+      tone: 'amber',
       section: 'orders',
-      facts: [
-        { label: t('bd.stat.sales'), value: formatMoney(stats.totals?.sales, language, currency) },
-        { label: t('bd.stat.purchases'), value: formatMoney(stats.totals?.purchases, language, currency) },
-        { label: t('bd.month.orders'), value: formatCount(stats.month?.orders, language) },
-        { label: t('bd.month.deals'), value: formatCount(stats.month?.deals, language) },
-      ],
     },
     {
       key: 'orders',
@@ -78,14 +89,8 @@ function buildCards(stats, t, language) {
       secondaryTone: 'neutral',
       series: monthly.map((p) => Number(p.orders ?? 0)),
       available: ordersOk,
-      tone: 'green',
+      tone: 'blue',
       section: 'orders',
-      facts: [
-        { label: t('bd.stat.orders'), value: formatCount(stats.orders?.total, language) },
-        { label: t('bd.status.completed'), value: formatCount(stats.orders?.completed, language) },
-        { label: t('bd.status.pending'), value: formatCount(stats.orders?.pending, language) },
-        { label: t('bd.stat.deals'), value: formatCount(stats.deals?.total, language) },
-      ],
     },
     {
       key: 'marketplace',
@@ -99,13 +104,8 @@ function buildCards(stats, t, language) {
       secondaryTone: 'positive',
       series: monthly.map((p) => Number(p.sales ?? 0)),
       available: Boolean(stats.availability?.listings || stats.availability?.auctions),
-      tone: 'cyan',
+      tone: 'slate',
       section: 'listings',
-      facts: [
-        { label: t('bd.stat.listings'), value: formatCount(stats.activeListings, language) },
-        { label: t('bd.stat.auctions'), value: formatCount(stats.activeAuctions, language) },
-        { label: t('bd.stat.requests'), value: formatCount(stats.pendingRequests, language) },
-      ],
     },
   ];
 }
@@ -114,6 +114,165 @@ function metricRouteKey(key) {
   if (key === 'balance') return 'month';
   if (key === 'marketplace') return 'listings';
   return key || 'orders';
+}
+
+function OverviewPerformanceChart({ stats, t, language }) {
+  const [range, setRange] = useState('monthly');
+  const [metric, setMetric] = useState('overview');
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const locale = language === 'ar' ? 'ar-EG' : 'en-US';
+  const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+  const points = useMemo(() => (Array.isArray(stats?.chart?.[range]) ? stats.chart[range] : []), [stats, range]);
+  const available = Boolean(
+    stats?.availability?.orders || stats?.availability?.buyerOrders || stats?.availability?.sellerOrders,
+  );
+
+  const seriesList = useMemo(() => {
+    if (metric === 'orders') {
+      return [{ key: 'orders', label: t('bd.orders'), color: '#6ba7e8' }];
+    }
+    return [
+      { key: 'sales', label: t('bd.sales'), color: '#d9a84e' },
+      { key: 'purchases', label: t('bd.purchases'), color: '#6ba7e8' },
+    ];
+  }, [metric, t]);
+
+  const model = useMemo(() => {
+    const innerW = CHART_W - PAD.left - PAD.right;
+    const innerH = CHART_H - PAD.top - PAD.bottom;
+    const rawMax = Math.max(
+      0,
+      ...seriesList.flatMap((s) => points.map((pt) => Number(pt[s.key] ?? 0))),
+    );
+    const top = rawMax > 0 ? Math.ceil(rawMax * 1.15) : 4;
+    const count = points.length;
+    const xAt = (idx) => PAD.left + (count <= 1 ? innerW / 2 : (idx / (count - 1)) * innerW);
+    const yAt = (val) => PAD.top + innerH - (val / top) * innerH;
+    const plotted = seriesList.map((s) => {
+      const coords = points.map((pt, idx) => ({
+        x: Number(xAt(idx).toFixed(2)),
+        y: Number(yAt(Number(pt[s.key] ?? 0)).toFixed(2)),
+      }));
+      const line = smoothPath(coords);
+      const area = coords.length >= 2
+        ? `${line} L${coords[coords.length - 1].x},${PAD.top + innerH} L${coords[0].x},${PAD.top + innerH} Z`
+        : '';
+      return { ...s, coords, line, area };
+    });
+    return { innerH, top, xAt, yAt, plotted, hasData: rawMax > 0 && count > 0 };
+  }, [points, seriesList]);
+
+  const formatLabel = (point) => {
+    const raw = range === 'monthly' ? point.at : point.end;
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return '';
+    return new Intl.DateTimeFormat(
+      locale,
+      range === 'monthly' ? { month: 'short', timeZone: 'UTC' } : { day: 'numeric', month: 'short' },
+    ).format(d);
+  };
+
+  return (
+    <section className="seller-panel seller-performance" aria-label={t('bd.chart.title')}>
+      <div className="bikia-ov-chartHead">
+        <div>
+          <h2>{t('bd.chart.title')}</h2>
+          <p>{t('bd.chart.sub')}</p>
+        </div>
+        {available && (
+          <div className="bikia-ov-controls">
+            <div className="bikia-ov-seg" role="group" aria-label={t('bd.chart.metric')}>
+              {[
+                ['overview', t('bd.chart.overview')],
+                ['orders', t('bd.orders')],
+              ].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="bikia-ov-segBtn"
+                  aria-pressed={metric === key}
+                  onClick={() => setMetric(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="bikia-ov-seg" role="group" aria-label={t('bd.chart.range')}>
+              {['monthly', 'weekly'].map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="bikia-ov-segBtn"
+                  aria-pressed={range === key}
+                  onClick={() => setRange(key)}
+                >
+                  {t(`bd.chart.${key}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {!available || !points.length ? (
+        <p className="bikia-ov-empty">{t('bd.chart.unavailable')}</p>
+      ) : (
+        <>
+          <div dir="ltr" className="bikia-ov-plot">
+            <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} role="img" aria-label={t('bd.chart.title')}>
+              <defs>
+                {model.plotted.map((s) => (
+                  <linearGradient key={s.key} id={`${uid}-${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={s.color} stopOpacity="0.22" />
+                    <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+                  </linearGradient>
+                ))}
+              </defs>
+              {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+                const value = model.top * ratio;
+                const y = model.yAt(value);
+                return (
+                  <g key={ratio}>
+                    <line className="seller-chart-grid" x1={PAD.left} y1={y} x2={CHART_W - PAD.right} y2={y} />
+                    <text className="seller-chart-label" x={PAD.left - 8} y={y + 4} textAnchor="end">
+                      {compact.format(Math.round(value))}
+                    </text>
+                  </g>
+                );
+              })}
+              <line className="seller-chart-axis" x1={PAD.left} y1={PAD.top + model.innerH} x2={CHART_W - PAD.right} y2={PAD.top + model.innerH} />
+              <line className="seller-chart-axis" x1={PAD.left} y1={PAD.top + model.innerH} x2={PAD.left} y2={PAD.top} />
+              {points.map((pt, idx) => (
+                <text key={pt.at ?? idx} className="seller-chart-label" x={model.xAt(idx)} y={CHART_H - 10} textAnchor="middle">
+                  {formatLabel(pt)}
+                </text>
+              ))}
+              {model.hasData &&
+                model.plotted.map((s) => (
+                  <g key={s.key}>
+                    {s.area && <path d={s.area} fill={`url(#${uid}-${s.key})`} />}
+                    <path d={s.line} fill="none" stroke={s.color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                    {s.coords.map((pt, idx) => (
+                      <circle key={idx} cx={pt.x} cy={pt.y} r="3.5" fill={s.color} />
+                    ))}
+                  </g>
+                ))}
+            </svg>
+            {!model.hasData && <p className="bikia-ov-empty">{t('bd.chart.emptyText')}</p>}
+          </div>
+          <ul className="bikia-ov-legend">
+            {model.plotted.map((s) => (
+              <li key={s.key}>
+                <i style={{ background: s.color }} aria-hidden="true" />
+                {s.label}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
 }
 
 export default function OverviewSection({ t, role = 'SELLER', data = null, stats: propStats = null, language = 'en', onSelectCard }) {
@@ -125,13 +284,15 @@ export default function OverviewSection({ t, role = 'SELLER', data = null, stats
       setLiveStats(propStats ?? data);
       return undefined;
     }
-    if (!getAccessToken()) return undefined;
     let live = true;
-    getDashboardStats()
-      .then((res) => {
-        if (live && res?.data) setLiveStats(res.data);
-      })
-      .catch(() => {});
+    ensureAccessToken().then((token) => {
+      if (!live || !token) return;
+      getDashboardStats()
+        .then((res) => {
+          if (live && res?.data) setLiveStats(res.data);
+        })
+        .catch(() => {});
+    });
     return () => {
       live = false;
     };
@@ -196,6 +357,7 @@ export default function OverviewSection({ t, role = 'SELLER', data = null, stats
           />
         )}
       </section>
+      <OverviewPerformanceChart stats={liveStats} t={t} language={language} />
     </div>
   );
 }

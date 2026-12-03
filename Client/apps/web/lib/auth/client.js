@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getAccessToken, setAccessToken } from '@/api/client';
+import { ensureAccessToken, getAccessToken, setAccessToken } from '@/api/client';
 import { getSession, logout as apiLogout } from '@/api/auth';
 
 function decodePayload(token) {
@@ -32,28 +32,36 @@ export function useCreateEligibility() {
   const [state, setState] = useState({ status: 'loading', allowed: true, reason: null });
 
   useEffect(() => {
-    const user = getSessionUser();
-    if (!user) {
-      setState({ status: 'done', allowed: true, reason: null });
-      return undefined;
-    }
-    const tokenRoles = Array.isArray(user.roles) ? user.roles : [];
     let alive = true;
-    const applyMe = (me) => {
-      const roles = Array.isArray(me?.roles) && me.roles.length ? me.roles : tokenRoles;
-      const hasRole = roles.some((role) => SELLER_ROLES.includes(String(role).toUpperCase()));
-      const verified = String(me?.company?.verificationStatus ?? '').toUpperCase() === 'VERIFIED';
-      if (!hasRole) setState({ status: 'done', allowed: false, reason: 'role' });
-      else if (!verified) setState({ status: 'done', allowed: false, reason: 'verification' });
-      else setState({ status: 'done', allowed: true, reason: null });
+    const run = async () => {
+      let user = getSessionUser();
+      if (!user) {
+        const refreshed = await ensureAccessToken();
+        if (!alive) return;
+        if (!refreshed) {
+          setState({ status: 'done', allowed: true, reason: null });
+          return;
+        }
+        user = getSessionUser();
+      }
+      const tokenRoles = Array.isArray(user?.roles) ? user.roles : [];
+      const applyMe = (me) => {
+        const roles = Array.isArray(me?.roles) && me.roles.length ? me.roles : tokenRoles;
+        const hasRole = roles.some((role) => SELLER_ROLES.includes(String(role).toUpperCase()));
+        const verified = String(me?.company?.verificationStatus ?? '').toUpperCase() === 'VERIFIED';
+        if (!hasRole) setState({ status: 'done', allowed: false, reason: 'role' });
+        else if (!verified) setState({ status: 'done', allowed: false, reason: 'verification' });
+        else setState({ status: 'done', allowed: true, reason: null });
+      };
+      getSession()
+        .then((payload) => {
+          if (alive) applyMe(payload?.data);
+        })
+        .catch(() => {
+          if (alive) applyMe(null);
+        });
     };
-    getSession()
-      .then((payload) => {
-        if (alive) applyMe(payload?.data);
-      })
-      .catch(() => {
-        if (alive) applyMe(null);
-      });
+    run();
     return () => {
       alive = false;
     };
@@ -66,21 +74,25 @@ export function useCompanyVerified() {
   const [state, setState] = useState({ status: 'loading', verified: true });
 
   useEffect(() => {
-    const user = getSessionUser();
-    if (!user) {
-      setState({ status: 'done', verified: true });
-      return undefined;
-    }
     let alive = true;
-    getSession()
-      .then((payload) => {
-        if (!alive) return;
-        const verified = String(payload?.data?.company?.verificationStatus ?? '').toUpperCase() === 'VERIFIED';
-        setState({ status: 'done', verified });
-      })
-      .catch(() => {
-        if (alive) setState({ status: 'done', verified: false });
-      });
+    const run = async () => {
+      const user = getSessionUser() || (await ensureAccessToken());
+      if (!alive) return;
+      if (!user) {
+        setState({ status: 'done', verified: true });
+        return;
+      }
+      getSession()
+        .then((payload) => {
+          if (!alive) return;
+          const verified = String(payload?.data?.company?.verificationStatus ?? '').toUpperCase() === 'VERIFIED';
+          setState({ status: 'done', verified });
+        })
+        .catch(() => {
+          if (alive) setState({ status: 'done', verified: false });
+        });
+    };
+    run();
     return () => {
       alive = false;
     };

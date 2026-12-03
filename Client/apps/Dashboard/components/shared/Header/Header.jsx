@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
-import { fileToAvatarDataUrl, writeProfileUpdate } from '../../../../web/lib/profile-update';
+import { useEffect, useRef, useState } from 'react';
+import FlairButton from '@bikia/ui/FlairButton';
+import { fileToAvatarDataUrl, readProfileUpdate, writeProfileUpdate } from '../../../../web/lib/profile-update';
 import { initials } from '../sections/Profile/Profile';
 import RoleBadge from '../RoleBadge/RoleBadge';
 import './Header.css';
@@ -129,9 +130,9 @@ function SettingsPanel({ activeSection, values, t, theme, language, role, canEdi
             <RoleBadge t={t} role={role} fallback={values.role} />
           </div>
         </div>
-        <button type="button" className="seller-secondary-button seller-settings-photoButton" onClick={onChoosePhoto}>
+        <FlairButton type="button" className="seller-flair-button seller-settings-photoButton" onClick={onChoosePhoto}>
           {t('dash.seller.changePhoto')}
-        </button>
+        </FlairButton>
         <div className="seller-settings-grid">
           <SettingsField label={t('dash.profile.fullName')} name="fullName" value={values.fullName ?? values.name} />
           <SettingsField label={t('dash.seller.username')} name="username" value={values.username} />
@@ -328,12 +329,21 @@ export function SettingsSection({
   const [activeSection, setActiveSection] = useState('account');
   const [savedSettings, setSavedSettings] = useState(settings);
   const [avatarSrc, setAvatarSrc] = useState(settings?.account?.avatar ?? settings?.account?.photo ?? '');
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [saveNotice, setSaveNotice] = useState({ kind: '', text: '' });
   const formRef = useRef(null);
   const photoInput = useRef(null);
   const active = SETTINGS_SECTIONS.find((section) => section.key === activeSection) ?? SETTINGS_SECTIONS[0];
   const values = savedSettings[activeSection] ?? {};
   const readOnlyBusiness = activeSection === 'business' && !canEditBusiness;
-  const canSave = !readOnlyBusiness;
+  const canSave = !readOnlyBusiness && !saving;
+
+  useEffect(() => {
+    setSavedSettings(settings);
+    const stored = readProfileUpdate();
+    setAvatarSrc(settings?.account?.avatar || settings?.account?.photo || stored.avatar || '');
+  }, [settings]);
 
   const choosePhoto = () => {
     photoInput.current?.click();
@@ -343,6 +353,7 @@ export function SettingsSection({
     const input = event.target;
     const file = input.files?.[0];
     if (file) {
+      setAvatarFile(file);
       const src = await fileToAvatarDataUrl(file);
       setAvatarSrc(src);
     }
@@ -351,35 +362,53 @@ export function SettingsSection({
 
   const saveSettings = async (event) => {
     event.preventDefault();
+    if (saving) return;
     const form = event.currentTarget;
     const nextValues = settingsValues(form);
+    setSaving(true);
+    setSaveNotice({ kind: '', text: '' });
 
-    if (activeSection === 'appearance') {
-      if (nextValues.language !== language) onLanguageChange?.(nextValues.language);
-      if (nextValues.theme !== theme) onThemeChange?.(nextValues.theme, event);
-    }
+    try {
+      if (activeSection === 'appearance') {
+        if (nextValues.language !== language) onLanguageChange?.(nextValues.language);
+        if (nextValues.theme !== theme) onThemeChange?.(nextValues.theme, event);
+      }
 
-    setSavedSettings((current) => ({
-      ...current,
-      [activeSection]: { ...nextValues, avatar: avatarSrc },
-    }));
-    if (activeSection === 'account') {
-      const name = nextValues.fullName ?? nextValues.name;
-      writeProfileUpdate({
-        ...(name ? { name } : {}),
-        ...(nextValues.username ? { username: nextValues.username } : {}),
-        ...(avatarSrc ? { avatar: avatarSrc } : {}),
-      });
+      let resolvedAvatar = avatarSrc;
+      if (onSave) {
+        const result = await onSave(activeSection, { ...nextValues, avatarFile });
+        if (result?.avatarUrl) resolvedAvatar = result.avatarUrl;
+      }
+
+      setSavedSettings((current) => ({
+        ...current,
+        [activeSection]: { ...current[activeSection], ...nextValues, avatar: resolvedAvatar },
+      }));
+      setAvatarSrc(resolvedAvatar);
+      setAvatarFile(null);
+
+      if (activeSection === 'account') {
+        const name = nextValues.fullName ?? nextValues.name;
+        writeProfileUpdate({
+          ...(name ? { name } : {}),
+          ...(nextValues.username ? { username: nextValues.username } : {}),
+          ...(resolvedAvatar ? { avatar: resolvedAvatar } : {}),
+        }, settings?.account?.id);
+        window.dispatchEvent(new Event('bikia-auth-change'));
+      }
+      setSaveNotice({ kind: 'ok', text: t('prof.saved') });
+    } catch (err) {
+      setSaveNotice({ kind: 'error', text: err?.message || t('prof.err.save') });
+    } finally {
+      setSaving(false);
     }
-    if (onSave) await onSave(activeSection, nextValues);
-    form.reset();
   };
 
   return (
     <div className="seller-settings-layout">
       <nav className="seller-settings-nav" aria-label={t('dash.settings.title')}>
         {SETTINGS_SECTIONS.map((section) => (
-          <button key={section.key} type="button" className="seller-settings-nav-button" data-active={section.key === activeSection || undefined} onClick={() => setActiveSection(section.key)}>
+          <button key={section.key} type="button" className="seller-settings-nav-button" data-active={section.key === activeSection || undefined} onClick={() => { setSaveNotice({ kind: '', text: '' }); setActiveSection(section.key); }}>
             {t(section.titleKey)}
           </button>
         ))}
@@ -390,9 +419,18 @@ export function SettingsSection({
         </div>
         <input ref={photoInput} type="file" accept="image/*" hidden onChange={changePhoto} />
         <SettingsPanel activeSection={activeSection} values={values} t={t} theme={theme} language={language} role={role} canEditBusiness={canEditBusiness} avatarSrc={avatarSrc} onChoosePhoto={choosePhoto} />
+        {saveNotice.text && (
+          <p className={`db-notice ${saveNotice.kind === 'error' ? 'db-notice_error' : 'db-notice_ok'}`} role="status">
+            {saveNotice.text}
+          </p>
+        )}
         <div className="seller-settings-actions">
-          <button type="button" className="seller-secondary-button" onClick={() => formRef.current?.reset()}>{t('common.cancel')}</button>
-          <button type="submit" className="seller-primary-button" disabled={!canSave}>{t('dash.seller.save')}</button>
+          <FlairButton type="button" className="seller-flair-button seller-flair-soft" onClick={() => formRef.current?.reset()}>
+            {t('common.cancel')}
+          </FlairButton>
+          <FlairButton type="submit" className="seller-flair-button" disabled={!canSave}>
+            {saving ? t('prof.saving') : t('dash.seller.save')}
+          </FlairButton>
         </div>
       </form>
     </div>

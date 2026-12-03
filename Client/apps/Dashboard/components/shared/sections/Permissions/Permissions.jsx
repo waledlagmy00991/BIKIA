@@ -114,9 +114,9 @@ export default function PermissionsSection({
         <td>{formatRoles(member)}</td>
         <td>
           <div className="permissions-actions">
-            <button type="button" className="seller-secondary-button" onClick={() => handleRemove(member)} disabled={!canRemove || protectedMember || busy}>
+            <FlairButton type="button" className="permissions-removeButton" onClick={() => handleRemove(member)} disabled={!canRemove || protectedMember || busy}>
               {t('dash.permissions.remove')}
-            </button>
+            </FlairButton>
           </div>
         </td>
       </tr>

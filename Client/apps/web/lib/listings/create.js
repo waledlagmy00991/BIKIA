@@ -1,3 +1,4 @@
+import { translate } from '@bikia/i18n/dictionaries';
 import { CATEGORIES, CONDITIONS } from '@bikia/catalog/listings';
 
 export const STEPS = ['material', 'quantity', 'pricing', 'location', 'review'];
@@ -46,40 +47,40 @@ export const UNIT_GROUPS = [
   {
     id: 'weight',
     units: [
-      { symbol: 'g', en: 'Gram', ar: 'جرام' },
-      { symbol: 'kg', en: 'Kilogram', ar: 'كيلوجرام' },
-      { symbol: 'ton', en: 'Ton', ar: 'طن', abbr: 'TON' },
+      { symbol: 'g' },
+      { symbol: 'kg' },
+      { symbol: 'ton', abbr: 'TON' },
     ],
   },
   {
     id: 'volume',
     units: [
-      { symbol: 'L', en: 'Liter', ar: 'لتر' },
-      { symbol: 'm³', en: 'Cubic meter', ar: 'متر مكعب' },
+      { symbol: 'L' },
+      { symbol: 'm³' },
     ],
   },
   {
     id: 'length',
     units: [
-      { symbol: 'mm', en: 'Millimeter', ar: 'مليمتر' },
-      { symbol: 'cm', en: 'Centimeter', ar: 'سنتيمتر' },
-      { symbol: 'm', en: 'Meter', ar: 'متر' },
+      { symbol: 'mm' },
+      { symbol: 'cm' },
+      { symbol: 'm' },
     ],
   },
   {
     id: 'area',
-    units: [{ symbol: 'm²', en: 'Square meter', ar: 'متر مربع' }],
+    units: [{ symbol: 'm²' }],
   },
   {
     id: 'count',
     units: [
-      { symbol: 'piece', en: 'Piece', ar: 'قطعة' },
-      { symbol: 'unit', en: 'Unit', ar: 'وحدة' },
-      { symbol: 'set', en: 'Set', ar: 'مجموعة' },
-      { symbol: 'roll', en: 'Roll', ar: 'لفة' },
-      { symbol: 'bale', en: 'Bale', ar: 'بالة' },
-      { symbol: 'box', en: 'Box', ar: 'صندوق' },
-      { symbol: 'container', en: 'Container', ar: 'حاوية' },
+      { symbol: 'piece' },
+      { symbol: 'unit' },
+      { symbol: 'set' },
+      { symbol: 'roll' },
+      { symbol: 'bale' },
+      { symbol: 'box' },
+      { symbol: 'container' },
     ],
   },
 ];
@@ -92,14 +93,18 @@ const isSymbol = (symbol) => /^[A-Za-z]{1,2}[²³]?$/.test(symbol);
 export function unitLabel(symbol, lang) {
   const unit = UNITS.find((candidate) => candidate.symbol === symbol);
   if (!unit) return symbol;
-  if (unit.abbr) return `${lang === 'ar' ? unit.ar : unit.en} (${unit.abbr})`;
-  if (lang === 'ar') return isSymbol(unit.symbol) ? `${unit.ar} (${unit.symbol})` : unit.ar;
-  return unit.en.toLowerCase() === unit.symbol.toLowerCase() ? unit.en : `${unit.en} (${unit.symbol})`;
+  const label = translate(lang, `listings.unit.${unit.symbol}`);
+  if (unit.abbr) return `${label} (${unit.abbr})`;
+  if (lang === 'ar') return isSymbol(unit.symbol) ? `${label} (${unit.symbol})` : label;
+  return label.toLowerCase() === unit.symbol.toLowerCase() ? label : `${label} (${unit.symbol})`;
 }
 
 export function unitShort(symbol, lang) {
   const unit = UNITS.find((candidate) => candidate.symbol === symbol);
-  return lang === 'ar' && unit && !isSymbol(unit.symbol) ? unit.ar : symbol;
+  if (lang === 'ar' && unit && !isSymbol(unit.symbol)) {
+    return translate('ar', `listings.unit.${unit.symbol}`);
+  }
+  return symbol;
 }
 
 export const MATERIAL_SPECS = {};

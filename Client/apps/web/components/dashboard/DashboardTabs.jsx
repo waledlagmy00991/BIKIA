@@ -26,9 +26,11 @@ export default function DashboardTabs({ labels }) {
     const sync = () => setFavorites(readFavorites());
     sync();
     window.addEventListener(FAVORITES_EVENT, sync);
+    window.addEventListener("bikia-auth-change", sync);
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener(FAVORITES_EVENT, sync);
+      window.removeEventListener("bikia-auth-change", sync);
       window.removeEventListener("storage", sync);
     };
   }, []);

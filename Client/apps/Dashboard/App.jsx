@@ -17,11 +17,8 @@ import ProfileSection from './components/shared/sections/Profile/Profile';
 import { runThemeTransition } from '../web/lib/theme/transition';
 import { SellerOrdersPage } from './components/shared/sections/Orders';
 import OrdersEmptyState from './components/shared/sections/Orders/components/EmptyState';
-import { STRINGS as ORDERS_STRINGS } from './components/shared/sections/Orders/strings';
 import DeliveryPickup from './components/shared/sections/Delivery/DeliveryPickup';
-import { DELIVERY_STRINGS } from './components/shared/sections/Delivery/strings';
 import ChatMessaging from './components/shared/sections/Messages/ChatMessaging';
-import { CHAT_STRINGS } from './components/shared/sections/Messages/strings';
 import FavoritesGrid from './components/shared/sections/Favourites/Favourites';
 import AdminAddresses from './components/shared/sections/AdminAddresses/AdminAddresses';
 import AdminNotifications from './components/shared/sections/AdminNotifications/AdminNotifications';
@@ -53,19 +50,21 @@ const ORDER_ROLES = ['SELLER', 'BUYER', 'SELLER_BUYER', ...COMPANY_ROLES];
 
 const isOrderDashboardRole = (role) => ORDER_ROLES.includes(role);
 
-function MigratedSection({ section, language, subtitle }) {
+function MigratedSection({ section, language }) {
   if (section === 'orders') {
-    const o = ORDERS_STRINGS[language] ?? ORDERS_STRINGS.en;
     return (
       <SellerOrdersPage lang={language}>
-        <OrdersEmptyState title={o.emptyTitle_orders} description={o.emptyDesc_orders} />
+        <OrdersEmptyState
+          title={translate(language, 'ord.emptyTitle_orders')}
+          description={translate(language, 'ord.emptyDesc_orders')}
+        />
       </SellerOrdersPage>
     );
   }
-  const strings = section === 'delivery' ? DELIVERY_STRINGS : CHAT_STRINGS;
+  const titleKey = section === 'delivery' ? 'deliv.title' : 'chat.title';
   const View = section === 'delivery' ? DeliveryPickup : ChatMessaging;
   return (
-    <DashboardSection title={(strings[language] ?? strings.en).title} subtitle={subtitle}>
+    <DashboardSection title={translate(language, titleKey)}>
       <View lang={language} />
     </DashboardSection>
   );
@@ -118,6 +117,7 @@ function SharedSection({
   const profile = data?.user?.profile ?? data?.seller?.profile ?? data?.profile ?? data?.user ?? {};
 
   if (section === 'overview') return <OverviewSection t={t} role={role} data={data} language={language} />;
+  if (section === 'addresses') return <AdminAddresses lang={language} hideTitle />;
   if (section === 'profile') {
     return (
       <ProfileSection
@@ -167,7 +167,6 @@ export default function DashboardApp({
   handleDecline,
   handlePay,
   handleCancel,
-  onUpdateMember,
   onRemoveMember,
   onInviteMember,
   onSaveProfile,
@@ -236,9 +235,9 @@ export default function DashboardApp({
           <AdminNotifications lang={currentLanguage} onNavigate={setActiveSection} canOpen={canOpenSection} />
         )
       ) : isMigrated ? (
-        <MigratedSection section={activeSection} language={currentLanguage} subtitle={t(dashboard.labelKey)} />
+        <MigratedSection section={activeSection} language={currentLanguage} />
       ) : isSharedSection ? (
-        <DashboardSection title={title} subtitle={t(dashboard.labelKey)}>
+        <DashboardSection title={title}>
           <SharedSection
             section={activeSection}
             title={title}
@@ -258,7 +257,6 @@ export default function DashboardApp({
       ) : (
         <Page
           title={title}
-          roleLabel={t(dashboard.labelKey)}
           activeSection={activeSection}
           t={t}
           role={dashboardRole}
@@ -270,7 +268,6 @@ export default function DashboardApp({
           handleDecline={handleDecline}
           handlePay={handlePay}
           handleCancel={handleCancel}
-          onUpdateMember={onUpdateMember}
           onRemoveMember={onRemoveMember}
           onInviteMember={onInviteMember}
           onSaveProfile={onSaveProfile}

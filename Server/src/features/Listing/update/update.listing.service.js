@@ -5,6 +5,7 @@ import generateError from "../../../utils/generate.error.js";
 
 import deleteFromCloudinary from "../../../utils/delete.from.cloudinary.js";
 import { normalizeMoney, normalizeQuantity, toDecimal } from "../../auction/money.js";
+import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
 
 const ACTIVE_REQUEST_STATUSES = [
     "PENDING",
@@ -269,6 +270,13 @@ const updateListingService = async (
                 );
             }
 
+            if (listing.status === "ARCHIVED") {
+                throw generateError(
+                    "Archived listings cannot be updated",
+                    409
+                );
+            }
+
             /////////////////////////// PURCHASE REQUESTS ///////////////////////////
 
             const activeRequests = listing.purchaseRequests.filter(
@@ -455,6 +463,17 @@ const updateListingService = async (
                 (item) => !mediaToDeleteIds.includes(item.id)
             );
 
+            const removedImagesCount = mediaRecordsToDelete.filter(
+                (item) => item.type === "IMAGE"
+            ).length;
+
+            const removedVideosCount = mediaRecordsToDelete.filter(
+                (item) => item.type === "VIDEO"
+            ).length;
+
+            const isImagesChanged = images.length > 0 || removedImagesCount > 0;
+            const isVideosChanged = videos.length > 0 || removedVideosCount > 0;
+
             // Calculate final media counts
             const finalImagesCount =
                 remainingMedia.filter(
@@ -467,13 +486,21 @@ const updateListingService = async (
                 ).length + videos.length;
 
             if (
-                finalImagesCount < 3 ||
-                finalImagesCount > 10 ||
-                finalVideosCount < 1 ||
-                finalVideosCount > 2
+                isImagesChanged &&
+                (finalImagesCount < 3 || finalImagesCount > 10)
             ) {
                 throw generateError(
-                    "Listing must contain 3-10 images and 1-2 videos",
+                    "Listing must contain 3-10 images",
+                    400
+                );
+            }
+
+            if (
+                isVideosChanged &&
+                (finalVideosCount < 1 || finalVideosCount > 2)
+            ) {
+                throw generateError(
+                    "Listing must contain 1-2 videos",
                     400
                 );
             }
@@ -561,7 +588,9 @@ const updateListingService = async (
                 });
             }
 
-            // No AI Review: keep the current listing status unchanged.
+            // Return edited listing back to review queue
+            finalUpdateData.status = "PENDING_AI_REVIEW";
+            finalUpdateData.publishedAt = null;
 
             /////////////////////////// DELETE OLD MEDIA RECORDS ///////////////////////////
 
@@ -627,6 +656,14 @@ const updateListingService = async (
                     category: true,
                     purchaseRequests: true,
                 },
+            });
+
+            await notifySiteAdmins(tx, {
+                eventKey: `listing-resubmitted:${listingId}:${Date.now()}`,
+                type: "LISTING_SUBMITTED",
+                message: "An updated listing was submitted for review.",
+                resourceType: "Listing",
+                resourceId: listingId,
             });
 
             return result;

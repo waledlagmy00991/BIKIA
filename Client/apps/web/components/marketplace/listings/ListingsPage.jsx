@@ -30,13 +30,28 @@ const toHref = (f, ceiling = PRICE_MAX) => {
 export default async function ListingsPage({ params }) {
   const t = await getT();
   const lang = await getLang();
-  const f = parseFilters(params);
-  const resultsPromise = searchListings(f);
   const options = await getFilterOptions();
-  const ceiling = options.priceMax || PRICE_MAX;
-  const maxActive = f.maxPrice < ceiling;
+  const rawMaxParam = params?.maxPrice != null && String(params.maxPrice).trim() !== '';
+  const rawMinParam = params?.minPrice != null && String(params.minPrice).trim() !== '';
+  const searchBound = Number.MAX_SAFE_INTEGER;
+  const queryFilters = parseFilters(params, searchBound);
+  const results = await searchListings({
+    ...queryFilters,
+    maxPrice: rawMaxParam ? queryFilters.maxPrice : null,
+    ceiling: searchBound,
+  });
+  const displayedMax = results.reduce((max, item) => {
+    const val = Number(item.priceValue ?? String(item.price ?? '0').replace(/,/g, ''));
+    return Number.isFinite(val) && val > max ? Math.ceil(val) : max;
+  }, 0);
+  const ceiling = !rawMaxParam && !rawMinParam
+    ? (displayedMax || options.priceMax || 0)
+    : Math.max(options.priceMax || 0, displayedMax);
+  const f = parseFilters(params, ceiling);
+  const maxActive = ceiling > 0 && f.maxPrice < ceiling;
   const filtered = isFiltered(f, ceiling);
   const num = (n) => Number(n).toLocaleString(lang);
+  const resultsPromise = Promise.resolve(results);
 
   const activeFilters = [];
   if (f.q) {

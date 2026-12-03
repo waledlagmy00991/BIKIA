@@ -2,13 +2,11 @@
 
 import { useState } from 'react';
 import { useSellerT } from '../useSellerT';
-import { ORDERS_STRINGS } from './orders-strings';
 import SellerOrders from './SellerOrders';
 import styles from './SellerOrders.module.css';
 
-// Orders page body: existing buyer purchases (server-rendered, passed as children) + seller order management.
 export default function OrdersHub({ children }) {
-  const { s } = useSellerT(ORDERS_STRINGS);
+  const { s } = useSellerT('sellerOrd');
   const [view, setView] = useState('buyer');
   return (
     <>

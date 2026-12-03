@@ -57,6 +57,15 @@ export default function StepReview({ form, t, lang, onEdit }) {
             </li>
           ))}
         </ul>
+        {form.videos.map((video) => (
+          <div key={video.id} className={s.videoBox}>
+            <video src={video.url} controls preload="metadata" />
+            <div className={s.videoMeta}>
+              <span>{video.file.name}</span>
+              <small>{t('listings.new.video.length').replace('{s}', video.duration)}</small>
+            </div>
+          </div>
+        ))}
       </Section>
 
       <Section title={t('auc.new.sec.quantity')} onEdit={() => onEdit(2)} editLabel={edit}>

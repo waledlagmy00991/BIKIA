@@ -4,8 +4,12 @@ export function getCategories() {
   return get('/listings/categories', { auth: false });
 }
 
+export function getMyListing(listingId) {
+  return get(`/listings/mine/${encodeURIComponent(listingId)}`);
+}
+
 export function createListing(formData) {
-  return post('/listings/', formData);
+  return post('/api/listings', formData);
 }
 
 export function updateListing(listingId, data) {

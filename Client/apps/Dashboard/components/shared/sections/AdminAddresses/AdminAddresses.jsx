@@ -1,9 +1,17 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import FlairButton from '@bikia/ui/FlairButton';
+import { ensureAccessToken } from '../../../../../web/api/client';
+import {
+  createAddress,
+  deleteAddress,
+  getAddresses,
+  setDefaultAddress,
+  updateAddress,
+} from '../../../../../web/api/auth';
+import { createTranslator, governoratesFor } from '@bikia/i18n/dictionaries';
 import { ConfirmDialog, Modal, Toast } from '../Orders/components/Feedback';
-import { useStrings } from '../Orders/useStrings';
 import PageIntro from '../AdminShared/PageIntro';
 import '../AdminShared/admin-sections.css';
-import { ADDR_STRINGS, GOVERNORATES, MOCK_ADDRESSES } from './strings';
 
 const BLANK = { gov: '', city: '', street: '', building: '', details: '', landmark: '', phone: '' };
 const PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
@@ -31,7 +39,7 @@ function PinIcon() {
   );
 }
 
-function AddressForm({ s, lang, initial, onSubmit, onCancel }) {
+function AddressForm({ s, lang, initial, busy = false, submitError = '', onSubmit, onCancel }) {
   const [form, setForm] = useState({ ...BLANK, ...initial });
   const [errors, setErrors] = useState({});
   const set = (key) => (ev) => {
@@ -41,6 +49,7 @@ function AddressForm({ s, lang, initial, onSubmit, onCancel }) {
   };
   const submit = (ev) => {
     ev.preventDefault();
+    if (busy) return;
     const found = validate(form, s);
     setErrors(found);
     if (Object.keys(found).length === 0) onSubmit({ ...form, gov: Number(form.gov) });
@@ -49,14 +58,14 @@ function AddressForm({ s, lang, initial, onSubmit, onCancel }) {
     <label className={`ux-field ${props.wide ? 'ux-wide' : ''}`}>
       <span>{label}</span>
       {props.as === 'select' ? (
-        <select value={form[key]} onChange={set(key)} aria-invalid={Boolean(errors[key])}>
+        <select value={form[key]} onChange={set(key)} aria-invalid={Boolean(errors[key])} disabled={busy}>
           <option value="">{s('select')}</option>
-          {GOVERNORATES[lang === 'ar' ? 'ar' : 'en'].map((g, i) => <option key={g} value={i}>{g}</option>)}
+          {governoratesFor(lang).map((g, i) => <option key={g} value={i}>{g}</option>)}
         </select>
       ) : props.as === 'textarea' ? (
-        <textarea rows={3} value={form[key]} onChange={set(key)} aria-invalid={Boolean(errors[key])} />
+        <textarea rows={3} value={form[key]} onChange={set(key)} aria-invalid={Boolean(errors[key])} disabled={busy} />
       ) : (
-        <input type={props.type ?? 'text'} inputMode={props.inputMode} value={form[key]} onChange={set(key)} aria-invalid={Boolean(errors[key])} dir={props.ltr ? 'ltr' : undefined} />
+        <input type={props.type ?? 'text'} inputMode={props.inputMode} value={form[key]} onChange={set(key)} aria-invalid={Boolean(errors[key])} dir={props.ltr ? 'ltr' : undefined} disabled={busy} />
       )}
       {errors[key] && <em role="alert">{errors[key]}</em>}
     </label>
@@ -70,60 +79,154 @@ function AddressForm({ s, lang, initial, onSubmit, onCancel }) {
       {field('details', s('details'), { as: 'textarea', wide: true })}
       {field('landmark', s('landmark'))}
       {field('phone', s('phone'), { type: 'tel', inputMode: 'tel', ltr: true })}
+      {submitError && <p className="db-notice db-notice_error ux-wide" role="alert">{submitError}</p>}
       <div className="ux-formFoot ux-wide">
-        <button type="button" className="so-btn" onClick={onCancel}>{s('cancel')}</button>
-        <button type="submit" className="so-btn so-primary">{s('save')}</button>
+        <FlairButton type="button" className="ux-btnFlair" disabled={busy} onClick={onCancel}>
+          {s('cancel')}
+        </FlairButton>
+        <FlairButton type="submit" className="ux-btnFlair" disabled={busy}>
+          {busy ? s('saving') : s('save')}
+        </FlairButton>
       </div>
     </form>
   );
 }
 
-// My Addresses: local state only, no backend.
-export default function AdminAddresses({ lang = 'en' }) {
-  const { s, dir } = useStrings(ADDR_STRINGS, lang);
-  const L = lang === 'ar' ? 'ar' : 'en';
-  const [list, setList] = useState(MOCK_ADDRESSES);
-  const [editing, setEditing] = useState(null); // null | 'new' | address
+export default function AdminAddresses({ lang = 'en', hideTitle = false }) {
+  const { s, dir } = createTranslator(lang, 'addr');
+  const sRef = useRef(s);
+  sRef.current = s;
+  const govList = governoratesFor(lang);
+  const [list, setList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [formError, setFormError] = useState('');
   const [removing, setRemoving] = useState(null);
   const [toast, setToast] = useState(null);
   const closeToast = useCallback(() => setToast(null), []);
   const say = (text) => setToast({ text, k: Date.now() });
 
-  const save = (values) => {
-    if (editing === 'new') {
-      const id = `a${Date.now()}`;
-      setList((l) => [...l, { ...values, id, isDefault: l.length === 0 }]);
-    } else {
-      setList((l) => l.map((a) => (a.id === editing.id ? { ...a, ...values } : a)));
+  const loadAddresses = useCallback(async () => {
+    const token = await ensureAccessToken();
+    if (!token) {
+      setList([]);
+      setLoading(false);
+      return;
     }
-    setEditing(null);
-    say(s('savedToast'));
+    setLoading(true);
+    try {
+      const res = await getAddresses();
+      const rows = Array.isArray(res?.data?.addresses) ? res.data.addresses : [];
+      setList(rows);
+    } catch {
+      setToast({ text: sRef.current('loadErr'), k: Date.now() });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAddresses();
+    const sync = () => {
+      loadAddresses();
+    };
+    window.addEventListener('bikia-auth-change', sync);
+    window.addEventListener('bikia:addresses-updated', sync);
+    return () => {
+      window.removeEventListener('bikia-auth-change', sync);
+      window.removeEventListener('bikia:addresses-updated', sync);
+    };
+  }, [loadAddresses]);
+
+  const openModal = (target) => {
+    setFormError('');
+    setEditing(target);
   };
-  const makeDefault = (id) => {
-    setList((l) => l.map((a) => ({ ...a, isDefault: a.id === id })));
-    say(s('defaultToast'));
+
+  const notifyAddressesUpdated = () => {
+    window.dispatchEvent(new Event('bikia:addresses-updated'));
   };
-  const confirmDelete = () => {
-    setList((l) => {
-      const rest = l.filter((a) => a.id !== removing.id);
-      if (removing.isDefault && rest.length) rest[0] = { ...rest[0], isDefault: true };
-      return rest;
-    });
-    setRemoving(null);
-    say(s('deletedToast'));
+
+  const save = async (values) => {
+    setBusy(true);
+    setFormError('');
+    try {
+      if (editing === 'new') {
+        const res = await createAddress(values);
+        const created = res?.data?.address;
+        if (created) {
+          setList((l) => [created, ...l.map((item) => (created.isDefault ? { ...item, isDefault: false } : item))]);
+        }
+      } else {
+        const res = await updateAddress(editing.id, values);
+        const updated = res?.data?.address;
+        if (updated) {
+          setList((l) => l.map((a) => (a.id === updated.id ? updated : a)));
+        }
+      }
+      setEditing(null);
+      notifyAddressesUpdated();
+      say(s('savedToast'));
+    } catch (err) {
+      setFormError(err?.message || s('saveErr'));
+    } finally {
+      setBusy(false);
+    }
   };
-  const sorted = [...list].sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
+
+  const makeDefault = async (id) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await setDefaultAddress(id);
+      const updated = res?.data?.address;
+      if (updated) {
+        setList((l) => l.map((a) => ({ ...a, isDefault: a.id === updated.id })));
+        notifyAddressesUpdated();
+        say(s('defaultToast'));
+      }
+    } catch (err) {
+      say(err?.message || s('saveErr'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!removing || busy) return;
+    setBusy(true);
+    try {
+      await deleteAddress(removing.id);
+      setRemoving(null);
+      await loadAddresses();
+      notifyAddressesUpdated();
+      say(s('deletedToast'));
+    } catch (err) {
+      say(err?.message || s('saveErr'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sorted = [...list].sort((a, b) => Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)));
 
   return (
     <div className="ux-root" dir={dir}>
       <PageIntro
-        title={s('title')}
+        title={hideTitle ? null : s('title')}
         subtitle={s('subtitle')}
-        actions={<button type="button" className="ux-btn ux-btnPrimary" onClick={() => setEditing('new')}>+ {s('add')}</button>}
+        actions={
+          <FlairButton type="button" className="ux-btnFlair" onClick={() => openModal('new')}>
+            + {s('add')}
+          </FlairButton>
+        }
       />
 
-      {sorted.length === 0 ? (
-        <div className="so-empty"><strong>{s('emptyTitle')}</strong><span>{s('emptyDesc')}</span></div>
+      {loading ? (
+        <div className="so-empty"><span>{s('loading')}</span></div>
+      ) : sorted.length === 0 ? (
+        <div className="so-empty"><strong>{s('emptyTitle')}</strong></div>
       ) : (
         <ul className="adr-grid">
           {sorted.map((a) => (
@@ -131,7 +234,7 @@ export default function AdminAddresses({ lang = 'en' }) {
               <div className="adr-top">
                 <span className="adr-pin"><PinIcon /></span>
                 <div className="adr-head">
-                  <strong>{GOVERNORATES[L][a.gov]} · {a.city}</strong>
+                  <strong>{govList[a.gov] ?? ''} · {a.city}</strong>
                   {a.isDefault && <span className="ux-badge">{s('default')}</span>}
                 </div>
               </div>
@@ -140,9 +243,17 @@ export default function AdminAddresses({ lang = 'en' }) {
               {a.landmark && <p className="adr-landmark">{a.landmark}</p>}
               <p className="adr-phone" dir="ltr">{a.phone}</p>
               <div className="adr-actions">
-                {!a.isDefault && <button type="button" className="ux-btn" onClick={() => makeDefault(a.id)}>{s('makeDefault')}</button>}
-                <button type="button" className="ux-btn" onClick={() => setEditing(a)}>{s('edit')}</button>
-                <button type="button" className="ux-btn ux-btnDanger" onClick={() => setRemoving(a)}>{s('delete')}</button>
+                {!a.isDefault && (
+                  <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm" disabled={busy} onClick={() => makeDefault(a.id)}>
+                    {s('makeDefault')}
+                  </FlairButton>
+                )}
+                <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm ux-btnFlairSoft" disabled={busy} onClick={() => openModal(a)}>
+                  {s('edit')}
+                </FlairButton>
+                <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm ux-btnFlairDanger" disabled={busy} onClick={() => setRemoving(a)}>
+                  {s('delete')}
+                </FlairButton>
               </div>
             </li>
           ))}
@@ -150,12 +261,28 @@ export default function AdminAddresses({ lang = 'en' }) {
       )}
 
       {editing && (
-        <Modal wide title={editing === 'new' ? s('addTitle') : s('editTitle')} closeLabel={s('close')} onClose={() => setEditing(null)}>
-          <AddressForm s={s} lang={lang} initial={editing === 'new' ? BLANK : editing} onSubmit={save} onCancel={() => setEditing(null)} />
+        <Modal wide title={editing === 'new' ? s('addTitle') : s('editTitle')} closeLabel={s('close')} onClose={() => (!busy ? setEditing(null) : null)}>
+          <AddressForm
+            s={s}
+            lang={lang}
+            initial={editing === 'new' ? BLANK : editing}
+            busy={busy}
+            submitError={formError}
+            onSubmit={save}
+            onCancel={() => setEditing(null)}
+          />
         </Modal>
       )}
       {removing && (
-        <ConfirmDialog danger title={s('deleteTitle')} text={s('deleteText')} confirmLabel={s('confirmDelete')} cancelLabel={s('keep')} onConfirm={confirmDelete} onCancel={() => setRemoving(null)} />
+        <ConfirmDialog
+          danger
+          title={s('deleteTitle')}
+          text={s('deleteText')}
+          confirmLabel={s('confirmDelete')}
+          cancelLabel={s('keep')}
+          onConfirm={confirmDelete}
+          onCancel={() => (!busy ? setRemoving(null) : null)}
+        />
       )}
       <Toast toast={toast} onClose={closeToast} />
     </div>

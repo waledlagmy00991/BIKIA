@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import FlairButton from '@bikia/ui/FlairButton';
 import { FAVORITES_EVENT, readFavorites, writeFavorites } from '@/lib/listings/favorites';
 import { useLoginGate } from '@/components/auth/LoginGate';
 import { logAction } from '@/lib/log';
@@ -15,9 +16,11 @@ function FavoriteButton({ listing, label, removeLabel }) {
     const sync = () => setSaved(readFavorites().some((item) => String(item.id) === String(listing.id)));
     sync();
     window.addEventListener(FAVORITES_EVENT, sync);
+    window.addEventListener('bikia-auth-change', sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener(FAVORITES_EVENT, sync);
+      window.removeEventListener('bikia-auth-change', sync);
       window.removeEventListener('storage', sync);
     };
   }, [listing.id]);
@@ -32,16 +35,15 @@ function FavoriteButton({ listing, label, removeLabel }) {
   };
 
   return (
-    <button type="button" className={styles.favoriteButton} aria-label={saved ? removeLabel : label} aria-pressed={saved} onClick={toggle}>
+    <FlairButton type="button" className={styles.favoriteButton} aria-label={saved ? removeLabel : label} aria-pressed={saved} onClick={toggle}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
       </svg>
-    </button>
+    </FlairButton>
   );
 }
 
-export default function ListingCard({ listing, labels }) {
-  const rating = Math.max(0, Math.min(5, Number(listing.rating) || 0));
+export default function ListingCard({ listing, labels, footer = null }) {
   return (
     <li className={styles.card}>
       <article className={styles.cardContent}>
@@ -55,23 +57,21 @@ export default function ListingCard({ listing, labels }) {
           <h2>{listing.title}</h2>
           <p className={styles.cardMeta}>
             <span>{listing.location}</span>
-            <span>{listing.quantity}</span>
           </p>
+          {listing.quantity && (
+            <p className={styles.cardQty}>
+              <span>{labels.quantity || 'Quantity'}:</span> <b>{listing.quantity}</b>
+            </p>
+          )}
           <div className={styles.cardPrice}>
-            <b>{listing.price} EGP</b>
+            <b>{listing.price} {labels.currency || 'SPX'}</b>
             <span>/ {listing.unit}</span>
-          </div>
-          <div className={styles.rating} aria-label={`${rating} / 5`}>
-            <span aria-hidden="true">
-              {'★'.repeat(Math.round(rating))}
-              {'☆'.repeat(5 - Math.round(rating))}
-            </span>
-            <span className={styles.ratingCount}>{listing.ratingCount ? `(${listing.ratingCount})` : labels.noRatings}</span>
           </div>
           <Link href={listing.href} className={styles.detailsLink} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })}>
             {labels.viewDetails} →
           </Link>
         </div>
+        {footer}
       </article>
     </li>
   );

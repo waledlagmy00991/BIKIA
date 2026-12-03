@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { inspectionFee } from '@bikia/catalog/inspections';
 import FlairButton from '@bikia/ui/FlairButton';
 import { useLoginGate } from '@/components/auth/LoginGate';
@@ -80,7 +81,7 @@ export default function InspectionAction({ title, inspection, onRequest, targetT
       <FlairButton type="button" className={`${styles.button} ${hasInspection ? styles.active : ''}`} onClick={openInspection}>
         {inspectionLabel(t, currentInspection)}
       </FlairButton>
-      {open && (
+      {open && createPortal(
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="inspection-title" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
           <div className={styles.panel}>
             <h2 id="inspection-title">{t('listings.inspect.title')}</h2>
@@ -92,7 +93,7 @@ export default function InspectionAction({ title, inspection, onRequest, targetT
             ) : (
               <>
                 <p className={styles.total}>
-                  {t('listings.inspect.fee')}: <b>{fee.toLocaleString('en-US')} EGP</b>
+                  {t('listings.inspect.fee')}: <b>{fee.toLocaleString('en-US')} {t('auc.unit.egp')}</b>
                 </p>
                 <p className={styles.status}>{t(independentKey)}</p>
               </>
@@ -113,7 +114,8 @@ export default function InspectionAction({ title, inspection, onRequest, targetT
               </FlairButton>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

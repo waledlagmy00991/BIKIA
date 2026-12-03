@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useLoginGate } from '@/components/auth/LoginGate';
 import { useCompanyVerified } from '@/lib/auth/client';
@@ -10,13 +11,14 @@ import { auctionAction } from '@/api/auctions';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './AuctionBidAction.module.css';
 
-export default function AuctionBidAction({ auction, viewerDeposit }) {
+export default function AuctionBidAction({ auction, viewerDeposit, canBid = true }) {
   const { t: translate, lang } = usePreferences();
   const gate = useLoginGate();
   const verification = useCompanyVerified();
   const router = useRouter();
   const depositAmount = calculateAuctionDeposit(auction);
   const minimumBid = nextBid(auction);
+  const incrementStep = Math.max(1, Number(auction.increment) || 1);
   const money = (value) => Number(value).toLocaleString(lang);
   const [depositOpen, setDepositOpen] = useState(false);
   const [depositPaid, setDepositPaid] = useState(viewerDeposit?.status === 'held');
@@ -27,7 +29,7 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
   const panelRef = useRef(null);
 
   useEffect(() => {
-    setDepositPaid(viewerDeposit?.status === 'held');
+    if (viewerDeposit?.status === 'held') setDepositPaid(true);
     setAmount(String(minimumBid));
   }, [minimumBid, viewerDeposit?.status]);
 
@@ -76,6 +78,18 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
     setDepositOpen(false);
   };
 
+  const errorText = (value) => {
+    if (!value) return '';
+    if (value.startsWith('raw:')) return value.slice(4);
+    return translate(`auc.bid.err.${value}`);
+  };
+
+  const handleApiError = (err) => {
+    if (err?.data?.code) setError(err.data.code);
+    else if (err?.message && err.message !== 'Request failed') setError(`raw:${err.message}`);
+    else setError('unavailable');
+  };
+
   const confirmDeposit = async () => {
     setBusy(true);
     setError('');
@@ -84,35 +98,62 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
       setDepositPaid(true);
       router.refresh();
     } catch (err) {
-      setError(err?.data?.code ?? 'unavailable');
+      handleApiError(err);
     } finally {
       setBusy(false);
     }
   };
 
+  const stepBid = (direction) => {
+    setError('');
+    const current = Number(amount);
+    if (!Number.isFinite(current) || current < minimumBid) {
+      setAmount(String(minimumBid));
+      return;
+    }
+    const offset = Math.round((current - minimumBid) / incrementStep);
+    const snapped = minimumBid + Math.max(0, offset + direction) * incrementStep;
+    setAmount(String(Math.max(minimumBid, snapped)));
+  };
+
   const submitBid = async () => {
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount)) {
+      setError('invalidAmount');
+      return;
+    }
+    if (numericAmount < minimumBid) {
+      setError('belowMinimum');
+      return;
+    }
+    if (Math.abs((numericAmount - minimumBid) % incrementStep) > 1e-6) {
+      setError('invalidStep');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
       const body = await auctionAction(auction.id, {
         action: 'bid',
-        amount: Number(amount),
+        amount: numericAmount,
       });
       setMessage(body?.data?.extended ? 'extended' : 'placed');
       setDepositOpen(false);
       router.refresh();
     } catch (err) {
-      setError(err?.data?.code ?? 'unavailable');
+      handleApiError(err);
     } finally {
       setBusy(false);
     }
   };
 
+  const canDecrease = Number.isFinite(Number(amount)) && Number(amount) > minimumBid;
+
   return (
     <>
-      <span title={unverified ? translate('auc.lockedVerification') : undefined} style={{ display: 'inline-flex' }}>
-        <FlairButton type="button" className={styles.bidButton} onClick={openDeposit} disabled={unverified}>
-          {translate('auc.bidNow')}
+      <span title={unverified ? translate('auc.lockedVerification') : undefined} className={styles.bidTriggerWrap}>
+        <FlairButton type="button" className={styles.bidButton} onClick={openDeposit} disabled={unverified || (!canBid && depositPaid)}>
+          {translate(canBid ? 'auc.bidNow' : (depositPaid ? 'auc.deposit.paid' : 'auc.deposit.pay'))}
         </FlairButton>
       </span>
       {depositPaid && (
@@ -127,10 +168,10 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
       )}
       {error && !depositOpen && (
         <p className={styles.error} role="alert">
-          {translate(`auc.bid.err.${error}`)}
+          {errorText(error)}
         </p>
       )}
-      {depositOpen && (
+      {depositOpen && createPortal(
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="auction-deposit-title" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDeposit(); }}>
           <div className={styles.depositPanel} ref={panelRef}>
             <span className={styles.depositIcon} aria-hidden>
@@ -139,7 +180,7 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
                 <path d="M3 10h18M7 15h3" />
               </svg>
             </span>
-            <h2 id="auction-deposit-title">{translate(depositPaid ? 'auc.bid.title' : 'auc.deposit.title')}</h2>
+            <h2 id="auction-deposit-title">{translate(depositPaid && canBid ? 'auc.bid.title' : 'auc.deposit.title')}</h2>
             <p className={styles.depositItem}>{auction.title}</p>
             {!depositPaid && (
               <div className={styles.depositAmount}>
@@ -149,17 +190,29 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
                 </strong>
               </div>
             )}
-            {depositPaid ? (
+            {depositPaid && canBid ? (
               <>
                 <label className={styles.bidField} htmlFor="auction-bid-amount">
                   <span>{translate('auc.bid.amount')}</span>
-                  <input id="auction-bid-amount" type="number" inputMode="numeric" min={minimumBid} step={auction.increment} value={amount} onChange={(event) => setAmount(event.target.value)} disabled={busy} />
+                  <div className={styles.bidStepper}>
+                    <button type="button" className={styles.stepButton} aria-label={`-${money(incrementStep)}`} disabled={busy || !canDecrease} onClick={() => stepBid(-1)}>
+                      -
+                    </button>
+                    <input id="auction-bid-amount" type="number" inputMode="numeric" min={minimumBid} step={incrementStep} value={amount} onChange={(event) => { setError(''); setAmount(event.target.value); }} disabled={busy} />
+                    <button type="button" className={`${styles.stepButton} ${styles.stepPlus}`} aria-label={`+${money(incrementStep)}`} disabled={busy} onClick={() => stepBid(1)}>
+                      +{money(incrementStep)}
+                    </button>
+                  </div>
                 </label>
                 <p className={styles.depositNote}>
                   {translate('auc.bid.minimum')}: {money(minimumBid)} {translate('auc.unit.egp')}
+                  {' · '}
+                  {translate('auc.bid.step')}: +{money(incrementStep)} {translate('auc.unit.egp')}
                 </p>
                 <p className={styles.depositNote}>{translate('auc.bid.extensionNote')}</p>
               </>
+            ) : depositPaid ? (
+              <p className={styles.depositText}>{translate('auc.deposit.paid')}</p>
             ) : (
               <>
                 <p className={styles.depositText}>{translate('auc.deposit.required')}</p>
@@ -168,25 +221,26 @@ export default function AuctionBidAction({ auction, viewerDeposit }) {
             )}
             {error && (
               <p className={styles.error} role="alert">
-                {translate(`auc.bid.err.${error}`)}
+                {errorText(error)}
               </p>
             )}
             <div className={styles.depositActions}>
-              {depositPaid ? (
+              {depositPaid && canBid ? (
                 <FlairButton type="button" className={styles.dialogButton} disabled={busy} onClick={submitBid}>
                   {translate('auc.bid.submit')}
                 </FlairButton>
-              ) : (
+              ) : !depositPaid ? (
                 <FlairButton type="button" className={styles.dialogButton} disabled={busy} onClick={confirmDeposit}>
                   {translate('auc.deposit.pay')}
                 </FlairButton>
-              )}
+              ) : null}
               <FlairButton type="button" className={styles.dialogButton} disabled={busy} onClick={closeDeposit}>
                 {translate(depositPaid ? 'auc.deposit.close' : 'auc.deposit.cancel')}
               </FlairButton>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

@@ -4,6 +4,7 @@ import generateError from "../../../utils/generate.error.js";
 import uploadToCloudinary from "../../../utils/upload.to.cloudinary.js";
 import deleteFromCloudinary from "../../../utils/delete.from.cloudinary.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
+import { notifyCompanyOwners } from "../../notifications/user.notification.service.js";
 
 const DOCUMENTS_FOLDER = "Bikia/company-documents";
 
@@ -26,9 +27,6 @@ const uploadCompanyDocumentsService = async ({
 
     const commercialFile = files.commercialRegistration;
     const taxFile = files.taxRegistration;
-
-    console.log ('commercialFile', commercialFile);
-    console.log ('taxFile', taxFile);
 
     // 2. Get existing documents
     const existingDocuments = await prisma.companyDocument.findMany({
@@ -126,6 +124,13 @@ const uploadCompanyDocumentsService = async ({
                 },
             });
 
+            await notifyCompanyOwners(tx, companyId, {
+                eventKey: `company-verification-submitted:${companyId}:${submittedAt.getTime()}`,
+                type: "COMPANY_VERIFICATION_SUBMITTED",
+                message: "Your company verification documents were submitted for review.",
+                resourceType: "Company",
+                resourceId: companyId,
+            });
             await notifySiteAdmins(tx, {
                 eventKey: `company-verification-submitted:${companyId}:${submittedAt.getTime()}`,
                 type: "COMPANY_VERIFICATION_SUBMITTED",

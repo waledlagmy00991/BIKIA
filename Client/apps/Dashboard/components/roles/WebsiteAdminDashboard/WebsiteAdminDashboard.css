@@ -1,0 +1,401 @@
+
+/* Website admin dashboard */
+
+.wad-intro {
+  margin: -8px 0 20px;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+.wad-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.wad-groupTitle {
+  margin: 6px 0 12px;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wad-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.wad-panel {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.wad-panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wad-note,
+.wad-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--neon-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wad-tone-good {
+  border-color: color-mix(in srgb, #5fb83a 55%, transparent);
+  background: color-mix(in srgb, #5fb83a 16%, transparent);
+  color: #5fb83a;
+}
+
+.wad-tone-warn {
+  border-color: color-mix(in srgb, #d9a84e 55%, transparent);
+  background: color-mix(in srgb, #d9a84e 16%, transparent);
+  color: #c9962f;
+}
+
+.wad-tone-bad {
+  border-color: color-mix(in srgb, #f06e6e 55%, transparent);
+  background: color-mix(in srgb, #f06e6e 14%, transparent);
+  color: #e05a5a;
+}
+
+.wad-tone-neutral {
+  color: var(--mut);
+}
+
+.wad-muted {
+  margin: 0;
+  color: var(--mut);
+}
+
+.wad-empty {
+  margin: 0;
+  padding: 36px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--mut);
+  text-align: center;
+}
+
+.wad-unavailable {
+  justify-items: start;
+  border-style: dashed;
+}
+
+.wad-unavailable h2 {
+  margin: 0;
+}
+
+.wad-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.wad-toolbar input,
+.wad-toolbar select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.wad-toolbar input {
+  flex: 1 1 220px;
+}
+
+.wad-toolbar input:focus-visible,
+.wad-toolbar select:focus-visible,
+.wad-btn:focus-visible,
+.wad-attention button:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+.wad-tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.wad-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  text-align: start;
+}
+
+.wad-table th,
+.wad-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.wad-table th {
+  background: color-mix(in srgb, var(--neon-soft) 7%, transparent);
+  color: var(--neon-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wad-table td {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wad-table tbody tr:hover {
+  background: color-mix(in srgb, var(--neon-soft) 6%, transparent);
+}
+
+.wad-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.wad-cellId {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.wad-thActions {
+  text-align: end;
+}
+
+.wad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wad-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.wad-btn:hover:not(:disabled) {
+  border-color: var(--neon);
+  background: color-mix(in srgb, var(--neon) 12%, transparent);
+}
+
+.wad-btn-primary {
+  border-color: color-mix(in srgb, var(--neon) 60%, transparent);
+  color: var(--neon-soft);
+}
+
+.wad-btn-danger {
+  border-color: color-mix(in srgb, #f06e6e 55%, transparent);
+  color: #e05a5a;
+}
+
+.wad-btn-danger:hover:not(:disabled) {
+  border-color: #f06e6e;
+  background: color-mix(in srgb, #f06e6e 12%, transparent);
+}
+
+.wad-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wad-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.wad-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #f06e6e 60%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #f06e6e 10%, transparent);
+  color: #e05a5a;
+}
+
+.wad-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.wad-skeleton span {
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--neon-soft) 6%, transparent) 25%,
+    color-mix(in srgb, var(--neon-soft) 14%, transparent) 50%,
+    color-mix(in srgb, var(--neon-soft) 6%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: wad-shimmer 1.4s linear infinite;
+}
+
+@keyframes wad-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.wad-feed,
+.wad-attention {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wad-feed li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.wad-feed li div {
+  display: grid;
+  gap: 2px;
+}
+
+.wad-feed time {
+  font-size: 13px;
+}
+
+.wad-attention button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wad-attention button:hover {
+  border-color: var(--neon);
+  background: color-mix(in srgb, var(--neon) 8%, transparent);
+}
+
+.wad-attention strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.wad-hot {
+  color: #d9a84e;
+}
+
+@media (max-width: 900px) {
+  .wad-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wad-skeleton span {
+    animation: none;
+  }
+}
+
+/* Website admin sidebar: reuses the shared .db-* dock classes (app/dashboard/dashboard.css) */
+.wad-shell {
+  isolation: auto;
+  gap: clamp(20px, 2.4vw, 32px);
+  padding-inline-start: 24px;
+}
+
+.wad-shell .db-rail,
+.wad-shell .db-drawer {
+  --ink-strong: #fff;
+  --lime-a: #cff77a;
+  --lime-b: #98e442;
+  --dock-ink: #fff;
+  --dock-mut: #fff;
+  --dock-w: 76px;
+  --dock-w-open: 256px;
+}
+
+.wad-shell[data-theme='light'] .db-rail,
+.wad-shell[data-theme='light'] .db-drawer {
+  --ink-strong: #000;
+  --neon-soft: #2f6f1c;
+}
+
+.wad-shell .db-rail {
+  margin-block: calc(72px + env(safe-area-inset-top, 0px) + 16px) 16px;
+}
+
+.wad-shell .db-dock {
+  inset-block-start: calc(72px + env(safe-area-inset-top, 0px) + 16px);
+  max-block-size: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - 32px);
+}
+
+@media (max-width: 1023px) {
+  .wad-shell {
+    gap: 0;
+    padding-inline-start: 0;
+  }
+
+  .wad-shell .db-mobileBar {
+    margin-block-start: calc(54px + env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (max-width: 768px) {
+  .wad-shell .db-mobileBar {
+    margin-block-start: calc(20px + env(safe-area-inset-top, 0px));
+  }
+}

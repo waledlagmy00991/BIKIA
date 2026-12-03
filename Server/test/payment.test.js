@@ -42,7 +42,6 @@ const makeTransaction = (overrides = {}) => ({
     order: {
         id: 9001,
         currency: "EGP",
-        paid_amount_cents: 25_000,
     },
     owner: 123,
     source_data: {
@@ -503,7 +502,7 @@ test("a successful Paymob callback credits the company wallet and ledger once", 
     assert.equal(db.state.transactions[0].balanceAfter, "250.00");
 });
 
-test("invalid HMAC, wrong currency, and mismatched paid amount cannot credit a wallet", async () => {
+test("invalid HMAC, wrong currency, and mismatched transaction amount cannot credit a wallet", async () => {
     const db = makeFakeDb();
     const config = {
         PAYMOB_HMAC_SECRET: TEST_HMAC_SECRET,
@@ -533,9 +532,7 @@ test("invalid HMAC, wrong currency, and mismatched paid amount cannot credit a w
         { status: 400 }
     );
 
-    const wrongAmount = makeTransaction({
-        order: { id: 9001, currency: "EGP", paid_amount_cents: 24_999 },
-    });
+    const wrongAmount = makeTransaction({ amount_cents: 24_999 });
     await assert.rejects(
         processPaymobWebhook({
             payload: { type: "TRANSACTION", obj: wrongAmount },

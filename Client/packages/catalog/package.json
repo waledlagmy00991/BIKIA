@@ -1,0 +1,12 @@
+{
+    "name": "@bikia/catalog",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./auctions": "./auctions.js",
+        "./inspections": "./inspections.js",
+        "./listings": "./listings.js",
+        "./orders": "./orders.js"
+    }
+}

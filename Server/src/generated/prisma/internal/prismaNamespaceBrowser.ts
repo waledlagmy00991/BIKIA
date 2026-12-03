@@ -507,6 +507,7 @@ export const UserNotificationScalarFieldEnum = {
   resourceId: 'resourceId',
   payload: 'payload',
   readAt: 'readAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 

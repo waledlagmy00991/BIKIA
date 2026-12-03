@@ -199,6 +199,7 @@ const makeAuctionDb = ({
         },
         auction: {
             async findMany({ where }) {
+                if (!where.OR) return [];
                 const due = where.OR.some((item) => {
                     if (
                         item.status !== state.auction.status ||

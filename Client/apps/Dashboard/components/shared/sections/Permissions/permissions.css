@@ -1,0 +1,181 @@
+.permissions-section {
+  display: grid;
+  gap: 24px;
+}
+
+.permissions-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--dash-line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--dash-card-strong), var(--dash-card));
+  box-shadow: 0 20px 44px -30px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.permissions-inviteHead {
+  display: flex;
+  align-items: center;
+  grid-column: 1 / -1;
+  gap: 12px;
+}
+
+.permissions-inviteIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--neon) 45%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--neon) 14%, transparent);
+  color: var(--neon-soft);
+}
+
+.permissions-inviteHead h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.permissions-inviteHead p {
+  margin: 4px 0 0;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.permissions-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.permissions-fieldLabel {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.permissions-inputWrap {
+  position: relative;
+  display: block;
+}
+
+.permissions-inputIcon {
+  position: absolute;
+  inset-inline-start: 13px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--icon);
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: color .2s;
+}
+
+.permissions-inputIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.permissions-inputWrap:focus-within .permissions-inputIcon {
+  color: var(--neon);
+}
+
+.permissions-input,
+.permissions-select {
+  width: 100%;
+  height: 46px;
+  padding-inline: 14px;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: var(--field-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.permissions-input {
+  padding-inline: 42px 14px;
+}
+
+.permissions-input::placeholder {
+  color: var(--ph);
+}
+
+.permissions-input:hover,
+.permissions-select:hover {
+  border-color: var(--field-line-hover);
+}
+
+.permissions-input:focus-visible,
+.permissions-select:focus-visible {
+  border-color: var(--neon);
+  background: var(--field-bg-focus);
+  box-shadow: 0 0 0 3px rgba(111, 207, 63, .22);
+}
+
+.permissions-inviteButton {
+  --btn-radius: 999px;
+  --btn-padding: 0 22px;
+  --btn-font: 15px;
+  --btn-weight: 800;
+  --btn-line: var(--neon);
+  --btn-ink: var(--ink);
+  --btn-bg: transparent;
+  height: 46px;
+}
+
+@media (max-width: 760px) {
+  .permissions-invite {
+    grid-template-columns: 1fr;
+  }
+
+  .permissions-inviteButton {
+    width: 100%;
+  }
+}
+
+.permissions-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  text-align: start;
+}
+
+.permissions-table th,
+.permissions-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.permissions-table th {
+  color: var(--neon-soft);
+}
+
+.permissions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.permissions-removeButton {
+  --btn-radius: 999px;
+  --btn-padding: 0 16px;
+  --btn-font: 13px;
+  --btn-weight: 700;
+  --btn-line: var(--bad, #ff8f7a);
+  --btn-ink: var(--bad, #ff8f7a);
+  --btn-bg: transparent;
+  min-height: 36px;
+}
+
+.permissions-removeButton [class*="flair"]::before {
+  background: var(--bad, #ff8f7a);
+}

@@ -1,0 +1,11 @@
+{
+    "name": "@bikia/i18n",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./auth-messages": "./auth-messages.js",
+        "./config": "./config.js",
+        "./dictionaries": "./dictionaries.js"
+    }
+}

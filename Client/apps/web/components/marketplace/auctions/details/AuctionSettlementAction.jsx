@@ -1,0 +1,92 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { auctionAction } from '@/api/auctions';
+import FlairButton from '@bikia/ui/FlairButton';
+import styles from './AuctionSettlementAction.module.css';
+
+const pad = (value) => String(value).padStart(2, '0');
+
+function remaining(milliseconds, translate) {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor(totalSeconds / 60) % 60;
+  const seconds = totalSeconds % 60;
+  return `${hours}${translate('auc.h')} ${pad(minutes)}${translate('auc.m')} ${pad(seconds)}${translate('auc.s')}`;
+}
+
+export default function AuctionSettlementAction({ auction, viewer }) {
+  const { t, lang } = usePreferences();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+  const lastRefresh = useRef(0);
+  const deadline = viewer?.deadline ? Date.parse(viewer.deadline) : null;
+  const money = (value) => Number(value).toLocaleString(lang);
+
+  useEffect(() => {
+    if (!deadline) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  useEffect(() => {
+    if (!deadline || now < deadline) return;
+    if (Date.now() - lastRefresh.current < 3000) return;
+    lastRefresh.current = Date.now();
+    router.refresh();
+  }, [deadline, now, router]);
+
+  const runAction = async (action) => {
+    setBusy(true);
+    setError('');
+    try {
+      await auctionAction(auction.id, { action });
+      router.refresh();
+    } catch (err) {
+      setError(err?.data?.code ?? 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!viewer) return null;
+
+  const completed = viewer.role === 'paid' || viewer.role === 'offer-accepted';
+  const title = viewer.role === 'winner' ? 'auc.settlement.winnerTitle' : viewer.role === 'second-bidder' ? 'auc.settlement.offerTitle' : 'auc.settlement.completedTitle';
+  const description = viewer.role === 'winner' ? 'auc.settlement.winnerText' : viewer.role === 'second-bidder' ? 'auc.settlement.offerText' : viewer.role === 'paid' ? 'auc.settlement.paid' : 'auc.settlement.accepted';
+
+  return (
+    <section className={styles.settlement}>
+      <div className={styles.heading}>
+        <h2>{t(title)}</h2>
+        <strong>
+          {money(viewer.amount)} {t('auc.unit.egp')}
+        </strong>
+      </div>
+      <p className={styles.description}>{t(description)}</p>
+      {deadline && (
+        <div className={styles.deadline}>
+          <span>
+            {t('auc.settlement.deadline')}: {new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(deadline))}
+          </span>
+          <b>{remaining(deadline - now, t)}</b>
+        </div>
+      )}
+      {viewer.role === 'second-bidder' && <p className={styles.note}>{t('auc.settlement.noNewDeposit')}</p>}
+      {!completed && deadline && deadline > now && (
+        <FlairButton type="button" className={styles.action} disabled={busy} onClick={() => runAction(viewer.role === 'winner' ? 'pay' : 'accept-offer')}>
+          {t(viewer.role === 'winner' ? 'auc.settlement.pay' : 'auc.settlement.accept')}
+        </FlairButton>
+      )}
+      {error && (
+        <p className={styles.error} role="alert">
+          {t(`auc.bid.err.${error}`)}
+        </p>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,527 @@
+/* start search */
+.searchRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.search {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding-block: 4px;
+    padding-inline: 20px 4px;
+    border: 1px solid var(--field-line);
+    border-radius: 999px;
+    background: var(--field-bg-focus);
+    color: var(--icon);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .5);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.search:focus-within {
+    border-color: var(--neon);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 25%, transparent);
+}
+
+.search input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+.search input::placeholder {
+    color: var(--ph);
+}
+
+.searchBtn {
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
+    flex: none; 
+    height: 44px;
+}
+
+.createBtn {
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
+    flex: none;
+    height: 54px;
+}
+/* end search */
+
+/* start sidebar */
+.sidebar {
+    grid-area: side;
+    position: sticky;
+    top: calc(72px + 16px);
+    align-self: start;
+    display: grid;
+    grid-template-rows: 1fr;
+    min-width: 0;
+    padding-top: 10px;
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    transition: grid-template-rows .32s ease, padding-top .32s ease, opacity .24s ease, transform .32s ease, visibility 0s;
+}
+
+.filterCollapse {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.toggleInput {
+    /* fixed, not absolute: clicking the label focuses it, and a fixed element is
+       already inside the viewport, so focus never scrolls the page to the top */
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.toggleBtn {
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
+    flex: none;
+    height: 54px;
+}
+
+.toggleInput:checked + .toggleBtn { display: none; }
+
+.sidePanel {
+    position: relative;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+    max-height: calc(100vh - 72px - 42px);
+    overflow-y: auto;
+}
+
+:global(body:has(#filters-toggle:not(:checked))) .sidebar {
+    grid-template-rows: 0fr;
+    padding-top: 0;
+    opacity: 0;
+    transform: translateY(-10px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: grid-template-rows .32s ease, padding-top .32s ease, opacity .24s ease, transform .32s ease, visibility 0s linear .32s;
+}
+
+.panelHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; direction: ltr; }
+.panelHeading .filtersTitle { margin: 0; direction: inherit; }
+:global(html[dir="rtl"]) .panelHeading .filtersTitle { direction: rtl; text-align: right; }
+/* the X is a FlairButton (FilterClose.jsx); these vars only shape it into a circle */
+.closeFilters { --btn-radius: 50%; --btn-bg: transparent; --btn-padding: 0; --btn-ink: var(--ink); flex: none; width: 38px; height: 38px; }
+.closeFilters:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
+
+/* end sidebar */
+
+/* start filters */
+.filters {
+    display: grid;
+    gap: 18px;
+}
+
+.filtersTitle {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink-strong);
+}
+
+.fGroup {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.fLabel {
+    padding: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mut);
+}
+
+.field {
+    width: 100%;
+    height: 42px;
+    padding-inline: 12px;
+    border: 1px solid var(--field-line);
+    border-radius: 12px;
+    background: var(--field-bg-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    transition: border-color .2s ease;
+}
+
+.field:hover {
+    border-color: var(--field-line-hover);
+}
+
+.field:focus {
+    outline: 0;
+    border-color: var(--neon);
+}
+
+.field::placeholder {
+    color: var(--ph);
+}
+
+/* start select */
+.selectWrap {
+    position: relative;
+}
+
+.selectWrap select {
+    appearance: none;
+    padding-inline-end: 38px;
+    cursor: pointer;
+}
+
+.selectWrap option {
+    background: var(--menu-bg);
+    color: var(--ink);
+}
+
+.caret {
+    position: absolute;
+    inset-inline-end: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--icon);
+    pointer-events: none;
+    transition: color .2s ease;
+}
+
+.selectWrap:focus-within .caret {
+    color: var(--neon);
+}
+/* end select */
+
+.radioRow {
+    display: grid;
+    gap: 8px;
+}
+
+.radioRow label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    color: var(--ink-soft);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.radioRow input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.radioRowInline {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 8px;
+}
+
+.rangeBox {
+    display: grid;
+    gap: 10px;
+}
+
+.rangeHead {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--mut);
+}
+
+.rangeSide {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+.rangeSide:last-child {
+    text-align: end;
+}
+
+.rangeNum {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding-inline: 10px;
+    border: 1px solid var(--field-line);
+    border-radius: 10px;
+    background: var(--field-bg-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+}
+
+.rangeNum:hover {
+    border-color: var(--field-line-hover);
+}
+
+.rangeNum:focus {
+    outline: 0;
+    border-color: var(--neon);
+}
+
+.rangeNum::-webkit-outer-spin-button,
+.rangeNum::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.rangeSlider {
+    position: relative;
+    height: 22px;
+}
+
+.rangeTrack,
+.rangeFill {
+    position: absolute;
+    top: calc(50% - 3px);
+    height: 6px;
+    border-radius: 999px;
+    pointer-events: none;
+}
+
+.rangeTrack {
+    inset-inline: 0;
+    background: var(--field-line);
+}
+
+.rangeFill {
+    inset-inline-start: var(--lo, 0%);
+    inline-size: var(--span, 0%);
+    background: var(--accent);
+}
+
+.rangeSlider input[type="range"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    pointer-events: none; 
+    z-index: 1;
+}
+
+.rangeSlider input[type="range"]::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+}
+
+.rangeSlider input[type="range"]::-moz-range-track {
+    height: 100%;
+    background: transparent;
+}
+.rangeSlider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--card);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--field-line);
+    pointer-events: auto;
+    cursor: grab;
+    transition: transform .15s ease;
+}
+
+.rangeSlider input[type="range"]::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.12);
+}
+
+.rangeSlider input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--card);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--field-line);
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.fActions {
+    display: grid;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.apply {
+    height: 42px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s ease, filter .15s ease;
+}
+
+.apply:hover {
+    filter: brightness(1.08);
+}
+
+.apply:active {
+    filter: brightness(.94);
+}
+
+.reset {
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.reset:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+/* end filters */
+
+/* start active filters */
+.activeRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activeFilter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: filter .2s ease;
+}
+
+.activeFilter:hover {
+    filter: brightness(1.08);
+}
+/* end active filters */
+
+/* start focus */
+.activeFilter:focus-visible,
+.reset:focus-visible,
+.apply:focus-visible,
+.radioRow input:focus-visible,
+.rangeSlider input[type="range"]:focus-visible,
+.toggleInput:focus-visible + .toggleBtn {
+    outline: 2px solid var(--neon);
+    outline-offset: 3px;
+}
+/* end focus */
+
+/* start responsive */
+/* start tablet */
+@media (max-width: 900px) {
+    .sidebar {
+        position: static;
+    }
+
+    .sidePanel {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        margin-top: 12px;
+        border-start-start-radius: 20px;
+        border-end-start-radius: 20px;
+        transition: margin-top .32s ease;
+    }
+    :global(body:has(#filters-toggle:not(:checked))) .sidePanel { margin-top: 0; }
+}
+/* end tablet */
+
+/* start mobile */
+@media (max-width: 700px) {
+    .searchRow {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+    }
+    .search { grid-column: 1 / -1; }
+    .createBtn { grid-column: 1; justify-self: start; height: 44px; --btn-padding: 0 18px; }
+    .toggleBtn { grid-column: 3; justify-self: end; height: 44px; --btn-padding: 0 18px; }
+}
+@media (max-width: 520px) {
+    .search button { padding: 0 16px; }
+    .sidePanel { padding: 16px; }
+}
+/* end mobile */
+/* end responsive */
+
+/* start reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidePanel {
+        transition: none;
+    }
+}
+/* end reduced motion */

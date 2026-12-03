@@ -92,11 +92,7 @@ const main = async () => {
 
     console.log("\nSeed completed successfully!");
     console.log("--------------------------------");
-    console.log("Company:", company.name);
     console.log("Company verification:", company.verificationStatus);
-    console.log("Owner name:", owner.name);
-    console.log("Owner email:", owner.email);
-    console.log("Test password: OwnerTest123!");
     console.log("Available roles:", [
         ownerRole.name,
         adminRole.name,

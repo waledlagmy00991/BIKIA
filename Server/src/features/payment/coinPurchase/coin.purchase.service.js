@@ -3,6 +3,7 @@ import generateError from "../../../utils/generate.error.js";
 import { createPaymobIntention } from "../paymob/paymob.service.js";
 import { isMockPaymentMode } from "../mock/mock.payment.config.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
+import { notifyUser } from "../../notifications/user.notification.service.js";
 
 const MIN_PURCHASE_PIASTERS = 1_000;
 const MAX_PURCHASE_PIASTERS = 10_000_000;
@@ -149,6 +150,13 @@ const createCoinPurchaseService = async ({
                     status: "FAILED",
                     failureReason: "PAYMOB_INTENTION_FAILED",
                 },
+            });
+            await notifyUser(tx, user.id, {
+                eventKey: `coin-purchase-failed:${purchase.id}`,
+                type: "WALLET_PAYMENT_FAILED",
+                message: "Your SPX purchase could not be completed.",
+                resourceType: "CoinPurchase",
+                resourceId: purchase.id,
             });
 
             await notifySiteAdmins(tx, {

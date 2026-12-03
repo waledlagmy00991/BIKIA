@@ -2,13 +2,21 @@ import asyncWrapper from "../../middlewares/async.wrapper.js";
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { compareRefreshToken } from "../../utils/hashing.js";
-import JWT from "jsonwebtoken";
+import verifyJwt from "../../utils/verify.jwt.js";
 
 const logout = asyncWrapper(async (req, res, next) => {
     const refreshToken = req.cookies?.refreshToken;
     if (!refreshToken)
         throw generateError("Refresh token is required", 400);
-    let idFromToken = JWT.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET_KEY).id;
+    const payload = verifyJwt(
+        refreshToken,
+        process.env.REFRESH_TOKEN_SECRET_KEY,
+        "Refresh token is invalid or expired"
+    );
+    const idFromToken = payload?.id;
+    if (!idFromToken) {
+        throw generateError("Invalid refresh token", 401);
+    }
     const user = await prisma.user.findUnique({
         where: {
             id: idFromToken

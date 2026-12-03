@@ -1,24 +1,41 @@
 {
-    "name": "Bikia",
+    "name": "bikia",
     "version": "1.0.0",
     "private": true,
+    "workspaces": [
+        "packages/*"
+    ],
     "scripts": {
-        "dev": "node scripts/dev.mjs",
-        "dev:next": "next dev",
-        "dev:auth": "node scripts/dev-auth-backend.mjs",
-        "setup:env": "node scripts/setup-env.mjs",
-        "build": "next build",
-        "start": "next start"
+        "dev": "node apps/web/scripts/dev.mjs",
+        "dev:next": "next dev apps/web",
+        "setup:env": "node apps/web/scripts/setup-env.mjs",
+        "lint": "npm run lint:style && eslint --config eslint.config.js .",
+        "lint:style": "node apps/web/scripts/check-style.mjs",
+        "lint:fix": "eslint --config eslint.config.js . --fix",
+        "format": "eslint --config eslint.config.js . --fix",
+        "format:check": "eslint --config eslint.config.js .",
+        "build": "next build apps/web",
+        "start": "next start apps/web"
     },
     "dependencies": {
         "@gsap/react": "^2.1.2",
         "@react-three/drei": "^10.7.9",
-        "@react-three/fiber": "^9.8.1",
+        "@react-three/fiber": "^9.8.0",
         "gsap": "^3.15.0",
-        "next": "^16.4.0",
+        "next": "^16.4.6",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
         "three": "^0.186.1",
-        "zod": "^4.6.5"
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.5",
+        "eslint": "^9.39.5",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-prettier": "^5.5.7",
+        "eslint-plugin-react": "^7.37.5",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "globals": "^17.14.0",
+        "prettier": "^3.10.1"
     }
 }

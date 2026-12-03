@@ -20,6 +20,7 @@ import allowedTo from "../../middlewares/allowed.to.js";
 
 import { deleteListingController } from "./delete/delete.listing.controller.js";
 import generateError from "../../utils/generate.error.js";
+import { getPublicCategoriesController } from "../admin/category/material.category.controller.js";
 
 const router = Router();
 
@@ -29,6 +30,8 @@ const requireFixedPriceListing = (req, res, next) => {
     }
     next();
 };
+
+router.get("/categories", getPublicCategoriesController);
 
 router.use(verifyAccessToken);
 router.use(allowedTo("OWNER", "ADMIN","SELLER"));

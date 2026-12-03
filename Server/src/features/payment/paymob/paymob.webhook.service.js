@@ -5,6 +5,7 @@ import { parseAmountEgp } from "../coinPurchase/coin.purchase.service.js";
 import { settleCoinPurchaseSuccess } from "../coinPurchase/coin.purchase.settlement.service.js";
 import { getIntegrationId, requiredValue } from "./paymob.service.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
+import { notifyUser } from "../../notifications/user.notification.service.js";
 
 const HMAC_FIELDS = [
     "amount_cents",
@@ -154,24 +155,12 @@ const processPaymobWebhook = async ({
         transaction.is_refunded === false;
 
     const amountCents = Number(transaction.amount_cents);
-    const rawPaidAmount = transaction.order.paid_amount_cents ?? transaction.paid_amount_cents;
-    const paidAmountCents = rawPaidAmount === undefined || rawPaidAmount === null
-        ? null
-        : Number(rawPaidAmount);
 
     if (
         !Number.isSafeInteger(amountCents) ||
         amountCents <= 0
     ) {
         throw generateError("Paymob callback does not contain a valid transaction amount", 400);
-    }
-
-    if (isPaid && (
-        !Number.isSafeInteger(paidAmountCents) ||
-        paidAmountCents <= 0 ||
-        amountCents !== paidAmountCents
-    )) {
-        throw generateError("Paymob callback does not contain a valid paid amount", 400);
     }
 
     if (!isPaid && transaction.success !== false && transaction.error_occured !== true) {
@@ -197,6 +186,13 @@ const processPaymobWebhook = async ({
 
             const result = await claimFailedPurchase(tx, purchase, providerTransactionId);
             if (!result.duplicate) {
+                await notifyUser(tx, purchase.purchasedById, {
+                    eventKey: `coin-purchase-failed:${purchase.id}`,
+                    type: "WALLET_PAYMENT_FAILED",
+                    message: "Your SPX purchase could not be completed.",
+                    resourceType: "CoinPurchase",
+                    resourceId: purchase.id,
+                });
                 await notifySiteAdmins(tx, {
                     eventKey: `coin-purchase-failed:${purchase.id}`,
                     type: "COIN_PURCHASE_FAILED",

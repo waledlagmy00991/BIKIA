@@ -19,6 +19,12 @@ import notificationRoutes from './features/notifications/notification.routes.js'
 dotenv.config();
 
 const app = express();
+const allowedOrigins = [
+    process.env.CLIENT_URL?.trim().replace(/\/+$/, ''),
+    ...(process.env.NODE_ENV === 'development'
+        ? ['http://localhost:3001', 'http://127.0.0.1:3001']
+        : []),
+].filter(Boolean);
 
 app.use(
     ratelimiter({
@@ -31,7 +37,9 @@ app.use(
 
 app.use(
     cors({
-        origin: process.env.BACKEND_URL,
+        origin: (origin, callback) => {
+            callback(null, !origin || allowedOrigins.includes(origin));
+        },
         credentials: true,
     })
 );
@@ -58,6 +66,7 @@ app.use('/api/auctions', auctionRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/coin-purchases', coinPurchaseRoutes);
 app.use('/api/payments/paymob', paymobRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 if (process.env.NODE_ENV === 'development' && process.env.PAYMENT_MODE === 'MOCK') {
     app.use('/api/mock-payments', createMockPaymentRouter());
 }
@@ -79,15 +88,21 @@ app.use('/api/notifications', notificationRoutes);
     });
 
     // Global Error Handler
-    app.use((err, req, res, next) => {
-        console.error(err.stack);
+    export const globalErrorHandler = (err, req, res, next) => {
+        const status = Number.isInteger(err.status) ? err.status : 500;
+        const isUnexpected = status === 500 && !err.status;
+        const message = process.env.NODE_ENV === "production" && isUnexpected
+            ? "Internal Server Error"
+            : (err.message || "Internal Server Error");
 
-        res.status(err.status || 500).json({
+        res.status(status).json({
             success: false,
-            message: err.message || 'Internal Server Error',
-            status: err.status || 500,
+            message,
+            status,
         });
-    });
+    };
+
+    app.use(globalErrorHandler);
 
 
     export default app;

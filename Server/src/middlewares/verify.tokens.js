@@ -1,10 +1,10 @@
-import JWT from 'jsonwebtoken';
 import generateError from '../utils/generate.error.js';
 import { prisma } from '../config/db.js';
 import { generateAccessToken } from '../utils/generate.jwt.js';
 import { hashRefreshToken } from '../utils/hashing.js';
 import { generateRefreshToken } from '../utils/generate.jwt.js';
 import asyncWrapper from '../middlewares/async.wrapper.js';
+import verifyJwt from '../utils/verify.jwt.js';
 const verifyAccessToken = asyncWrapper(async (req, res, next) => {
     if (!req.headers.authorization)
         throw generateError("Authorization is required", 401);
@@ -13,12 +13,11 @@ const verifyAccessToken = asyncWrapper(async (req, res, next) => {
         throw generateError("Authorization must use a Bearer token", 401);
     if (!token)
         throw generateError("Access token is required", 401);
-    let payload;
-    try {
-        payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
-    } catch {
-        throw generateError("Access token is invalid or expired", 401);
-    }
+    const payload = verifyJwt(
+        token,
+        process.env.ACCESS_TOKEN_SECRET_KEY,
+        "Access token is invalid or expired"
+    );
 
     if (!payload || typeof payload !== "object" || !payload.userId) {
         throw generateError("Access token does not identify a user", 401);
@@ -53,7 +52,15 @@ const verifyMailToken = asyncWrapper(async (req, res, next) => {
     let token = req.query.token;
     if (!token)
         throw generateError("Mail token is required", 401);
-    let id = JWT.verify(token, process.env.MAIL_TOKEN_SECRET_KEY).id;
+    const payload = verifyJwt(
+        token,
+        process.env.MAIL_TOKEN_SECRET_KEY,
+        "Mail token is invalid or expired"
+    );
+    const id = payload?.id;
+    if (!id) {
+        throw generateError("Mail token is invalid or expired", 401);
+    }
     let user = await prisma.user.findUnique({
         where: {
             id: id

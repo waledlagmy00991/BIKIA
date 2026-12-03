@@ -1,4 +1,5 @@
 import { z } from "zod";
+import passwordSchema from "../password.validator.js";
 
 const registerSchema = z.object({
     companyData: z.object({
@@ -44,8 +45,7 @@ const registerSchema = z.object({
             .trim()
             .min(1, "Phone number is required"),
 
-        password: z.string()
-            .min(8, "Password must be at least 8 characters"),
+        password: passwordSchema,
     }),
 });
 

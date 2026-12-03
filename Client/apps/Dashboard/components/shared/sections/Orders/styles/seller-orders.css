@@ -1,0 +1,581 @@
+.so-root {
+    --warn: #f5c451;
+    --bad: #ff7f7f;
+    --info: #6cb4e8;
+    display: grid;
+    gap: 18px;
+    margin-block-start: 18px;
+}
+
+[data-theme="light"] .so-root {
+    --warn: #a9740d;
+    --bad: #c2371f;
+    --info: #1f6ea8;
+}
+
+.so-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    scrollbar-width: none;
+}
+
+.so-tab {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mut);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.so-tabOn {
+    background: var(--neon-fill);
+    color: var(--neon-fill-ink, #0c2417);
+}
+
+.so-count {
+    min-inline-size: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    font-size: 12px;
+}
+
+.so-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+}
+
+.so-input,
+.so-select select {
+    min-block-size: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--field-line, var(--line));
+    border-radius: 12px;
+    background: var(--field-bg-soft, var(--card));
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+}
+
+.so-input {
+    flex: 1 1 260px;
+}
+
+.so-select {
+    display: grid;
+    gap: 4px;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.so-results {
+    margin-inline-start: auto;
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.so-list {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.so-card {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: start;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: 0 12px 30px -22px rgba(0, 0, 0, .5);
+}
+
+.so-thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 84px;
+    block-size: 84px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, hsl(var(--h) 38% 34%), hsl(calc(var(--h) + 30) 40% 22%));
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.so-thumb em {
+    position: absolute;
+    inset-block-end: 5px;
+    inset-inline-end: 7px;
+    font-style: normal;
+    font-size: 12px;
+    opacity: .75;
+}
+
+.so-main {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+}
+
+.so-titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.so-id {
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.so-kind {
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--mut);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.so-name {
+    margin: 0;
+    color: var(--ink-strong);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.so-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 26px;
+    margin: 0;
+}
+
+.so-field {
+    display: grid;
+    gap: 1px;
+    min-inline-size: 0;
+}
+
+.so-field dt {
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.so-field dd {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.so-field small {
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.so-note {
+    margin: 0;
+    color: var(--neon);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.so-side {
+    display: grid;
+    justify-items: end;
+    gap: 12px;
+    min-inline-size: 200px;
+}
+
+.so-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.so-primary,
+.so-danger,
+.so-ghost {
+    min-block-size: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.so-primary {
+    border: 0;
+    background: var(--neon-fill);
+    color: var(--neon-fill-ink, #0c2417);
+}
+
+.so-danger {
+    border: 1px solid color-mix(in srgb, var(--bad) 50%, transparent);
+    background: transparent;
+    color: var(--bad);
+}
+
+.so-ghost {
+    border: 1px solid var(--field-line, var(--line));
+    background: transparent;
+    color: var(--ink);
+}
+
+.so-primary:hover,
+.so-danger:hover,
+.so-ghost:hover {
+    filter: brightness(1.08);
+}
+
+.so-timer {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--neon) 35%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--neon) 8%, transparent);
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.so-timer b {
+    color: var(--neon);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+}
+
+.so-timer small {
+    font-size: 11.5px;
+}
+
+.so-timerUrgent {
+    border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
+
+.so-timerUrgent b {
+    color: var(--warn);
+}
+
+.so-timerOff {
+    border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+    background: color-mix(in srgb, var(--bad) 7%, transparent);
+    color: var(--bad);
+}
+
+.so-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.so-badge i {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.so-tone_ok {
+    border-color: color-mix(in srgb, var(--neon) 40%, transparent);
+    background: color-mix(in srgb, var(--neon) 10%, transparent);
+    color: var(--neon);
+}
+
+.so-tone_warn {
+    border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+    color: var(--warn);
+}
+
+.so-tone_bad {
+    border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+    background: color-mix(in srgb, var(--bad) 9%, transparent);
+    color: var(--bad);
+}
+
+.so-tone_info {
+    border-color: color-mix(in srgb, var(--info) 45%, transparent);
+    background: color-mix(in srgb, var(--info) 10%, transparent);
+    color: var(--info);
+}
+
+.so-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 44px 16px;
+    border: 1px dashed var(--field-line, var(--line));
+    border-radius: 18px;
+    color: var(--mut);
+    text-align: center;
+}
+
+.so-emptyIcon {
+    color: var(--neon);
+    opacity: .85;
+    margin-bottom: 6px;
+}
+
+.so-empty strong {
+    color: var(--ink);
+}
+
+.so-detailGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin: 0;
+}
+
+.so-sub {
+    margin: 22px 0 12px;
+    color: var(--ink-strong);
+    font-size: 15px;
+}
+
+.so-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.so-steps li {
+    padding: 8px 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.so-steps .so-stepOn {
+    border-color: color-mix(in srgb, var(--neon) 45%, transparent);
+    background: color-mix(in srgb, var(--neon) 12%, transparent);
+    color: var(--neon);
+}
+
+@media (max-width: 900px) {
+    .so-card {
+        grid-template-columns: 72px minmax(0, 1fr);
+    }
+
+    .so-thumb {
+        inline-size: 72px;
+        block-size: 72px;
+    }
+
+    .so-side {
+        grid-column: 1 / -1;
+        justify-items: stretch;
+    }
+
+    .so-actions {
+        justify-content: flex-start;
+    }
+
+    .so-timer {
+        justify-items: start;
+    }
+}
+
+@media (max-width: 560px) {
+    .so-card {
+        padding: 14px;
+    }
+
+    .so-detailGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .so-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .so-results {
+        margin-inline-start: 0;
+    }
+}
+
+/* ---- Feedback (modal / confirm / toast) ---- */
+.so-toast {
+    position: fixed;
+    inset-block-end: 24px;
+    inset-inline-start: 50%;
+    z-index: 120;
+    max-inline-size: min(92vw, 520px);
+    padding: 12px 18px;
+    transform: translateX(-50%);
+    border: 1px solid color-mix(in srgb, var(--neon) 45%, transparent);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55);
+}
+
+[dir="rtl"] .so-toast {
+    transform: translateX(50%);
+}
+
+.so-toastError {
+    border-color: color-mix(in srgb, var(--bad, #ff7f7f) 55%, transparent);
+    color: var(--bad, #ff7f7f);
+}
+
+.so-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, .55);
+}
+
+.so-modal {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(100%, 460px);
+    max-block-size: 90dvh;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .6);
+    outline: none;
+}
+
+.so-wide {
+    inline-size: min(100%, 720px);
+}
+
+.so-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-block-end: 1px solid var(--line);
+}
+
+.so-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-strong);
+}
+
+.so-x {
+    inline-size: 34px;
+    block-size: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--mut);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.so-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+}
+
+.so-text {
+    margin: 0;
+    color: var(--ink-soft, var(--mut));
+    line-height: 1.7;
+    font-size: 14.5px;
+}
+
+.so-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px 18px;
+    border-block-start: 1px solid var(--line);
+}
+
+.so-btn {
+    min-block-size: 42px;
+    padding: 0 18px;
+    border: 1px solid var(--field-line, var(--line));
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.so-primary {
+    border-color: transparent;
+    background: var(--neon-fill);
+    color: var(--neon-fill-ink, #0c2417);
+}
+
+.so-danger {
+    border-color: transparent;
+    background: var(--bad, #ff7f7f);
+    color: #fff;
+}
+
+.so-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* ---- Page header (original .dash h1 / .dash-sub inside the dashboard shell) ---- */
+.so-page { color: var(--ink); font-weight: 400; padding: 0 0 24px; }
+.so-pageTitle { margin: 0; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.01em; }
+.so-pageSub { margin: 8px 0 0; color: var(--mut); }

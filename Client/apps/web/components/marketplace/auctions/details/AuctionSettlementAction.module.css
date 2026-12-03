@@ -1,0 +1,80 @@
+/* start settlement */
+.settlement {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 18px;
+    border: 1px solid color-mix(in srgb, var(--neon) 38%, var(--line));
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--neon) 7%, var(--card));
+}
+
+.heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.heading h2 {
+    margin: 0;
+    color: var(--ink-strong);
+    font-size: 19px;
+}
+
+.heading strong {
+    color: var(--neon-soft);
+    font-size: 20px;
+}
+
+.description,
+.note {
+    margin: 0;
+    color: var(--mut);
+    line-height: 1.65;
+}
+
+.note {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field-bg-soft);
+    font-size: 13px;
+}
+
+.deadline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 14px;
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.deadline b {
+    color: var(--ink);
+}
+
+.action {
+    --btn-radius: 999px;
+    --btn-padding: 0 24px;
+    --btn-font: 14px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-bg: transparent;
+    min-height: 46px;
+}
+
+.error {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--err) 40%, var(--line));
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--err) 8%, transparent);
+    color: var(--err);
+    font-size: 13px;
+    line-height: 1.55;
+}
+/* end settlement */

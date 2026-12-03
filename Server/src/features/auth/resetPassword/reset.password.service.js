@@ -3,8 +3,13 @@ import crypto from "node:crypto";
 import bcryptjs from "bcryptjs";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
+import passwordSchema from "../password.validator.js";
 
 const resetPasswordService = async (token, newPassword) => {
+    const passwordResult = passwordSchema.safeParse(newPassword);
+    if (!passwordResult.success) {
+        throw generateError(passwordResult.error.issues[0]?.message || "A valid password is required", 400);
+    }
 
     const hashedToken = crypto
         .createHash("sha256")

@@ -4,9 +4,9 @@ let activeWorkerStop = null;
 
 const logWorkerError = (logger, message, error) => {
     try {
-        logger.error(message, error);
+        logger.error(message);
     } catch (loggingError) {
-        console.error("Auction lifecycle worker error logging failed", loggingError, error);
+        console.error("Auction lifecycle worker error logging failed");
     }
 };
 

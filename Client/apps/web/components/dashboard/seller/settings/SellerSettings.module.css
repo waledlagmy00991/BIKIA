@@ -1,0 +1,455 @@
+.root {
+    --warn: #f5c451;
+    --bad: #ff7f7f;
+    display: grid;
+    gap: 18px;
+    margin-block-start: 18px;
+}
+
+:global([data-theme="light"]) .root {
+    --warn: #a9740d;
+    --bad: #c2371f;
+}
+
+.demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
+    margin: 0;
+    padding: 5px 12px;
+    border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+    color: var(--warn);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.demo i {
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.nav {
+    position: sticky;
+    inset-block-start: calc(var(--nav-h, 64px) + 24px);
+    display: grid;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+}
+
+.navBtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--mut);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: start;
+    cursor: pointer;
+}
+
+.navBtn:hover {
+    color: var(--ink);
+}
+
+.navOn {
+    background: color-mix(in srgb, var(--neon) 12%, transparent);
+    color: var(--neon);
+}
+
+.dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--warn);
+}
+
+.panel {
+    display: grid;
+    gap: 18px;
+    padding: clamp(18px, 2.4vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: 0 12px 30px -22px rgba(0, 0, 0, .5);
+}
+
+.head h2 {
+    margin: 0 0 4px;
+    color: var(--ink-strong);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.head p {
+    margin: 0;
+    color: var(--mut);
+    font-size: 14px;
+}
+
+.sub {
+    margin: 10px 0 0;
+    padding-block-start: 18px;
+    border-block-start: 1px solid var(--line);
+    color: var(--ink-strong);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.field {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+}
+
+.label {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.input {
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--field-line, var(--line));
+    border-radius: 12px;
+    background: var(--field-bg-soft, transparent);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14.5px;
+}
+
+textarea.input {
+    resize: vertical;
+}
+
+.input:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--neon) 60%, transparent);
+    outline-offset: 1px;
+}
+
+.input[aria-invalid="true"] {
+    border-color: var(--bad);
+}
+
+.hint {
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.error {
+    color: var(--bad);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline-end: auto;
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.picker {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.preview {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 84px;
+    block-size: 84px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--neon) 14%, transparent);
+    color: var(--neon);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.round {
+    border-radius: 50%;
+}
+
+.preview img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.pickerBody {
+    display: grid;
+    gap: 8px;
+}
+
+.info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.info div {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.info dt {
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.info dd {
+    margin: 2px 0 0;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ok {
+    color: var(--neon) !important;
+}
+
+.toggleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-block-end: 1px solid var(--line);
+}
+
+.toggleRow strong {
+    display: block;
+    color: var(--ink);
+    font-size: 14.5px;
+}
+
+.toggleRow small {
+    color: var(--mut);
+    font-size: 12.5px;
+}
+
+.switch {
+    position: relative;
+    flex: none;
+    inline-size: 46px;
+    block-size: 26px;
+    padding: 0;
+    border: 1px solid var(--field-line, var(--line));
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.switch i {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 50%;
+    background: var(--mut);
+    transition: inset-inline-start .15s ease, background .15s ease;
+}
+
+.switchOn {
+    border-color: transparent;
+    background: var(--neon-fill);
+}
+
+.switchOn i {
+    inset-inline-start: 23px;
+    background: var(--neon-fill-ink, #0c2417);
+}
+
+.methods {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.methods li {
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.methods strong {
+    color: var(--ink);
+    font-size: 14.5px;
+}
+
+.methods small,
+.dangerBox small {
+    color: var(--mut);
+    font-size: 12.5px;
+}
+
+.notice {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--neon) 8%, transparent);
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.dangerBox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+    border-radius: 14px;
+}
+
+.dangerBox strong {
+    display: block;
+    color: var(--ink);
+    font-size: 14.5px;
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-block-start: 6px;
+    padding-block-start: 18px;
+    border-block-start: 1px solid var(--line);
+}
+
+.unsaved {
+    margin-inline-end: auto;
+    color: var(--warn);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.primary,
+.ghost,
+.dangerBtn {
+    min-block-size: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary {
+    border: 0;
+    background: var(--neon-fill);
+    color: var(--neon-fill-ink, #0c2417);
+}
+
+.ghost {
+    border: 1px solid var(--field-line, var(--line));
+    background: transparent;
+    color: var(--ink);
+}
+
+.dangerBtn {
+    border: 1px solid color-mix(in srgb, var(--bad) 55%, transparent);
+    background: transparent;
+    color: var(--bad);
+}
+
+.primary:disabled,
+.ghost:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .nav {
+        position: static;
+        display: flex;
+        overflow-x: auto;
+        border-radius: 999px;
+        scrollbar-width: none;
+    }
+
+    .navBtn {
+        flex: none;
+        white-space: nowrap;
+        border-radius: 999px;
+    }
+
+    .info {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .picker {
+        align-items: flex-start;
+    }
+
+    .bar > button {
+        flex: 1;
+    }
+}

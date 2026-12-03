@@ -332,7 +332,8 @@ test("auction deadlines activate eligible scheduled auctions and close active au
             return callback(db);
         },
         auction: {
-            async findMany() {
+            async findMany({ where } = {}) {
+                if (where?.status === "ACTIVE") return [];
                 return [
                     { id: "scheduled", status: "SCHEDULED" },
                     { id: "active", status: "ACTIVE" },

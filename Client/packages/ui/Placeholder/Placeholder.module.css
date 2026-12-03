@@ -1,0 +1,22 @@
+/* start project skeleton */
+.sk {
+    display: block;
+    border-radius: 10px;
+    background: linear-gradient(100deg,
+            color-mix(in srgb, var(--neon) 7%, var(--card)) 20%,
+            color-mix(in srgb, var(--neon) 16%, var(--card)) 40%,
+            color-mix(in srgb, var(--neon) 7%, var(--card)) 60%);
+    background-size: 220% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 140% 0;
+    }
+
+    100% {
+        background-position: -40% 0;
+    }
+}
+/* end project skeleton */

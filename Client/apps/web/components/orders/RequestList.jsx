@@ -1,0 +1,153 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
+import FlairButton from "@bikia/ui/FlairButton";
+import { countdownText, formatDateTime, money } from "./format";
+import styles from "./orders.module.css";
+
+function useLiveNow(active) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [active]);
+  return now;
+}
+
+export default function RequestList({ requests, view }) {
+  const { t, lang } = usePreferences();
+  const router = useRouter();
+  const [busyId, setBusyId] = useState("");
+  const [failure, setFailure] = useState({ id: "", code: "" });
+  const lastRefresh = useRef(0);
+  const hasAccepted = requests.some((request) => request.status === "accepted");
+  const now = useLiveNow(hasAccepted);
+
+  useEffect(() => {
+    const overdue = requests.some(
+      (request) =>
+        request.status === "accepted" &&
+        request.deadline &&
+        request.deadline <= now,
+    );
+    if (!overdue || Date.now() - lastRefresh.current < 3000) return;
+    lastRefresh.current = Date.now();
+    router.refresh();
+  }, [requests, now, router]);
+
+  const respond = async (request, action) => {
+    setBusyId(request.id);
+    setFailure({ id: "", code: "" });
+    try {
+      const response = await fetch("/api/purchase-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          requestId: request.id,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setFailure({
+          id: request.id,
+          code: payload.code ?? "unavailableService",
+        });
+        return;
+      }
+      router.refresh();
+    } catch {
+      setFailure({ id: request.id, code: "unavailableService" });
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  if (requests.length === 0)
+    return <p className={styles.empty}>{t("orders.empty")}</p>;
+
+  return (
+    <ul className={styles.list}>
+      {requests.map((request) => {
+        const accepted = request.status === "accepted";
+        const remaining =
+          accepted && request.deadline ? request.deadline - now : 0;
+        return (
+          <li key={request.id} className={styles.card}>
+            <div className={styles.cardHead}>
+              <div>
+                <Link href={`/listings/${request.listingId}`} className={styles.listingTitle}>
+                  {request.listingTitle}
+                </Link>
+                <p className={styles.meta}>
+                  {formatDateTime(lang, request.createdAt)}
+                </p>
+              </div>
+              <span className={`${styles.status} ${styles[`status_${request.status}`]}`}>
+                {t(`orders.status.${request.status}`)}
+              </span>
+            </div>
+            <dl className={styles.facts}>
+              <div>
+                <dt>{t("orders.qty")}</dt>
+                <dd>{`${request.quantity} ${request.unit ?? ""}`.trim()}</dd>
+              </div>
+              <div>
+                <dt>{t("orders.unitPrice")}</dt>
+                <dd>{money(request.unitPrice)}</dd>
+              </div>
+              {request.total != null && (
+                <div>
+                  <dt>{t("orders.total")}</dt>
+                  <dd>{money(request.total)}</dd>
+                </div>
+              )}
+              {accepted && request.deadline && (
+                <div>
+                  <dt>{t("orders.deadline")}</dt>
+                  <dd>{formatDateTime(lang, request.deadline)}</dd>
+                </div>
+              )}
+            </dl>
+            {request.noteToSeller && (
+              <p className={styles.note}>
+                <b>{t("orders.note")}:</b> {request.noteToSeller}
+              </p>
+            )}
+            {accepted && (
+              <p className={styles.countdown}>
+                {t("orders.expiresIn")}: <b>{countdownText(remaining)}</b>
+              </p>
+            )}
+            {view === "buyer" && accepted && (
+              <div className={styles.actions}>
+                <FlairButton href={`/purchases/${request.id}/pay`} className={styles.actionBtn}>
+                  {t("orders.pay")}
+                </FlairButton>
+              </div>
+            )}
+            {view === "seller" && request.status === "pending" && (
+              <div className={styles.actions}>
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, "accept")}>
+                  {t("orders.accept")}
+                </FlairButton>
+
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => respond(request, "reject")}>
+                  {t("orders.reject")}
+                </FlairButton>
+              </div>
+            )}
+
+            {failure.id === request.id && (
+              <p className={styles.error}>{t(`orders.err.${failure.code}`)}</p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

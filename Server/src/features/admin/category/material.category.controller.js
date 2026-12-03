@@ -36,6 +36,16 @@ export const getAllCategoriesController = asyncWrapper(async (req, res) => {
     });
 });
 
+export const getPublicCategoriesController = asyncWrapper(async (req, res) => {
+    const categories = await getAllCategoriesService({ isActive: "true" });
+
+    return res.status(200).json({
+        success: true,
+        message: "Categories fetched successfully",
+        data: categories,
+    });
+});
+
 
 // Get Category By ID
 export const getCategoryByIdController = asyncWrapper(async (req, res) => {

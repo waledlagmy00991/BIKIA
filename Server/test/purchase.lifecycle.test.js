@@ -601,7 +601,19 @@ test("notification feed is scoped to the requesting user and validates paginatio
         userNotification: {
             async findMany({ where }) {
                 queries.push(where);
-                return [{ id: "notification-1", userId: where.userId }];
+                return [{
+                    id: "notification-1",
+                    userId: where.userId,
+                    type: "SUPPORT_TICKET_CREATED",
+                    message: "A support ticket was created.",
+                    payload: null,
+                    resourceType: null,
+                    resourceId: null,
+                    eventKey: null,
+                    readAt: null,
+                    deletedAt: null,
+                    createdAt: new Date(),
+                }];
             },
             async count({ where }) {
                 queries.push(where);

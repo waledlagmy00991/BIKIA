@@ -8,7 +8,13 @@ import {
     debitAvailableWallet,
 } from "./wallet.ledger.service.js";
 import { normalizeMoney, sameMoney, toDecimal } from "./money.js";
-import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
+import {
+    notifyCompanyMembers,
+    notifyCompanyOwners,
+    notifyRoleUsers,
+    notifyUser,
+    writeNotifications,
+} from "../notifications/user.notification.service.js";
 
 const AUCTION_DURATION_MS = 48 * 60 * 60 * 1000;
 const INITIAL_PARTICIPATION_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
@@ -91,6 +97,7 @@ const refundOrForfeitDeposit = async (tx, {
         return false;
     }
 
+    try {
     await changeLockedBalance(tx, {
         walletId: platformWallet.id,
         amount: deposit.amount,
@@ -149,6 +156,12 @@ const refundOrForfeitDeposit = async (tx, {
     }
 
     return true;
+    } catch (error) {
+        if (!forfeit && error && typeof error === "object") {
+            error.auctionRefundFailure = true;
+        }
+        throw error;
+    }
 };
 
 const settleAuctionDeposits = async (tx, {
@@ -174,7 +187,28 @@ const settleAuctionDeposits = async (tx, {
     }
 };
 
-const closeAuctionWithoutSale = async (tx, auction, now, reason) => {
+const notifyAuctionParticipants = (tx, auction, notification, { excludeCompanyId } = {}) =>
+    writeNotifications(
+        tx,
+        auction.deposits
+            .filter((deposit) =>
+                deposit.status === "PAID" &&
+                deposit.companyId !== auction.listing.companyId &&
+                deposit.companyId !== excludeCompanyId &&
+                typeof deposit.userId === "string" &&
+                deposit.userId.length > 0
+            )
+            .map((deposit) => deposit.userId),
+        notification
+    );
+
+const closeAuctionWithoutSale = async (
+    tx,
+    auction,
+    now,
+    reason,
+    resultType = "AUCTION_NO_SALE"
+) => {
     await settleAuctionDeposits(tx, {
         auction,
         winnerCompanyId: null,
@@ -190,10 +224,18 @@ const closeAuctionWithoutSale = async (tx, auction, now, reason) => {
             offeredToBidId: null,
         },
     });
-    await notifyCompanyMembers(tx, auction.listing.companyId, {
+    await notifyCompanyOwners(tx, auction.listing.companyId, {
         eventKey: `auction-closed:${auction.id}`,
-        type: "AUCTION_CLOSED",
+        type: resultType,
         message: "Your auction closed without a qualifying sale.",
+        resourceType: "Auction",
+        resourceId: auction.id,
+        payload: { reason },
+    });
+    await notifyAuctionParticipants(tx, auction, {
+        eventKey: `auction-closed:${auction.id}`,
+        type: resultType,
+        message: "The auction closed without a qualifying sale.",
         resourceType: "Auction",
         resourceId: auction.id,
         payload: { reason },
@@ -317,6 +359,27 @@ const joinAuction = async ({
         })
         : auction;
 
+    if (paidParticipantsBeforeJoin === 1) {
+        await notifyCompanyOwners(tx, auction.listing.companyId, {
+            eventKey: `auction-minimum-participants:${auctionId}`,
+            type: "AUCTION_MIN_PARTICIPANTS_REACHED",
+            message: "Your auction has reached the minimum number of participating companies.",
+            resourceType: "Auction",
+            resourceId: auctionId,
+        });
+    }
+
+    if (shouldExtendParticipation) {
+        await notifyCompanyOwners(tx, auction.listing.companyId, {
+            eventKey: `auction-participation-extended:${auctionId}`,
+            type: "AUCTION_EXTENDED",
+            message: "The auction participation period was extended by 24 hours.",
+            resourceType: "Auction",
+            resourceId: auctionId,
+            payload: { participationDeadline: updatedAuction.participationDeadline.toISOString() },
+        });
+    }
+
     return {
         deposit: paidDeposit,
         auction: updatedAuction,
@@ -406,9 +469,17 @@ const placeBid = async ({
             payload: { highestBid: amount.toFixed(2) },
         });
     }
+    await notifyUser(tx, user.id, {
+        eventKey: `auction-bid-leading:${bid.id}`,
+        type: "AUCTION_BID_LEADING",
+        message: "Your bid is currently the highest bid in this auction.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+        payload: { amount: amount.toFixed(2) },
+    });
     await notifyCompanyMembers(tx, auction.listing.companyId, {
         eventKey: `auction-bid-placed:${bid.id}`,
-        type: "AUCTION_BID_PLACED",
+        type: "AUCTION_NEW_BID",
         message: "A new bid was placed on your auction listing.",
         resourceType: "Auction",
         resourceId: auctionId,
@@ -604,7 +675,7 @@ const requestInspection = async ({
     });
     await notifyCompanyMembers(tx, auction.listing.companyId, {
         eventKey: `inspection-request-paid:${inspection.id}`,
-        type: "INSPECTION_REQUEST_CREATED",
+        type: "INSPECTION_REQUESTED",
         message: "A buyer requested an inspection for your auction listing.",
         resourceType: "Auction",
         resourceId: auctionId,
@@ -716,10 +787,41 @@ const payAuctionWinner = async ({
             secondBidderPaymentDeadline: null,
         },
     });
+    await notifyUser(tx, user.id, {
+        eventKey: `auction-won:${auctionId}`,
+        type: "AUCTION_WON",
+        message: "You won the auction and completed payment.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+        payload: { orderId: order.id, amount: order.amount.toString() },
+    });
+    await notifyCompanyOwners(tx, auction.listing.companyId, {
+        eventKey: `auction-sold:${auctionId}`,
+        type: "AUCTION_WON",
+        message: "Your auction was sold and the winning payment is held in escrow.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+        payload: { orderId: order.id, amount: order.amount.toString() },
+    });
+    await notifyAuctionParticipants(tx, auction, {
+        eventKey: `auction-sold:${auctionId}`,
+        type: "AUCTION_LOST",
+        message: "The auction was sold to another participating company.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+        payload: { orderId: order.id },
+    }, { excludeCompanyId: companyId });
 
     await tx.listing.update({
         where: { id: auction.listingId },
         data: { status: "SOLD", availableQuantity: 0 },
+    });
+    await notifyCompanyOwners(tx, auction.listing.companyId, {
+        eventKey: `auction-listing-sold:${auctionId}`,
+        type: "LISTING_SOLD_OUT",
+        message: "Your auction listing has been sold.",
+        resourceType: "Listing",
+        resourceId: auction.listingId,
     });
 
     await notifyUser(tx, user.id, {
@@ -772,6 +874,23 @@ const cancelAuctionInTransaction = async (tx, {
         },
     });
 
+    await notifyCompanyOwners(tx, auction.listing.companyId, {
+        eventKey: `auction-cancelled:${auctionId}`,
+        type: "AUCTION_CANCELLED",
+        message: "Your auction was cancelled.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+        payload: { reason },
+    });
+    await notifyAuctionParticipants(tx, auction, {
+        eventKey: `auction-cancelled:${auctionId}`,
+        type: "AUCTION_CANCELLED",
+        message: "The auction was cancelled.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+        payload: { reason },
+    });
+
     return { auction: cancelled, duplicate: false };
 };
 
@@ -817,6 +936,22 @@ const startAuction = async (db, auctionId, now) => db.$transaction(async (tx) =>
             originalEndsAt: endsAt,
         },
     });
+    await notifyCompanyOwners(tx, auction.listing.companyId, {
+        eventKey: `auction-started:${auction.id}`,
+        type: "AUCTION_STARTED",
+        message: "Bidding is now open for your auction.",
+        resourceType: "Auction",
+        resourceId: auction.id,
+        payload: { startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() },
+    });
+    await notifyAuctionParticipants(tx, auction, {
+        eventKey: `auction-started:${auction.id}`,
+        type: "AUCTION_STARTED",
+        message: "Bidding is now open for an auction you joined.",
+        resourceType: "Auction",
+        resourceId: auction.id,
+        payload: { startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() },
+    });
     return true;
 });
 
@@ -835,7 +970,13 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
         !highestBid ||
         (auction.reservePrice && highestBid.amount.lessThan(auction.reservePrice))
     ) {
-        await closeAuctionWithoutSale(tx, auction, now, "NO_QUALIFYING_BID");
+        await closeAuctionWithoutSale(
+            tx,
+            auction,
+            now,
+            "NO_QUALIFYING_BID",
+            highestBid ? "AUCTION_RESERVE_NOT_MET" : "AUCTION_NO_SALE"
+        );
         return true;
     }
 
@@ -847,6 +988,20 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
             winnerBidId: highestBid.id,
             winnerPaymentDeadline: paymentDeadline,
         },
+    });
+    await notifyCompanyOwners(tx, auction.listing.companyId, {
+        eventKey: `auction-ended:${auctionId}`,
+        type: "AUCTION_ENDED",
+        message: "Auction bidding has ended and the selected bidder has 24 hours to pay.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+    });
+    await notifyAuctionParticipants(tx, auction, {
+        eventKey: `auction-ended:${auctionId}`,
+        type: "AUCTION_ENDED",
+        message: "Auction bidding has ended.",
+        resourceType: "Auction",
+        resourceId: auctionId,
     });
     await notifyUser(tx, highestBid.userId, {
         eventKey: `auction-winner-payment:${auctionId}:${highestBid.id}`,
@@ -953,6 +1108,20 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
             offeredToBidId: null,
         },
     });
+    await notifyCompanyOwners(tx, auction.listing.companyId, {
+        eventKey: `auction-no-sale:${auctionId}`,
+        type: "AUCTION_NO_SALE",
+        message: "Your auction closed without a completed sale.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+    });
+    await notifyAuctionParticipants(tx, auction, {
+        eventKey: `auction-no-sale:${auctionId}`,
+        type: "AUCTION_NO_SALE",
+        message: "The auction closed without a completed sale.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+    });
     return true;
 });
 
@@ -1004,9 +1173,76 @@ const processAuctionDeadlines = async ({
             }
         } catch (error) {
             logger.error(`Auction lifecycle processing failed for ${auction.id}`, error);
+            try {
+                const notificationType = error?.auctionRefundFailure
+                    ? "WALLET_REFUND_FAILED"
+                    : "ADMIN_SYSTEM_ALERT";
+                await db.$transaction((tx) => notifyRoleUsers(tx, ["SITE_ADMIN"], {
+                    eventKey: `auction-lifecycle-failed:${auction.id}:${error?.code || error?.status || "error"}`,
+                    type: notificationType,
+                    message: error?.auctionRefundFailure
+                        ? "An auction deposit refund failed and requires review."
+                        : "An auction lifecycle operation failed and requires review.",
+                    resourceType: "Auction",
+                    resourceId: auction.id,
+                    payload: { errorCode: error?.code || null, status: error?.status || null },
+                }));
+            } catch (notificationError) {
+                logger.error(
+                    `Auction lifecycle failure notification could not be saved for ${auction.id}`,
+                    notificationError
+                );
+            }
         }
     }
+
+    await notifyAuctionsEndingSoon({ db, now, logger, batchSize });
     return processed;
+};
+
+const notifyAuctionsEndingSoon = async ({ db, now, logger, batchSize }) => {
+    const deadline = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const auctions = await db.auction.findMany({
+        where: {
+            status: "ACTIVE",
+            usesPublicationBasedSchedule: true,
+            endsAt: { gt: now, lte: deadline },
+        },
+        select: {
+            id: true,
+            listing: { select: { companyId: true } },
+            deposits: {
+                where: { status: "PAID" },
+                select: { userId: true, companyId: true },
+            },
+        },
+        orderBy: { endsAt: "asc" },
+        take: batchSize,
+    });
+
+    for (const auction of auctions) {
+        const notification = {
+            eventKey: `auction-ending-soon:${auction.id}`,
+            type: "AUCTION_ENDING_SOON",
+            message: "Auction bidding is scheduled to end within 24 hours.",
+            resourceType: "Auction",
+            resourceId: auction.id,
+        };
+        try {
+            await db.$transaction(async (tx) => {
+                await notifyCompanyOwners(tx, auction.listing.companyId, notification);
+                await writeNotifications(
+                    tx,
+                    auction.deposits
+                        .filter((deposit) => deposit.companyId !== auction.listing.companyId)
+                        .map((deposit) => deposit.userId),
+                    notification
+                );
+            });
+        } catch (error) {
+            logger.error(`Auction ending-soon notification failed for ${auction.id}`, error);
+        }
+    }
 };
 
 const releaseMatureEscrows = async ({ db = prisma, now = new Date(), batchSize = 100 } = {}) => {

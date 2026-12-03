@@ -1,5 +1,57 @@
 import generateError from "../../utils/generate.error.js";
 import { normalizeMoney } from "./money.js";
+import {
+    notifyCompanyOwners,
+    notifyUser,
+} from "../notifications/user.notification.service.js";
+
+const walletNotificationType = (type) => {
+    if (type === "PURCHASE_CREDIT") return "WALLET_SPX_PURCHASED";
+    if (type === "DEPOSIT_PAYMENT") return "WALLET_DEPOSIT_LOCKED";
+    if (type === "DEPOSIT_RELEASE") return "WALLET_DEPOSIT_RELEASED";
+    if (["DEPOSIT_REFUND", "PURCHASE_REFUND", "ESCROW_REFUND"].includes(type)) {
+        return "WALLET_REFUNDED";
+    }
+    if (["ADMIN_DEBIT", "AUCTION_PAYMENT", "FIXED_PRICE_PAYMENT", "INSPECTION_FEE_DEBIT"].includes(type)) {
+        return "WALLET_DEBITED";
+    }
+    if (["ADMIN_CREDIT", "INSPECTION_FEE_CREDIT", "ESCROW_RELEASE"].includes(type)) {
+        return "WALLET_CREDITED";
+    }
+    return null;
+};
+
+const notifyWalletTransaction = async (tx, wallet, transaction, {
+    type,
+    amount,
+    actorUserId,
+}) => {
+    const notificationType = walletNotificationType(type);
+    if (!notificationType || !wallet.companyId) {
+        return;
+    }
+
+    const company = await tx.company.findUnique({
+        where: { id: wallet.companyId },
+        select: { isPlatformAccount: true },
+    });
+    if (!company || company.isPlatformAccount) {
+        return;
+    }
+
+    const notification = {
+        eventKey: `wallet-transaction:${transaction.id}`,
+        type: notificationType,
+        message: "A wallet transaction was completed.",
+        resourceType: "WalletTransaction",
+        resourceId: transaction.id,
+        payload: { amount: amount.toString(), transactionType: type },
+    };
+    await notifyCompanyOwners(tx, wallet.companyId, notification);
+    if (actorUserId) {
+        await notifyUser(tx, actorUserId, notification);
+    }
+};
 
 const normalizeAmount = (value) => {
     try {
@@ -12,7 +64,7 @@ const normalizeAmount = (value) => {
     }
 };
 
-const addWalletTransaction = (tx, {
+const addWalletTransaction = async (tx, {
     wallet,
     type,
     amount,
@@ -24,8 +76,9 @@ const addWalletTransaction = (tx, {
     orderId,
     inspectionRequestId,
     lockedBalanceAfter,
-}) => tx.walletTransaction.create({
-    data: {
+}) => {
+    const transaction = await tx.walletTransaction.create({
+        data: {
         walletId: wallet.id,
         type,
         amount,
@@ -38,8 +91,11 @@ const addWalletTransaction = (tx, {
         ...(auctionDepositId && { auctionDepositId }),
         ...(orderId && { orderId }),
         ...(inspectionRequestId && { inspectionRequestId }),
-    },
-});
+        },
+    });
+    await notifyWalletTransaction(tx, wallet, transaction, { type, amount, actorUserId });
+    return transaction;
+};
 
 const debitAvailableWallet = async (tx, {
     companyId,

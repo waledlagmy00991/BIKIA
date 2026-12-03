@@ -14,11 +14,6 @@ const createAuctionController = asyncWrapper(async (req, res) => {
     const videos = req.files?.videos || [];
     const uploadedFiles = [];
 
-    console.log('req.validatedListingData', listingData);
-    console.log('req.validatedAuctionData', auctionData);
-    console.log('req.files', { images, videos });
-
-
     await validateListingMedia({ images, videos });
 
     try {

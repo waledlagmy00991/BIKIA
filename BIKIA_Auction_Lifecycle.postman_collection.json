@@ -1021,6 +1021,73 @@
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Escrow released and order completed\", function () { pm.response.to.have.status(200); pm.expect(body.data.status).to.eql(\"COMPLETED\"); });"] } }]
         }
       ]
+    },
+    {
+      "name": "08 - User notifications",
+      "description": "Authenticated user feed and ownership-scoped read/delete operations. Start with List notifications; if it returns at least one item, that request saves notificationId for the following operations. Deletion is a soft delete.",
+      "item": [
+        {
+          "name": "List notifications",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/notifications?page=1&limit=20",
+            "description": "Returns data.notifications, pagination metadata, and unreadCount. Saves the first notification id for the optional mutation requests."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Notification feed returned\", function () { pm.response.to.have.status(200); pm.expect(body.data.notifications).to.be.an(\"array\"); });", "if (body.data && Array.isArray(body.data.notifications) && body.data.notifications.length) pm.environment.set(\"notificationId\", body.data.notifications[0].id);"] } }]
+        },
+        {
+          "name": "Get unread count",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/notifications/unread-count",
+            "description": "Returns only the authenticated user's unread count."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"Unread count returned\", function () { pm.response.to.have.status(200); pm.expect(body.data.unreadCount).to.be.a(\"number\"); });"] } }]
+        },
+        {
+          "name": "Mark selected notification read",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read",
+            "description": "Requires notificationId from List notifications. The notification must belong to this authenticated user and not be soft-deleted."
+          },
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["if (!pm.environment.get(\"notificationId\")) throw new Error(\"List notifications first and ensure the feed has an item.\");"] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Notification marked read\", function () { pm.response.to.have.status(200); });"] } }
+          ]
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/notifications/read-all",
+            "description": "Marks every unread, non-deleted notification for the authenticated user read. No request body."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "pm.test(\"All unread notifications marked read\", function () { pm.response.to.have.status(200); pm.expect(body.data.updatedCount).to.be.a(\"number\"); });"] } }]
+        },
+        {
+          "name": "Delete selected notification",
+          "request": {
+            "method": "DELETE",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{sellerToken}}", "type": "string" }] },
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/notifications/{{notificationId}}",
+            "description": "Soft-deletes the notification selected by List notifications. It will no longer appear in this user's feed or unread count."
+          },
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["if (!pm.environment.get(\"notificationId\")) throw new Error(\"List notifications first and ensure the feed has an item.\");"] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Notification soft-deleted\", function () { pm.response.to.have.status(200); });"] } }
+          ]
+        }
+      ]
     }
   ]
 }

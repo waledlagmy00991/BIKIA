@@ -3,6 +3,7 @@ import generateError from "../../../utils/generate.error.js";
 import { getActiveCompanyMember } from "../coinPurchase/coin.purchase.service.js";
 import { settleCoinPurchaseSuccess } from "../coinPurchase/coin.purchase.settlement.service.js";
 import { ensureMockPaymentMode } from "./mock.payment.config.js";
+import { notifyUser } from "../../notifications/user.notification.service.js";
 
 const MOCK_PAYMENT_ROLES = ["OWNER", "ADMIN", "BUYER", "SELLER"];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -102,6 +103,14 @@ const simulateMockPaymentService = async ({
 
             throw generateError("Coin purchase has already been processed", 409);
         }
+
+        await notifyUser(tx, user.id, {
+            eventKey: `coin-purchase-failed:${purchase.id}`,
+            type: "WALLET_PAYMENT_FAILED",
+            message: "Your SPX purchase could not be completed.",
+            resourceType: "CoinPurchase",
+            resourceId: purchase.id,
+        });
 
         return { processed: true, duplicate: false, status: "FAILED" };
     });

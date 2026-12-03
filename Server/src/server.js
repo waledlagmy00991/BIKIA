@@ -105,7 +105,7 @@ const isDirectExecution = process.argv[1] &&
 
 if (isDirectExecution) {
     void startServer().catch((error) => {
-        console.error('Server startup failed', error);
+        console.error('Server startup failed');
         process.exitCode = 1;
     });
 }

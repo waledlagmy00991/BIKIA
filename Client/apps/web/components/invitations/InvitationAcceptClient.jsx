@@ -86,6 +86,9 @@ export default function InvitationAcceptClient() {
 
   useEffect(() => {
     if (invitation && !invitation.userExists && token) {
+      try {
+        window.sessionStorage.setItem('bikia_invitation_token', token);
+      } catch {}
       router.replace(`/register?invitation=${encodeURIComponent(token)}`);
     }
   }, [invitation, token, router]);

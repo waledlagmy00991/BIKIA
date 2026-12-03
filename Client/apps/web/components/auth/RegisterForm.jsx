@@ -117,13 +117,21 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
   const t = (key) => translate(lang, key);
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.search).get('invitation');
+    let token = new URLSearchParams(window.location.search).get('invitation');
+    if (!token) {
+      try {
+        token = window.sessionStorage.getItem('bikia_invitation_token');
+      } catch {}
+    }
     if (!token) return undefined;
     let alive = true;
     setInvite({ status: 'loading', token });
     acceptInvitation(token)
       .then((res) => {
         if (!alive) return;
+        try {
+          window.sessionStorage.removeItem('bikia_invitation_token');
+        } catch {}
         const data = res?.data ?? null;
         if (!data || data.userExists) {
           setInvite({ status: 'error', token, message: data?.userExists ? 'exists' : 'invalid' });
@@ -144,7 +152,12 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
         }));
       })
       .catch(() => {
-        if (alive) setInvite({ status: 'error', token, message: 'invalid' });
+        if (alive) {
+          try {
+            window.sessionStorage.removeItem('bikia_invitation_token');
+          } catch {}
+          setInvite({ status: 'error', token, message: 'invalid' });
+        }
       });
     return () => {
       alive = false;

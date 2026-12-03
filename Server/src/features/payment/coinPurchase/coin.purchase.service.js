@@ -203,15 +203,17 @@ const getCoinPurchaseStatusService = async ({ purchaseId, userId, db = prisma })
 const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = process.env }) => {
     const user = await getActiveCompanyMember(db, userId, { allowPlatformAccount: true });
 
-    const [wallet, recentPurchases, recentTransactions] = await Promise.all([
-        db.wallet.findUnique({
-            where: { companyId: user.companyId },
-            select: {
-                balance: true,
-                lockedBalance: true,
-                updatedAt: true,
-            },
-        }),
+    const wallet = await db.wallet.findUnique({
+        where: { companyId: user.companyId },
+        select: {
+            id: true,
+            balance: true,
+            lockedBalance: true,
+            updatedAt: true,
+        },
+    });
+
+    const [recentPurchases, recentTransactions, recentTransfers] = await Promise.all([
         db.coinPurchase.findMany({
             where: { companyId: user.companyId },
             orderBy: { createdAt: "desc" },
@@ -241,6 +243,18 @@ const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = proce
                 createdAt: true,
             },
         }),
+        wallet
+            ? db.walletTransfer.findMany({
+                  where: {
+                      OR: [
+                          { fromWalletId: wallet.id },
+                          { toWalletId: wallet.id },
+                      ],
+                  },
+                  orderBy: { createdAt: "desc" },
+                  take: 10,
+              })
+            : Promise.resolve([]),
     ]);
 
     return {
@@ -259,6 +273,18 @@ const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = proce
             balanceAfter: tx.balanceAfter?.toString?.() ?? tx.balanceAfter,
             lockedBalanceAfter: tx.lockedBalanceAfter?.toString?.() ?? tx.lockedBalanceAfter,
         })),
+        recentTransfers: recentTransfers.map((transfer) => {
+            const sent = wallet ? transfer.fromWalletId === wallet.id : false;
+            return {
+                id: transfer.id,
+                direction: sent ? "sent" : "received",
+                amount: transfer.amount?.toString?.() ?? transfer.amount,
+                counterpartyName: sent ? transfer.toUserName : transfer.fromUserName,
+                counterpartyCompany: sent ? transfer.toCompanyName : transfer.fromCompanyName,
+                status: transfer.status,
+                createdAt: transfer.createdAt,
+            };
+        }),
     };
 };
 

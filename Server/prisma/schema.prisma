@@ -352,6 +352,30 @@ model WalletTransaction {
   @@index([actorUserId, createdAt])
 }
 
+model WalletTransfer {
+  id              String   @id @default(uuid()) @db.Uuid
+  idempotencyKey  String   @unique
+  fromWalletId    String   @db.Uuid
+  toWalletId      String   @db.Uuid
+  fromCompanyId   String   @db.Uuid
+  toCompanyId     String   @db.Uuid
+  fromUserId      String   @db.Uuid
+  toUserId        String   @db.Uuid
+  fromUserName    String
+  toUserName      String
+  fromCompanyName String
+  toCompanyName   String
+  toUserEmail     String
+  amount          Decimal  @db.Decimal(18, 2)
+  status          String   @default("COMPLETED")
+  createdAt       DateTime @default(now())
+
+  @@index([fromWalletId, createdAt])
+  @@index([toWalletId, createdAt])
+  @@index([fromCompanyId, createdAt])
+  @@index([toCompanyId, createdAt])
+}
+
 model InspectionRequest {
   id                 String                  @id @default(uuid()) @db.Uuid
   auctionId          String                  @db.Uuid
@@ -769,6 +793,8 @@ enum WalletTransactionType {
   DEPOSIT_FORFEITURE
   INSPECTION_FEE_DEBIT
   INSPECTION_FEE_CREDIT
+  TRANSFER_SENT
+  TRANSFER_RECEIVED
 }
 
 enum OrderStatus {

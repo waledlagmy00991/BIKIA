@@ -64,6 +64,7 @@ export const ModelName = {
   Wallet: 'Wallet',
   CoinPurchase: 'CoinPurchase',
   WalletTransaction: 'WalletTransaction',
+  WalletTransfer: 'WalletTransfer',
   InspectionRequest: 'InspectionRequest',
   Order: 'Order',
   OrderDispute: 'OrderDispute',
@@ -343,6 +344,28 @@ export const WalletTransactionScalarFieldEnum = {
 } as const
 
 export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
+export const WalletTransferScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  fromWalletId: 'fromWalletId',
+  toWalletId: 'toWalletId',
+  fromCompanyId: 'fromCompanyId',
+  toCompanyId: 'toCompanyId',
+  fromUserId: 'fromUserId',
+  toUserId: 'toUserId',
+  fromUserName: 'fromUserName',
+  toUserName: 'toUserName',
+  fromCompanyName: 'fromCompanyName',
+  toCompanyName: 'toCompanyName',
+  toUserEmail: 'toUserEmail',
+  amount: 'amount',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type WalletTransferScalarFieldEnum = (typeof WalletTransferScalarFieldEnum)[keyof typeof WalletTransferScalarFieldEnum]
 
 
 export const InspectionRequestScalarFieldEnum = {

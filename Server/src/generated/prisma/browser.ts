@@ -83,6 +83,11 @@ export type CoinPurchase = Prisma.CoinPurchaseModel
  */
 export type WalletTransaction = Prisma.WalletTransactionModel
 /**
+ * Model WalletTransfer
+ * 
+ */
+export type WalletTransfer = Prisma.WalletTransferModel
+/**
  * Model InspectionRequest
  * 
  */

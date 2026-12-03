@@ -13,6 +13,7 @@ import purchaseRequestRoutes from './features/purchaseRequest/purchase.request.r
 import adminRoutes from './features/admin/admin.routes.js';
 import userRoutes from './features/users/user.routes.js';
 import coinPurchaseRoutes from './features/payment/coinPurchase/coin.purchase.routes.js';
+import walletTransferRoutes from './features/payment/walletTransfer/wallet.transfer.routes.js';
 import paymobRoutes from './features/payment/paymob/paymob.routes.js';
 import createMockPaymentRouter from './features/payment/mock/mock.payment.routes.js';
 import supportRoutes from './features/support/support.routes.js';
@@ -71,6 +72,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/auctions', auctionRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/coin-purchases', coinPurchaseRoutes);
+app.use('/api/wallet-transfers', walletTransferRoutes);
 app.use('/api/payments/paymob', paymobRoutes);
 if (process.env.NODE_ENV === 'development' && process.env.PAYMENT_MODE === 'MOCK') {
     app.use('/api/mock-payments', createMockPaymentRouter());

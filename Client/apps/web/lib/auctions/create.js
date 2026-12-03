@@ -11,8 +11,8 @@ export const STEPS = ['material', 'quantity', 'pricing', 'schedule', 'review'];
 export const STEP_COUNT = STEPS.length;
 export const STEP_PERCENT = 100 / STEP_COUNT;
 export const DAY_MS = 24 * 60 * 60 * 1000;
+export const AUCTION_START_DELAY_MS = 5 * DAY_MS;
 export const DURATIONS = ['1', '3', '7', '14'];
-export const START_MODES = ['now', 'later'];
 
 export const LIMITS = {
   titleMin: LISTING_LIMITS.titleMin,
@@ -50,8 +50,6 @@ export const initialForm = () => ({
   useReserve: false,
   reserve: '',
 
-  startMode: 'now',
-  startAt: '',
   duration: '',
   endAt: '',
 
@@ -70,7 +68,7 @@ export function reserveValue(form) {
 }
 
 export function resolveWindow(form, now = Date.now()) {
-  const start = form.startMode === 'later' ? Date.parse(form.startAt) : now;
+  const start = now + AUCTION_START_DELAY_MS;
   const end = form.duration === 'custom' ? Date.parse(form.endAt) : start + Number(form.duration) * DAY_MS;
   return { start, end };
 }
@@ -187,17 +185,11 @@ const validators = {
 
   schedule(form, now = Date.now()) {
     const errors = {};
-    if (!oneOf(form.startMode, START_MODES)) errors.startMode = REQUIRED;
-    if (form.startMode === 'later') {
-      const start = Date.parse(form.startAt);
-      if (!form.startAt || Number.isNaN(start)) errors.startAt = 'auc.err.startAt';
-      else if (start < now) errors.startAt = 'auc.new.err.startPast';
-    }
     if (!oneOf(form.duration, [...DURATIONS, 'custom'])) errors.duration = 'auc.new.err.duration';
     if (form.duration === 'custom') {
       const { start, end } = resolveWindow(form, now);
       if (!form.endAt || Number.isNaN(end)) errors.endAt = 'auc.err.endAt';
-      else if (!errors.startAt && end <= start) errors.endAt = 'auc.err.endAt';
+      else if (end <= start) errors.endAt = 'auc.err.endAt';
     }
     const country = place(form.country);
     if (country) errors.country = country;

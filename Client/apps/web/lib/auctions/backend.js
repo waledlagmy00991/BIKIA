@@ -45,7 +45,7 @@ function buildSettlement(raw) {
   if (status === 'AWAITING_WINNER_PAYMENT' && winnerBid) {
     return {
       status: 'awaiting-payment',
-      winnerId: String(winnerBid.companyId),
+      winnerId: String(winnerBid.userId),
       winnerAmount: Number(winnerBid.amount),
       paymentDeadline: isoOrNull(raw.winnerPaymentDeadline),
       winnerPaidAt: null,
@@ -64,11 +64,11 @@ function buildSettlement(raw) {
   if (status === 'OFFERED_TO_SECOND_BIDDER' && offeredToBid) {
     return {
       status: 'second-offer',
-      winnerId: winnerBid ? String(winnerBid.companyId) : null,
+      winnerId: winnerBid ? String(winnerBid.userId) : null,
       winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
       paymentDeadline: isoOrNull(raw.winnerPaymentDeadline),
       winnerPaidAt: null,
-      secondBidderId: String(offeredToBid.companyId),
+      secondBidderId: String(offeredToBid.userId),
       secondBidAmount: Number(offeredToBid.amount),
       offerCreatedAt: null,
       offerDeadline: isoOrNull(raw.secondBidderPaymentDeadline),
@@ -84,17 +84,17 @@ function buildSettlement(raw) {
     const soldBid = winnerBid ?? offeredToBid;
     return {
       status: 'paid',
-      winnerId: winnerBid ? String(winnerBid.companyId) : null,
+      winnerId: winnerBid ? String(winnerBid.userId) : null,
       winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
       paymentDeadline: null,
       winnerPaidAt: raw.updatedAt ?? null,
-      secondBidderId: offeredToBid ? String(offeredToBid.companyId) : null,
+      secondBidderId: offeredToBid ? String(offeredToBid.userId) : null,
       secondBidAmount: offeredToBid ? Number(offeredToBid.amount) : null,
       offerCreatedAt: null,
       offerDeadline: null,
       offerAcceptedAt: null,
       soldAmount: soldBid ? Number(soldBid.amount) : null,
-      soldToId: soldBid ? String(soldBid.companyId) : null,
+      soldToId: soldBid ? String(soldBid.userId) : null,
       newDepositCharged: false,
       closedAt: raw.updatedAt ?? null,
     };

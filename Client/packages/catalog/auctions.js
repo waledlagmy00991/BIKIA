@@ -126,7 +126,7 @@ export function calculateAuctionDeposit(auction) {
   }
   const startingPrice = Number(auction.startingPrice);
   const deposit = Math.ceil((startingPrice * 0.075) / 10) * 10;
-  return Math.max(10, deposit);
+  return Math.max(100, deposit);
 }
 
 export function payAuctionDeposit(auction, { actorId, actorName, now = Date.now() }) {

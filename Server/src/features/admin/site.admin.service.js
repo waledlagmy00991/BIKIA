@@ -1,7 +1,11 @@
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { resolveOrderDispute } from "../auction/order.service.js";
-import { cancelAuctionInTransaction } from "../auction/auction.lifecycle.service.js";
+import {
+    AUCTION_DURATION_MS,
+    cancelAuctionInTransaction,
+    INITIAL_SCHEDULE_DELAY_MS,
+} from "../auction/auction.lifecycle.service.js";
 import { notifySiteAdmins, writeAdminAudit } from "./admin.audit.service.js";
 import { notifyCompanyMembers } from "../notifications/user.notification.service.js";
 
@@ -493,13 +497,25 @@ const reviewListing = async ({
                 : decision === "REJECT"
                     ? "REJECTED"
                     : "PAUSED";
+        const publishedAt = decision === "APPROVE" ? new Date() : null;
         const updated = await tx.listing.update({
             where: { id: listingId },
             data: {
                 status,
-                publishedAt: decision === "APPROVE" ? new Date() : null,
+                publishedAt,
             },
         });
+        if (publishedAt && listing.auction?.status === "SCHEDULED") {
+            const startsAt = new Date(publishedAt.getTime() + INITIAL_SCHEDULE_DELAY_MS);
+            const duration = listing.auction.startsAt && listing.auction.endsAt
+                ? listing.auction.endsAt.getTime() - listing.auction.startsAt.getTime()
+                : AUCTION_DURATION_MS;
+            const endsAt = new Date(startsAt.getTime() + duration);
+            await tx.auction.update({
+                where: { id: listing.auction.id },
+                data: { startsAt, endsAt, originalEndsAt: endsAt },
+            });
+        }
         const review = await tx.listingReview.create({
             data: {
                 listingId,

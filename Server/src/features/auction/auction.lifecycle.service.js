@@ -287,25 +287,29 @@ const joinAuction = async ({
     });
 
     let updatedAuction = auction;
-    if (auction.status === "SCHEDULED" && participants >= 2) {
-        let startsAt = auction.startsAt;
-        if (!startsAt) {
-            startsAt = new Date(now.getTime() + INITIAL_SCHEDULE_DELAY_MS);
-        } else if (startsAt.getTime() - now.getTime() <= JOIN_EXTENSION_WINDOW_MS) {
-            startsAt = new Date(now.getTime() + JOIN_EXTENSION_MS);
-        }
-
-        if (startsAt !== auction.startsAt) {
-            const endsAt = new Date(startsAt.getTime() + AUCTION_DURATION_MS);
-            updatedAuction = await tx.auction.update({
-                where: { id: auctionId },
-                data: {
-                    startsAt,
-                    endsAt,
-                    originalEndsAt: endsAt,
-                },
-            });
-        }
+    if (
+        auction.status === "SCHEDULED" &&
+        participants === 2 &&
+        auction.startsAt &&
+        auction.startsAt.getTime() > now.getTime() &&
+        auction.startsAt.getTime() - now.getTime() <= JOIN_EXTENSION_WINDOW_MS
+    ) {
+        const startsAt = new Date(auction.startsAt.getTime() + JOIN_EXTENSION_MS);
+        const extension = startsAt.getTime() - auction.startsAt.getTime();
+        const endsAt = auction.endsAt
+            ? new Date(auction.endsAt.getTime() + extension)
+            : new Date(startsAt.getTime() + AUCTION_DURATION_MS);
+        const originalEndsAt = auction.originalEndsAt
+            ? new Date(auction.originalEndsAt.getTime() + extension)
+            : endsAt;
+        updatedAuction = await tx.auction.update({
+            where: { id: auctionId },
+            data: {
+                startsAt,
+                endsAt,
+                originalEndsAt,
+            },
+        });
     }
 
     return {
@@ -526,13 +530,13 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
         auction.winnerBidId
             ? db.bid.findUnique({
                 where: { id: auction.winnerBidId },
-                select: { id: true, companyId: true, amount: true, createdAt: true },
+                select: { id: true, userId: true, companyId: true, amount: true, createdAt: true },
             })
             : null,
         auction.offeredToBidId
             ? db.bid.findUnique({
                 where: { id: auction.offeredToBidId },
-                select: { id: true, companyId: true, amount: true, createdAt: true },
+                select: { id: true, userId: true, companyId: true, amount: true, createdAt: true },
             })
             : null,
     ]);

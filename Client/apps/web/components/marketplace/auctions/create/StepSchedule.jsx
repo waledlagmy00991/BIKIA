@@ -2,7 +2,7 @@
 
 import { Choice, Field, TextInput, describe } from '../../listings/create/CreateFields';
 import { errorText } from '@/lib/listings/create';
-import { DURATIONS, START_MODES, formatWhen, resolveWindow, toLocalInput } from '@/lib/auctions/create';
+import { DURATIONS, formatWhen, resolveWindow, toLocalInput } from '@/lib/auctions/create';
 import styles from '../auctions.module.css';
 import s from '../../listings/create/CreateListing.module.css';
 import a from './AuctionWizard.module.css';
@@ -24,7 +24,7 @@ function Window({ form, t, lang }) {
     <p className={`${s.full} ${a.timeline}`}>
       <span>
         {t('auc.new.window.from')}
-        <b>{form.startMode === 'later' ? formatWhen(start, lang) : t('auc.new.window.now')}</b>
+        <b>{formatWhen(start, lang)}</b>
       </span>
       <span>
         {t('auc.new.window.to')}
@@ -36,26 +36,21 @@ function Window({ form, t, lang }) {
 
 export default function StepSchedule({ form, set, errors, t, lang }) {
   const e = (key) => errorText(t, errors[key]);
-  const min = toLocalInput(Date.now());
+  const { start } = resolveWindow(form);
+  const min = toLocalInput(start);
   const custom = form.duration === 'custom';
 
   return (
     <div className={s.grid2}>
       <h3 className={`${s.full} ${a.groupFirst}`}>{t('auc.new.group.timing')}</h3>
 
-      <Choice name="auc-startMode" legend={t('auc.new.f.startMode')} value={form.startMode} onChange={(value) => set({ startMode: value, ...(value === 'now' ? { startAt: '' } : {}) })} error={e('startMode')} full options={START_MODES.map((mode) => ({ value: mode, label: t(`auc.new.start.${mode}`), hint: t(`auc.new.start.${mode}.hint`), }))} />
-
-      {form.startMode === 'later' && (
-        <div className={s.full}>
-          <DateField id="auc-startAt" label={t('auc.form.startAt')} error={e('startAt')} value={form.startAt} min={min} onChange={(value) => set({ startAt: value })} />
-        </div>
-      )}
+      <p className={`${s.full} ${s.hint}`}>{t('auc.new.start.fixed.hint')}</p>
 
       <Choice name="auc-duration" legend={t('auc.new.f.duration')} hint={t('auc.new.hint.duration')} value={form.duration} onChange={(value) => set({ duration: value, ...(value === 'custom' ? {} : { endAt: '' }) })} error={e('duration')} full spaced options={[...DURATIONS.map((days) => ({ value: days, label: t(`auc.new.dur.${days}`) })), { value: 'custom', label: t('auc.new.dur.custom') }]} />
 
       {custom && (
         <div className={s.full}>
-          <DateField id="auc-endAt" label={t('auc.form.endAt')} error={e('endAt')} value={form.endAt} min={form.startAt || min} onChange={(value) => set({ endAt: value })} />
+          <DateField id="auc-endAt" label={t('auc.form.endAt')} error={e('endAt')} value={form.endAt} min={min} onChange={(value) => set({ endAt: value })} />
         </div>
       )}
 

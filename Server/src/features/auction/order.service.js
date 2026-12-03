@@ -38,7 +38,7 @@ const requireOrderMember = async (tx, { userId, companyId }) => {
     return user;
 };
 
-const getCompanyOrders = async ({ userId, companyId, status, page = 1, limit = 20, db = prisma }) => {
+const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 1, limit = 20, personal = false, db = prisma }) => {
     const user = await db.user.findUnique({
         where: { id: userId },
         select: {
@@ -61,8 +61,21 @@ const getCompanyOrders = async ({ userId, companyId, status, page = 1, limit = 2
 
     const safePage = Math.max(1, Number(page) || 1);
     const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const canSeeBuyerOrders = roles.some((role) => ["BUYER", "OWNER", "ADMIN"].includes(role));
+    const canSeeSellerOrders = roles.some((role) => ["SELLER", "OWNER", "ADMIN"].includes(role));
+    const personalOrderScopes = [
+        ...(canSeeBuyerOrders ? [{ buyerUserId: userId }] : []),
+        ...(canSeeSellerOrders
+            ? [{
+                sellerCompanyId: companyId,
+                listing: { OR: [{ createdById: userId }, { managerId: userId }] },
+            }]
+            : []),
+    ];
     const where = {
-        OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }],
+        OR: personal
+            ? (personalOrderScopes.length ? personalOrderScopes : [{ id: "00000000-0000-0000-0000-000000000000" }])
+            : [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }],
         ...(status && { status }),
     };
 
@@ -70,7 +83,7 @@ const getCompanyOrders = async ({ userId, companyId, status, page = 1, limit = 2
         db.order.findMany({
             where,
             include: {
-                listing: { select: { id: true, title: true, unit: true } },
+                listing: { select: { id: true, title: true, unit: true, createdById: true, managerId: true } },
                 dispute: true,
             },
             orderBy: { createdAt: "desc" },

@@ -2094,9 +2094,6 @@ export default function DashboardClient({
         router.replace('/login?next=/dashboard');
         return;
       }
-      const jwtRoles = getSessionUser()?.roles;
-      const jwtMapped = normalizeDashboardRole(Array.isArray(jwtRoles) ? jwtRoles : []);
-      if (jwtMapped) setClientRole(jwtMapped);
       fetchClientMe()
         .then((res) => {
           if (!live) return;
@@ -2108,7 +2105,7 @@ export default function DashboardClient({
             avatar: user.avatarUrl ?? '',
           }, user.id);
           const mapped = normalizeDashboardRole(Array.isArray(user.roles) ? user.roles : []);
-          if (mapped) setClientRole(mapped);
+          setClientRole(mapped ?? 'SUPPORT');
         })
         .catch((err) => {
           if (live && err?.status === 401) router.replace('/login?next=/dashboard');
@@ -2121,9 +2118,13 @@ export default function DashboardClient({
       syncAddresses();
     };
     init();
+    window.addEventListener('bikia-auth-change', init);
+    window.addEventListener('storage', init);
     window.addEventListener('bikia:addresses-updated', syncAddresses);
     return () => {
       live = false;
+      window.removeEventListener('bikia-auth-change', init);
+      window.removeEventListener('storage', init);
       window.removeEventListener('bikia:addresses-updated', syncAddresses);
     };
   }, [profile, router]);

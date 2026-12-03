@@ -177,11 +177,9 @@ export default function AuctionDetails({ auction }) {
               <div className={styles.actionSlot}>
                 <AuctionInspectionAction auction={visibleAuction} viewerInspection={viewerInspection} />
               </div>
-              {active && (
-                <div className={styles.actionSlot}>
-                  <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} canBid={active} />
-                </div>
-              )}
+              <div className={styles.actionSlot}>
+                <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} canBid={active} />
+              </div>
             </div>
           )}
           {viewerSettlement && <AuctionSettlementAction auction={visibleAuction} viewer={viewerSettlement} />}

@@ -2,6 +2,7 @@ import generateError from "../../utils/generate.error.js";
 import { rejectPlatformCompany } from "./platform.company.service.js";
 import { normalizeMoney } from "./money.js";
 import { Prisma } from "../../generated/prisma/client.ts";
+import { AUCTION_DURATION_MS, INITIAL_SCHEDULE_DELAY_MS } from "./auction.lifecycle.service.js";
 
 const calculateBidIncrement = (price) => {
     const value = normalizeMoney(price, "Auction price");
@@ -17,7 +18,7 @@ const calculateBidIncrement = (price) => {
 const calculateDeposit = (startingPrice) => {
     const value = normalizeMoney(startingPrice, "Starting price");
     const deposit = value.mul("0.075").div(10).ceil().mul(10);
-    return deposit.lessThan(10) ? new Prisma.Decimal("10") : deposit;
+    return deposit.lessThan(100) ? new Prisma.Decimal("100") : deposit;
 };
 
 const createAuctionService = async ({
@@ -37,12 +38,12 @@ const createAuctionService = async ({
     const increment = minimumBidIncrement !== undefined
         ? normalizeMoney(minimumBidIncrement, "Bid increment")
         : calculateBidIncrement(price);
-    const parsedStart = startsAt ? new Date(startsAt) : null;
-    const parsedEnd = endsAt ? new Date(endsAt) : null;
+    const requestedStart = startsAt ? new Date(startsAt) : null;
+    const requestedEnd = endsAt ? new Date(endsAt) : null;
+    const requestedDuration = requestedStart && requestedEnd && requestedEnd > requestedStart
+        ? requestedEnd.getTime() - requestedStart.getTime()
+        : AUCTION_DURATION_MS;
     const now = new Date();
-    const initialStatus = parsedStart && parsedStart <= now && parsedEnd && parsedEnd > now
-        ? "ACTIVE"
-        : "SCHEDULED";
 
     if (!listingId || price.greaterThan("9999999999.99")) {
         throw generateError("A valid listing and starting price are required", 400);
@@ -91,6 +92,10 @@ const createAuctionService = async ({
         throw generateError("An auction already exists for this listing", 409);
     }
 
+    const publishedAt = listing.publishedAt ?? listing.createdAt ?? now;
+    const scheduledStart = new Date(publishedAt.getTime() + INITIAL_SCHEDULE_DELAY_MS);
+    const scheduledEnd = new Date(scheduledStart.getTime() + requestedDuration);
+
     return tx.auction.create({
         data: {
             listingId,
@@ -99,9 +104,10 @@ const createAuctionService = async ({
             minimumBidIncrement: increment,
             depositPercentage: 7.5,
             depositAmount: calculateDeposit(price),
-            ...(parsedStart && { startsAt: parsedStart }),
-            ...(parsedEnd && { endsAt: parsedEnd, originalEndsAt: parsedEnd }),
-            status: initialStatus,
+            startsAt: scheduledStart,
+            endsAt: scheduledEnd,
+            originalEndsAt: scheduledEnd,
+            status: "SCHEDULED",
         },
         include: { listing: true },
     });

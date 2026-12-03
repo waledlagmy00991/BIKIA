@@ -28,6 +28,7 @@ const serializePurchaseRequest = (req) => ({
 const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
     const { userId, companyId, roles = [] } = req.userData;
     const isOwnerOrAdmin = roles.some((role) => ["OWNER", "ADMIN"].includes(role));
+    const personal = req.query.scope === "personal";
     const canSell = isOwnerOrAdmin || roles.includes("SELLER");
     const canBuy = isOwnerOrAdmin || roles.includes("BUYER");
 
@@ -49,7 +50,9 @@ const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
     const [buyerRows, sellerRows] = await Promise.all([
         canBuy && companyId
             ? prisma.purchaseRequest.findMany({
-                where: { buyerCompanyId: companyId },
+                where: personal
+                    ? { buyerUserId: userId }
+                    : { buyerCompanyId: companyId },
                 include,
                 orderBy: { createdAt: "desc" },
                 take: 50,
@@ -60,7 +63,7 @@ const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
                 where: {
                     listing: {
                         companyId,
-                        ...(!isOwnerOrAdmin && roles.includes("SELLER")
+                        ...(personal || (!isOwnerOrAdmin && roles.includes("SELLER"))
                             ? { OR: [{ managerId: userId }, { createdById: userId }] }
                             : {}),
                     },

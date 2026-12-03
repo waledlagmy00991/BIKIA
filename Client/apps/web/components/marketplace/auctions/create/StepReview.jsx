@@ -90,7 +90,7 @@ export default function StepReview({ form, t, lang, onEdit }) {
 
       <Section title={t('auc.new.sec.schedule')} onEdit={() => onEdit(4)} editLabel={edit}>
         <dl className={s.dl}>
-          <Row label={t('auc.new.window.from')}>{form.startMode === 'later' ? formatWhen(start, lang) : t('auc.new.window.now')}</Row>
+          <Row label={t('auc.new.window.from')}>{formatWhen(start, lang)}</Row>
           <Row label={t('auc.new.window.to')}>{formatWhen(end, lang)}</Row>
           <Row label={t('auc.new.f.duration')}>{duration}</Row>
         </dl>

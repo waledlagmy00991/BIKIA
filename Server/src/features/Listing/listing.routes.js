@@ -73,10 +73,13 @@ router.get(
     verifyAccessToken,
     asyncWrapper(async (req, res) => {
         const listings = await getCompanyListingsService(req.userData.companyId);
+        const visibleListings = req.query.scope === "personal"
+            ? listings.filter((listing) => String(listing.createdById ?? "") === String(req.userData.userId))
+            : listings;
         return res.status(200).json({
             success: true,
             message: "Company listings fetched successfully",
-            data: listings,
+            data: visibleListings,
         });
     })
 );

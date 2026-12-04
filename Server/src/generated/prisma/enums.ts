@@ -76,7 +76,8 @@ export const WalletTransactionType = {
   DEPOSIT_RELEASE: 'DEPOSIT_RELEASE',
   DEPOSIT_FORFEITURE: 'DEPOSIT_FORFEITURE',
   INSPECTION_FEE_DEBIT: 'INSPECTION_FEE_DEBIT',
-  INSPECTION_FEE_CREDIT: 'INSPECTION_FEE_CREDIT'
+  INSPECTION_FEE_CREDIT: 'INSPECTION_FEE_CREDIT',
+  TRANSFER_SENT: 'TRANSFER_SENT'
 } as const
 
 export type WalletTransactionType = (typeof WalletTransactionType)[keyof typeof WalletTransactionType]

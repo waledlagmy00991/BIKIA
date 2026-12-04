@@ -7,6 +7,9 @@ import {
     notifyCompanyOwners,
     notifyUser,
 } from "../../notifications/user.notification.service.js";
+import { generateAccessToken, generateRefreshToken } from "../../../utils/generate.jwt.js";
+import { hashRefreshToken } from "../../../utils/hashing.js";
+import { resolveInvitationRoleTransition } from "../../../utils/role.policy.js";
 
 // Complete invitation
 const completeInvitationService = async ({
@@ -150,66 +153,68 @@ const completeInvitationService = async ({
 
         // 2- Existing user in the invited company
         else if (existingUser.companyId === invitation.companyId) {
-            const alreadyHasRole = existingUser.roles.some(
-                (role) => role.id === invitation.roleId
-            );
+            const existingRoleNames = existingUser.roles.map((role) => role.name);
+            const transition = resolveInvitationRoleTransition({
+                sameCompany: true,
+                existingRoleNames,
+                invitedRoleName: invitation.role.name,
+            });
 
-            if (!alreadyHasRole) {
-                await tx.user.update({
-                    where: {
-                        id: existingUser.id,
-                    },
-                    data: {
-                        roles: {
-                            connect: {
-                                id: invitation.roleId,
-                            },
-                        },
-                    },
-                });
-                membershipChange = "ROLE_UPDATED";
-            }
+            await tx.user.update({
+                where: {
+                    id: existingUser.id,
+                },
+                data: {
+                    status: "ACTIVE",
+                    roles: transition.mode === "SET"
+                        ? { set: [{ id: invitation.roleId }] }
+                        : { connect: { id: invitation.roleId } },
+                },
+            });
+            membershipChange = "ROLE_UPDATED";
 
             user = {
                 id: existingUser.id,
                 name: existingUser.name,
                 email: existingUser.email,
                 phone: existingUser.phone,
-                status: existingUser.status,
+                status: "ACTIVE",
             };
         }
 
-        // 3- Existing user belongs to another company
+        // 3- Existing user belongs to another company (or has no company)
         else {
-            if (existingUser.company.verificationStatus === "VERIFIED") {
-                throw generateError("Cannot transfer a user from a verified company", 403);
-            }
-
-            if (confirmTransfer !== true) {
-                throw generateError(confirmTransfer === false ? "Company transfer was not approved"
-                    : "Explicit confirmation is required to transfer companies",
-                    409
-                );
+            if (confirmTransfer === false) {
+                throw generateError("Company transfer was not approved", 409);
             }
 
             const oldCompanyId = existingUser.companyId;
             previousCompanyId = oldCompanyId;
+            const oldCompanyVerified = existingUser.company?.verificationStatus === "VERIFIED";
+            if (oldCompanyId && confirmTransfer !== true) {
+                throw generateError(
+                    confirmTransfer === false
+                        ? "Company transfer was not approved"
+                        : "Explicit confirmation is required to transfer companies",
+                    409
+                );
+            }
 
-
-
-            // Move the user and assign the invited role
+            // Move the user to the inviting company and assign the invited role
             const transferredUser = await tx.user.update({
                 where: {
                     id: existingUser.id,
                 },
                 data: {
                     companyId: invitation.companyId,
+                    status: "ACTIVE",
+                    verifyMailToken: null,
                     roles: {
-                        connect:
-                        {
-                            id: invitation.roleId,
-                        },
-
+                        set: [
+                            {
+                                id: invitation.roleId,
+                            },
+                        ],
                     },
                 },
                 select: {
@@ -221,23 +226,24 @@ const completeInvitationService = async ({
                 },
             });
 
-            // Check whether the old company has other users
-            const remainingUsers = await tx.user.count({
-                where: {
-                    companyId: oldCompanyId,
-                },
-            });
-
-            // Delete the old company only if it has no users
-            if (remainingUsers === 0) {
-                await tx.company.update({
+            // Deactivate the previous unverified company only if it has no remaining users
+            if (oldCompanyId && !oldCompanyVerified) {
+                const remainingUsers = await tx.user.count({
                     where: {
-                        id: oldCompanyId,
-                    },
-                    data: {
-                        status: "INACTIVE",
+                        companyId: oldCompanyId,
                     },
                 });
+
+                if (remainingUsers === 0) {
+                    await tx.company.update({
+                        where: {
+                            id: oldCompanyId,
+                        },
+                        data: {
+                            status: "INACTIVE",
+                        },
+                    });
+                }
             }
 
             user = transferredUser;
@@ -269,15 +275,52 @@ const completeInvitationService = async ({
             });
         }
   
+        const refreshedUser = await tx.user.findUnique({
+            where: { id: user.id },
+            include: {
+                company: {
+                    select: {
+                        id: true,
+                        name: true,
+                        status: true,
+                        verificationStatus: true,
+                    },
+                },
+                roles: { select: { name: true } },
+            },
+        });
+
+        const mergedRoles = refreshedUser.roles.map((r) => r.name);
+        const payload = {
+            userId: refreshedUser.id,
+            companyId: refreshedUser.companyId,
+            roles: mergedRoles,
+        };
+        const accessToken = await generateAccessToken(payload);
+        const refreshToken = await generateRefreshToken({ id: refreshedUser.id });
+        const hashedRefreshToken = await hashRefreshToken(refreshToken);
+
+        await tx.user.update({
+            where: { id: refreshedUser.id },
+            data: { refreshToken: hashedRefreshToken },
+        });
+
         // Return safe response data
         return {
             message: "Invitation completed successfully",
-            user,
-            company: {
-                id: invitation.company.id,
-                name: invitation.company.name,
+            accessToken,
+            refreshToken,
+            user: {
+                id: refreshedUser.id,
+                name: refreshedUser.name,
+                email: refreshedUser.email,
+                phone: refreshedUser.phone,
+                status: refreshedUser.status,
+                roles: mergedRoles,
             },
+            company: refreshedUser.company,
             role: invitation.role.name,
+            roles: mergedRoles,
         };
     });
 };

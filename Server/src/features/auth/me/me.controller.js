@@ -33,13 +33,23 @@ const meController = asyncWrapper(async (req , res )=>{
                     email: user.email,
                     phone: user.phone,
                     status: user.status,
+                    avatarUrl: user.avatarUrl,
+                    bio: user.bio,
+                    interests: user.interests,
+                    createdAt: user.createdAt,
                     roles: user.roles.map((role) => role.name),
                 }, 
                 company:{
                     id: user.company.id,
                     name: user.company.name,
+                    description: user.company.description,
+                    country: user.company.country,
+                    city: user.company.city,
+                    street: user.company.street,
+                    phone: user.company.phone,
                     status: user.company.status,
                     verificationStatus: user.company.verificationStatus,
+                    isPlatformAccount: user.company.isPlatformAccount,
                 }
             }
         })

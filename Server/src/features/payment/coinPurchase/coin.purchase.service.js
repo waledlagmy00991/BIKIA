@@ -7,7 +7,7 @@ import { notifyUser } from "../../notifications/user.notification.service.js";
 
 const MIN_PURCHASE_PIASTERS = 1_000;
 const MAX_PURCHASE_PIASTERS = 10_000_000;
-const AUTHORIZED_PURCHASE_ROLES = new Set(["OWNER", "ADMIN", "BUYER", "SELLER"]);
+const AUTHORIZED_PURCHASE_ROLES = new Set(["OWNER", "ADMIN", "BUYER"]);
 
 const parseAmountEgp = (value) => {
     const amount = typeof value === "number" ? String(value) : value;
@@ -32,7 +32,7 @@ const parseAmountEgp = (value) => {
     };
 };
 
-const getActiveCompanyMember = async (db, userId) => {
+const getActiveCompanyMember = async (db, userId, { allowPlatformAccount = false } = {}) => {
     const user = await db.user.findUnique({
         where: { id: userId },
         select: {
@@ -66,11 +66,16 @@ const getActiveCompanyMember = async (db, userId) => {
         throw generateError("User is not associated with a company", 403);
     }
 
-    if (user.company.isPlatformAccount) {
+    if (user.company.isPlatformAccount && !allowPlatformAccount) {
         throw generateError("The platform company cannot purchase SPX", 403);
     }
 
-    if (!user.roles.some(({ name }) => AUTHORIZED_PURCHASE_ROLES.has(name))) {
+    const roleNames = user.roles.map(({ name }) => name);
+    const allowed = user.company.isPlatformAccount
+        ? roleNames.includes("SITE_ADMIN")
+        : roleNames.some((name) => AUTHORIZED_PURCHASE_ROLES.has(name));
+
+    if (!allowed) {
         throw generateError("You are not allowed to purchase SPX for this company", 403);
     }
 
@@ -203,6 +208,68 @@ const getCoinPurchaseStatusService = async ({ purchaseId, userId, db = prisma })
     };
 };
 
+const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = process.env }) => {
+    const user = await getActiveCompanyMember(db, userId, { allowPlatformAccount: true });
+
+    const [wallet, recentPurchases, recentTransactions] = await Promise.all([
+        db.wallet.findUnique({
+            where: { companyId: user.companyId },
+            select: {
+                balance: true,
+                lockedBalance: true,
+                updatedAt: true,
+            },
+        }),
+        db.coinPurchase.findMany({
+            where: { companyId: user.companyId },
+            orderBy: { createdAt: "desc" },
+            take: 10,
+            select: {
+                id: true,
+                amountEgp: true,
+                spxAmount: true,
+                paymentProvider: true,
+                status: true,
+                paidAt: true,
+                failureReason: true,
+                createdAt: true,
+            },
+        }),
+        db.walletTransaction.findMany({
+            where: { wallet: { companyId: user.companyId } },
+            orderBy: { createdAt: "desc" },
+            take: 10,
+            select: {
+                id: true,
+                type: true,
+                amount: true,
+                balanceAfter: true,
+                lockedBalanceAfter: true,
+                description: true,
+                createdAt: true,
+            },
+        }),
+    ]);
+
+    return {
+        availableBalance: wallet?.balance?.toString?.() ?? "0.00",
+        reservedBalance: wallet?.lockedBalance?.toString?.() ?? "0.00",
+        currency: "SPX",
+        paymentMode: isMockPaymentMode(env) ? "MOCK" : "PAYMOB",
+        recentPurchases: recentPurchases.map((p) => ({
+            ...p,
+            amountEgp: p.amountEgp?.toString?.() ?? p.amountEgp,
+            spxAmount: p.spxAmount?.toString?.() ?? p.spxAmount,
+        })),
+        recentTransactions: recentTransactions.map((tx) => ({
+            ...tx,
+            amount: tx.amount?.toString?.() ?? tx.amount,
+            balanceAfter: tx.balanceAfter?.toString?.() ?? tx.balanceAfter,
+            lockedBalanceAfter: tx.lockedBalanceAfter?.toString?.() ?? tx.lockedBalanceAfter,
+        })),
+    };
+};
+
 export {
     AUTHORIZED_PURCHASE_ROLES,
     MAX_PURCHASE_PIASTERS,
@@ -210,5 +277,6 @@ export {
     createCoinPurchaseService,
     getActiveCompanyMember,
     getCoinPurchaseStatusService,
+    getCompanyWalletSummaryService,
     parseAmountEgp,
 };

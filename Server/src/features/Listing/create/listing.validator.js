@@ -46,7 +46,18 @@ const createListingSchema = z
 
     defects: z.string().optional(),
 
-    specifications: z.record(z.string(), z.unknown()).optional(),
+    specifications: z.preprocess((val) => {
+      if (typeof val === "string") {
+        const trimmed = val.trim();
+        if (!trimmed) return undefined;
+        try {
+          return JSON.parse(trimmed);
+        } catch {
+          return val;
+        }
+      }
+      return val;
+    }, z.record(z.string(), z.unknown()).optional()),
 
     governorate: z
       .string()

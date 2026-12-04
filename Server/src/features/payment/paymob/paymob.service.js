@@ -42,7 +42,9 @@ const getIntegrationId = (env) => {
 };
 
 const getNotificationUrl = (env) => {
-    const value = requiredValue(env, "PAYMOB_NOTIFICATION_URL");
+    const raw = env.PAYMOB_NOTIFICATION_URL?.trim()
+        || (env.BACKEND_URL?.trim() ? `${env.BACKEND_URL.trim().replace(/\/+$/, "")}/api/payments/paymob/webhook` : "");
+    const value = raw || requiredValue(env, "PAYMOB_NOTIFICATION_URL");
     let url;
 
     try {
@@ -97,7 +99,7 @@ const toBillingCountry = (country) => {
         return normalizedCountry.toUpperCase();
     }
 
-    if (normalizedCountry.toLowerCase() === "egypt") {
+    if (normalizedCountry.toLowerCase() === "egypt" || normalizedCountry === "مصر") {
         return "EG";
     }
 
@@ -183,6 +185,8 @@ const createPaymobIntention = async ({
 
     if (env.PAYMOB_REDIRECTION_URL?.trim()) {
         requestBody.redirection_url = env.PAYMOB_REDIRECTION_URL.trim();
+    } else if (env.BACKEND_URL?.trim()) {
+        requestBody.redirection_url = `${env.BACKEND_URL.trim().replace(/\/+$/, "")}/api/payments/paymob/callback`;
     }
 
     const controller = new AbortController();

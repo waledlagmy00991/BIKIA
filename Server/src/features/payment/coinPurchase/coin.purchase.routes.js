@@ -6,12 +6,21 @@ import createCoinPurchaseSchema from "./coin.purchase.validator.js";
 import {
     createCoinPurchaseController,
     getCoinPurchaseStatusController,
+    getCompanyWalletSummaryController,
 } from "./coin.purchase.controller.js";
 
 const router = Router();
-const authorizedRoles = ["OWNER", "ADMIN", "BUYER", "SELLER"];
+const authorizedRoles = ["OWNER", "ADMIN", "BUYER"];
 
-router.use(verifyAccessToken, allowedTo(...authorizedRoles));
+router.use(verifyAccessToken);
+
+router.get(
+    "/wallet",
+    allowedTo(...authorizedRoles, "SITE_ADMIN"),
+    getCompanyWalletSummaryController
+);
+
+router.use(allowedTo(...authorizedRoles));
 
 router.post(
     "/",

@@ -2,6 +2,7 @@ import asyncWrapper from "../../../middlewares/async.wrapper.js";
 import {
     createCoinPurchaseService,
     getCoinPurchaseStatusService,
+    getCompanyWalletSummaryService,
 } from "./coin.purchase.service.js";
 
 const createCoinPurchaseController = asyncWrapper(async (req, res) => {
@@ -29,7 +30,19 @@ const getCoinPurchaseStatusController = asyncWrapper(async (req, res) => {
     });
 });
 
+const getCompanyWalletSummaryController = asyncWrapper(async (req, res) => {
+    const wallet = await getCompanyWalletSummaryService({
+        userId: req.userData.userId,
+    });
+
+    return res.status(200).json({
+        success: true,
+        data: wallet,
+    });
+});
+
 export {
     createCoinPurchaseController,
     getCoinPurchaseStatusController,
+    getCompanyWalletSummaryController,
 };

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
+import { resolveInvitationRoleTransition } from "../../../utils/role.policy.js";
 
 const acceptInvitationService = async (token) => {
 
@@ -16,6 +17,12 @@ const acceptInvitationService = async (token) => {
                 select: {
                     id: true,
                     name: true,
+                    email: true,
+                    phone: true,
+                    country: true,
+                    city: true,
+                    street: true,
+                    description: true,
                     verificationStatus: true,
                 },
             },
@@ -43,12 +50,42 @@ const acceptInvitationService = async (token) => {
         throw generateError("The inviting company is not verified", 403);
     }
 
+    const existingUser = await prisma.user.findUnique({
+        where: { email: invitation.email },
+        select: {
+            id: true,
+            name: true,
+            companyId: true,
+            company: {
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+            roles: { select: { name: true } },
+        },
+    });
+
+    const sameCompany = Boolean(existingUser && existingUser.companyId === invitation.company.id);
+    const existingRoles = existingUser ? existingUser.roles.map((item) => item.name) : [];
+    const transition = resolveInvitationRoleTransition({
+        sameCompany,
+        existingRoleNames: existingRoles,
+        invitedRoleName: invitation.role.name,
+    });
+
     return {
         id: invitation.id,
         email: invitation.email,
         expiresAt: invitation.expiresAt,
         company: invitation.company,
-        role: invitation.role, 
+        role: invitation.role,
+        userExists: Boolean(existingUser),
+        sameCompany,
+        roleTransitionMode: transition.mode,
+        requiresTransferConfirmation: Boolean(existingUser && existingUser.companyId && existingUser.companyId !== invitation.company.id),
+        existingCompany: existingUser?.company ?? null,
+        existingRoles,
     };
 
 }

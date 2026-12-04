@@ -22,6 +22,7 @@ import {
     markAdminNotificationRead,
     resolveAdminDispute,
     reviewCompanyVerification,
+    reviewListing,
     updateAdminUserStatus,
     updateInspectionReport,
 } from "./site.admin.service.js";
@@ -127,6 +128,16 @@ const listListingsController = asyncWrapper(async (req, res) => {
 
 const getListingController = asyncWrapper(async (req, res) => {
     const data = await getAdminListing({ listingId: requireUuid(req.params.listingId, "listingId") });
+    res.status(200).json({ success: true, data });
+});
+
+const reviewListingController = asyncWrapper(async (req, res) => {
+    const data = await reviewListing({
+        listingId: requireUuid(req.params.listingId, "listingId"),
+        actorId: req.userData.userId,
+        decision: req.body.decision,
+        reason: req.body.reason,
+    });
     res.status(200).json({ success: true, data });
 });
 
@@ -337,6 +348,7 @@ export {
     markNotificationReadController,
     resolveDisputeController,
     reviewCompanyController,
+    reviewListingController,
     updateInspectionReportController,
     updateUserStatusController,
 };

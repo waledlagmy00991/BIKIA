@@ -31,7 +31,7 @@ const listAuctionsController = asyncWrapper(async (req, res) => {
 const getAuctionController = asyncWrapper(async (req, res) => {
     const result = await getAuctionDetails({
         auctionId: requireAuctionId(req.params.auctionId),
-        companyId: req.userData.companyId,
+        companyId: req.userData?.companyId ?? null,
     });
 
     res.status(200).json({ success: true, data: result });

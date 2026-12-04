@@ -11,6 +11,7 @@ import listingRoutes from './features/Listing/listing.routes.js';
 import invitationRoutes from './features/invitation/invitation.routes.js';
 import purchaseRequestRoutes from './features/purchaseRequest/purchase.request.routes.js';
 import adminRoutes from './features/admin/admin.routes.js';
+import userRoutes from './features/users/user.routes.js';
 import coinPurchaseRoutes from './features/payment/coinPurchase/coin.purchase.routes.js';
 import paymobRoutes from './features/payment/paymob/paymob.routes.js';
 import createMockPaymentRouter from './features/payment/mock/mock.payment.routes.js';
@@ -29,9 +30,12 @@ const allowedOrigins = [
 app.use(
     ratelimiter({
         windowMs: 15 * 60 * 1000,
-        max: 100,
+        max: process.env.NODE_ENV === 'production' ? 100 : 2000,
         standardHeaders: true,
         legacyHeaders: false,
+        skip: (req) =>
+            process.env.NODE_ENV !== 'production' &&
+            ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip),
     })
 );
 
@@ -61,6 +65,7 @@ app.use('/api/invitations', invitationRoutes);
 // Listing Routes
 app.use('/api/listings', listingRoutes);
 app.use('/api/purchase-requests', purchaseRequestRoutes);
+app.use('/api/users', userRoutes);
 // Auction Routes
 app.use('/api/auctions', auctionRoutes);
 app.use('/api/orders', orderRoutes);

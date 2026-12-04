@@ -24,6 +24,7 @@ import {
     markNotificationReadController,
     resolveDisputeController,
     reviewCompanyController,
+    reviewListingController,
     updateInspectionReportController,
     updateUserStatusController,
 } from "./site.admin.controller.js";
@@ -44,6 +45,7 @@ router.patch("/companies/:companyId/verification", reviewCompanyController);
 
 router.get("/listings", listListingsController);
 router.get("/listings/:listingId", getListingController);
+router.patch("/listings/:listingId/review", reviewListingController);
 
 router.get("/auctions", listAuctionsController);
 router.post("/auctions/:auctionId/cancel", cancelAuctionController);

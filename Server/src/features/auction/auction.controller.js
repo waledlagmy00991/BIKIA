@@ -1,5 +1,6 @@
 import prisma from "../../config/db.js";
 import asyncWrapper from "../../middlewares/async.wrapper.js";
+import generateError from "../../utils/generate.error.js";
 import deleteFromCloudinary from "../../utils/delete.from.cloudinary.js";
 import handleListingMedia from "../../utils/listing.media.handler.js";
 import validateListingMedia from "../../utils/validate.listing.media.js";
@@ -14,7 +15,11 @@ const createAuctionController = asyncWrapper(async (req, res) => {
     const videos = req.files?.videos || [];
     const uploadedFiles = [];
 
-    await validateListingMedia({ images, videos });
+    if (images.length < 1 || images.length > 10) {
+        throw generateError("An auction must have between 1 and 10 images", 400);
+    }
+
+    await validateListingMedia({ images, videos, validateCounts: false });
 
     try {
         const { uploadedImages, uploadedVideos, failedVideos } =

@@ -160,7 +160,7 @@
   cursor: pointer;
 }
 
-/* Mock Card Checkout Modal */
+/* Mock Payment Modal */
 .checkoutOverlay {
   position: fixed;
   inset: 0;
@@ -198,41 +198,6 @@
   font-weight: 800;
   color: var(--neon, #68A854);
   font-variant-numeric: tabular-nums;
-}
-
-.cardGrid {
-  display: grid;
-  gap: 12px;
-}
-
-.cardGridTwo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.cardField {
-  display: grid;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--mut);
-}
-
-.cardInput {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--field-line, var(--dash-line));
-  background: var(--field-bg, rgba(255, 255, 255, 0.04));
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  outline: none;
-}
-
-.cardInput:focus {
-  border-color: var(--neon, #68A854);
 }
 
 .mockActions {

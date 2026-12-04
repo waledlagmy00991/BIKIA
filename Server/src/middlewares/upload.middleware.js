@@ -5,6 +5,7 @@ const storage = multer.memoryStorage();
 const allowedMimeTypes = {
   images: ["image/jpeg", "image/png", "image/webp"],
   videos: ["video/mp4", "video/quicktime", "video/webm"],
+  avatar: ["image/jpeg", "image/png", "image/webp"],
 };
 
 const fileFilter = (req, file, cb) => {

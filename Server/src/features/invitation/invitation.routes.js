@@ -24,7 +24,21 @@ router.post(
     createInvitationController
 );
 
+const redirectToClientInvitation = (req, res) => {
+    if (req.query.format === "json") {
+        return acceptInvitationController(req, res);
+    }
+    const clientBase = (process.env.CLIENT_URL || "http://localhost:3001").replace(/\/+$/, "");
+    const token = typeof req.query.token === "string" ? req.query.token : "";
+    const target = token
+        ? `${clientBase}/invitations/accept?token=${encodeURIComponent(token)}`
+        : `${clientBase}/invitations/accept`;
+    return res.redirect(302, target);
+};
+
 // accept invitation 
+router.get("/accept", redirectToClientInvitation);
+router.get("/accept-invitation", redirectToClientInvitation);
 router.post(
     "/accept",
     acceptInvitationController

@@ -18,6 +18,7 @@ import {
 
 const AUCTION_DURATION_MS = 48 * 60 * 60 * 1000;
 const INITIAL_PARTICIPATION_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
+const INITIAL_SCHEDULE_DELAY_MS = 5 * 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_MS = 24 * 60 * 60 * 1000;
 const ANTI_SNIPE_WINDOW_MS = 5 * 60 * 1000;
@@ -258,20 +259,25 @@ const joinAuction = async ({
         throw generateError("Auction not found", 404);
     }
 
-    if (
-        auction.status !== "SCHEDULED" ||
-        auction.listing.status !== "PUBLISHED"
-    ) {
+    const usesPublicationBasedSchedule = auction.usesPublicationBasedSchedule === true;
+    const isScheduledOpen =
+        auction.status === "SCHEDULED" &&
+        (usesPublicationBasedSchedule
+            ? true
+            : !auction.startsAt || auction.startsAt > now);
+    const isActiveOpen =
+        auction.status === "ACTIVE" &&
+        !usesPublicationBasedSchedule &&
+        (!auction.endsAt || auction.endsAt > now);
+
+    if ((!isScheduledOpen && !isActiveOpen) || auction.listing.status !== "PUBLISHED") {
         throw generateError("This auction is not accepting participants", 409);
     }
-    if (
-        auction.usesPublicationBasedSchedule !== true ||
-        !auction.originalParticipationDeadline ||
-        !auction.participationDeadline
-    ) {
+    if (usesPublicationBasedSchedule &&
+        (!auction.originalParticipationDeadline || !auction.participationDeadline)) {
         throw generateError("This auction's participation schedule is not initialized", 409);
     }
-    if (auction.participationDeadline <= now) {
+    if (usesPublicationBasedSchedule && auction.participationDeadline <= now) {
         throw generateError("This auction is not accepting participants", 409);
     }
 
@@ -286,6 +292,7 @@ const joinAuction = async ({
 
     const paidParticipantsBeforeJoin = countPaidParticipantCompanies(auction);
     const shouldExtendParticipation =
+        usesPublicationBasedSchedule &&
         paidParticipantsBeforeJoin === 1 &&
         !auction.participationExtendedAt &&
         now.getTime() >=
@@ -347,7 +354,7 @@ const joinAuction = async ({
         resourceId: auctionId,
     });
 
-    const updatedAuction = shouldExtendParticipation
+    let updatedAuction = shouldExtendParticipation
         ? await tx.auction.update({
             where: { id: auctionId },
             data: {
@@ -359,6 +366,31 @@ const joinAuction = async ({
         })
         : auction;
 
+    if (
+        !usesPublicationBasedSchedule &&
+        auction.status === "SCHEDULED" &&
+        paidParticipantsBeforeJoin + 1 >= 2
+    ) {
+        let startsAt = auction.startsAt;
+        if (!startsAt) {
+            startsAt = new Date(now.getTime() + INITIAL_SCHEDULE_DELAY_MS);
+        } else if (startsAt.getTime() - now.getTime() <= JOIN_EXTENSION_WINDOW_MS) {
+            startsAt = new Date(now.getTime() + JOIN_EXTENSION_MS);
+        }
+
+        if (!auction.startsAt || startsAt.getTime() !== auction.startsAt.getTime()) {
+            const endsAt = new Date(startsAt.getTime() + AUCTION_DURATION_MS);
+            updatedAuction = await tx.auction.update({
+                where: { id: auctionId },
+                data: {
+                    startsAt,
+                    endsAt,
+                    originalEndsAt: endsAt,
+                },
+            });
+        }
+    }
+
     if (paidParticipantsBeforeJoin === 1) {
         await notifyCompanyOwners(tx, auction.listing.companyId, {
             eventKey: `auction-minimum-participants:${auctionId}`,
@@ -368,7 +400,6 @@ const joinAuction = async ({
             resourceId: auctionId,
         });
     }
-
     if (shouldExtendParticipation) {
         await notifyCompanyOwners(tx, auction.listing.companyId, {
             eventKey: `auction-participation-extended:${auctionId}`,
@@ -444,6 +475,14 @@ const placeBid = async ({
         throw generateError(`Bid must be at least ${minimumBid.toFixed(2)} SPX`, 400);
     }
 
+    const offsetFromMinimum = amount.minus(minimumBid);
+    if (minimumBidIncrement.greaterThan(0) && !offsetFromMinimum.mod(minimumBidIncrement).isZero()) {
+        throw generateError(
+            `Bid must increase in steps of ${minimumBidIncrement.toFixed(2)} SPX`,
+            400
+        );
+    }
+
     const bid = await tx.bid.create({
         data: { auctionId, userId: user.id, companyId, amount },
     });
@@ -505,13 +544,28 @@ const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
                     select: {
                         id: true,
                         title: true,
+                        description: true,
                         price: true,
                         totalQuantity: true,
                         unit: true,
+                        condition: true,
                         city: true,
                         governorate: true,
+                        companyId: true,
+                        createdById: true,
+                        category: { select: { id: true, name: true } },
+                        company: { select: { id: true, name: true } },
                         media: { orderBy: { displayOrder: "asc" } },
                     },
+                },
+                bids: {
+                    take: 1,
+                    orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
+                    select: { amount: true, createdAt: true },
+                },
+                deposits: {
+                    where: { status: "PAID" },
+                    select: { id: true },
                 },
                 _count: { select: { bids: true, deposits: true } },
             },
@@ -522,7 +576,16 @@ const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
         db.auction.count({ where }),
     ]);
 
-    return { items, page: safePage, limit: safeLimit, total };
+    const normalizedItems = items.map((item) => {
+        const { bids: topBids, deposits: paidDeposits, ...rest } = item;
+        return {
+            ...rest,
+            highestBid: topBids?.[0] ?? null,
+            participantCount: paidDeposits ? paidDeposits.length : (item._count?.deposits ?? 0),
+        };
+    });
+
+    return { items: normalizedItems, page: safePage, limit: safeLimit, total };
 };
 
 const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
@@ -541,6 +604,10 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
                     condition: true,
                     city: true,
                     governorate: true,
+                    companyId: true,
+                    createdById: true,
+                    category: { select: { id: true, name: true } },
+                    company: { select: { id: true, name: true } },
                     media: { orderBy: { displayOrder: "asc" } },
                 },
             },
@@ -552,7 +619,7 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
         throw generateError("Auction not found", 404);
     }
 
-    const [highestBid, ownDeposit] = await Promise.all([
+    const [highestBid, ownDeposit, participantCount, winnerBid, offeredToBid] = await Promise.all([
         db.bid.findFirst({
             where: { auctionId },
             orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
@@ -564,9 +631,24 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
                 select: { status: true, amount: true, paidAt: true },
             })
             : null,
+        db.auctionDeposit.count({
+            where: { auctionId, status: "PAID" },
+        }),
+        auction.winnerBidId
+            ? db.bid.findUnique({
+                where: { id: auction.winnerBidId },
+                select: { id: true, companyId: true, amount: true, createdAt: true },
+            })
+            : null,
+        auction.offeredToBidId
+            ? db.bid.findUnique({
+                where: { id: auction.offeredToBidId },
+                select: { id: true, companyId: true, amount: true, createdAt: true },
+            })
+            : null,
     ]);
 
-    return { ...auction, highestBid, ownDeposit };
+    return { ...auction, highestBid, ownDeposit, participantCount, winnerBid, offeredToBid };
 };
 
 const getAuctionBids = async ({ auctionId, db = prisma }) => {
@@ -897,13 +979,15 @@ const cancelAuctionInTransaction = async (tx, {
 const startAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
     await lockAuction(tx, auctionId);
     const auction = await getAuction(tx, auctionId);
-    if (
-        !auction ||
-        auction.status !== "SCHEDULED" ||
-        auction.usesPublicationBasedSchedule !== true ||
-        !auction.participationDeadline ||
-        auction.participationDeadline > now
-    ) {
+    if (!auction || auction.status !== "SCHEDULED") {
+        return false;
+    }
+    const usesPublicationBasedSchedule = auction.usesPublicationBasedSchedule === true;
+    if (usesPublicationBasedSchedule) {
+        if (!auction.participationDeadline || auction.participationDeadline > now) {
+            return false;
+        }
+    } else if (!auction.startsAt || auction.startsAt > now) {
         return false;
     }
 
@@ -916,7 +1000,7 @@ const startAuction = async (db, auctionId, now) => db.$transaction(async (tx) =>
         return true;
     }
 
-    if (countPaidParticipantCompanies(auction) < 2) {
+    if (usesPublicationBasedSchedule && countPaidParticipantCompanies(auction) < 2) {
         await cancelAuctionInTransaction(tx, {
             auctionId,
             reason: "INSUFFICIENT_PARTICIPANTS",
@@ -925,15 +1009,17 @@ const startAuction = async (db, auctionId, now) => db.$transaction(async (tx) =>
         return true;
     }
 
-    const startsAt = now;
-    const endsAt = new Date(startsAt.getTime() + AUCTION_DURATION_MS);
+    const startsAt = usesPublicationBasedSchedule ? now : auction.startsAt;
+    const endsAt = usesPublicationBasedSchedule
+        ? new Date(startsAt.getTime() + AUCTION_DURATION_MS)
+        : auction.endsAt || new Date(startsAt.getTime() + AUCTION_DURATION_MS);
     await tx.auction.update({
         where: { id: auctionId },
         data: {
             status: "ACTIVE",
             startsAt,
             endsAt,
-            originalEndsAt: endsAt,
+            originalEndsAt: auction.originalEndsAt || endsAt,
         },
     });
     await notifyCompanyOwners(tx, auction.listing.companyId, {
@@ -1140,18 +1226,23 @@ const processAuctionDeadlines = async ({
                     participationDeadline: { lte: now },
                 },
                 {
+                    status: "SCHEDULED",
+                    OR: [
+                        { usesPublicationBasedSchedule: false },
+                        { usesPublicationBasedSchedule: null },
+                    ],
+                    startsAt: { lte: now },
+                },
+                {
                     status: "ACTIVE",
-                    usesPublicationBasedSchedule: true,
                     endsAt: { lte: now },
                 },
                 {
                     status: "AWAITING_WINNER_PAYMENT",
-                    usesPublicationBasedSchedule: true,
                     winnerPaymentDeadline: { lte: now },
                 },
                 {
                     status: "OFFERED_TO_SECOND_BIDDER",
-                    usesPublicationBasedSchedule: true,
                     secondBidderPaymentDeadline: { lte: now },
                 },
             ],
@@ -1205,7 +1296,6 @@ const notifyAuctionsEndingSoon = async ({ db, now, logger, batchSize }) => {
     const auctions = await db.auction.findMany({
         where: {
             status: "ACTIVE",
-            usesPublicationBasedSchedule: true,
             endsAt: { gt: now, lte: deadline },
         },
         select: {
@@ -1438,6 +1528,7 @@ export {
     ANTI_SNIPE_WINDOW_MS,
     AUCTION_DURATION_MS,
     ESCROW_PERIOD_MS,
+    INITIAL_SCHEDULE_DELAY_MS,
     INITIAL_PARTICIPATION_WINDOW_MS,
     INSPECTION_FEE_SPX,
     JOIN_EXTENSION_MS,

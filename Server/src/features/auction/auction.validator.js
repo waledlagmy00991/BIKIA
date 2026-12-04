@@ -8,6 +8,9 @@ const auctionDataSchema = z.object({
         z.coerce.number().positive().max(9_999_999_999.99),
         z.null(),
     ]).optional(),
+    minimumBidIncrement: z.coerce.number().positive().max(9_999_999_999.99).optional(),
+    startsAt: z.string().datetime().optional(),
+    endsAt: z.string().datetime().optional(),
 }).superRefine((auction, context) => {
     if (
         auction.reservePrice !== undefined &&
@@ -18,6 +21,13 @@ const auctionDataSchema = z.object({
             code: "custom",
             path: ["reservePrice"],
             message: "Reserve price must be at least the starting price",
+        });
+    }
+    if (auction.startsAt && auction.endsAt && Date.parse(auction.endsAt) <= Date.parse(auction.startsAt)) {
+        context.addIssue({
+            code: "custom",
+            path: ["endsAt"],
+            message: "Auction end time must be after start time",
         });
     }
 });

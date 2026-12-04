@@ -19,7 +19,7 @@ test("listing categories are publicly readable and only include active categorie
         const body = await response.json();
 
         assert.equal(response.status, 200);
-        assert.deepEqual(query.where, { isActive: true });
+        assert.deepEqual(query.where, { eligibility: "ALLOWED", isActive: true });
         assert.equal(body.success, true);
         assert.deepEqual(body.data, [{ id: "category-1", name: "Metals", isActive: true }]);
     } finally {

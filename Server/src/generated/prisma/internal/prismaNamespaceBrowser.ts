@@ -54,6 +54,7 @@ export const ModelName = {
   Company: 'Company',
   CompanyDocument: 'CompanyDocument',
   User: 'User',
+  Address: 'Address',
   Role: 'Role',
   Invitation: 'Invitation',
   Listing: 'Listing',
@@ -151,10 +152,31 @@ export const UserScalarFieldEnum = {
   passwordChangedAt: 'passwordChangedAt',
   resetPasswordExpiresAt: 'resetPasswordExpiresAt',
   resetPasswordToken: 'resetPasswordToken',
+  avatarUrl: 'avatarUrl',
+  bio: 'bio',
+  interests: 'interests',
   companyId: 'companyId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const AddressScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  gov: 'gov',
+  city: 'city',
+  street: 'street',
+  building: 'building',
+  details: 'details',
+  landmark: 'landmark',
+  phone: 'phone',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AddressScalarFieldEnum = (typeof AddressScalarFieldEnum)[keyof typeof AddressScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {

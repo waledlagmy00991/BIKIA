@@ -21,12 +21,17 @@ const logout = asyncWrapper(async (req, res, next) => {
         where: {
             id: idFromToken
         }
-    }); 
+    });
     if (!user)
         throw generateError("User not found", 404);
-    let isValid = await compareRefreshToken(refreshToken, user.refreshToken);
+
+    let isValid = false;
+    if (user.refreshToken) {
+        isValid = await compareRefreshToken(refreshToken, user.refreshToken).catch(() => false);
+    }
     if (!isValid)
         throw generateError("Invalid refresh token", 401);
+
     await prisma.user.update({
         where: {
             id: idFromToken
@@ -37,7 +42,7 @@ const logout = asyncWrapper(async (req, res, next) => {
     });
     res.clearCookie("refreshToken", {
         httpOnly: true,
-        secure: true,
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
     });

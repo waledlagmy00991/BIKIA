@@ -6,10 +6,10 @@ import { compareRefreshToken } from "../utils/hashing.js";
 import verifyJwt from "../utils/verify.jwt.js";
 
 let generateAccessTokenFromRefreshToken = asyncWrapper(async (req, res, next) => {
-    let refreshToken = req.cookies.refreshToken;
+    let refreshToken = req.cookies?.refreshToken;
 
     if (!refreshToken)
-        throw generateError("No refresh token provided you should login again", 400);
+        throw generateError("No refresh token provided you should login again", 401);
 
     const payload = verifyJwt(
         refreshToken,
@@ -29,8 +29,8 @@ let generateAccessTokenFromRefreshToken = asyncWrapper(async (req, res, next) =>
             roles: true,
         },
     });
-    if (!storedUser)
-        throw generateError("Invalid refresh token", 400);
+    if (!storedUser || !storedUser.refreshToken)
+        throw generateError("Invalid refresh token", 401);
     if (storedUser.status !== "ACTIVE") {
         throw generateError("An active authenticated user is required", 401);
     }

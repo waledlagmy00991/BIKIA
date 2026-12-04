@@ -70,7 +70,7 @@ const simulateMockPaymentService = async ({
                 tx,
                 purchase,
                 providerTransactionId: mockTransactionId,
-                description: "SPX credit from development mock payment",
+                description: "BAME credit from development mock payment",
                 env,
             });
         }

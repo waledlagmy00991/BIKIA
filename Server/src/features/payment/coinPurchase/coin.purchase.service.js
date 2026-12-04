@@ -66,7 +66,7 @@ const getActiveCompanyMember = async (db, userId, { allowPlatformAccount = false
     }
 
     if (user.company.isPlatformAccount && !allowPlatformAccount) {
-        throw generateError("The platform company cannot purchase SPX", 403);
+        throw generateError("The platform company cannot purchase BAME", 403);
     }
 
     const roleNames = user.roles.map(({ name }) => name);
@@ -75,7 +75,7 @@ const getActiveCompanyMember = async (db, userId, { allowPlatformAccount = false
         : roleNames.some((name) => AUTHORIZED_PURCHASE_ROLES.has(name));
 
     if (!allowed) {
-        throw generateError("You are not allowed to purchase SPX for this company", 403);
+        throw generateError("You are not allowed to purchase BAME for this company", 403);
     }
 
     return user;
@@ -159,7 +159,7 @@ const createCoinPurchaseService = async ({
             await notifySiteAdmins(tx, {
                 eventKey: `coin-purchase-failed:${purchase.id}`,
                 type: "COIN_PURCHASE_FAILED",
-                message: "An SPX purchase failed during Paymob checkout initialization.",
+                message: "A BAME purchase failed during Paymob checkout initialization.",
                 resourceType: "CoinPurchase",
                 resourceId: purchase.id,
                 payload: { reason: "PAYMOB_INTENTION_FAILED" },
@@ -260,7 +260,7 @@ const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = proce
     return {
         availableBalance: wallet?.balance?.toString?.() ?? "0.00",
         reservedBalance: wallet?.lockedBalance?.toString?.() ?? "0.00",
-        currency: "SPX",
+        currency: "BAME",
         paymentMode: isMockPaymentMode(env) ? "MOCK" : "PAYMOB",
         recentPurchases: recentPurchases.map((p) => ({
             ...p,
@@ -281,6 +281,7 @@ const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = proce
                 amount: transfer.amount?.toString?.() ?? transfer.amount,
                 counterpartyName: sent ? transfer.toUserName : transfer.fromUserName,
                 counterpartyCompany: sent ? transfer.toCompanyName : transfer.fromCompanyName,
+                counterpartyEmail: sent ? transfer.toUserEmail : (transfer.fromUserEmail || null),
                 status: transfer.status,
                 createdAt: transfer.createdAt,
             };

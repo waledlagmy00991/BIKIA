@@ -238,7 +238,7 @@ const processPaymobWebhook = async ({
                 await notifySiteAdmins(tx, {
                     eventKey: `coin-purchase-failed:${purchase.id}`,
                     type: "COIN_PURCHASE_FAILED",
-                    message: "An SPX purchase was declined by Paymob.",
+                    message: "A BAME purchase was declined by Paymob.",
                     resourceType: "CoinPurchase",
                     resourceId: purchase.id,
                     payload: { reason: "PAYMENT_FAILED" },
@@ -269,7 +269,7 @@ const processPaymobWebhook = async ({
             purchase,
             providerTransactionId,
             paidAt,
-            description: "SPX credit from Paymob card payment",
+            description: "BAME credit from Paymob card payment",
             env,
         });
     });

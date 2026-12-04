@@ -27,7 +27,7 @@ const createWalletTransferController = asyncWrapper(async (req, res) => {
 
     return res.status(201).json({
         success: true,
-        message: "SPX transfer completed successfully",
+        message: "BAME transfer completed successfully",
         data: transfer,
     });
 });

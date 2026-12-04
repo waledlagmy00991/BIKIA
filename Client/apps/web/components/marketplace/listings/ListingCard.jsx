@@ -64,7 +64,7 @@ export default function ListingCard({ listing, labels, footer = null }) {
             </p>
           )}
           <div className={styles.cardPrice}>
-            <b>{listing.price} {labels.currency || 'SPX'}</b>
+            <b>{listing.price} {labels.currency || 'BAME'}</b>
             <span>/ {listing.unit}</span>
           </div>
           <Link href={listing.href} className={styles.detailsLink} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })}>

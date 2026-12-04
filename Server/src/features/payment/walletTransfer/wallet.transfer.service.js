@@ -48,11 +48,11 @@ const findTransferRecipient = async (db, email, sender) => {
     }
 
     if (!recipient.company || recipient.company.isPlatformAccount) {
-        throw generateError("This account cannot receive SPX transfers", 400);
+        throw generateError("This account cannot receive BAME transfers", 400);
     }
 
     if (recipient.companyId === sender.companyId) {
-        throw generateError("You cannot transfer SPX to your own company wallet", 400);
+        throw generateError("You cannot transfer BAME to your own company wallet", 400);
     }
 
     return recipient;
@@ -69,7 +69,7 @@ const serializeTransfer = (transfer, walletId) => {
         amount: transfer.amount?.toString?.() ?? transfer.amount,
         counterpartyName,
         counterpartyCompany,
-        counterpartyEmail: sent ? transfer.toUserEmail : null,
+        counterpartyEmail: sent ? transfer.toUserEmail : (transfer.fromUserEmail || null),
         status: transfer.status,
         createdAt: transfer.createdAt,
     };
@@ -99,7 +99,7 @@ const createWalletTransferService = async ({
     const normalizedAmount = normalizeAmount(amount);
 
     if (normalizedAmount.lessThan(toDecimal(MIN_TRANSFER_AMOUNT))) {
-        throw generateError(`Minimum transfer amount is ${MIN_TRANSFER_AMOUNT} SPX`, 400);
+        throw generateError(`Minimum transfer amount is ${MIN_TRANSFER_AMOUNT} BAME`, 400);
     }
 
     const scopedKey = `${sender.id}:${String(idempotencyKey ?? "").trim() || `auto-${randomUUID()}`}`;
@@ -132,7 +132,7 @@ const createWalletTransferService = async ({
                 amount: normalizedAmount,
                 type: "TRANSFER_SENT",
                 idempotencyKey: `${scopedKey}:out`,
-                description: `SPX transfer to ${recipient.name}`,
+                description: `BAME transfer to ${recipient.name}`,
                 actorUserId: sender.id,
             });
 
@@ -141,7 +141,7 @@ const createWalletTransferService = async ({
                 amount: normalizedAmount,
                 type: "TRANSFER_RECEIVED",
                 idempotencyKey: `${scopedKey}:in`,
-                description: `SPX transfer from ${sender.name}`,
+                description: `BAME transfer from ${sender.name}`,
                 actorUserId: sender.id,
                 createIfMissing: true,
             });
@@ -159,6 +159,7 @@ const createWalletTransferService = async ({
                     toUserName: recipient.name,
                     fromCompanyName: sender.company?.name ?? "",
                     toCompanyName: recipient.company?.name ?? "",
+                    fromUserEmail: sender.email,
                     toUserEmail: recipient.email,
                     amount: amountString,
                     status: "COMPLETED",

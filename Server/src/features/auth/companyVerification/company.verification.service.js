@@ -6,6 +6,7 @@ import deleteFromCloudinary from "../../../utils/delete.from.cloudinary.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
 
 const DOCUMENTS_FOLDER = "Bikia/company-documents";
+const SUBMITTABLE_STATUSES = ["NOT_SUBMITTED", "REJECTED"];
 
 const uploadCompanyDocumentsService = async ({
     companyId,
@@ -14,7 +15,7 @@ const uploadCompanyDocumentsService = async ({
     // 1. Check company existence
     const company = await prisma.company.findUnique({
         where: { id: companyId },
-        select: { id: true, isPlatformAccount: true },
+        select: { id: true, isPlatformAccount: true, verificationStatus: true },
     });
 
     if (!company) {
@@ -23,12 +24,17 @@ const uploadCompanyDocumentsService = async ({
     if (company.isPlatformAccount) {
         throw generateError("The platform company cannot submit verification documents", 403);
     }
+    if (!SUBMITTABLE_STATUSES.includes(company.verificationStatus)) {
+        throw generateError(
+            company.verificationStatus === "VERIFIED"
+                ? "Your company is already verified"
+                : "Your verification request is already under review",
+            409
+        );
+    }
 
     const commercialFile = files.commercialRegistration;
     const taxFile = files.taxRegistration;
-
-    console.log ('commercialFile', commercialFile);
-    console.log ('taxFile', taxFile);
 
     // 2. Get existing documents
     const existingDocuments = await prisma.companyDocument.findMany({
@@ -84,6 +90,7 @@ const uploadCompanyDocumentsService = async ({
                     publicId: commercialUpload.public_id,
                     resourceType: commercialUpload.resource_type,
                     status: "PENDING",
+                    createdAt: submittedAt,
                     reviewedAt: null,
                     reviewedById: null,
                     reviewedByAdminId: null,
@@ -111,6 +118,7 @@ const uploadCompanyDocumentsService = async ({
                     publicId: taxUpload.public_id,
                     resourceType: taxUpload.resource_type,
                     status: "PENDING",
+                    createdAt: submittedAt,
                     reviewedAt: null,
                     reviewedById: null,
                     reviewedByAdminId: null,
@@ -119,12 +127,18 @@ const uploadCompanyDocumentsService = async ({
             });
 
             // 5. Update company verification status
-            await tx.company.update({
-                where: { id: companyId },
+            const moved = await tx.company.updateMany({
+                where: {
+                    id: companyId,
+                    verificationStatus: { in: SUBMITTABLE_STATUSES },
+                },
                 data: {
                     verificationStatus: "PENDING",
                 },
             });
+            if (moved.count !== 1) {
+                throw generateError("Your verification request cannot be submitted right now", 409);
+            }
 
             await notifySiteAdmins(tx, {
                 eventKey: `company-verification-submitted:${companyId}:${submittedAt.getTime()}`,

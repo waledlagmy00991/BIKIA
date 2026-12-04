@@ -36,6 +36,7 @@ import ChatMessaging from '../../../Dashboard/components/shared/sections/Message
 import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
 import AdminAddresses from '../../../Dashboard/components/shared/sections/AdminAddresses/AdminAddresses';
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
+import CompanyVerification from '../../../Dashboard/components/shared/sections/CompanyVerification/CompanyVerification';
 import { ConfirmDialog, Modal, Toast } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import WebsiteAdminDashboard from '../../../Dashboard/components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
@@ -236,6 +237,12 @@ const PATHS = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="m8 12.5 2.8 2.8L16.5 9.5" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+      <path d="m9 12 2 2 4-4" />
     </>
   ),
   trend: (
@@ -1958,6 +1965,13 @@ const PERMISSIONS_NAV_ITEM = {
   labelKey: 'dash.nav.permissions',
 };
 
+const VERIFICATION_NAV_ITEM = {
+  key: 'verification',
+  icon: 'shield',
+  section: 'verification',
+  labelKey: 'dash.nav.verification',
+};
+
 const WALLET_NAV_ITEM = {
   key: 'wallet',
   icon: 'wallet',
@@ -1972,6 +1986,13 @@ function withPermissions(items) {
   return next;
 }
 
+function withVerification(items) {
+  const index = items.findIndex((item) => item.section === 'permissions');
+  const next = [...items];
+  next.splice(index >= 0 ? index + 1 : next.length, 0, VERIFICATION_NAV_ITEM);
+  return next;
+}
+
 function withWallet(items) {
   const index = items.findIndex((item) => item.section === 'favorites');
   const next = [...items];
@@ -1981,6 +2002,7 @@ function withWallet(items) {
 
 function navItemsForRole(role) {
   if (role === 'BUYER') return withWallet(BUYER_NAV_ITEMS);
+  if (OWNER_ROLES.includes(role)) return withVerification(withPermissions(withWallet(SELLER_NAV_ITEMS)));
   if (COMPANY_ROLES.includes(role)) return withPermissions(withWallet(SELLER_NAV_ITEMS));
   if (role === 'SELLER_BUYER') return withWallet(SELLER_NAV_ITEMS);
   if (SELLER_ROLES.includes(role)) return SELLER_NAV_ITEMS;
@@ -2425,6 +2447,11 @@ export default function DashboardClient({
         {activeSection === 'permissions' && canManagePermissions && (
           <DashboardView title={t('dash.nav.permissions')}>
             <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onInviteMember={inviteMember} />
+          </DashboardView>
+        )}
+        {activeSection === 'verification' && OWNER_ROLES.includes(activeRole) && (
+          <DashboardView title={t('dash.nav.verification')}>
+            <CompanyVerification lang={lang} hideTitle />
           </DashboardView>
         )}
         {emptySection && (

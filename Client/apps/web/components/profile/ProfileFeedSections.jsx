@@ -69,7 +69,7 @@ export const PROFILE_COPY = {
     currentBid: 'Highest bid',
     startingAt: 'Starts at',
     qty: 'Qty',
-    egp: 'SPX',
+    egp: 'BAME',
     listingsCountSuffix: 'listings',
   },
   ar: {
@@ -109,7 +109,7 @@ export const PROFILE_COPY = {
     currentBid: 'أعلى مزايدة',
     startingAt: 'يبدأ من',
     qty: 'الكمية',
-    egp: 'SPX',
+    egp: 'BAME',
     listingsCountSuffix: 'إعلان',
   },
 };

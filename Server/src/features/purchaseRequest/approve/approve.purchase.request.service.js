@@ -80,10 +80,10 @@ const approvePurchaseRequestService = async ({
     const unitPrice = listing.price;
     const amount = calculateOrderTotal(requestedQuantity, unitPrice);
     if (amount.lessThanOrEqualTo(0)) {
-        throw generateError("Purchase total is below the minimum payable SPX amount", 400);
+        throw generateError("Purchase total is below the minimum payable BAME amount", 400);
     }
     if (amount.greaterThan("9999999999999999.99")) {
-        throw generateError("Purchase total exceeds the supported SPX amount", 400);
+        throw generateError("Purchase total exceeds the supported BAME amount", 400);
     }
     const paymentDeadline = new Date(now.getTime() + PAYMENT_WINDOW_MS);
     const snapshot = {

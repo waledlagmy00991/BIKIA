@@ -179,38 +179,3 @@
 .permissions-removeButton [class*="flair"]::before {
   background: var(--bad, #ff8f7a);
 }
-
-.permissions-roleButton {
-  --btn-radius: 999px;
-  --btn-padding: 0 16px;
-  --btn-font: 13px;
-  --btn-weight: 700;
-  --btn-line: var(--neon);
-  --btn-ink: var(--ink);
-  --btn-bg: transparent;
-  min-height: 36px;
-}
-
-.permissions-dialogBackdrop {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, .68);
-}
-
-.permissions-dialog {
-  width: min(100%, 480px);
-  padding: 24px;
-  border: 1px solid var(--dash-line);
-  border-radius: 18px;
-  background: var(--dash-card-strong);
-  color: var(--ink);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
-}
-
-.permissions-dialog h2 { margin: 0 0 10px; }
-.permissions-dialog p { margin: 0 0 18px; color: var(--mut); }
-.permissions-dialogActions { display: flex; flex-wrap: wrap; gap: 10px; }

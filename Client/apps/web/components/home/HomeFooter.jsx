@@ -1,10 +1,6 @@
-'use client';
-
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ensureAccessToken, getAccessToken } from '@/api/client';
 import BikiaLogo from '@/components/brand/BikiaLogo';
-import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { getT } from '@/lib/i18n/server';
 import styles from './HomeSections.module.css';
 
 const COLUMNS = [
@@ -24,42 +20,15 @@ const COLUMNS = [
   },
   {
     title: 'h.foot.account',
-    links: [],
+    links: [
+      { href: '/login', label: 'nav.login' },
+      { href: '/register', label: 'nav.register' },
+    ],
   },
 ];
 
-export default function HomeFooter() {
-  const { t } = usePreferences();
-  const [authState, setAuthState] = useState('checking');
-
-  useEffect(() => {
-    let alive = true;
-    const syncAuth = async () => {
-      const token = (await ensureAccessToken()) || getAccessToken();
-      if (alive) setAuthState(token ? 'authenticated' : 'guest');
-    };
-    syncAuth();
-    window.addEventListener('bikia-auth-change', syncAuth);
-    window.addEventListener('storage', syncAuth);
-    return () => {
-      alive = false;
-      window.removeEventListener('bikia-auth-change', syncAuth);
-      window.removeEventListener('storage', syncAuth);
-    };
-  }, []);
-
-  const accountLinks = authState === 'authenticated'
-    ? [
-        { href: '/dashboard', label: 'nav.dashboard' },
-        { href: '/dashboard?section=profile', label: 'nav.profile' },
-      ]
-    : authState === 'guest'
-      ? [
-          { href: '/register', label: 'nav.register' },
-          { href: '/login', label: 'nav.login' },
-        ]
-      : [];
-
+export default async function HomeFooter() {
+  const t = await getT();
   return (
     <footer className={styles.footer}>
       <div className={styles.footGrid}>
@@ -73,7 +42,7 @@ export default function HomeFooter() {
           <nav key={c.title} className={styles.footCol} aria-label={t(c.title)}>
             <h3>{t(c.title)}</h3>
             <ul>
-              {(c.title === 'h.foot.account' ? accountLinks : c.links).map((l) => (
+              {c.links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href}>{t(l.label)}</Link>
                 </li>

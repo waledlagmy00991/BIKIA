@@ -399,3 +399,143 @@
     margin-block-start: calc(20px + env(safe-area-inset-top, 0px));
   }
 }
+
+/* Company verification review */
+
+a.wad-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.wad-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.wad-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+
+.wad-facts div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wad-facts dt {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wad-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.wad-docGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.wad-docCard {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.wad-docCard h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.wad-docHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wad-docNote {
+  margin: 0;
+  color: #e05a5a;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.wad-docActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wad-docFrame {
+  inline-size: 100%;
+  block-size: 440px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.wad-docImage {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 520px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.wad-decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wad-decisionBox {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.wad-decisionBox p {
+  margin: 0;
+}
+
+.wad-reasonField {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wad-reasonField textarea {
+  inline-size: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.wad-reasonField textarea:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 1px;
+}

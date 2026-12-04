@@ -70,7 +70,7 @@ export default function InvitationAcceptClient() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmTransfer, setConfirmTransfer] = useState(false);
+  const [confirmTransfer, setConfirmTransfer] = useState(true);
   const [opening, setOpening] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const tRef = useRef(t);
@@ -326,10 +326,10 @@ export default function InvitationAcceptClient() {
                 <p className={styles.note}>{t(invitation.roleTransitionMode === 'SET' ? 'inv.transferNote' : 'inv.mergedNote')}</p>
               ) : (
                 <>
-                  <p className={styles.note}>{t(invitation.requiresOwnerReset ? 'inv.ownerResetNote' : 'inv.transferNote')}</p>
+                  <p className={styles.note}>{t('inv.transferNote')}</p>
                   <label className={styles.check}>
                     <input type="checkbox" checked={confirmTransfer} onChange={(e) => setConfirmTransfer(e.target.checked)} required />
-                    <span>{t(invitation.requiresOwnerReset ? 'inv.ownerResetConfirm' : 'inv.transferConfirm')}</span>
+                    <span>{t('inv.transferConfirm')}</span>
                   </label>
                 </>
               )}

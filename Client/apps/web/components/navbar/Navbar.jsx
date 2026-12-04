@@ -38,16 +38,6 @@ function resolveNavbarRole(roles = []) {
   return normalized[0] ?? '';
 }
 
-function navbarAvatarUrl(url) {
-  const value = String(url ?? '');
-  if (!value.includes('res.cloudinary.com') || !value.includes('/upload/')) return value;
-  if (/\/upload\/[^/]*c_(?:fill|thumb|fit)(?:,|\/)/.test(value)) return value;
-  return value.replace(
-    '/upload/',
-    '/upload/c_fill,g_auto,w_256,h_256,f_auto,q_auto:best/',
-  );
-}
-
 export default function Navbar({ authenticated: initialAuthenticated = false, userName = '', role = '' }) {
   const [clientAuthed, setClientAuthed] = useState(false);
   const [sessionUser, setSessionUser] = useState(null);
@@ -94,7 +84,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
   const resolvedUserName = sessionUser?.name || userName;
   const resolvedRole = sessionUser?.role || role;
-  const resolvedAvatar = navbarAvatarUrl(sessionUser?.avatarUrl || '');
+  const resolvedAvatar = sessionUser?.avatarUrl || '';
 
   const authenticated = initialAuthenticated || clientAuthed;
   const { t } = usePreferences();

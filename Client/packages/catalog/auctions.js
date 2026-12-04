@@ -6,8 +6,8 @@ export const MIN_INCREMENT = 10;
 export const AUCTION_TYPE = 'ascending-open';
 export const AUCTION_SALE_MODE = 'whole-lot';
 export const MIN_AUCTION_COMPANIES = 2;
-export const AUCTION_EXTENSION_WINDOW_MS = 5 * 60 * 1000;
-export const AUCTION_EXTENSION_MS = 5 * 60 * 1000;
+export const AUCTION_EXTENSION_WINDOW_MS = 10 * 60 * 1000;
+export const AUCTION_EXTENSION_MS = 30 * 60 * 1000;
 export const WINNER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const SECOND_BIDDER_OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -120,15 +120,6 @@ export function nextBid(auction) {
   return base + increment;
 }
 
-export function isBidStepValid(amount, minimum, increment) {
-  const bidMinor = Math.round(Number(amount) * 100);
-  const minimumMinor = Math.round(Number(minimum) * 100);
-  const incrementMinor = Math.round(Number(increment) * 100);
-  if (![bidMinor, minimumMinor, incrementMinor].every(Number.isFinite)) return false;
-  if (incrementMinor <= 0) return bidMinor >= minimumMinor;
-  return bidMinor >= minimumMinor && (bidMinor - minimumMinor) % incrementMinor === 0;
-}
-
 export function calculateAuctionDeposit(auction) {
   if (auction?.depositAmount != null && Number.isFinite(Number(auction.depositAmount))) {
     return Number(auction.depositAmount);
@@ -173,16 +164,16 @@ export function placeAuctionBid(auction, { actorId, actorName, amount, now = Dat
 
   const bidAmount = Number(amount);
   const minimum = nextBid(auction);
-  const increment = Number(auction.increment ?? auction.minimumBidIncrement);
+  const increment = Number(auction.increment);
   if (!Number.isFinite(bidAmount)) return fail('invalidAmount');
   if (bidAmount < minimum) return fail('belowMinimum');
-  if (!isBidStepValid(bidAmount, minimum, increment)) {
+  if (Number.isFinite(increment) && increment > 0 && Math.abs((bidAmount - minimum) % increment) > 1e-6) {
     return fail('invalidStep');
   }
 
   const previousEndAt = Date.parse(auction.endAt);
   const shouldExtend = previousEndAt - now <= AUCTION_EXTENSION_WINDOW_MS;
-  const nextEndAt = shouldExtend ? now + AUCTION_EXTENSION_MS : previousEndAt;
+  const nextEndAt = shouldExtend ? previousEndAt + AUCTION_EXTENSION_MS : previousEndAt;
   const updatedParticipant = {
     ...participant,
     company: participant.company || actorName || actorId,

@@ -243,12 +243,12 @@ export default function AuctionWizard() {
               <FlairButton type="button" className={s.primary} onClick={reset}>
                 {t('auc.ok.again')}
               </FlairButton>
-              <Link href={`/auctions/${submitted.id}`} className={s.prev}>
+              <FlairButton href={`/auctions/${submitted.id}`} className={s.primary}>
                 {t('auc.ok.view')}
-              </Link>
-              <Link href="/auctions" className={s.prev}>
+              </FlairButton>
+              <FlairButton href="/auctions" className={s.primary}>
                 {t('auc.new.back')}
-              </Link>
+              </FlairButton>
             </div>
           </section>
         ) : (

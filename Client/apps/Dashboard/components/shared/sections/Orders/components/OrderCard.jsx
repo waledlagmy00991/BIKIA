@@ -10,7 +10,7 @@ export default function OrderCard({ order: o, tab, now, s, money, date, onAccept
       <Thumb order={o} />
       <div className="so-main">
         <div className="so-titleRow">
-          <span className="so-id">{o.id}</span>
+          <span>{s('orderDate')}: {date(o.createdAt)}</span>
           <span className="so-kind">{s(`type_${o.kind}`)}</span>
           {tab === 'requests' && <Badge tone={TONES[o.status]}>{s(`reqStatus_${o.status}`)}</Badge>}
           {tab === 'awaiting' && <Badge tone={TONES[o.status]}>{s(`awStatus_${o.status}`)}</Badge>}

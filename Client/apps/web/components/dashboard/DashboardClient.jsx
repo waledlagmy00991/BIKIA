@@ -13,6 +13,7 @@ import {
   getCompanyMembers,
   getSession as fetchClientMe,
   removeCompanyMember,
+  updateCompanyMember,
   updateCompanyProfile,
   updateProfile,
   uploadAvatar,
@@ -608,15 +609,6 @@ function buildBuyerOrders(requests = [], auctionOrders = []) {
   return orders.sort((first, second) => String(second.createdAt ?? '').localeCompare(String(first.createdAt ?? '')));
 }
 
-function handle(id) {
-  const local = String(id ?? '')
-    .split(':')
-    .pop()
-    .split('@')[0];
-
-  return local || '';
-}
-
 function buildSellerOrders(requests = [], auctions = []) {
   const listingOrders = requests.map((request) => {
     const listingId = request.listingId ?? request.listing?.id ?? '';
@@ -632,7 +624,7 @@ function buildSellerOrders(requests = [], auctions = []) {
       kind: 'listing',
       title: request.listingTitle ?? request.listing?.title ?? '',
       href: listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
-      buyer: request.buyerName ?? request.buyer?.name ?? handle(request.buyerId),
+      buyer: request.buyerName ?? request.buyer?.name ?? '',
       quantity,
       unit: request.unit ?? request.listing?.unit ?? '',
       unitPrice,
@@ -661,7 +653,7 @@ function buildSellerOrders(requests = [], auctions = []) {
         buyer: settlement.soldToName
           ?? settlement.winnerName
           ?? auction.winnerName
-          ?? handle(settlement.soldToId ?? settlement.winnerId),
+          ?? '',
         quantity: auction.quantity ?? auction.listing?.quantity ?? null,
         unit: auction.unit ?? auction.listing?.unit ?? '',
         unitPrice: null,
@@ -727,11 +719,6 @@ function orderInitials(title) {
     .map((word) => word[0])
     .join('')
     .toUpperCase() || 'BK';
-}
-
-function shortOrderId(id) {
-  const raw = String(id ?? '');
-  return raw.length > 8 ? raw.slice(0, 8).toUpperCase() : raw;
 }
 
 function OrderThumb({ order }) {
@@ -876,7 +863,7 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
                 <OrderThumb order={order} />
                 <div className="so-main">
                   <div className="so-titleRow">
-                    <span className="so-id">#{shortOrderId(order.sourceId)}</span>
+                    <span>{t('ord.orderDate')}: {date(order.createdAt)}</span>
                     <span className="so-kind">{t(`ord.type_${order.kind}`)}</span>
                     <OrderToneBadge statusKey={normalizedStatus} label={t(`bd.status.${normalizedStatus}`)} />
                   </div>
@@ -939,7 +926,7 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
       )}
 
       {detail && (
-        <Modal title={`#${shortOrderId(detail.sourceId)} · ${detail.title || '—'}`} wide onClose={() => setDetailId('')} closeLabel={t('ord.close')}>
+        <Modal title={detail.title || '—'} wide onClose={() => setDetailId('')} closeLabel={t('ord.close')}>
           <dl className="so-detailGrid">
             <OrderField label={t('ord.filter_type')}>{t(`ord.type_${detail.kind}`)}</OrderField>
             <OrderField label={mode === 'buyer' ? t('dash.buyer.orders.seller') : t('ord.buyer')}>
@@ -2278,11 +2265,23 @@ export default function DashboardClient({
       return true;
     }
     try {
-      const res = await removeCompanyMember(member.id);
+      await removeCompanyMember(member.id);
       setMembers((current) => current.filter((item) => memberId(item) !== memberId(member)));
       onRemoveMember?.(member);
-      setPermissionNotice({ kind: 'ok', text: res?.message || t('dash.permissions.remove') });
+      setPermissionNotice({ kind: 'ok', text: t('dash.permissions.memberReset') });
       refreshCompanyMembers().catch(() => {});
+      return true;
+    } catch (err) {
+      setPermissionNotice({ kind: 'error', text: err?.message || t('bd.req.failed') });
+      return false;
+    }
+  };
+
+  const updateMemberRoles = async (member, roles) => {
+    try {
+      await updateCompanyMember(member.id, { roles });
+      setPermissionNotice({ kind: 'ok', text: t('dash.permissions.roleUpdated') });
+      await refreshCompanyMembers();
       return true;
     } catch (err) {
       setPermissionNotice({ kind: 'error', text: err?.message || t('bd.req.failed') });
@@ -2424,7 +2423,7 @@ export default function DashboardClient({
         )}
         {activeSection === 'permissions' && canManagePermissions && (
           <DashboardView title={t('dash.nav.permissions')}>
-            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onInviteMember={inviteMember} />
+            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onUpdateMemberRoles={updateMemberRoles} onInviteMember={inviteMember} />
           </DashboardView>
         )}
         {emptySection && (

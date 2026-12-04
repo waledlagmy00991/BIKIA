@@ -64,7 +64,7 @@ const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 
     const canSeeBuyerOrders = roles.some((role) => ["BUYER", "OWNER", "ADMIN"].includes(role));
     const canSeeSellerOrders = roles.some((role) => ["SELLER", "OWNER", "ADMIN"].includes(role));
     const personalOrderScopes = [
-        ...(canSeeBuyerOrders ? [{ buyerUserId: userId }] : []),
+        ...(canSeeBuyerOrders ? [{ buyerUserId: userId, buyerCompanyId: companyId }] : []),
         ...(canSeeSellerOrders
             ? [{
                 sellerCompanyId: companyId,

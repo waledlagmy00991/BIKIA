@@ -68,6 +68,12 @@ const acceptInvitationService = async (token) => {
 
     const sameCompany = Boolean(existingUser && existingUser.companyId === invitation.company.id);
     const existingRoles = existingUser ? existingUser.roles.map((item) => item.name) : [];
+    const requiresOwnerReset = Boolean(
+        existingUser &&
+        !sameCompany &&
+        invitation.role.name === "OWNER" &&
+        existingRoles.includes("OWNER")
+    );
     const transition = resolveInvitationRoleTransition({
         sameCompany,
         existingRoleNames: existingRoles,
@@ -84,6 +90,7 @@ const acceptInvitationService = async (token) => {
         sameCompany,
         roleTransitionMode: transition.mode,
         requiresTransferConfirmation: Boolean(existingUser && existingUser.companyId && existingUser.companyId !== invitation.company.id),
+        requiresOwnerReset,
         existingCompany: existingUser?.company ?? null,
         existingRoles,
     };

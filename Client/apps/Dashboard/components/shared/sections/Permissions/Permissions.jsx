@@ -64,11 +64,13 @@ export default function PermissionsSection({
   loading = false,
   notice = null,
   onRemoveMember,
+  onUpdateMemberRoles,
   onInviteMember,
 }) {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('SELLER');
   const [busy, setBusy] = useState(false);
+  const [roleTarget, setRoleTarget] = useState(null);
   const members = data?.permissions?.members ?? data?.company?.members ?? data?.company?.employees ?? data?.employees ?? [];
   const canRemove = Boolean(onRemoveMember);
   const canInvite = Boolean(onInviteMember);
@@ -96,6 +98,24 @@ export default function PermissionsSection({
     }
   };
 
+  const removeTradeRole = async (role) => {
+    if (!roleTarget || busy) return;
+    const member = roleTarget;
+    setBusy(true);
+    try {
+      if (role === 'BOTH') {
+        const removed = await onRemoveMember?.(member);
+        if (removed !== false) setRoleTarget(null);
+        return;
+      }
+      const remaining = memberRoles(member).filter((item) => item !== role);
+      const updated = await onUpdateMemberRoles?.(member, remaining);
+      if (updated !== false) setRoleTarget(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const formatRoles = (member) => {
     const roles = memberRoles(member);
     if (!roles.length) return t('dash.permissions.seller');
@@ -114,6 +134,11 @@ export default function PermissionsSection({
         <td>{formatRoles(member)}</td>
         <td>
           <div className="permissions-actions">
+            {memberRoles(member).includes('SELLER') && memberRoles(member).includes('BUYER') && (
+              <FlairButton type="button" className="permissions-roleButton" onClick={() => setRoleTarget(member)} disabled={!onUpdateMemberRoles || protectedMember || busy}>
+                {t('dash.permissions.manageRoles')}
+              </FlairButton>
+            )}
             <FlairButton type="button" className="permissions-removeButton" onClick={() => handleRemove(member)} disabled={!canRemove || protectedMember || busy}>
               {t('dash.permissions.remove')}
             </FlairButton>
@@ -183,6 +208,21 @@ export default function PermissionsSection({
         <h2>{t('dash.permissions.members')}</h2>
         {loading ? <p className="dashboard-empty-state">{t('auth.loading')}</p> : members.length ? renderTable(members) : <p className="dashboard-empty-state">{t('dash.common.noData')}</p>}
       </div>
+
+      {roleTarget && (
+        <div className="permissions-dialogBackdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setRoleTarget(null); }}>
+          <section className="permissions-dialog" role="dialog" aria-modal="true" aria-labelledby="permissions-role-title">
+            <h2 id="permissions-role-title">{t('dash.permissions.removeRoleTitle')}</h2>
+            <p>{t('dash.permissions.removeRolePrompt').replace('{name}', roleTarget.name ?? roleTarget.email ?? '')}</p>
+            <div className="permissions-dialogActions">
+              <FlairButton type="button" className="permissions-roleButton" disabled={busy} onClick={() => removeTradeRole('SELLER')}>{t('dash.permissions.removeSeller')}</FlairButton>
+              <FlairButton type="button" className="permissions-roleButton" disabled={busy} onClick={() => removeTradeRole('BUYER')}>{t('dash.permissions.removeBuyer')}</FlairButton>
+              <FlairButton type="button" className="permissions-removeButton" disabled={busy} onClick={() => removeTradeRole('BOTH')}>{t('dash.permissions.removeBoth')}</FlairButton>
+              <FlairButton type="button" className="permissions-roleButton" disabled={busy} onClick={() => setRoleTarget(null)}>{t('dash.permissions.cancel')}</FlairButton>
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   );
 }

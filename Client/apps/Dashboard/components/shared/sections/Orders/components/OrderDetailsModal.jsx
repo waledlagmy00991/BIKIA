@@ -5,7 +5,7 @@ import { SHIP_STEPS, TONES } from '../constants';
 
 export default function OrderDetailsModal({ order: d, s, money, date, onClose }) {
   return (
-    <Modal title={`${d.id} · ${d.title}`} wide onClose={onClose} closeLabel={s('close')}>
+    <Modal title={d.title} wide onClose={onClose} closeLabel={s('close')}>
       <dl className="so-detailGrid">
         <Field label={s('filter_type')}>{s(`type_${d.kind}`)}</Field>
         <Field label={d.kind === 'auction' ? s('winner') : s('buyer')}>{d.buyer.name}<small>{d.buyer.email}</small></Field>

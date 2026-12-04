@@ -115,6 +115,17 @@ function SettingsToggle({ label, name, checked = false, hint = '' }) {
   );
 }
 
+function formatMemberDate(value, language) {
+  if (!value) return '—';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-US', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(parsed);
+}
+
 function SettingsPanel({ activeSection, values, t, theme, language, role, canEditBusiness, avatarSrc, onChoosePhoto }) {
   if (activeSection === 'account') {
     return (
@@ -140,9 +151,9 @@ function SettingsPanel({ activeSection, values, t, theme, language, role, canEdi
           <SettingsField label={t('dash.profile.phone')} name="phone" type="tel" value={values.phone} />
         </div>
         <dl className="seller-settings-info">
-          <div><dt>{t('dash.profile.accountId')}</dt><dd>{values.id || '—'}</dd></div>
-          <div><dt>{t('dash.settings.accountType')}</dt><dd>{values.role || '—'}</dd></div>
-          <div><dt>{t('dash.settings.memberSince')}</dt><dd>{values.createdAt || '—'}</dd></div>
+          <div><dt>{t('dash.profile.accountId')}</dt><dd>{values.fullName ?? values.name ?? values.email ?? '—'}</dd></div>
+          <div><dt>{t('dash.settings.accountType')}</dt><dd><RoleBadge t={t} role={role} fallback={values.role} /></dd></div>
+          <div><dt>{t('dash.settings.memberSince')}</dt><dd>{formatMemberDate(values.createdAt, language)}</dd></div>
           <div><dt>{t('dash.settings.verification')}</dt><dd>{values.verificationStatus || '—'}</dd></div>
         </dl>
       </>

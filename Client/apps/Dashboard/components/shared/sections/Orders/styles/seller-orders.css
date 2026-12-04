@@ -575,6 +575,59 @@
     cursor: not-allowed;
 }
 
+/* ---- Shipping controls ---- */
+.so-ship {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-end: 10px;
+}
+
+.so-shipLabel {
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.so-shipSelect {
+    min-block-size: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--field-line, var(--line));
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.so-shipEditor {
+    display: grid;
+    gap: 10px;
+    margin-block-start: 14px;
+    padding-block-start: 14px;
+    border-block-start: 1px solid var(--line);
+}
+
+.so-shipRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.so-shipRow .so-input {
+    flex: 1 1 180px;
+    min-inline-size: 0;
+}
+
+.so-sub {
+    margin: 18px 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-strong);
+}
+
 /* ---- Page header (original .dash h1 / .dash-sub inside the dashboard shell) ---- */
 .so-page { color: var(--ink); font-weight: 400; padding: 0 0 24px; }
 .so-pageTitle { margin: 0; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.01em; }

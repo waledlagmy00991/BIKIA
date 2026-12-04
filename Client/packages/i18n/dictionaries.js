@@ -1084,8 +1084,10 @@ export const dictionaries = {
     'listings.manage.status.SOLD': 'Sold',
     'listings.edit.docTitle': 'Edit listing · Bikia',
     'listings.edit.title': 'Edit listing',
-    'listings.edit.sub': 'Update your listing details. Saved changes return your listing to review before republishing.',
-    'listings.edit.reviewNotice': 'After saving changes, your listing returns to Under Review and stays hidden until approved again.',
+    'listings.edit.sub':
+      'Update your listing details. Saved changes return your listing to review before republishing.',
+    'listings.edit.reviewNotice':
+      'After saving changes, your listing returns to Under Review and stays hidden until approved again.',
     'listings.edit.save': 'Save & resubmit for review',
     'listings.edit.saving': 'Saving changes…',
     'listings.edit.successTitle': 'Changes submitted for review',
@@ -1116,11 +1118,12 @@ export const dictionaries = {
     'bd.nav.delivery': 'Delivery Tracking',
     'bd.nav.chat': 'Chat & Messages',
     'bd.nav.notifications': 'Notifications',
-    'bd.nav.settings': 'Settings',
+    'bd.nav.settings': 'Language & appearance',
     'bd.nav.logout': 'Log Out',
     'bd.sub': "Here's an overview of your buying and selling activities.",
     'bd.unavailable': 'Not available',
     'bd.unavailableHint': "This figure isn't available in the current setup.",
+    'bd.untitled': 'Untitled item',
     'bd.scope.buying': 'Buying',
     'bd.scope.selling': 'Selling',
     'bd.scope.overall': 'Overall',
@@ -1323,7 +1326,8 @@ export const dictionaries = {
     'aboutPage.eyebrow': 'About BIKIA',
     'aboutPage.brandTag': 'Independent Freelance Team',
     'aboutPage.heroTitle': 'The people building BIKIA — turning industrial surplus into real value.',
-    'aboutPage.heroLead': 'We are an independent team bridging factories and businesses looking to move surplus materials efficiently with buyers seeking reliable, cost-effective raw materials — driving industrial innovation and circular sustainability.',
+    'aboutPage.heroLead':
+      'We are an independent team bridging factories and businesses looking to move surplus materials efficiently with buyers seeking reliable, cost-effective raw materials — driving industrial innovation and circular sustainability.',
     'aboutPage.teamTitle': 'Meet The Team',
     'aboutPage.teamSub': 'Four builders behind BIKIA’s marketplace, auctions, and escrow infrastructure.',
     'aboutPage.member1Role': 'Malak Hany ',
@@ -1332,30 +1336,41 @@ export const dictionaries = {
     'aboutPage.member4Role': 'Eslam Najm',
     'aboutPage.guideEyebrow': 'How BIKIA Works',
     'aboutPage.guideTitle': 'How to trade on BIKIA in 4 clear steps',
-    'aboutPage.guideSub': 'Whether you are selling factory surplus or sourcing raw materials, every deal follows a protected flow.',
+    'aboutPage.guideSub':
+      'Whether you are selling factory surplus or sourcing raw materials, every deal follows a protected flow.',
     'aboutPage.step1Title': '1. Register & Verify Your Company',
-    'aboutPage.step1Desc': 'Create your company account, invite your team with clear roles (Owner, Admin, Seller, Buyer), and submit verification documents to earn the Verified badge.',
+    'aboutPage.step1Desc':
+      'Create your company account, invite your team with clear roles (Owner, Admin, Seller, Buyer), and submit verification documents to earn the Verified badge.',
     'aboutPage.step2Title': '2. Publish a Listing or Launch an Auction',
-    'aboutPage.step2Desc': 'List surplus metals, plastics, paper, or equipment with photos, specs, and quantity — choose Fixed Price or competitive Live Auctions.',
+    'aboutPage.step2Desc':
+      'List surplus metals, plastics, paper, or equipment with photos, specs, and quantity — choose Fixed Price or competitive Live Auctions.',
     'aboutPage.step3Title': '3. Receive Purchase Requests or Bids',
-    'aboutPage.step3Desc': 'Buyers can request inspections, send fixed-price purchase requests, or place verified bids backed by auction deposits.',
+    'aboutPage.step3Desc':
+      'Buyers can request inspections, send fixed-price purchase requests, or place verified bids backed by auction deposits.',
     'aboutPage.step4Title': '4. Pay via Escrow & Track Delivery',
-    'aboutPage.step4Desc': 'Funds are held safely in Escrow until the shipment arrives and is confirmed, protecting both seller and buyer.',
+    'aboutPage.step4Desc':
+      'Funds are held safely in Escrow until the shipment arrives and is confirmed, protecting both seller and buyer.',
     'aboutPage.faqEyebrow': 'FAQ',
     'aboutPage.faqTitle': 'Frequently Asked Questions',
     'aboutPage.faqSub': 'Everything you might wonder about buying, selling, auctions, and payments on BIKIA.',
     'aboutPage.faq1Q': 'How do I list my factory surplus or scrap materials on BIKIA?',
-    'aboutPage.faq1A': 'After signing in and verifying your company, click "+ New Listing" or "New Auction" from your dashboard, upload clear photos, set the material category, quantity, and price, and submit for quick review.',
+    'aboutPage.faq1A':
+      'After signing in and verifying your company, click "+ New Listing" or "New Auction" from your dashboard, upload clear photos, set the material category, quantity, and price, and submit for quick review.',
     'aboutPage.faq2Q': 'What is the difference between Fixed Price listings and Auctions?',
-    'aboutPage.faq2A': 'Fixed Price lets buyers send purchase requests for the full quantity or partial amounts. Auctions are time-bound competitive bidding events for the full lot where the highest bidder wins.',
+    'aboutPage.faq2A':
+      'Fixed Price lets buyers send purchase requests for the full quantity or partial amounts. Auctions are time-bound competitive bidding events for the full lot where the highest bidder wins.',
     'aboutPage.faq3Q': 'How are my payments and goods protected?',
-    'aboutPage.faq3A': 'BIKIA uses an Escrow system. The buyer’s payment is held securely on the platform and is only released to the seller once the shipment is delivered and confirmed, with dispute support if anything goes wrong.',
+    'aboutPage.faq3A':
+      'BIKIA uses an Escrow system. The buyer’s payment is held securely on the platform and is only released to the seller once the shipment is delivered and confirmed, with dispute support if anything goes wrong.',
     'aboutPage.faq4Q': 'Can I inspect the materials before buying or bidding?',
-    'aboutPage.faq4A': 'Yes! You can submit an Inspection Request directly from any listing or auction page to verify material quality and specs before committing.',
+    'aboutPage.faq4A':
+      'Yes! You can submit an Inspection Request directly from any listing or auction page to verify material quality and specs before committing.',
     'aboutPage.faq5Q': 'How do I verify my company and add my team members?',
-    'aboutPage.faq5A': 'From your Dashboard, upload your company’s commercial documents for verification, and use the Team/Permissions section to invite colleagues as Admins, Sellers, or Buyers under one company.',
+    'aboutPage.faq5A':
+      'From your Dashboard, upload your company’s commercial documents for verification, and use the Team/Permissions section to invite colleagues as Admins, Sellers, or Buyers under one company.',
     'aboutPage.faq6Q': 'Do I need a deposit to bid in an auction?',
-    'aboutPage.faq6A': 'Yes, a refundable auction deposit (a small percentage of the starting price) is required to keep bidding serious and fair. If you don’t win, your deposit is returned.',
+    'aboutPage.faq6A':
+      'Yes, a refundable auction deposit (a small percentage of the starting price) is required to keep bidding serious and fair. If you don’t win, your deposit is returned.',
     'aboutPage.ctaTitle': 'Ready to start trading on BIKIA?',
     'aboutPage.ctaBrowse': 'Browse Listings',
     'aboutPage.ctaAuctions': 'Explore Auctions',
@@ -1560,7 +1575,8 @@ export const dictionaries = {
     'deliv.col_status': 'Status',
     'deliv.col_updated': 'Updated',
     'deliv.emptyTitle': 'No deliveries or pickups yet',
-    'deliv.emptyText': 'Once an order is ready to ship or collect, its delivery or pickup will be listed here with live status.',
+    'deliv.emptyText':
+      'Once an order is ready to ship or collect, its delivery or pickup will be listed here with live status.',
 
     'chat.title': 'Chat & Messaging',
     'chat.conversations': 'Conversations',
@@ -1614,7 +1630,7 @@ export const dictionaries = {
     'ord.tab_requests': 'New Requests',
     'ord.tab_awaiting': 'Awaiting Payment',
     'ord.tab_orders': 'Orders & Shipping',
-    'ord.search': 'Search by order ID, product or buyer',
+    'ord.search': 'Search by product or buyer',
     'ord.filter_status': 'Status',
     'ord.filter_type': 'Type',
     'ord.all': 'All',
@@ -1694,6 +1710,14 @@ export const dictionaries = {
     'ord.emptyHint': 'New items will appear here automatically.',
     'ord.timeline': 'Order timeline',
     'ord.results': '{n} results',
+    'ord.ship_not_started': 'Not started',
+    'ord.confirmReceived': 'Confirm receipt',
+    'ord.carrier': 'Carrier',
+    'ord.trackingNumber': 'Tracking number',
+    'ord.trackingUrl': 'Tracking link',
+    'ord.saveShipping': 'Save shipping',
+    'ord.shippedAt': 'Shipped on',
+    'ord.deliveredAt': 'Delivered on',
 
     'sellerOrd.hub_buyer': 'My purchases',
     'sellerOrd.hub_seller': 'Seller orders',
@@ -1767,9 +1791,11 @@ export const dictionaries = {
     'sellerOrd.cancelToast': '{id} cancelled and marked as refunded (demo).',
     'sellerOrd.cancelAwToast': '{id} cancelled.',
     'sellerOrd.declineTitle': 'Decline this request?',
-    'sellerOrd.declineText': 'The buyer will be notified that the request was rejected. This cannot be undone in the demo.',
+    'sellerOrd.declineText':
+      'The buyer will be notified that the request was rejected. This cannot be undone in the demo.',
     'sellerOrd.cancelTitle': 'Cancel this order?',
-    'sellerOrd.cancelText': 'The shipping status will become Cancelled and the payment will be shown as Refunded (demo state only).',
+    'sellerOrd.cancelText':
+      'The shipping status will become Cancelled and the payment will be shown as Refunded (demo state only).',
     'sellerOrd.cancelAwTitle': 'Cancel this accepted request?',
     'sellerOrd.cancelAwText': 'It will be removed from active payments and kept in history as Cancelled.',
     'sellerOrd.keep': 'Keep',
@@ -1978,24 +2004,29 @@ export const dictionaries = {
     'bot.chip2': 'How do auctions work?',
     'bot.chip3': 'Verify my company',
     'bot.chip4': 'Create a listing',
-    'bot.fallbackReply': 'Great question! My AI brain is ready to be connected to the AI team endpoint. Meanwhile, you can explore Listings, Auctions, or verify your company from your profile.',
+    'bot.fallbackReply':
+      'Great question! My AI brain is ready to be connected to the AI team endpoint. Meanwhile, you can explore Listings, Auctions, or verify your company from your profile.',
 
     'tour.skip': 'Skip',
     'tour.back': 'Back',
     'tour.next': 'Next',
     'tour.done': 'Got it',
     'tour.welcome.title': 'Welcome to Bikia',
-    'tour.welcome.body': 'Your B2B circular-economy marketplace for industrial and recyclable materials. Let us show you around in a few seconds.',
+    'tour.welcome.body':
+      'Your B2B circular-economy marketplace for industrial and recyclable materials. Let us show you around in a few seconds.',
     'tour.listings.title': 'Browse & Post Listings',
-    'tour.listings.body': 'Explore available materials by category, city, and price, or create your own listing and send purchase requests.',
+    'tour.listings.body':
+      'Explore available materials by category, city, and price, or create your own listing and send purchase requests.',
     'tour.auctions.title': 'Live Auctions',
     'tour.auctions.body': 'Join active auctions, place competitive bids, and follow auction statuses in real time.',
     'tour.about.title': 'About Bikia',
-    'tour.about.body': 'Learn how our circular marketplace connects verified companies and streamlines sustainable trading.',
+    'tour.about.body':
+      'Learn how our circular marketplace connects verified companies and streamlines sustainable trading.',
     'tour.controls.title': 'Language & Theme',
     'tour.controls.body': 'Switch anytime between Arabic and English, or toggle between Dark and Light mode.',
     'tour.account.title': 'Your Account',
-    'tour.account.body': 'Sign in or create a company account to manage your listings, purchase requests, and dashboard.',
+    'tour.account.body':
+      'Sign in or create a company account to manage your listings, purchase requests, and dashboard.',
     'common.retry': 'Retry',
     'auth.verifying': 'Verifying your email…',
     'auth.verified': 'Email verified successfully.',
@@ -3093,7 +3124,8 @@ export const dictionaries = {
     'listings.edit.docTitle': 'تعديل الإعلان · بيكيا',
     'listings.edit.title': 'تعديل الإعلان',
     'listings.edit.sub': 'عدّل بيانات إعلانك. عند حفظ التعديلات سيعود الإعلان للمراجعة قبل إعادة نشره.',
-    'listings.edit.reviewNotice': 'بعد حفظ التعديلات، سيعود الإعلان إلى حالة قيد المراجعة ولن يظهر للآخرين حتى تتم الموافقة عليه مجددًا.',
+    'listings.edit.reviewNotice':
+      'بعد حفظ التعديلات، سيعود الإعلان إلى حالة قيد المراجعة ولن يظهر للآخرين حتى تتم الموافقة عليه مجددًا.',
     'listings.edit.save': 'حفظ وإعادة الإرسال للمراجعة',
     'listings.edit.saving': 'جارٍ حفظ التعديلات…',
     'listings.edit.successTitle': 'تم إرسال التعديلات للمراجعة',
@@ -3124,11 +3156,12 @@ export const dictionaries = {
     'bd.nav.delivery': 'تتبع التوصيل',
     'bd.nav.chat': 'المحادثات والرسائل',
     'bd.nav.notifications': 'الإشعارات',
-    'bd.nav.settings': 'الإعدادات',
+    'bd.nav.settings': 'اللغة والمظهر',
     'bd.nav.logout': 'تسجيل الخروج',
     'bd.sub': 'نظرة عامة على نشاطك في الشراء والبيع.',
     'bd.unavailable': 'غير متاح',
     'bd.unavailableHint': 'هذا الرقم غير متاح في الإعداد الحالي.',
+    'bd.untitled': 'عنصر بدون اسم',
     'bd.scope.buying': 'شراء',
     'bd.scope.selling': 'بيع',
     'bd.scope.overall': 'عام',
@@ -3329,7 +3362,8 @@ export const dictionaries = {
     'aboutPage.eyebrow': 'عن بيكيا',
     'aboutPage.brandTag': 'فريق عمل حر',
     'aboutPage.heroTitle': 'فريق بيكيا — بنحول فائض المصانع والخامات لفرص حقيقية.',
-    'aboutPage.heroLead': 'إحنا فريق عمل حر وراء منصة بيكيا (BIKIA) — بنشتغل كجسر بيوصل الشركات والمصانع اللي عندها خامات أو فائض إنتاج وعايزة تتصرف فيه بذكاء وكفاءة، بالشركات اللي بتدور على مواد خام بسعر مناسب وجودة مضمونة، علشان نشجع الابتكار ونحقق استدامة حقيقية في القطاع الصناعي.',
+    'aboutPage.heroLead':
+      'إحنا فريق عمل حر وراء منصة بيكيا (BIKIA) — بنشتغل كجسر بيوصل الشركات والمصانع اللي عندها خامات أو فائض إنتاج وعايزة تتصرف فيه بذكاء وكفاءة، بالشركات اللي بتدور على مواد خام بسعر مناسب وجودة مضمونة، علشان نشجع الابتكار ونحقق استدامة حقيقية في القطاع الصناعي.',
     'aboutPage.teamTitle': 'فريق العمل',
     'aboutPage.teamSub': 'الأربعة اللي وراء بناء منصة بيكيا، من نظام الإعلانات والمزادات لحد الدفع الآمن.',
     'aboutPage.member1Role': 'تطوير الواجهات والمنتج',
@@ -3340,28 +3374,38 @@ export const dictionaries = {
     'aboutPage.guideTitle': 'خطوات بسيطة تبدأ بيها بيع وشراء على المنصة',
     'aboutPage.guideSub': 'سواء كنت بتبيع فائض مصنعك أو بتشتري خامات، كل خطوة واضحة ومحمية.',
     'aboutPage.step1Title': '١. سجّل شركتك ووثّق حسابك',
-    'aboutPage.step1Desc': 'اعمل حساب لشركتك، ضيف فريقك بأدوار محددة (مالك، أدمن، بائع، أو مشتري)، وارفع أوراق التوثيق علشان تاخد شارة الشركة الموثّقة.',
+    'aboutPage.step1Desc':
+      'اعمل حساب لشركتك، ضيف فريقك بأدوار محددة (مالك، أدمن، بائع، أو مشتري)، وارفع أوراق التوثيق علشان تاخد شارة الشركة الموثّقة.',
     'aboutPage.step2Title': '٢. انشر إعلانك أو ابدأ مزاد',
-    'aboutPage.step2Desc': 'ارفع صور الخامات أو الفائض (معادن، بلاستيك، ورق، معدات) وحدد الكمية والمواصفات، واختار بين البيع بسعر ثابت أو المزاد المباشر.',
+    'aboutPage.step2Desc':
+      'ارفع صور الخامات أو الفائض (معادن، بلاستيك، ورق، معدات) وحدد الكمية والمواصفات، واختار بين البيع بسعر ثابت أو المزاد المباشر.',
     'aboutPage.step3Title': '٣. استقبل طلبات الشراء أو المزايدات',
-    'aboutPage.step3Desc': 'المشتري يقدر يطلب معاينة الأول، أو يبعت طلب شراء بالسعر الثابت، أو يزايد في المزاد بتأمين يضمن جدية العروض.',
+    'aboutPage.step3Desc':
+      'المشتري يقدر يطلب معاينة الأول، أو يبعت طلب شراء بالسعر الثابت، أو يزايد في المزاد بتأمين يضمن جدية العروض.',
     'aboutPage.step4Title': '٤. ادفع بأمان واستلم شحنتك',
-    'aboutPage.step4Desc': 'الفلوس بتتحفظ في نظام الضمان (Escrow) لحد ما الشحنة توصل وتتأكد منها، وبكده حق البائع والمشتري مضمون بالكامل.',
+    'aboutPage.step4Desc':
+      'الفلوس بتتحفظ في نظام الضمان (Escrow) لحد ما الشحنة توصل وتتأكد منها، وبكده حق البائع والمشتري مضمون بالكامل.',
     'aboutPage.faqEyebrow': 'الأسئلة الشائعة',
     'aboutPage.faqTitle': 'أسئلة ممكن تيجي في بالك',
     'aboutPage.faqSub': 'إجابات سريعة وواضحة عن البيع، المزادات، التوثيق، والدفع على بيكيا.',
     'aboutPage.faq1Q': 'إزاي أبيع خامات أو فائض مصنعي على بيكيا؟',
-    'aboutPage.faq1A': 'بعد ما تسجل دخول وتوثق شركتك، اضغط على "+ إعلان جديد" أو "مزاد جديد" من لوحة التحكم، ارفع صور واضحة واكتب التفاصيل والكمية والسعر، والإعلان بيتراجع وينزل في السوق.',
+    'aboutPage.faq1A':
+      'بعد ما تسجل دخول وتوثق شركتك، اضغط على "+ إعلان جديد" أو "مزاد جديد" من لوحة التحكم، ارفع صور واضحة واكتب التفاصيل والكمية والسعر، والإعلان بيتراجع وينزل في السوق.',
     'aboutPage.faq2Q': 'إيه الفرق بين البيع بسعر ثابت والمزادات؟',
-    'aboutPage.faq2A': 'السعر الثابت بيخلي المشترين يبعتولك طلبات شراء للكمية كلها أو جزء منها. أما المزاد فبيكون بوقت محدد على الكمية بالكامل وأعلى سعر بيكسب.',
+    'aboutPage.faq2A':
+      'السعر الثابت بيخلي المشترين يبعتولك طلبات شراء للكمية كلها أو جزء منها. أما المزاد فبيكون بوقت محدد على الكمية بالكامل وأعلى سعر بيكسب.',
     'aboutPage.faq3Q': 'فلوسي وحقي مضمونين إزاي؟',
-    'aboutPage.faq3A': 'بيكيا بتستخدم نظام الضمان (Escrow)؛ المشتري بيدفع المبلغ وبيفضل محجوز بأمان في المنصة ومش بيتحول للبائع غير بعد ما البضاعة توصل وتستلمها وتأكدها، وفيه دعم فني لحل أي نزاع.',
+    'aboutPage.faq3A':
+      'بيكيا بتستخدم نظام الضمان (Escrow)؛ المشتري بيدفع المبلغ وبيفضل محجوز بأمان في المنصة ومش بيتحول للبائع غير بعد ما البضاعة توصل وتستلمها وتأكدها، وفيه دعم فني لحل أي نزاع.',
     'aboutPage.faq4Q': 'هل ينفع أعاين البضاعة قبل ما أشتري أو أزايد؟',
-    'aboutPage.faq4A': 'أيوه طبعاً، تقدر تبعت طلب معاينة من صفحة الإعلان أو المزاد علشان تتأكد من الجودة والمواصفات على الطبيعة قبل ما تاخد قرار.',
+    'aboutPage.faq4A':
+      'أيوه طبعاً، تقدر تبعت طلب معاينة من صفحة الإعلان أو المزاد علشان تتأكد من الجودة والمواصفات على الطبيعة قبل ما تاخد قرار.',
     'aboutPage.faq5Q': 'إزاي أوثق شركتي وأضيف باقي الفريق معايا؟',
-    'aboutPage.faq5A': 'من لوحة التحكم ارفع السجل التجاري والبطاقة الضريبية لتوثيق الشركة، ومن قسم الصلاحيات/الفريق تقدر تبعت دعوة لزملائك كـ أدمن أو بائع أو مشتري تحت نفس الشركة.',
+    'aboutPage.faq5A':
+      'من لوحة التحكم ارفع السجل التجاري والبطاقة الضريبية لتوثيق الشركة، ومن قسم الصلاحيات/الفريق تقدر تبعت دعوة لزملائك كـ أدمن أو بائع أو مشتري تحت نفس الشركة.',
     'aboutPage.faq6Q': 'هل لازم أدفع تأمين علشان أشارك في مزاد؟',
-    'aboutPage.faq6A': 'أيوه، بيتطلب تأمين بسيط مسترد (نسبة صغيرة من سعر البداية) علشان نضمن جدية المزايدات، ولو مافزتش بالمزاد التأمين بيرجعلك.',
+    'aboutPage.faq6A':
+      'أيوه، بيتطلب تأمين بسيط مسترد (نسبة صغيرة من سعر البداية) علشان نضمن جدية المزايدات، ولو مافزتش بالمزاد التأمين بيرجعلك.',
     'aboutPage.ctaTitle': 'جاهز تبدأ تداول على بيكيا؟',
     'aboutPage.ctaBrowse': 'تصفح الإعلانات',
     'aboutPage.ctaAuctions': 'شوف المزادات',
@@ -3620,7 +3664,7 @@ export const dictionaries = {
     'ord.tab_requests': 'طلبات الشراء الجديدة',
     'ord.tab_awaiting': 'في انتظار الدفع',
     'ord.tab_orders': 'الطلبات المؤكدة والشحن',
-    'ord.search': 'ابحث برقم الطلب أو المنتج أو المشتري',
+    'ord.search': 'ابحث بالمنتج أو المشتري',
     'ord.filter_status': 'الحالة',
     'ord.filter_type': 'النوع',
     'ord.all': 'الكل',
@@ -3700,6 +3744,14 @@ export const dictionaries = {
     'ord.emptyHint': 'ستظهر العناصر الجديدة هنا تلقائيًا.',
     'ord.timeline': 'مراحل الطلب',
     'ord.results': '{n} نتيجة',
+    'ord.ship_not_started': 'لم يبدأ',
+    'ord.confirmReceived': 'تأكيد الاستلام',
+    'ord.carrier': 'شركة الشحن',
+    'ord.trackingNumber': 'رقم التتبع',
+    'ord.trackingUrl': 'رابط التتبع',
+    'ord.saveShipping': 'حفظ الشحن',
+    'ord.shippedAt': 'تاريخ الشحن',
+    'ord.deliveredAt': 'تاريخ الاستلام',
 
     'sellerOrd.hub_buyer': 'مشترياتي',
     'sellerOrd.hub_seller': 'طلبات البيع',
@@ -3984,14 +4036,16 @@ export const dictionaries = {
     'bot.chip2': 'إزاي المزادات بتشتغل؟',
     'bot.chip3': 'توثيق الشركة',
     'bot.chip4': 'إضافة إعلان جديد',
-    'bot.fallbackReply': 'سؤال ممتاز! المساعد الذكي جاهز للربط مع سيرفر الـ AI الخاص بالفريق. حالياً تقدر تتصفح الإعلانات والمزادات أو توثق شركتك من حسابك.',
+    'bot.fallbackReply':
+      'سؤال ممتاز! المساعد الذكي جاهز للربط مع سيرفر الـ AI الخاص بالفريق. حالياً تقدر تتصفح الإعلانات والمزادات أو توثق شركتك من حسابك.',
 
     'tour.skip': 'تخطي',
     'tour.back': 'السابق',
     'tour.next': 'التالي',
     'tour.done': 'فهمت',
     'tour.welcome.title': 'أهلاً بك في بيكيا',
-    'tour.welcome.body': 'منصتك لتداول المواد الصناعية وإعادة التدوير بين الشركات. خلينا نوريك أهم أجزاء الموقع في ثواني.',
+    'tour.welcome.body':
+      'منصتك لتداول المواد الصناعية وإعادة التدوير بين الشركات. خلينا نوريك أهم أجزاء الموقع في ثواني.',
     'tour.listings.title': 'تصفح وأضف الإعلانات',
     'tour.listings.body': 'استعرض المواد المتاحة حسب التصنيف والمدينة والسعر، أو أنشئ إعلانك الخاص وابعت طلبات الشراء.',
     'tour.auctions.title': 'المزادات المباشرة',
@@ -4043,7 +4097,10 @@ export function createTranslator(lang = 'en', prefix = '') {
   const locale = safeLang === 'ar' ? 'ar-EG' : 'en-US';
   const money = (n) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(Number(n ?? 0))} BAME`;
   const date = (ts, withTime = false) =>
-    new Intl.DateTimeFormat(locale, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(ts);
+    new Intl.DateTimeFormat(
+      locale,
+      withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' },
+    ).format(ts);
   return { s, lang: safeLang, dir, money, date };
 }
 

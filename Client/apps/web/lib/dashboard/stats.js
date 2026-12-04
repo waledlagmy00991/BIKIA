@@ -181,14 +181,6 @@ function dealActivities(deals) {
     }));
 }
 
-const handle = (id) => {
-  const local = String(id ?? '')
-    .split(':')
-    .pop()
-    .split('@')[0];
-  return local || '';
-};
-
 function incomingRequests(requests) {
   return requests
     .filter((request) => request.status === REQUEST_STATUS.PENDING)
@@ -197,7 +189,7 @@ function incomingRequests(requests) {
       id: request.id,
       listingId: request.listingId ?? '',
       title: request.listingTitle ?? '',
-      buyer: handle(request.buyerId),
+      buyer: request.buyerName ?? request.buyer ?? '',
       quantity: finite(request.quantity),
       unit: request.unit ?? '',
       unitPrice: finite(request.unitPrice),
@@ -237,10 +229,7 @@ function buildDashboardStats({
   const nextMonth = addMonths(month, 1);
   const inMonth = (deal) => within(deal.at, month, nextMonth);
   const ownerMatches = (listing) =>
-    [listing.sellerId, listing.ownerId, listing.createdById]
-      .filter(Boolean)
-      .map(String)
-      .includes(subject);
+    [listing.sellerId, listing.ownerId, listing.createdById].filter(Boolean).map(String).includes(subject);
   const myListings = Array.isArray(companyListings) ? companyListings : listings.filter(ownerMatches);
   const isListingActive = (listing) =>
     ['active', 'published'].includes(String(listing.status ?? 'active').toLowerCase());
@@ -306,14 +295,37 @@ function mapOrderStatus(status) {
   return REQUEST_STATUS.PENDING;
 }
 
+const ORDER_SHIPPING_FIELDS = [
+  'orderId',
+  'shippingStatus',
+  'shippingCarrier',
+  'trackingNumber',
+  'trackingUrl',
+  'shippedAt',
+  'deliveredAt',
+];
+
+function orderShippingFields(source) {
+  const fields = {};
+  for (const key of ORDER_SHIPPING_FIELDS) {
+    fields[key] = source?.[key] ?? null;
+  }
+  return fields;
+}
+
 function normalizeBackendOrder(order) {
   return {
     id: String(order.id),
+    orderId: String(order.id),
+    orderKind: order.auctionId ? 'auction' : 'listing',
+    auctionId: order.auctionId ? String(order.auctionId) : null,
     listingId: String(order.listingId ?? ''),
     listingTitle: order.listing?.title ?? order.productSnapshot?.title ?? '',
     buyerId: String(order.buyerUserId ?? ''),
     buyerUserId: String(order.buyerUserId ?? ''),
+    buyerName: order.buyerCompany?.name ?? '',
     sellerId: String(order.sellerCompanyId ?? ''),
+    sellerName: order.sellerCompany?.name ?? order.listing?.company?.name ?? '',
     sellerUserId: String(order.listing?.managerId ?? order.listing?.createdById ?? ''),
     quantity: finite(order.quantity),
     unit: order.listing?.unit ?? order.productSnapshot?.unit ?? '',
@@ -323,7 +335,8 @@ function normalizeBackendOrder(order) {
     orderStatus: order.status,
     paidAt: order.paidAt ?? null,
     createdAt: order.createdAt ?? null,
-    deadline: order.escrowReleaseAt ?? null,
+    deadline: null,
+    ...orderShippingFields(order),
   };
 }
 
@@ -357,6 +370,7 @@ function normalizeBackendPurchaseRequest(pr) {
     paidAt: pr.paidAt ?? null,
     createdAt: pr.createdAt ?? null,
     deadline: pr.paymentDeadline ?? pr.responseDeadline ?? null,
+    ...orderShippingFields(pr),
   };
 }
 
@@ -369,12 +383,9 @@ async function fetchBackendOrdersAndRequests(authHeader, companyId, subject) {
   const buyer = [];
   const seller = [];
   const prOk = prRes?.status === 200;
-  if (prOk) {
-    const data = prRes.data?.data ?? {};
-    for (const pr of Array.isArray(data.buyer) ? data.buyer : []) buyer.push(normalizeBackendPurchaseRequest(pr));
-    for (const pr of Array.isArray(data.seller) ? data.seller : []) seller.push(normalizeBackendPurchaseRequest(pr));
-  }
   const ordersOk = ordersRes?.status === 200;
+  const orderByRequest = new Map();
+  const standaloneOrders = [];
   if (ordersOk) {
     const items = Array.isArray(ordersRes.data?.data?.items)
       ? ordersRes.data.data.items
@@ -382,11 +393,27 @@ async function fetchBackendOrdersAndRequests(authHeader, companyId, subject) {
         ? ordersRes.data.data
         : [];
     for (const order of items) {
-      if (order.purchaseRequestId && prOk) continue;
-      const normalized = normalizeBackendOrder(order);
-      if (String(order.buyerUserId ?? '') === subject) buyer.push(normalized);
-      if (String(order.listing?.managerId ?? order.listing?.createdById ?? '') === subject) seller.push(normalized);
+      if (order.purchaseRequestId && prOk) {
+        orderByRequest.set(String(order.purchaseRequestId), order);
+        continue;
+      }
+      standaloneOrders.push(normalizeBackendOrder(order));
     }
+  }
+  if (prOk) {
+    const data = prRes.data?.data ?? {};
+    const withOrder = (pr) => {
+      const normalized = normalizeBackendPurchaseRequest(pr);
+      const order = orderByRequest.get(String(pr.id));
+      if (order) Object.assign(normalized, orderShippingFields(order));
+      return normalized;
+    };
+    for (const pr of Array.isArray(data.buyer) ? data.buyer : []) buyer.push(withOrder(pr));
+    for (const pr of Array.isArray(data.seller) ? data.seller : []) seller.push(withOrder(pr));
+  }
+  for (const order of standaloneOrders) {
+    if (String(order.buyerUserId ?? '') === subject) buyer.push(order);
+    if (String(order.sellerUserId ?? '') === subject) seller.push(order);
   }
   return { ok: Boolean(ordersOk || prOk), buyer, seller };
 }
@@ -435,7 +462,11 @@ export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
   const [buyer, seller, backendOrders] = await Promise.all([
     auth.authHeader ? Promise.resolve({ ok: false }) : listBuyerRequests(subject).catch(() => ({ ok: false })),
     auth.authHeader ? Promise.resolve({ ok: false }) : listSellerRequests(subject).catch(() => ({ ok: false })),
-    fetchBackendOrdersAndRequests(auth.authHeader, auth.companyId, String(subject)).catch(() => ({ ok: false, buyer: [], seller: [] })),
+    fetchBackendOrdersAndRequests(auth.authHeader, auth.companyId, String(subject)).catch(() => ({
+      ok: false,
+      buyer: [],
+      seller: [],
+    })),
   ]);
   const [listingsResult, myListingsResult, auctionsResult, backendAuctions] = await Promise.all([
     searchListings({}).catch(() => null),

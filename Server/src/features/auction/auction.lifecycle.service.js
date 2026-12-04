@@ -1180,9 +1180,8 @@ const expireApprovedPurchaseRequests = async ({
 
 const runAuctionLifecycle = async ({ db = prisma, now = new Date() } = {}) => {
     const auctionsProcessed = await processAuctionDeadlines({ db, now });
-    const escrowsReleased = await releaseMatureEscrows({ db, now });
     const purchaseRequestsExpired = await expireApprovedPurchaseRequests({ db, now });
-    return { auctionsProcessed, escrowsReleased, purchaseRequestsExpired };
+    return { auctionsProcessed, purchaseRequestsExpired };
 };
 
 export {

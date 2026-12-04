@@ -141,6 +141,18 @@ export default function ProfileClient() {
     };
   }, [me]);
 
+  useEffect(() => {
+    if (notice.kind !== 'ok') return undefined;
+    const timer = setTimeout(() => setNotice({ kind: '', text: '' }), 5000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    if (companyNotice.kind !== 'ok') return undefined;
+    const timer = setTimeout(() => setCompanyNotice({ kind: '', text: '' }), 5000);
+    return () => clearTimeout(timer);
+  }, [companyNotice]);
+
   const defaultAddress = addresses.find((item) => item.isDefault) ?? addresses[0] ?? null;
 
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));

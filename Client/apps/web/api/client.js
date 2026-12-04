@@ -84,7 +84,6 @@ export async function refreshAccessToken() {
           return newToken;
         }
       } catch {
-        // A transient network failure must not end the user's session.
         transientFailure = true;
       }
     }

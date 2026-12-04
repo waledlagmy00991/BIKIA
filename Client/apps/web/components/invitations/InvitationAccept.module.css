@@ -640,6 +640,68 @@
     background: rgba(255, 255, 255, .45);
 }
 
+/* Ticket perforation + footer */
+
+.perf {
+    position: relative;
+    height: 0;
+    margin: 4px -32px;
+    border-top: 2px dashed rgba(96, 80, 44, .45);
+}
+
+.perf::before,
+.perf::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0d1511;
+    border: 1px solid rgba(140, 114, 58, .4);
+}
+
+.perf::before {
+    left: -10px;
+}
+
+.perf::after {
+    right: -10px;
+}
+
+.ticketFoot {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    padding-top: 8px;
+}
+
+.bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 36px;
+}
+
+.bars i {
+    background: #26331f;
+    border-radius: 1px;
+    min-width: 1px;
+}
+
+.ticketMeta {
+    margin: 0;
+    color: #8a6d2f;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+}
+
+:global([dir='rtl']) .ticketMeta {
+    letter-spacing: .12em;
+}
+
 /* Error card seal */
 
 .errorSeal {

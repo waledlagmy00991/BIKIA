@@ -105,14 +105,13 @@ export default function InvitationAcceptClient() {
     };
   }, [token]);
 
-  useEffect(() => {
-    if (invitation && !invitation.userExists && token) {
-      try {
-        window.sessionStorage.setItem('bikia_invitation_token', token);
-      } catch {}
-      router.replace(`/register?invitation=${encodeURIComponent(token)}`);
-    }
-  }, [invitation, token, router]);
+  const handleContinueRegister = () => {
+    if (!token) return;
+    try {
+      window.sessionStorage.setItem('bikia_invitation_token', token);
+    } catch {}
+    router.replace(`/register?invitation=${encodeURIComponent(token)}`);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -158,7 +157,7 @@ export default function InvitationAcceptClient() {
   const mergedRolesText = existingRoles.map((item) => roleLabel(item, t)).join(' · ');
 
   const canOpen = !loading && Boolean(invitation) && !error && !opening;
-  const cardVisible = revealed || Boolean(invitation && !invitation.userExists);
+  const cardVisible = revealed;
   const fatalError = !loading && Boolean(error) && !invitation;
 
   const handleOpen = () => {
@@ -180,6 +179,11 @@ export default function InvitationAcceptClient() {
 
   const companyName = invitation?.company?.name ?? '—';
   const companyInitial = String(companyName).trim().charAt(0).toUpperCase() || 'B';
+  const ticketSeed = String(invitation?.id ?? token ?? 'bikia');
+  const ticketBars = Array.from({ length: 30 }, (_, i) => {
+    const code = ticketSeed.charCodeAt(i % ticketSeed.length) || 0;
+    return ((code * 7 + i * 13) % 3 === 0 ? 3 : 1) + ((code + i) % 3);
+  });
 
   return (
     <main className={styles.scene}>
@@ -314,6 +318,8 @@ export default function InvitationAcceptClient() {
             )}
           </dl>
 
+          <div className={styles.perf} aria-hidden="true" />
+
           {invitation.userExists ? (
             <form
               className={`${styles.cardForm} ${styles.reveal}`}
@@ -345,15 +351,23 @@ export default function InvitationAcceptClient() {
             <div className={`${styles.cardForm} ${styles.reveal}`} style={{ animationDelay: '280ms' }}>
               <p className={styles.note}>{t('inv.newUserNote')}</p>
               <div className={styles.cardActions}>
-                <Link
-                  href={`/register?invitation=${encodeURIComponent(token)}`}
+                <button
+                  type="button"
+                  onClick={handleContinueRegister}
                   className={styles.primaryLink}
                 >
                   {t('inv.continueRegister')}
-                </Link>
+                </button>
               </div>
             </div>
           )}
+
+          <div className={`${styles.ticketFoot} ${styles.reveal}`} style={{ animationDelay: '380ms' }}>
+            <div className={styles.bars} aria-hidden="true">
+              {ticketBars.map((w, i) => <i key={i} style={{ width: w }} />)}
+            </div>
+            <p className={styles.ticketMeta}>BIKIA · VIP · {String(invitation.id ?? '').slice(0, 8).toUpperCase()}</p>
+          </div>
         </section>
       )}
     </main>

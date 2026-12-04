@@ -55,12 +55,13 @@ const normalizeListing = (listing) => ({
 
 export function parseFilters(params = {}, ceiling = PRICE_MAX) {
   const bound = ceiling > 0 ? ceiling : PRICE_MAX;
-  const { q, category, type, minPrice, maxPrice, country, city, condition, sort } = params;
+  const { q, category, type, minPrice, maxPrice, country, city, condition, sort, image } = params;
   const lo = Math.min(Math.max(amount(minPrice) ?? PRICE_MIN, PRICE_MIN), bound);
   const hi = Math.min(Math.max(amount(maxPrice) ?? bound, PRICE_MIN), bound);
 
   return {
     q: text(q, 80),
+    image: text(image, 80),
     category: text(category, 60),
     type: oneOf(type, LISTING_TYPES),
     minPrice: Math.min(lo, hi),
@@ -75,6 +76,7 @@ export function parseFilters(params = {}, ceiling = PRICE_MAX) {
 export function isFiltered(f, ceiling = PRICE_MAX) {
   return Boolean(
     f.q ||
+    f.image ||
     f.category ||
     f.type ||
     f.minPrice > PRICE_MIN ||
@@ -107,6 +109,7 @@ export async function getFilterOptions() {
 
 export async function searchListings({
   q = '',
+  image = '',
   category = '',
   type = '',
   minPrice = PRICE_MIN,
@@ -120,6 +123,7 @@ export async function searchListings({
   const p = new URLSearchParams();
   const bound = ceiling > 0 ? ceiling : PRICE_MAX;
   if (q) p.set('q', q);
+  if (image) p.set('image', image);
   if (category) p.set('categoryId', category);
   if (type) p.set('type', type);
   if (minPrice > PRICE_MIN) p.set('minPrice', String(minPrice));

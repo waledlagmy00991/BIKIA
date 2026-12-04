@@ -1,10 +1,20 @@
 import { DEFAULT_SORT, PRICE_MIN } from '@bikia/catalog/listings';
 import NavForm from '../../shared/NavForm';
 import FlairButton from '@bikia/ui/FlairButton';
+import CameraSearch from './CameraSearch';
+import VoiceSearch from './VoiceSearch';
 import styles from './filter.module.css';
 
 export default function SearchForm({ t, f, ceiling }) {
   const maxActive = f.maxPrice < ceiling;
+  const voiceLabels = {
+    voice: t('listings.voice'),
+    stop: t('listings.voiceStop'),
+    transcribing: t('listings.transcribing'),
+    unavailable: t('listings.voiceUnavailable'),
+    micDenied: t('listings.micDenied'),
+    failed: t('listings.voiceFailed'),
+  };
   return (
     <NavForm className={styles.search} action="/listings" role="search" aria-label={t('listings.searchLabel')} logName="listings.search" key={f.q}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -12,6 +22,20 @@ export default function SearchForm({ t, f, ceiling }) {
         <path d="m21 21-4.3-4.3" />
       </svg>
       <input type="search" name="q" defaultValue={f.q} maxLength={80} placeholder={t('listings.placeholder')} aria-label={t('listings.searchLabel')} />
+      <CameraSearch
+        image={f.image}
+        labels={{
+          camera: t('listings.camera'),
+          fromGallery: t('listings.fromGallery'),
+          takePhoto: t('listings.takePhoto'),
+          retake: t('listings.retake'),
+          usePhoto: t('listings.usePhoto'),
+          uploading: t('listings.uploading'),
+          removePhoto: t('listings.removePhoto'),
+          cancel: t('common.cancel'),
+        }}
+      />
+      <VoiceSearch labels={voiceLabels} />
       {f.category && <input type="hidden" name="category" value={f.category} />}
       {f.type && <input type="hidden" name="type" value={f.type} />}
       {f.minPrice > PRICE_MIN && <input type="hidden" name="minPrice" value={f.minPrice} />}

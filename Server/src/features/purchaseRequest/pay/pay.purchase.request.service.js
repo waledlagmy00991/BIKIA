@@ -177,6 +177,7 @@ const payPurchaseOrder = async ({
                 escrowAmount: total,
                 paidAt: now,
                 escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
+                shippingStatus: order.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
             },
         });
 

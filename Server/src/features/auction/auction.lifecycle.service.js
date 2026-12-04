@@ -2,6 +2,7 @@ import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins } from "../admin/admin.audit.service.js";
 import { getPlatformWallet, rejectPlatformCompany } from "./platform.company.service.js";
+import { settleEscrowToSeller } from "./escrow.settlement.service.js";
 import {
     changeLockedBalance,
     creditAvailableWallet,
@@ -715,6 +716,7 @@ const payAuctionWinner = async ({
             status: "ESCROW",
             paidAt: now,
             escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
+            shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
         },
     });
 
@@ -1044,26 +1046,7 @@ const releaseMatureEscrows = async ({ db = prisma, now = new Date(), batchSize =
                 throw generateError("Order total and locked escrow amount do not match", 409);
             }
 
-            const { wallet: platformWallet } = await getPlatformWallet(tx);
-            await changeLockedBalance(tx, {
-                walletId: platformWallet.id,
-                amount: order.amount,
-                direction: "DECREASE",
-                type: "ESCROW_RELEASE",
-                idempotencyKey: `order:${order.id}:escrow-release`,
-                description: "Release auction escrow to seller",
-                orderId: order.id,
-            });
-
-            await creditAvailableWallet(tx, {
-                companyId: order.sellerCompanyId,
-                amount: order.amount,
-                type: "ESCROW_RELEASE",
-                idempotencyKey: `order:${order.id}:seller-credit`,
-                description: "Auction proceeds released from escrow",
-                orderId: order.id,
-                createIfMissing: true,
-            });
+            await settleEscrowToSeller(tx, { order });
 
             await tx.order.update({
                 where: { id: order.id },

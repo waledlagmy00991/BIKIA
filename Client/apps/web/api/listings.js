@@ -19,3 +19,15 @@ export function updateListing(listingId, data) {
 export function deleteListing(listingId) {
   return del(`/listings/${encodeURIComponent(listingId)}`);
 }
+
+const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+
+export function uploadSearchImage(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  return post('/listings/search-image', formData, { auth: false });
+}
+
+export function searchImageUrl(id) {
+  return `${BACKEND_URL}/listings/search-image/${encodeURIComponent(id)}`;
+}

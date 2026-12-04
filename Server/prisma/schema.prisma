@@ -796,6 +796,7 @@ enum WalletTransactionType {
   INSPECTION_FEE_CREDIT
   TRANSFER_SENT
   TRANSFER_RECEIVED
+  PLATFORM_FEE
 }
 
 enum OrderStatus {

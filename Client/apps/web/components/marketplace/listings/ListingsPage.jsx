@@ -16,6 +16,7 @@ import styles from './listings.module.css';
 const toHref = (f, ceiling = PRICE_MAX) => {
   const p = new URLSearchParams();
   if (f.q) p.set('q', f.q);
+  if (f.image) p.set('image', f.image);
   if (f.category) p.set('category', f.category);
   if (f.type) p.set('type', f.type);
   if (f.minPrice > PRICE_MIN) p.set('minPrice', f.minPrice);

@@ -21,13 +21,13 @@ const startAuctionLifecycleWorker = ({
         }
     };
 
-    // void processDueWork();
-    // const timer = setInterval(() => {
-    //     void processDueWork();
-    // }, intervalMs);
-    // timer.unref();
+    void processDueWork();
+    const timer = setInterval(() => {
+        void processDueWork();
+    }, intervalMs);
+    timer.unref();
 
-    // return () => clearInterval(timer);
+    return () => clearInterval(timer);
 };
 
 export { startAuctionLifecycleWorker };

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLoginGate } from '@/components/auth/LoginGate';
 import { useCompanyVerified } from '@/lib/auth/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
-import { calculateAuctionDeposit, nextBid } from '@bikia/catalog/auctions';
+import { calculateAuctionDeposit, isBidStepValid, nextBid } from '@bikia/catalog/auctions';
 import { auctionAction } from '@/api/auctions';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './AuctionBidAction.module.css';
@@ -18,7 +18,8 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
   const router = useRouter();
   const depositAmount = calculateAuctionDeposit(auction);
   const minimumBid = nextBid(auction);
-  const incrementStep = Math.max(1, Number(auction.increment) || 1);
+  const configuredIncrement = Number(auction.increment ?? auction.minimumBidIncrement);
+  const incrementStep = Number.isFinite(configuredIncrement) && configuredIncrement > 0 ? configuredIncrement : 1;
   const money = (value) => Number(value).toLocaleString(lang);
   const [depositOpen, setDepositOpen] = useState(false);
   const [depositPaid, setDepositPaid] = useState(viewerDeposit?.status === 'held');
@@ -126,7 +127,7 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
       setError('belowMinimum');
       return;
     }
-    if (Math.abs((numericAmount - minimumBid) % incrementStep) > 1e-6) {
+    if (!isBidStepValid(numericAmount, minimumBid, incrementStep)) {
       setError('invalidStep');
       return;
     }

@@ -422,7 +422,6 @@ const errorText = (err) =>
 
 const date = (value) => (value ? new Date(value).toLocaleString() : "—");
 const names = (list) => (list ?? []).map((item) => item.name).join(", ") || "—";
-const shortId = (id) => (id ? String(id).slice(0, 8) : "—");
 
 function useApi(path) {
   const [state, setState] = useState({ data: null, loading: true, error: "" });
@@ -1061,7 +1060,7 @@ export default function WebsiteAdminDashboard({
           },
         ]}
         columns={[
-          ["id", "Order ID", (r) => shortId(r.id)],
+          ["createdAt", "Order date", (r) => date(r.createdAt)],
           ["listing", "Listing", (r) => r.listing?.title],
           ["buyer", "Buyer", (r) => r.buyerCompany?.name],
           ["seller", "Seller", (r) => r.sellerCompany?.name],

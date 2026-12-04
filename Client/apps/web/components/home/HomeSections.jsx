@@ -174,10 +174,10 @@ export async function FeaturedSection() {
                 );
               })}
             </ul>
-            <Link href="/listings" className={styles.linkAll}>
+            <FlairButton href="/listings" className={styles.linkAll}>
               {t('h.feat.all')}
               <HomeIcon name="arrow" size={18} className={styles.flip} />
-            </Link>
+            </FlairButton>
           </>
         ) : (
           <Reveal className={styles.emptyCard}>
@@ -292,10 +292,10 @@ export async function AuctionsSection() {
               );
             })}
           </ul>
-          <Link href="/auctions" className={styles.linkAll}>
+          <FlairButton href="/auctions" className={styles.linkAll}>
             {t('h.auc.cta')}
             <HomeIcon name="arrow" size={18} className={styles.flip} />
-          </Link>
+          </FlairButton>
         </div>
       </section>
     );

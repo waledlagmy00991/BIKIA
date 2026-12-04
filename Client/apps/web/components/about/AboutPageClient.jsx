@@ -231,9 +231,9 @@ export default function AboutPageClient() {
             <Link href="/listings" className={s.ctaPrimary}>
               {t('aboutPage.ctaBrowse')}
             </Link>
-            <Link href="/auctions" className={s.ctaSecondary}>
+            <FlairButton href="/auctions" className={s.ctaSecondary}>
               {t('aboutPage.ctaAuctions')}
-            </Link>
+            </FlairButton>
           </div>
         </section>
       </BlurFade>
@@ -268,9 +268,9 @@ export default function AboutPageClient() {
               </label>
 
               <div className={s.modalActions}>
-                <a href={mailtoHref} className={s.ctaSecondary} onClick={() => setSelected(null)}>
+                <FlairButton href={mailtoHref} className={s.ctaSecondary} onClick={() => setSelected(null)}>
                   {mc.sendMailApp}
-                </a>
+                </FlairButton>
                 <FlairButton type="submit">{mc.sendGmail}</FlairButton>
               </div>
             </form>

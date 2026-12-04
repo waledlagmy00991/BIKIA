@@ -263,14 +263,6 @@ function dealActivities(deals) {
     }));
 }
 
-const handle = (id) => {
-  const local = String(id ?? "")
-    .split(":")
-    .pop()
-    .split("@")[0];
-  return local || "";
-};
-
 function incomingRequests(requests) {
   return requests
     .filter((request) => request.status === REQUEST_STATUS.PENDING)
@@ -281,7 +273,7 @@ function incomingRequests(requests) {
       id: request.id,
       listingId: request.listingId ?? "",
       title: request.listingTitle ?? "",
-      buyer: handle(request.buyerId),
+      buyer: request.buyerName ?? request.buyer?.name ?? request.buyerCompany?.name ?? "",
       quantity: finite(request.quantity),
       unit: request.unit ?? "",
       unitPrice: finite(request.unitPrice),

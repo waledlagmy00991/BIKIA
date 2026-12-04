@@ -1,15 +1,19 @@
+
 .wrap {
   display: grid;
-  gap: 18px;
+  gap: 10px;  
+  align-content: start;
+  
 }
 
 .panel {
-  padding: 22px;
+   padding: 14px 16px;
   border-radius: 16px;
   border: 1px solid var(--dash-line, var(--line));
   background: var(--dash-card-strong, var(--card));
   display: grid;
-  gap: 14px;
+  gap: 10px; 
+  align-content: start;
 }
 
 .panelHead {
@@ -40,17 +44,17 @@
 .presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .presetBtn {
-  padding: 7px 13px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--dash-line, var(--line));
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -87,7 +91,7 @@
 }
 
 .primaryBtn {
-  padding: 11px 22px;
+  padding: 10px 20px;
   border-radius: 11px;
   border: none;
   background: var(--neon-fill, #68A854);
@@ -104,7 +108,7 @@
 }
 
 .dangerBtn {
-  padding: 10px 18px;
+  padding: 9px 16px;
   border-radius: 11px;
   border: 1px solid rgba(255, 143, 122, 0.45);
   background: rgba(255, 143, 122, 0.12);
@@ -116,7 +120,7 @@
 }
 
 .cancelBtn {
-  padding: 10px 16px;
+  padding: 9px 14px;
   border-radius: 11px;
   border: 1px solid var(--dash-line, var(--line));
   background: transparent;
@@ -135,33 +139,37 @@
   background: rgba(6, 10, 8, 0.74);
   backdrop-filter: blur(8px);
   display: grid;
-  place-items: center;
-  padding: 18px;
+  place-items: start center;
+  align-content: start;
+  padding: 10px;
+  overflow: hidden;                 /* بدل overflow-y: auto */
+  overscroll-behavior: contain;
 }
 
 .checkoutCard {
-  width: min(460px, 100%);
-  border-radius: 20px;
+  width: min(400px, 100%);
+  border-radius: 16px;
   border: 1px solid var(--dash-line, var(--line));
   background: var(--card, #121614);
   color: var(--ink);
   box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.78);
-  padding: 22px;
+  padding: 16px 18px;
   display: grid;
-  gap: 16px;
+  gap: 10px;
+  
 }
 
 .checkoutHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
+  gap: 8px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--dash-line, var(--line));
 }
 
 .checkoutAmount {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--neon, #68A854);
   font-variant-numeric: tabular-nums;
@@ -169,26 +177,26 @@
 
 .cardGrid {
   display: grid;
-  gap: 12px;
+  gap: 8px;
 }
 
 .cardGridTwo {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 6px;
 }
 
 .cardField {
   display: grid;
-  gap: 5px;
-  font-size: 12px;
+  gap: 3px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--mut);
 }
 
 .cardInput {
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 11px;
   border-radius: 10px;
   border: 1px solid var(--field-line, var(--dash-line));
   background: var(--field-bg, rgba(255, 255, 255, 0.04));
@@ -202,13 +210,16 @@
   border-color: var(--neon, #68A854);
 }
 
+.cardInput {
+  font-size: 13.5px;
+}
+
 .mockActions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-top: 4px;
 }
 
 .noticeOk {
@@ -270,16 +281,17 @@
 /* SPX wallet card (send-money style) */
 .spxCardWrap {
   display: grid;
-  gap: 14px;
+   gap: 10px;  
+  align-content: start;
 }
 
 .spxCard {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  padding: 22px 24px;
+  padding: 16px 18px; 
   display: grid;
-  gap: 26px;
+  gap: 14px;   
   color: #fff;
   background:
     radial-gradient(130% 100% at 10% -10%, rgba(129, 199, 102, 0.22), transparent 55%),
@@ -515,6 +527,7 @@
 .recipientRow {
   display: flex;
   gap: 8px;
+  align-items: center;
 }
 
 .recipientRow .cardInput {
@@ -524,8 +537,8 @@
 
 .recipientConfirm {
   display: grid;
-  gap: 3px;
-  padding: 12px 14px;
+  gap: 2px;
+  padding: 8px 11px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--neon, #68A854) 45%, var(--dash-line, var(--line)));
   background: color-mix(in srgb, var(--neon, #68A854) 10%, transparent);

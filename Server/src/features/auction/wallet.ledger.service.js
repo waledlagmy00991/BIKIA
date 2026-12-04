@@ -69,7 +69,7 @@ const debitAvailableWallet = async (tx, {
     });
 
     if (debited.count !== 1) {
-        throw generateError("Insufficient SPX wallet balance", 409);
+        throw generateError("Insufficient BAME wallet balance", 409);
     }
 
     const wallet = await tx.wallet.findUnique({ where: { id: current.id } });

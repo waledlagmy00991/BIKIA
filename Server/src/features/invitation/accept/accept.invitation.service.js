@@ -32,6 +32,11 @@ const acceptInvitationService = async (token) => {
                     name: true,
                 },
             },
+            invitedBy: {
+                select: {
+                    name: true,
+                },
+            },
         },
     });
 
@@ -84,6 +89,8 @@ const acceptInvitationService = async (token) => {
         id: invitation.id,
         email: invitation.email,
         expiresAt: invitation.expiresAt,
+        createdAt: invitation.createdAt,
+        invitedByName: invitation.invitedBy?.name ?? null,
         company: invitation.company,
         role: invitation.role,
         userExists: Boolean(existingUser),

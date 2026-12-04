@@ -1,0 +1,1 @@
+ALTER TABLE "WalletTransfer" ADD COLUMN IF NOT EXISTS "fromUserEmail" TEXT NOT NULL DEFAULT '';

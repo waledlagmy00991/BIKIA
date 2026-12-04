@@ -359,6 +359,7 @@ export const WalletTransferScalarFieldEnum = {
   toUserName: 'toUserName',
   fromCompanyName: 'fromCompanyName',
   toCompanyName: 'toCompanyName',
+  fromUserEmail: 'fromUserEmail',
   toUserEmail: 'toUserEmail',
   amount: 'amount',
   status: 'status',

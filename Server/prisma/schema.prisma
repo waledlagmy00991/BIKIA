@@ -365,6 +365,7 @@ model WalletTransfer {
   toUserName      String
   fromCompanyName String
   toCompanyName   String
+  fromUserEmail   String   @default("")
   toUserEmail     String
   amount          Decimal  @db.Decimal(18, 2)
   status          String   @default("COMPLETED")

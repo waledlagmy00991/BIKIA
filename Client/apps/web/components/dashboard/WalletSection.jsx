@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { confirmMockPayment, createCoinPurchase, createWalletTransfer, getWalletSummary, lookupTransferRecipient } from '@/api/payments';
-import { getCompanyMembers } from '@/api/auth';
+import { getMe } from '@/api/auth';
+import PaymentReceipt from '@/components/payments/PaymentReceipt';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import s from './WalletSection.module.css';
 
@@ -12,15 +13,15 @@ const TRANSFER_PRESETS = ['50', '100', '250', '500'];
 
 const COPY = {
   en: {
-    available: 'Available SPX Balance',
+    available: 'Available BAME Balance',
     reserved: 'Reserved in Escrow / Deposits',
-    rate: '1 SPX = 1 EGP equivalent on checkout',
-    topUpTitle: 'Top Up SPX Wallet',
+    rate: '1 BAME = 1 EGP equivalent on checkout',
+    topUpTitle: 'Top Up BAME Wallet',
     amountPh: 'Enter amount (10 - 100,000)',
     chargeBtn: 'Proceed to Payment',
     creating: 'Preparing…',
     checkoutTitle: 'Card Payment Checkout',
-    checkoutSub: 'Enter your card details to verify and credit SPX to your company wallet.',
+    checkoutSub: 'Enter your card details to verify and credit BAME to your company wallet.',
     holderLabel: 'Cardholder Name',
     holderPh: 'Name on card',
     numberLabel: 'Card Number',
@@ -30,27 +31,29 @@ const COPY = {
     simulateFail: 'Simulate Declined',
     cancel: 'Cancel',
     verifying: 'Verifying payment…',
-    paidOk: 'Payment verified and SPX credited to your wallet!',
+    paidOk: 'Payment verified and BAME credited to your wallet!',
     paidFail: 'Payment failed or was declined.',
     cardInvalid: 'Please enter valid card details.',
     recentTitle: 'Recent Top-Ups',
-    empty: 'No SPX top-ups yet.',
+    empty: 'No BAME top-ups yet.',
     modeMock: 'MOCK Card Gateway',
     modePaymob: 'Paymob Gateway',
     loadErr: 'Could not load wallet summary.',
-    walletCardTitle: 'SPX Wallet',
+    walletCardTitle: 'BAME Wallet',
     walletCardSub: 'Send coins to any Bikia user',
     sendBtn: 'Send',
     addBtn: 'Top up',
-    membersLabel: 'Company members',
-    sendTitle: 'Send SPX',
-    sendSub: 'Transfer SPX from your wallet to another Bikia user by email.',
+    membersLabel: 'Recent transfer contacts',
+    sendTitle: 'Send BAME',
+    transferTitle: 'BAME transfer',
+    companyLabel: 'Company',
+    sendSub: 'Transfer BAME from your wallet to another Bikia user by email.',
     recipientLabel: 'Recipient email',
     recipientPh: 'name@company.com',
     findBtn: 'Find account',
     finding: 'Searching…',
     toLabel: 'Sending to',
-    amountLabel: 'Amount (SPX)',
+    amountLabel: 'Amount (BAME)',
     confirmSend: 'Confirm transfer',
     sending: 'Sending…',
     transferDone: 'Transfer completed successfully!',
@@ -65,15 +68,15 @@ const COPY = {
     showBalance: 'Show balance',
   },
   ar: {
-    available: 'رصيد SPX المتاح',
+    available: 'رصيد BAME المتاح',
     reserved: 'الرصيد المحجوز (ضمان / تأمين)',
-    rate: '1 SPX يعادل 1 جنيه عند الشحن',
-    topUpTitle: 'شحن محفظة SPX',
+    rate: '1 BAME يعادل 1 جنيه عند الشحن',
+    topUpTitle: 'شحن محفظة BAME',
     amountPh: 'ادخل المبلغ (من 10 إلى 100,000)',
     chargeBtn: 'متابعة للدفع',
     creating: 'جاري التحضير…',
     checkoutTitle: 'الدفع بالبطاقة البنكية',
-    checkoutSub: 'ادخل بيانات الفيزا للتحقق من الدفع وإضافة رصيد SPX لمحفظتك.',
+    checkoutSub: 'ادخل بيانات الفيزا للتحقق من الدفع وإضافة رصيد BAME لمحفظتك.',
     holderLabel: 'الاسم على البطاقة',
     holderPh: 'الاسم كما هو مدون على البطاقة',
     numberLabel: 'رقم البطاقة',
@@ -83,7 +86,7 @@ const COPY = {
     simulateFail: 'محاكاة رفض البطاقة',
     cancel: 'إلغاء',
     verifying: 'جاري التحقق من الدفع…',
-    paidOk: 'تم التحقق من الدفع وإضافة رصيد SPX لمحفظتك بنجاح!',
+    paidOk: 'تم التحقق من الدفع وإضافة رصيد BAME لمحفظتك بنجاح!',
     paidFail: 'فشلت عملية الدفع أو تم رفض البطاقة.',
     cardInvalid: 'من فضلك ادخل بيانات بطاقة صحيحة.',
     recentTitle: 'عمليات الشحن الأخيرة',
@@ -91,19 +94,21 @@ const COPY = {
     modeMock: 'بوابة دفع تجريبية (Card)',
     modePaymob: 'بوابة Paymob',
     loadErr: 'تعذر تحميل بيانات المحفظة حالياً.',
-    walletCardTitle: 'محفظة SPX',
+    walletCardTitle: 'محفظة BAME',
     walletCardSub: 'ابعت العملات لأي مستخدم على بيكيا',
     sendBtn: 'إرسال',
     addBtn: 'شحن رصيد',
-    membersLabel: 'أعضاء الشركة',
-    sendTitle: 'إرسال SPX',
-    sendSub: 'حوّل رصيد SPX من محفظتك لأي مستخدم على بيكيا عن طريق الإيميل.',
+    membersLabel: 'جهات التحويل الأخيرة',
+    sendTitle: 'إرسال BAME',
+    transferTitle: 'تحويل BAME',
+    companyLabel: 'الشركة',
+    sendSub: 'حوّل رصيد BAME من محفظتك لأي مستخدم على بيكيا عن طريق الإيميل.',
     recipientLabel: 'إيميل المستلم',
     recipientPh: 'name@company.com',
     findBtn: 'بحث عن الحساب',
     finding: 'جاري البحث…',
     toLabel: 'التحويل إلى',
-    amountLabel: 'المبلغ (SPX)',
+    amountLabel: 'المبلغ (BAME)',
     confirmSend: 'تأكيد التحويل',
     sending: 'جاري الإرسال…',
     transferDone: 'تم التحويل بنجاح!',
@@ -170,7 +175,6 @@ export default function WalletSection() {
   const [cardError, setCardError] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState({ kind: '', text: '' });
-  const [members, setMembers] = useState([]);
   const [transferOpen, setTransferOpen] = useState(false);
   const [tEmail, setTEmail] = useState('');
   const [tRecipient, setTRecipient] = useState(null);
@@ -179,6 +183,8 @@ export default function WalletSection() {
   const [tSending, setTSending] = useState(false);
   const [tError, setTError] = useState('');
   const [balanceHidden, setBalanceHidden] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const [me, setMe] = useState(null);
   const transferKeyRef = useRef(null);
   const topUpRef = useRef(null);
   const amountRef = useRef(null);
@@ -195,9 +201,9 @@ export default function WalletSection() {
 
   useEffect(() => {
     load();
-    getCompanyMembers()
-      .then((res) => setMembers(res?.data?.members ?? []))
-      .catch(() => setMembers([]));
+    getMe()
+      .then((res) => setMe(res?.data ?? null))
+      .catch(() => setMe(null));
   }, [load]);
 
   useEffect(() => {
@@ -249,10 +255,23 @@ export default function WalletSection() {
       const res = await confirmMockPayment(mockPending.id, outcome);
       const resultStatus = res?.data?.status;
       setMockPending(null);
-      setNotice({
-        kind: resultStatus === 'PAID' ? 'ok' : 'error',
-        text: resultStatus === 'PAID' ? c.paidOk : c.paidFail,
-      });
+      if (resultStatus === 'PAID') {
+        setReceipt({
+          data: {
+            transactionId: mockPending.id,
+            title: c.topUpTitle,
+            partyLabel: c.companyLabel,
+            partyName: me?.company?.name ?? me?.user?.name ?? '—',
+            partySub: me?.company?.name ? me?.user?.name : undefined,
+            amount: mockPending.spxAmount,
+            currency: 'BAME',
+            method: wallet.paymentMode === 'MOCK' ? c.modeMock : c.modePaymob,
+            date: new Date().toISOString(),
+          },
+        });
+      } else {
+        setNotice({ kind: 'error', text: c.paidFail });
+      }
       load();
     } catch (err) {
       setNotice({ kind: 'error', text: err?.data?.message || err?.message || c.paidFail });
@@ -297,11 +316,12 @@ export default function WalletSection() {
     }
   };
 
-  const pickMember = (member) => {
-    setTEmail(member.email ?? '');
-    setTRecipient(null);
-    setTError('');
-    if (member.email) lookupRecipient(member.email);
+  const pickContact = (contact) => {
+    openTransfer();
+    if (contact?.email) {
+      setTEmail(contact.email);
+      lookupRecipient(contact.email);
+    }
   };
 
   const handleTransfer = async (event) => {
@@ -320,13 +340,25 @@ export default function WalletSection() {
     setTSending(true);
     setTError('');
     try {
-      await createWalletTransfer({
+      const transferRes = await createWalletTransfer({
         email: tRecipient.email,
         amount: String(amountNum),
         idempotencyKey: transferKeyRef.current,
       });
       setTransferOpen(false);
-      setNotice({ kind: 'ok', text: c.transferDone });
+      setReceipt({
+        data: {
+          transactionId: transferRes?.data?.id,
+          title: c.transferTitle,
+          partyLabel: c.toLabel,
+          partyName: `${tRecipient.name ?? ''}${tRecipient.companyName ? ` — ${tRecipient.companyName}` : ''}`.replace(/^ — /, '') || '—',
+          partySub: tRecipient.email,
+          amount: amountNum,
+          currency: 'BAME',
+          method: c.walletCardTitle,
+          date: new Date().toISOString(),
+        },
+      });
       load();
     } catch (err) {
       setTError(err?.data?.message || err?.message || c.transferFail);
@@ -350,6 +382,16 @@ export default function WalletSection() {
   const wallet = state.data;
   const fmt = (v) => Number(v ?? 0).toLocaleString(isAr ? 'ar-EG' : 'en-US', { maximumFractionDigits: 2 });
 
+  const contacts = [];
+  const seenContacts = new Set();
+  for (const transfer of wallet.recentTransfers ?? []) {
+    const email = transfer.counterpartyEmail;
+    if (!email || seenContacts.has(email)) continue;
+    seenContacts.add(email);
+    contacts.push({ id: email, name: transfer.counterpartyName, email });
+    if (contacts.length >= 3) break;
+  }
+
   return (
     <div className={s.wrap}>
       <section className={s.spxCardWrap} aria-label={c.walletCardTitle}>
@@ -360,7 +402,7 @@ export default function WalletSection() {
               {c.walletCardTitle}
             </span>
             <span className={s.spxCardTopActions}>
-              <span className={s.spxBadge}>SPX</span>
+              <span className={s.spxBadge}>BAME</span>
               <button
                 type="button"
                 className={s.eyeBtn}
@@ -380,33 +422,28 @@ export default function WalletSection() {
             <span className={s.spxCardSub}>{c.walletCardSub}</span>
           </div>
           <div className={s.spxCardFooter}>
-            <span className={s.spxCardNumber}>•••• •••• •••• SPX</span>
+            <span className={s.spxCardNumber}>•••• •••• •••• BAME</span>
             <span className={s.spxCardCompany}>{isAr ? 'بيكيا' : 'Bikia'}</span>
           </div>
         </div>
 
         <div className={s.spxCardMeta}>
           <div className={s.memberRow} aria-label={c.membersLabel}>
-            {members.length === 0 ? (
+            {contacts.length === 0 ? (
               <span className={s.rowSub}>{c.membersLabel}: —</span>
             ) : (
-              members.slice(0, 6).map((member) => (
+              contacts.map((contact) => (
                 <button
-                  key={member.id}
+                  key={contact.id}
                   type="button"
                   className={s.memberAvatar}
-                  title={`${member.name} — ${member.email}`}
-                  onClick={() => pickMember(member)}
+                  title={`${contact.name} — ${contact.email}`}
+                  onClick={() => pickContact(contact)}
                 >
-                  {member.avatarUrl ? (
-                    <img src={member.avatarUrl} alt="" loading="lazy" />
-                  ) : (
-                    initialsOf(member.name)
-                  )}
+                  {initialsOf(contact.name)}
                 </button>
               ))
             )}
-            {members.length > 6 && <span className={s.memberMore}>+{members.length - 6}</span>}
           </div>
           <div className={s.spxCardActions}>
             <button type="button" className={s.ghostBtn} onClick={scrollToTopUp}>
@@ -428,7 +465,7 @@ export default function WalletSection() {
         <div className={s.presets}>
           {PRESETS.map((val) => (
             <button key={val} type="button" className={`${s.presetBtn} ${amount === val ? s.presetBtnActive : ''}`} onClick={() => setAmount(val)}>
-              {Number(val).toLocaleString(isAr ? 'ar-EG' : 'en-US')} SPX
+              {Number(val).toLocaleString(isAr ? 'ar-EG' : 'en-US')} BAME
             </button>
           ))}
         </div>
@@ -455,7 +492,7 @@ export default function WalletSection() {
                 <h4 className={s.panelTitle}>{c.checkoutTitle}</h4>
                 <p className={s.rowSub}>{c.checkoutSub}</p>
               </div>
-              <span className={s.checkoutAmount}>{fmt(mockPending.spxAmount)} SPX</span>
+              <span className={s.checkoutAmount}>{fmt(mockPending.spxAmount)} BAME</span>
             </div>
 
             <div className={s.cardGrid}>
@@ -506,7 +543,7 @@ export default function WalletSection() {
                 <h4 className={s.panelTitle}>{c.sendTitle}</h4>
                 <p className={s.rowSub}>{c.sendSub}</p>
               </div>
-              <span className={s.checkoutAmount}>{fmt(wallet.availableBalance)} SPX</span>
+              <span className={s.checkoutAmount}>{fmt(wallet.availableBalance)} BAME</span>
             </div>
 
             <div className={s.cardGrid}>
@@ -551,7 +588,7 @@ export default function WalletSection() {
                       className={`${s.presetBtn} ${tAmount === val ? s.presetBtnActive : ''}`}
                       onClick={() => setTAmount(val)}
                     >
-                      {Number(val).toLocaleString(isAr ? 'ar-EG' : 'en-US')} SPX
+                      {Number(val).toLocaleString(isAr ? 'ar-EG' : 'en-US')} BAME
                     </button>
                   ))}
                 </div>
@@ -606,7 +643,7 @@ export default function WalletSection() {
                   </div>
                 </div>
                 <span className={t.direction === 'sent' ? s.rowAmountSent : s.rowAmount}>
-                  {t.direction === 'sent' ? '−' : '+'}{fmt(t.amount)} SPX
+                  {t.direction === 'sent' ? '−' : '+'}{fmt(t.amount)} BAME
                 </span>
               </div>
             ))}
@@ -634,12 +671,24 @@ export default function WalletSection() {
                     })}
                   </div>
                 </div>
-                <span className={s.rowAmount}>+{fmt(p.spxAmount)} SPX</span>
+                <span className={s.rowAmount}>+{fmt(p.spxAmount)} BAME</span>
               </div>
             ))}
           </div>
         )}
       </section>
+
+      {receipt && (
+        <PaymentReceipt
+          data={receipt.data}
+          lang={lang}
+          onClose={() => setReceipt(null)}
+          onDone={() => {
+            setReceipt(null);
+            load();
+          }}
+        />
+      )}
     </div>
   );
 }

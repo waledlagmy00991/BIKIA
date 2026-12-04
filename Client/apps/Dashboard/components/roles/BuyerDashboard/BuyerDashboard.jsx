@@ -183,7 +183,7 @@ function BuyerOrderCard({
       </div>
       <div className="buyer-order-main">
         <div className="buyer-order-meta">
-          <span>{t('dash.orders.requestDate')}: {formatDate(order.createdAt, language)}</span>
+          <span className="buyer-order-id">{order.id}</span>
           <span className={`buyer-order-badge buyer-order-badge-${statusTone(order.status)}`}>{statusText(order.status, t)}</span>
           {order.paymentStatus && <span className="buyer-order-badge buyer-order-badge-info">{statusText(order.paymentStatus, t)}</span>}
         </div>

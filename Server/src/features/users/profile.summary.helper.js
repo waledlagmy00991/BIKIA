@@ -121,7 +121,6 @@ export async function loadUserProfileSummary({
     prisma.listing.findMany({
       where: {
         createdById: userId,
-        ...(companyId ? { companyId } : {}),
         ...listingStatusFilter,
       },
       orderBy: { createdAt: "desc" },
@@ -162,7 +161,6 @@ export async function loadUserProfileSummary({
     prisma.listing.count({
       where: {
         createdById: userId,
-        ...(companyId ? { companyId } : {}),
         ...listingStatusFilter,
       },
     }),
@@ -170,7 +168,6 @@ export async function loadUserProfileSummary({
       where: {
         listing: {
           createdById: userId,
-          ...(companyId ? { companyId } : {}),
           ...(publishedOnly ? { status: "PUBLISHED" } : {}),
         },
       },
@@ -207,7 +204,7 @@ export async function loadUserProfileSummary({
       },
     }),
     prisma.bid.findMany({
-      where: { userId, ...(companyId ? { auction: { listing: { companyId } } } : {}) },
+      where: { userId },
       orderBy: { createdAt: "desc" },
       take: 24,
       select: {
@@ -248,7 +245,7 @@ export async function loadUserProfileSummary({
     prisma.order.findMany({
       where: {
         OR: [
-          ...(companyId ? [{ buyerUserId: userId, buyerCompanyId: companyId }] : [{ buyerUserId: userId }]),
+          { buyerUserId: userId },
           ...(companyId && roles.some((r) => ["OWNER", "ADMIN", "BUYER"].includes(r))
             ? [{ buyerCompanyId: companyId }]
             : []),
@@ -282,7 +279,6 @@ export async function loadUserProfileSummary({
     prisma.order.aggregate({
       where: {
         buyerUserId: userId,
-        ...(companyId ? { buyerCompanyId: companyId } : {}),
         status: { in: REVENUE_ORDER_STATUSES },
       },
       _count: { id: true },
@@ -327,19 +323,19 @@ export async function loadUserProfileSummary({
         })
       : Promise.resolve([]),
     prisma.listing.findMany({
-      where: { createdById: userId, ...(companyId ? { companyId } : {}), createdAt: { gte: twoYearsAgo } },
+      where: { createdById: userId, createdAt: { gte: twoYearsAgo } },
       select: { createdAt: true },
     }),
     prisma.bid.findMany({
-      where: { userId, ...(companyId ? { auction: { listing: { companyId } } } : {}), createdAt: { gte: twoYearsAgo } },
+      where: { userId, createdAt: { gte: twoYearsAgo } },
       select: { createdAt: true },
     }),
     prisma.purchaseRequest.findMany({
-      where: { buyerUserId: userId, ...(companyId ? { buyerCompanyId: companyId } : {}), createdAt: { gte: twoYearsAgo } },
+      where: { buyerUserId: userId, createdAt: { gte: twoYearsAgo } },
       select: { createdAt: true },
     }),
     prisma.order.findMany({
-      where: { buyerUserId: userId, ...(companyId ? { buyerCompanyId: companyId } : {}), createdAt: { gte: twoYearsAgo } },
+      where: { buyerUserId: userId, createdAt: { gte: twoYearsAgo } },
       select: { createdAt: true },
     }),
   ]);

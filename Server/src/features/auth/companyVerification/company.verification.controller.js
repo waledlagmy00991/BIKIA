@@ -21,7 +21,6 @@ const checkCompanyOwner = (req) => {
 const uploadCompanyDocumentsController = asyncWrapper(
     async (req, res) => {
         checkCompanyOwner(req);
-        console.log('req.files', req.files);
         const result = await uploadCompanyDocumentsService({
             companyId: req.userData.companyId,
             files: {

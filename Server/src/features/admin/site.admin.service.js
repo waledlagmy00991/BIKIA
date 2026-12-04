@@ -302,6 +302,9 @@ const reviewCompanyVerification = async ({
     if (decision === "REJECT" && !reason?.trim()) {
         throw generateError("A rejection reason is required", 400);
     }
+    if (decision === "REJECT" && reason.trim().length > 1000) {
+        throw generateError("The rejection reason must be 1000 characters or fewer", 400);
+    }
 
     return db.$transaction(async (tx) => {
         const company = await tx.company.findUnique({
@@ -313,6 +316,9 @@ const reviewCompanyVerification = async ({
         }
         if (company.isPlatformAccount) {
             throw generateError("Platform company verification cannot be changed here", 409);
+        }
+        if (company.verificationStatus !== "PENDING") {
+            throw generateError("Only a pending verification request can be reviewed", 409);
         }
 
         if (decision === "APPROVE") {
@@ -365,7 +371,7 @@ const reviewCompanyVerification = async ({
             },
         });
         await notifyCompanyMembers(tx, companyId, {
-            eventKey: `company-verification:${companyId}:${nextStatus}`,
+            eventKey: `company-verification:${companyId}:${nextStatus}:${now.getTime()}`,
             type: "COMPANY_VERIFICATION_UPDATED",
             message: decision === "APPROVE"
                 ? "Your company verification was approved."

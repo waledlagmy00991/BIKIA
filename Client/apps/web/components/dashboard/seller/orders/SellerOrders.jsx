@@ -190,7 +190,7 @@ export default function SellerOrders() {
               <Thumb order={o} />
               <div className={styles.main}>
                 <div className={styles.titleRow}>
-                  <span>{s('orderDate')}: {date(o.createdAt)}</span>
+                  <span className={styles.id}>{o.id}</span>
                   <span className={styles.kind}>{s(`type_${o.kind}`)}</span>
                   {tab === 'requests' && <Badge tone={TONES[o.status]}>{s(`reqStatus_${o.status}`)}</Badge>}
                   {tab === 'awaiting' && <Badge tone={TONES[o.status]}>{s(`awStatus_${o.status}`)}</Badge>}

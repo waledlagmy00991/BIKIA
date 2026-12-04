@@ -13,7 +13,6 @@ import {
   getCompanyMembers,
   getSession as fetchClientMe,
   removeCompanyMember,
-  updateCompanyMember,
   updateCompanyProfile,
   updateProfile,
   uploadAvatar,
@@ -37,6 +36,7 @@ import ChatMessaging from '../../../Dashboard/components/shared/sections/Message
 import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
 import AdminAddresses from '../../../Dashboard/components/shared/sections/AdminAddresses/AdminAddresses';
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
+import CompanyVerification from '../../../Dashboard/components/shared/sections/CompanyVerification/CompanyVerification';
 import { ConfirmDialog, Modal, Toast } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import WebsiteAdminDashboard from '../../../Dashboard/components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
@@ -237,6 +237,12 @@ const PATHS = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="m8 12.5 2.8 2.8L16.5 9.5" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+      <path d="m9 12 2 2 4-4" />
     </>
   ),
   trend: (
@@ -609,6 +615,15 @@ function buildBuyerOrders(requests = [], auctionOrders = []) {
   return orders.sort((first, second) => String(second.createdAt ?? '').localeCompare(String(first.createdAt ?? '')));
 }
 
+function handle(id) {
+  const local = String(id ?? '')
+    .split(':')
+    .pop()
+    .split('@')[0];
+
+  return local || '';
+}
+
 function buildSellerOrders(requests = [], auctions = []) {
   const listingOrders = requests.map((request) => {
     const listingId = request.listingId ?? request.listing?.id ?? '';
@@ -624,7 +639,7 @@ function buildSellerOrders(requests = [], auctions = []) {
       kind: 'listing',
       title: request.listingTitle ?? request.listing?.title ?? '',
       href: listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
-      buyer: request.buyerName ?? request.buyer?.name ?? '',
+      buyer: request.buyerName ?? request.buyer?.name ?? handle(request.buyerId),
       quantity,
       unit: request.unit ?? request.listing?.unit ?? '',
       unitPrice,
@@ -653,7 +668,7 @@ function buildSellerOrders(requests = [], auctions = []) {
         buyer: settlement.soldToName
           ?? settlement.winnerName
           ?? auction.winnerName
-          ?? '',
+          ?? handle(settlement.soldToId ?? settlement.winnerId),
         quantity: auction.quantity ?? auction.listing?.quantity ?? null,
         unit: auction.unit ?? auction.listing?.unit ?? '',
         unitPrice: null,
@@ -719,6 +734,11 @@ function orderInitials(title) {
     .map((word) => word[0])
     .join('')
     .toUpperCase() || 'BK';
+}
+
+function shortOrderId(id) {
+  const raw = String(id ?? '');
+  return raw.length > 8 ? raw.slice(0, 8).toUpperCase() : raw;
 }
 
 function OrderThumb({ order }) {
@@ -863,7 +883,7 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
                 <OrderThumb order={order} />
                 <div className="so-main">
                   <div className="so-titleRow">
-                    <span>{t('ord.orderDate')}: {date(order.createdAt)}</span>
+                    <span className="so-id">#{shortOrderId(order.sourceId)}</span>
                     <span className="so-kind">{t(`ord.type_${order.kind}`)}</span>
                     <OrderToneBadge statusKey={normalizedStatus} label={t(`bd.status.${normalizedStatus}`)} />
                   </div>
@@ -926,7 +946,7 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
       )}
 
       {detail && (
-        <Modal title={detail.title || '—'} wide onClose={() => setDetailId('')} closeLabel={t('ord.close')}>
+        <Modal title={`#${shortOrderId(detail.sourceId)} · ${detail.title || '—'}`} wide onClose={() => setDetailId('')} closeLabel={t('ord.close')}>
           <dl className="so-detailGrid">
             <OrderField label={t('ord.filter_type')}>{t(`ord.type_${detail.kind}`)}</OrderField>
             <OrderField label={mode === 'buyer' ? t('dash.buyer.orders.seller') : t('ord.buyer')}>
@@ -1945,6 +1965,13 @@ const PERMISSIONS_NAV_ITEM = {
   labelKey: 'dash.nav.permissions',
 };
 
+const VERIFICATION_NAV_ITEM = {
+  key: 'verification',
+  icon: 'shield',
+  section: 'verification',
+  labelKey: 'dash.nav.verification',
+};
+
 const WALLET_NAV_ITEM = {
   key: 'wallet',
   icon: 'wallet',
@@ -1959,6 +1986,13 @@ function withPermissions(items) {
   return next;
 }
 
+function withVerification(items) {
+  const index = items.findIndex((item) => item.section === 'permissions');
+  const next = [...items];
+  next.splice(index >= 0 ? index + 1 : next.length, 0, VERIFICATION_NAV_ITEM);
+  return next;
+}
+
 function withWallet(items) {
   const index = items.findIndex((item) => item.section === 'favorites');
   const next = [...items];
@@ -1968,6 +2002,7 @@ function withWallet(items) {
 
 function navItemsForRole(role) {
   if (role === 'BUYER') return withWallet(BUYER_NAV_ITEMS);
+  if (OWNER_ROLES.includes(role)) return withVerification(withPermissions(withWallet(SELLER_NAV_ITEMS)));
   if (COMPANY_ROLES.includes(role)) return withPermissions(withWallet(SELLER_NAV_ITEMS));
   if (role === 'SELLER_BUYER') return withWallet(SELLER_NAV_ITEMS);
   if (SELLER_ROLES.includes(role)) return SELLER_NAV_ITEMS;
@@ -2265,23 +2300,11 @@ export default function DashboardClient({
       return true;
     }
     try {
-      await removeCompanyMember(member.id);
+      const res = await removeCompanyMember(member.id);
       setMembers((current) => current.filter((item) => memberId(item) !== memberId(member)));
       onRemoveMember?.(member);
-      setPermissionNotice({ kind: 'ok', text: t('dash.permissions.memberReset') });
+      setPermissionNotice({ kind: 'ok', text: res?.message || t('dash.permissions.remove') });
       refreshCompanyMembers().catch(() => {});
-      return true;
-    } catch (err) {
-      setPermissionNotice({ kind: 'error', text: err?.message || t('bd.req.failed') });
-      return false;
-    }
-  };
-
-  const updateMemberRoles = async (member, roles) => {
-    try {
-      await updateCompanyMember(member.id, { roles });
-      setPermissionNotice({ kind: 'ok', text: t('dash.permissions.roleUpdated') });
-      await refreshCompanyMembers();
       return true;
     } catch (err) {
       setPermissionNotice({ kind: 'error', text: err?.message || t('bd.req.failed') });
@@ -2423,7 +2446,12 @@ export default function DashboardClient({
         )}
         {activeSection === 'permissions' && canManagePermissions && (
           <DashboardView title={t('dash.nav.permissions')}>
-            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onUpdateMemberRoles={updateMemberRoles} onInviteMember={inviteMember} />
+            <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onInviteMember={inviteMember} />
+          </DashboardView>
+        )}
+        {activeSection === 'verification' && OWNER_ROLES.includes(activeRole) && (
+          <DashboardView title={t('dash.nav.verification')}>
+            <CompanyVerification lang={lang} hideTitle />
           </DashboardView>
         )}
         {emptySection && (

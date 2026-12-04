@@ -57,7 +57,7 @@ function isSold(settlement) {
   );
 }
 
-function auctionDeals(auctions, subject, companyId) {
+function auctionDeals(auctions, subject) {
   const deals = [];
   for (const auction of auctions) {
     const settlement = auction.settlement;
@@ -70,10 +70,7 @@ function auctionDeals(auctions, subject, companyId) {
     if (at === null) continue;
     const base = { kind: 'auction', amount: finite(settlement.soldAmount), at, title: auction.title ?? '' };
     const href = `/auctions/${auction.id}`;
-    if (
-      String(auction.creatorId) === subject &&
-      (!companyId || String(auction.sellerCompanyId ?? '') === String(companyId))
-    )
+    if (String(auction.creatorId) === subject)
       deals.push({ ...base, id: `auction-sale-${auction.id}`, role: 'seller', href });
     if (String(settlement.soldToId) === subject)
       deals.push({ ...base, id: `auction-buy-${auction.id}`, role: 'buyer', href });
@@ -184,6 +181,14 @@ function dealActivities(deals) {
     }));
 }
 
+const handle = (id) => {
+  const local = String(id ?? '')
+    .split(':')
+    .pop()
+    .split('@')[0];
+  return local || '';
+};
+
 function incomingRequests(requests) {
   return requests
     .filter((request) => request.status === REQUEST_STATUS.PENDING)
@@ -192,7 +197,7 @@ function incomingRequests(requests) {
       id: request.id,
       listingId: request.listingId ?? '',
       title: request.listingTitle ?? '',
-      buyer: request.buyerName ?? request.buyer?.name ?? request.buyerCompany?.name ?? '',
+      buyer: handle(request.buyerId),
       quantity: finite(request.quantity),
       unit: request.unit ?? '',
       unitPrice: finite(request.unitPrice),
@@ -205,7 +210,6 @@ const countActiveAuction = (auction, now) => ['live', 'ending', 'upcoming'].incl
 
 function buildDashboardStats({
   subject,
-  companyId = null,
   buyerRequests = [],
   sellerRequests = [],
   listings = [],
@@ -224,7 +228,7 @@ function buildDashboardStats({
   ];
   const sellerDeals = [
     ...orderDeals(sellerRequests, 'seller'),
-    ...auctionDeals(auctions, subject, companyId).filter((d) => d.role === 'seller'),
+    ...auctionDeals(auctions, subject).filter((d) => d.role === 'seller'),
   ];
   const deals = [...buyerDeals, ...sellerDeals];
   const orderEvents = buyerRequests.map((request) => ({ at: time(request.createdAt) }));
@@ -237,26 +241,18 @@ function buildDashboardStats({
       .filter(Boolean)
       .map(String)
       .includes(subject);
-  const myListings = Array.isArray(companyListings)
-    ? companyListings
-    : listings.filter((listing) =>
-        ownerMatches(listing) &&
-        (!companyId || String(listing.companyId ?? '') === String(companyId)),
-      );
+  const myListings = Array.isArray(companyListings) ? companyListings : listings.filter(ownerMatches);
   const isListingActive = (listing) =>
     ['active', 'published'].includes(String(listing.status ?? 'active').toLowerCase());
   const activeListings = myListings.filter(isListingActive);
-  const currentCompanyAuctions = auctions.filter((auction) =>
-    !companyId || String(auction.sellerCompanyId ?? '') === String(companyId),
-  );
-  const myAuctions = currentCompanyAuctions.filter((auction) => String(auction.creatorId ?? '') === subject);
+  const myAuctions = auctions.filter((auction) => String(auction.creatorId ?? '') === subject);
   const incoming = incomingRequests(sellerRequests);
 
   const activity = [
     ...requestActivities(buyerRequests, 'buyer'),
     ...requestActivities(sellerRequests, 'seller'),
     ...listingActivities(myListings),
-    ...auctionActivities(currentCompanyAuctions, subject, now),
+    ...auctionActivities(auctions, subject, now),
     ...dealActivities(deals),
   ]
     .sort((first, second) => second.at - first.at)
@@ -462,7 +458,6 @@ export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
   const availableAuctions = Boolean(auctionsResult || backendAuctions.ok);
   const stats = buildDashboardStats({
     subject,
-    companyId: auth.companyId ?? null,
     buyerRequests,
     sellerRequests,
     listings: listingsResult ?? [],

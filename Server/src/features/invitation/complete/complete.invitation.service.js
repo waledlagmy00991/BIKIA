@@ -1,35 +1,11 @@
 
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import bcryptjs from "bcryptjs";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 import { generateAccessToken, generateRefreshToken } from "../../../utils/generate.jwt.js";
 import { hashRefreshToken } from "../../../utils/hashing.js";
 import { resolveInvitationRoleTransition } from "../../../utils/role.policy.js";
-import { cancelAuctionInTransaction } from "../../auction/auction.lifecycle.service.js";
-import { notifyUser } from "../../notifications/user.notification.service.js";
-
-const createFreshOwnerCompany = async (tx, member) => {
-    const contactConflict = await tx.company.findFirst({
-        where: { OR: [{ email: member.email }, { phone: member.phone }] },
-        select: { id: true },
-    });
-    const fallbackContact = `account-${randomUUID()}`;
-
-    return tx.company.create({
-        data: {
-            name: member.name,
-            email: contactConflict ? `${fallbackContact}@accounts.bikia.invalid` : member.email,
-            phone: contactConflict ? fallbackContact : member.phone,
-            country: "",
-            city: "",
-            street: "",
-            status: "unverified",
-            verificationStatus: "NOT_SUBMITTED",
-        },
-        select: { id: true },
-    });
-};
 
 // Complete invitation
 const completeInvitationService = async ({
@@ -120,7 +96,6 @@ const completeInvitationService = async ({
                     select: {
                         id: true,
                         verificationStatus: true,
-                        isPlatformAccount: true,
                     },
                 },
                 roles: {
@@ -202,161 +177,12 @@ const completeInvitationService = async ({
 
         // 3- Existing user belongs to another company (or has no company)
         else {
-            const oldCompanyId = existingUser.companyId;
-            const oldCompanyVerified = existingUser.company?.verificationStatus === "VERIFIED";
-            const ownerCompanyReset = Boolean(
-                invitation.role.name === "OWNER" &&
-                existingUser.roles.some(({ name }) => name === "OWNER") &&
-                existingUser.company &&
-                !existingUser.company.isPlatformAccount
-            );
-            if (
-                (ownerCompanyReset && confirmTransfer !== true) ||
-                (!ownerCompanyReset && confirmTransfer === false)
-            ) {
+            if (confirmTransfer === false) {
                 throw generateError("Company transfer was not approved", 409);
             }
 
-            if (ownerCompanyReset && oldCompanyId) {
-                const unresolvedSellerOrder = await tx.order.findFirst({
-                    where: {
-                        sellerCompanyId: oldCompanyId,
-                        status: { in: ["ESCROW", "DISPUTED"] },
-                    },
-                    select: { id: true },
-                });
-                if (unresolvedSellerOrder) {
-                    throw generateError("Resolve the previous company's active paid orders before accepting this Owner invitation", 409);
-                }
-
-                const [ownerRole, previousMembers] = await Promise.all([
-                    tx.role.findUnique({ where: { name: "OWNER" }, select: { id: true } }),
-                    tx.user.findMany({
-                        where: { companyId: oldCompanyId, id: { not: existingUser.id } },
-                        select: { id: true, name: true, email: true, phone: true },
-                    }),
-                ]);
-
-                if (!ownerRole) throw generateError("Owner role is not configured", 500);
-
-                const memberEmails = new Set(previousMembers.map(({ email }) => email));
-                const memberPhones = new Set(previousMembers.map(({ phone }) => phone));
-                const oldCompany = await tx.company.findUnique({
-                    where: { id: oldCompanyId },
-                    select: { email: true, phone: true },
-                });
-                const archivedContact = `closed-${randomUUID()}`;
-                const archiveCompanyContact = {};
-                if (oldCompany && memberEmails.has(oldCompany.email)) {
-                    archiveCompanyContact.email = `${archivedContact}@accounts.bikia.invalid`;
-                }
-                if (oldCompany && memberPhones.has(oldCompany.phone)) {
-                    archiveCompanyContact.phone = archivedContact;
-                }
-
-                await tx.company.update({
-                    where: { id: oldCompanyId },
-                    data: {
-                        ...archiveCompanyContact,
-                        status: "INACTIVE",
-                        verificationStatus: "NOT_SUBMITTED",
-                    },
-                });
-                await tx.invitation.updateMany({
-                    where: { companyId: oldCompanyId, status: "PENDING" },
-                    data: { status: "REVOKED" },
-                });
-
-                await tx.$queryRaw`SELECT "id" FROM "Listing" WHERE "companyId" = ${oldCompanyId}::uuid ORDER BY "id" FOR UPDATE`;
-                const previousListings = await tx.listing.findMany({
-                    where: { companyId: oldCompanyId },
-                    select: { id: true, auction: { select: { id: true, status: true } } },
-                });
-                for (const listing of previousListings) {
-                    const auction = listing.auction;
-                    if (auction && [
-                        "SCHEDULED",
-                        "ACTIVE",
-                        "ENDED",
-                        "AWAITING_WINNER_PAYMENT",
-                        "OFFERED_TO_SECOND_BIDDER",
-                    ].includes(auction.status)) {
-                        await cancelAuctionInTransaction(tx, {
-                            auctionId: auction.id,
-                            reason: "OWNER_COMPANY_TRANSFER",
-                            now,
-                        });
-                    }
-                }
-                const openRequests = await tx.purchaseRequest.findMany({
-                    where: {
-                        listingId: { in: previousListings.map(({ id }) => id) },
-                        status: { in: ["PENDING", "APPROVED", "PRICE_CHANGE_PENDING"] },
-                    },
-                    include: { order: { select: { id: true, status: true } } },
-                });
-                for (const request of openRequests) {
-                    if (request.order && request.order.status !== "AWAITING_PAYMENT") {
-                        throw generateError("The previous company has an order that must be resolved before ownership transfer", 409);
-                    }
-                    if (request.inventoryReserved) {
-                        const released = await tx.listing.updateMany({
-                            where: {
-                                id: request.listingId,
-                                reservedQuantity: { gte: request.requestedQuantity },
-                            },
-                            data: {
-                                availableQuantity: { increment: request.requestedQuantity },
-                                reservedQuantity: { decrement: request.requestedQuantity },
-                            },
-                        });
-                        if (released.count !== 1) {
-                            throw generateError("Reserved inventory is inconsistent", 409);
-                        }
-                    }
-                    if (request.order) {
-                        await tx.order.update({
-                            where: { id: request.order.id },
-                            data: { status: "CANCELLED" },
-                        });
-                    }
-                    await tx.purchaseRequest.update({
-                        where: { id: request.id },
-                        data: {
-                            status: "CANCELLED",
-                            inventoryReserved: false,
-                            respondedAt: now,
-                            responseReason: "The seller company closed after an ownership transfer.",
-                        },
-                    });
-                    await notifyUser(tx, request.buyerUserId, {
-                        eventKey: `owner-company-transfer:${oldCompanyId}:request:${request.id}`,
-                        type: "PURCHASE_REQUEST_CANCELLED",
-                        message: "Your purchase request was cancelled because the seller company closed.",
-                        resourceType: "PurchaseRequest",
-                        resourceId: request.id,
-                    });
-                }
-                await tx.listing.updateMany({
-                    where: {
-                        companyId: oldCompanyId,
-                        status: { notIn: ["SOLD", "ARCHIVED"] },
-                    },
-                    data: { status: "ARCHIVED" },
-                });
-
-                for (const member of previousMembers) {
-                    const freshCompany = await createFreshOwnerCompany(tx, member);
-                    await tx.user.update({
-                        where: { id: member.id },
-                        data: {
-                            companyId: freshCompany.id,
-                            roles: { set: [{ id: ownerRole.id }] },
-                        },
-                    });
-                }
-
-            }
+            const oldCompanyId = existingUser.companyId;
+            const oldCompanyVerified = existingUser.company?.verificationStatus === "VERIFIED";
 
             // Move the user to the inviting company and assign the invited role
             const transferredUser = await tx.user.update({

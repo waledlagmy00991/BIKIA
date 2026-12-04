@@ -1,5 +1,4 @@
 import asyncWrapper from "../../../middlewares/async.wrapper.js";
-import { randomUUID } from "node:crypto";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 import { validateRoleCombination } from "../../../utils/role.policy.js";
@@ -215,47 +214,19 @@ const updateCompanyMember = asyncWrapper(async (req, res) => {
 
 const removeCompanyMember = asyncWrapper(async (req, res) => {
   const { targetUser } = await requireValidMemberTarget(req);
-  const freshCompany = await prisma.$transaction(async (tx) => {
-    const contactConflict = await tx.company.findFirst({
-      where: { OR: [{ email: targetUser.email }, { phone: targetUser.phone }] },
-      select: { id: true },
-    });
-    const fallbackContact = `account-${randomUUID()}`;
-    const company = await tx.company.create({
-      data: {
-        name: targetUser.name,
-        email: contactConflict ? `${fallbackContact}@accounts.bikia.invalid` : targetUser.email,
-        phone: contactConflict ? fallbackContact : targetUser.phone,
-        country: "",
-        city: "",
-        street: "",
-        status: "unverified",
-        verificationStatus: "NOT_SUBMITTED",
-      },
-      select: { id: true },
-    });
-    const ownerRole = await tx.role.findUnique({ where: { name: "OWNER" }, select: { id: true } });
-    if (!ownerRole) throw generateError("Owner role is unavailable", 500);
 
-    await tx.invitation.updateMany({
-      where: { companyId: req.userData.companyId, invitedById: targetUser.id, status: "PENDING" },
-      data: { status: "REVOKED" },
-    });
-    await tx.user.update({
-      where: { id: targetUser.id },
-      data: {
-        companyId: company.id,
-        roles: { set: [{ id: ownerRole.id }] },
-        refreshToken: null,
-      },
-    });
-    return company;
+  await prisma.user.update({
+    where: { id: targetUser.id },
+    data: {
+      status: "INACTIVE",
+      refreshToken: null,
+    },
   });
 
   return res.status(200).json({
     success: true,
-    message: "Member detached and reset to a new unverified Owner account",
-    data: { id: targetUser.id, companyId: freshCompany.id, roles: ["OWNER"], verificationStatus: "NOT_SUBMITTED" },
+    message: "Company member removed successfully",
+    data: { id: targetUser.id },
   });
 });
 

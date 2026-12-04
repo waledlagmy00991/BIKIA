@@ -51,7 +51,7 @@ const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
         canBuy && companyId
             ? prisma.purchaseRequest.findMany({
                 where: personal
-                    ? { buyerUserId: userId, buyerCompanyId: companyId }
+                    ? { buyerUserId: userId }
                     : { buyerCompanyId: companyId },
                 include,
                 orderBy: { createdAt: "desc" },

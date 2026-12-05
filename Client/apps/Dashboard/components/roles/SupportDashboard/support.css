@@ -545,8 +545,7 @@
   align-self: flex-end;
   border-style: dashed;
   border-color: var(--mut);
-  background: color-mix(in srgb, var(--mut) 10%, transparent);
-  color: var(--mut);
+  background: #eceff1;
 }
 
 @media (max-width: 640px) {

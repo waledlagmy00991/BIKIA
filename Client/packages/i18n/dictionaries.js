@@ -344,6 +344,14 @@ export const dictionaries = {
     'orders.paidDone': 'Payment received. The seller will arrange delivery.',
     'orders.payTitle': 'Complete payment',
     'orders.paySub': 'Pay before the deadline, or the request expires and the reserved quantity is released.',
+    'orders.terms.title': 'Important — delivery & approval terms',
+    'orders.terms.body1':
+      'After delivery, the buyer must inspect the goods and press "Approve" to confirm that everything arrived in good condition. Once approved, there is no right of return — even if the goods have defects — and the buyer bears responsibility.',
+    'orders.terms.body2':
+      'If the buyer does not press "Approve" within 14 days of delivery, the deal is considered complete and final, and the buyer has no right of return.',
+    'orders.terms.agree': 'I have read and agree to these terms.',
+    'orders.terms.confirm': 'Confirm and pay',
+    'orders.terms.cancel': 'Cancel',
     'orders.requestSent': 'Request sent. The seller will review it, then you can pay once accepted.',
     'orders.noteLabel': 'Note to seller (optional)',
     'orders.notePlaceholder': 'Anything the seller should know…',
@@ -2594,6 +2602,14 @@ export const dictionaries = {
     'orders.paidDone': 'تم استلام الدفع. سيتواصل البائع لترتيب التسليم.',
     'orders.payTitle': 'إتمام الدفع',
     'orders.paySub': 'ادفع قبل نهاية المهلة، وإلا ينتهي الطلب وتتحرر الكمية المحجوزة.',
+    'orders.terms.title': 'مهم — شروط التسليم والموافقة',
+    'orders.terms.body1':
+      'بعد التسليم، يلتزم المشتري بفحص البضاعة والضغط على "موافقة" لتأكيد أن كل شيء وصل بحالة جيدة. وبعد الموافقة لا يحق له الاسترجاع أو استرداد — حتى لو وُجدت عيوب في البضاعة — وتكون المسؤولية على المشتري.',
+    'orders.terms.body2':
+      'وإذا لم يضغط المشتري على "موافقة" خلال 14 يومًا من التسليم، تُعتبر الصفقة مكتملة ونهائية ولا يحق له الاسترجاع.',
+    'orders.terms.agree': 'قرأت الشروط أعلاه وأوافق عليها.',
+    'orders.terms.confirm': 'تأكيد والدفع',
+    'orders.terms.cancel': 'إلغاء',
     'orders.requestSent': 'تم إرسال الطلب. سيراجعه البائع، وعند القبول تقدر تكمّل الدفع.',
     'orders.noteLabel': 'ملاحظة للبائع (اختياري)',
     'orders.notePlaceholder': 'أي تفاصيل تحبي البائع يعرفها…',

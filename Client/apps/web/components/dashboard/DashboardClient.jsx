@@ -47,6 +47,7 @@ import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/S
 import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard/components/roles/SupportDashboard/SupportReviews';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
 import NotificationsSection from './NotificationsSection';
+import DeliveryTermsGate from '@/components/orders/DeliveryTermsGate';
 
 async function authHeaders() {
   const token = await ensureAccessToken();
@@ -1410,6 +1411,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
   const [busyId, setBusyId] = useState('');
   const [notice, setNotice] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [pendingPay, setPendingPay] = useState(null);
   const orders = buildBuyerOrders(requests, auctionOrders);
   const hasDeadline = orders.some((order) => order.status === 'accepted' && order.deadline);
 
@@ -1420,6 +1422,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
   }, [hasDeadline]);
 
   const payOrder = async (order) => {
+    setPendingPay(null);
     setBusyId(order.id);
     setNotice('');
     try {
@@ -1477,7 +1480,18 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
     }
   };
 
-  return <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={payOrder} onConfirm={confirmDelivery} onReport={reportNotReceived} />;
+  return (
+    <>
+      <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={setPendingPay} onConfirm={confirmDelivery} onReport={reportNotReceived} />
+      <DeliveryTermsGate
+        open={Boolean(pendingPay)}
+        busy={busyId === pendingPay?.id}
+        confirmLabel={t('orders.terms.confirm')}
+        onConfirm={() => pendingPay && payOrder(pendingPay)}
+        onClose={() => setPendingPay(null)}
+      />
+    </>
+  );
 }
 
 function SellerOrders({ requests = [], auctions = [], available = true, loading = false }) {

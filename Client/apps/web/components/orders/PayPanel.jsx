@@ -6,6 +6,7 @@ import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { purchaseRequestAction } from '@/api/purchaseRequests';
 import FlairButton from '@bikia/ui/FlairButton';
 import { countdownText, formatDateTime, money } from './format';
+import DeliveryTermsGate from './DeliveryTermsGate';
 import styles from './orders.module.css';
 
 const MESSAGES = {
@@ -22,6 +23,7 @@ export default function PayPanel({ request, onChanged }) {
   const reload = useMemo(() => onChanged ?? (() => router.refresh()), [onChanged, router]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [termsOpen, setTermsOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const lastRefresh = useRef(0);
   const accepted = request.status === 'accepted' && Boolean(request.deadline);
@@ -40,6 +42,7 @@ export default function PayPanel({ request, onChanged }) {
   }, [accepted, now, request.deadline, reload]);
 
   const pay = async () => {
+    setTermsOpen(false);
     setBusy(true);
     setError('');
     try {
@@ -92,13 +95,20 @@ export default function PayPanel({ request, onChanged }) {
       )}
       {accepted && (
         <div className={styles.actions}>
-          <FlairButton type="button" className={styles.actionBtn} disabled={busy} onClick={pay}>
+          <FlairButton type="button" className={styles.actionBtn} disabled={busy} onClick={() => setTermsOpen(true)}>
             {t('orders.pay')}
           </FlairButton>
         </div>
       )}
       {!accepted && MESSAGES[request.status] && <p className={styles.info}>{t(MESSAGES[request.status])}</p>}
       {error && <p className={styles.error}>{error}</p>}
+      <DeliveryTermsGate
+        open={termsOpen}
+        busy={busy}
+        confirmLabel={t('orders.terms.confirm')}
+        onConfirm={pay}
+        onClose={() => setTermsOpen(false)}
+      />
     </article>
   );
 }

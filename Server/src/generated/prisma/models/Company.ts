@@ -259,6 +259,8 @@ export type CompanyWhereInput = {
   buyerOrders?: Prisma.OrderListRelationFilter
   sellerOrders?: Prisma.OrderListRelationFilter
   openedDisputes?: Prisma.OrderDisputeListRelationFilter
+  buyerConversations?: Prisma.ConversationListRelationFilter
+  sellerConversations?: Prisma.ConversationListRelationFilter
 }
 
 export type CompanyOrderByWithRelationInput = {
@@ -288,6 +290,8 @@ export type CompanyOrderByWithRelationInput = {
   buyerOrders?: Prisma.OrderOrderByRelationAggregateInput
   sellerOrders?: Prisma.OrderOrderByRelationAggregateInput
   openedDisputes?: Prisma.OrderDisputeOrderByRelationAggregateInput
+  buyerConversations?: Prisma.ConversationOrderByRelationAggregateInput
+  sellerConversations?: Prisma.ConversationOrderByRelationAggregateInput
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -320,6 +324,8 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   buyerOrders?: Prisma.OrderListRelationFilter
   sellerOrders?: Prisma.OrderListRelationFilter
   openedDisputes?: Prisma.OrderDisputeListRelationFilter
+  buyerConversations?: Prisma.ConversationListRelationFilter
+  sellerConversations?: Prisma.ConversationListRelationFilter
 }, "id" | "email" | "phone">
 
 export type CompanyOrderByWithAggregationInput = {
@@ -387,6 +393,8 @@ export type CompanyCreateInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateInput = {
@@ -416,6 +424,8 @@ export type CompanyUncheckedCreateInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUpdateInput = {
@@ -445,6 +455,8 @@ export type CompanyUpdateInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateInput = {
@@ -474,6 +486,8 @@ export type CompanyUncheckedUpdateInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateManyInput = {
@@ -751,6 +765,34 @@ export type CompanyUpdateOneRequiredWithoutSellerOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutSellerOrdersInput, Prisma.CompanyUpdateWithoutSellerOrdersInput>, Prisma.CompanyUncheckedUpdateWithoutSellerOrdersInput>
 }
 
+export type CompanyCreateNestedOneWithoutBuyerConversationsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutBuyerConversationsInput, Prisma.CompanyUncheckedCreateWithoutBuyerConversationsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutBuyerConversationsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyCreateNestedOneWithoutSellerConversationsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutSellerConversationsInput, Prisma.CompanyUncheckedCreateWithoutSellerConversationsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutSellerConversationsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutBuyerConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutBuyerConversationsInput, Prisma.CompanyUncheckedCreateWithoutBuyerConversationsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutBuyerConversationsInput
+  upsert?: Prisma.CompanyUpsertWithoutBuyerConversationsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutBuyerConversationsInput, Prisma.CompanyUpdateWithoutBuyerConversationsInput>, Prisma.CompanyUncheckedUpdateWithoutBuyerConversationsInput>
+}
+
+export type CompanyUpdateOneRequiredWithoutSellerConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutSellerConversationsInput, Prisma.CompanyUncheckedCreateWithoutSellerConversationsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutSellerConversationsInput
+  upsert?: Prisma.CompanyUpsertWithoutSellerConversationsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutSellerConversationsInput, Prisma.CompanyUpdateWithoutSellerConversationsInput>, Prisma.CompanyUncheckedUpdateWithoutSellerConversationsInput>
+}
+
 export type CompanyCreateNestedOneWithoutOpenedDisputesInput = {
   create?: Prisma.XOR<Prisma.CompanyCreateWithoutOpenedDisputesInput, Prisma.CompanyUncheckedCreateWithoutOpenedDisputesInput>
   connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOpenedDisputesInput
@@ -805,6 +847,8 @@ export type CompanyCreateWithoutDocumentsInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -833,6 +877,8 @@ export type CompanyUncheckedCreateWithoutDocumentsInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -877,6 +923,8 @@ export type CompanyUpdateWithoutDocumentsInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -905,6 +953,8 @@ export type CompanyUncheckedUpdateWithoutDocumentsInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUsersInput = {
@@ -933,6 +983,8 @@ export type CompanyCreateWithoutUsersInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -961,6 +1013,8 @@ export type CompanyUncheckedCreateWithoutUsersInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -1005,6 +1059,8 @@ export type CompanyUpdateWithoutUsersInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -1033,6 +1089,8 @@ export type CompanyUncheckedUpdateWithoutUsersInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvitationsInput = {
@@ -1061,6 +1119,8 @@ export type CompanyCreateWithoutInvitationsInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvitationsInput = {
@@ -1089,6 +1149,8 @@ export type CompanyUncheckedCreateWithoutInvitationsInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvitationsInput = {
@@ -1133,6 +1195,8 @@ export type CompanyUpdateWithoutInvitationsInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvitationsInput = {
@@ -1161,6 +1225,8 @@ export type CompanyUncheckedUpdateWithoutInvitationsInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutListingsInput = {
@@ -1189,6 +1255,8 @@ export type CompanyCreateWithoutListingsInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutListingsInput = {
@@ -1217,6 +1285,8 @@ export type CompanyUncheckedCreateWithoutListingsInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutListingsInput = {
@@ -1261,6 +1331,8 @@ export type CompanyUpdateWithoutListingsInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutListingsInput = {
@@ -1289,6 +1361,8 @@ export type CompanyUncheckedUpdateWithoutListingsInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutBidsInput = {
@@ -1317,6 +1391,8 @@ export type CompanyCreateWithoutBidsInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutBidsInput = {
@@ -1345,6 +1421,8 @@ export type CompanyUncheckedCreateWithoutBidsInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutBidsInput = {
@@ -1389,6 +1467,8 @@ export type CompanyUpdateWithoutBidsInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutBidsInput = {
@@ -1417,6 +1497,8 @@ export type CompanyUncheckedUpdateWithoutBidsInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAuctionDepositsInput = {
@@ -1445,6 +1527,8 @@ export type CompanyCreateWithoutAuctionDepositsInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAuctionDepositsInput = {
@@ -1473,6 +1557,8 @@ export type CompanyUncheckedCreateWithoutAuctionDepositsInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAuctionDepositsInput = {
@@ -1517,6 +1603,8 @@ export type CompanyUpdateWithoutAuctionDepositsInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAuctionDepositsInput = {
@@ -1545,6 +1633,8 @@ export type CompanyUncheckedUpdateWithoutAuctionDepositsInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutWalletInput = {
@@ -1573,6 +1663,8 @@ export type CompanyCreateWithoutWalletInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutWalletInput = {
@@ -1601,6 +1693,8 @@ export type CompanyUncheckedCreateWithoutWalletInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutWalletInput = {
@@ -1645,6 +1739,8 @@ export type CompanyUpdateWithoutWalletInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutWalletInput = {
@@ -1673,6 +1769,8 @@ export type CompanyUncheckedUpdateWithoutWalletInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutCoinPurchasesInput = {
@@ -1701,6 +1799,8 @@ export type CompanyCreateWithoutCoinPurchasesInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutCoinPurchasesInput = {
@@ -1729,6 +1829,8 @@ export type CompanyUncheckedCreateWithoutCoinPurchasesInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutCoinPurchasesInput = {
@@ -1773,6 +1875,8 @@ export type CompanyUpdateWithoutCoinPurchasesInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutCoinPurchasesInput = {
@@ -1801,6 +1905,8 @@ export type CompanyUncheckedUpdateWithoutCoinPurchasesInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInspectionRequestsInput = {
@@ -1829,6 +1935,8 @@ export type CompanyCreateWithoutInspectionRequestsInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInspectionRequestsInput = {
@@ -1857,6 +1965,8 @@ export type CompanyUncheckedCreateWithoutInspectionRequestsInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInspectionRequestsInput = {
@@ -1901,6 +2011,8 @@ export type CompanyUpdateWithoutInspectionRequestsInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInspectionRequestsInput = {
@@ -1929,6 +2041,8 @@ export type CompanyUncheckedUpdateWithoutInspectionRequestsInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutBuyerOrdersInput = {
@@ -1957,6 +2071,8 @@ export type CompanyCreateWithoutBuyerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutBuyerOrdersInput = {
@@ -1985,6 +2101,8 @@ export type CompanyUncheckedCreateWithoutBuyerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutBuyerOrdersInput = {
@@ -2018,6 +2136,8 @@ export type CompanyCreateWithoutSellerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutCompanyInput
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutSellerOrdersInput = {
@@ -2046,6 +2166,8 @@ export type CompanyUncheckedCreateWithoutSellerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutCompanyInput
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutSellerOrdersInput = {
@@ -2090,6 +2212,8 @@ export type CompanyUpdateWithoutBuyerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutBuyerOrdersInput = {
@@ -2118,6 +2242,8 @@ export type CompanyUncheckedUpdateWithoutBuyerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUpsertWithoutSellerOrdersInput = {
@@ -2157,6 +2283,8 @@ export type CompanyUpdateWithoutSellerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutCompanyNestedInput
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutSellerOrdersInput = {
@@ -2185,6 +2313,280 @@ export type CompanyUncheckedUpdateWithoutSellerOrdersInput = {
   coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutCompanyNestedInput
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
+}
+
+export type CompanyCreateWithoutBuyerConversationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  isPlatformAccount?: boolean
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
+  wallet?: Prisma.WalletCreateNestedOneWithoutCompanyInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutCompanyInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
+  sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutBuyerConversationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  isPlatformAccount?: boolean
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
+  wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutCompanyInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutCompanyInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutBuyerConversationsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutBuyerConversationsInput, Prisma.CompanyUncheckedCreateWithoutBuyerConversationsInput>
+}
+
+export type CompanyCreateWithoutSellerConversationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  isPlatformAccount?: boolean
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentCreateNestedManyWithoutCompanyInput
+  wallet?: Prisma.WalletCreateNestedOneWithoutCompanyInput
+  coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutCompanyInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
+  sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
+  openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutSellerConversationsInput = {
+  id?: string
+  name: string
+  email: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: string
+  isPlatformAccount?: boolean
+  description?: string | null
+  phone: string
+  country: string
+  city: string
+  street: string
+  verificationStatus?: $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCompanyInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutCompanyInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedCreateNestedManyWithoutCompanyInput
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutCompanyInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutCompanyInput
+  wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutCompanyInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutCompanyInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutSellerConversationsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutSellerConversationsInput, Prisma.CompanyUncheckedCreateWithoutSellerConversationsInput>
+}
+
+export type CompanyUpsertWithoutBuyerConversationsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutBuyerConversationsInput, Prisma.CompanyUncheckedUpdateWithoutBuyerConversationsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutBuyerConversationsInput, Prisma.CompanyUncheckedCreateWithoutBuyerConversationsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutBuyerConversationsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutBuyerConversationsInput, Prisma.CompanyUncheckedUpdateWithoutBuyerConversationsInput>
+}
+
+export type CompanyUpdateWithoutBuyerConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
+  wallet?: Prisma.WalletUpdateOneWithoutCompanyNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutCompanyNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
+  sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutBuyerConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  wallet?: Prisma.WalletUncheckedUpdateOneWithoutCompanyNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutCompanyNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
+}
+
+export type CompanyUpsertWithoutSellerConversationsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutSellerConversationsInput, Prisma.CompanyUncheckedUpdateWithoutSellerConversationsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutSellerConversationsInput, Prisma.CompanyUncheckedCreateWithoutSellerConversationsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutSellerConversationsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutSellerConversationsInput, Prisma.CompanyUncheckedUpdateWithoutSellerConversationsInput>
+}
+
+export type CompanyUpdateWithoutSellerConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUpdateManyWithoutCompanyNestedInput
+  wallet?: Prisma.WalletUpdateOneWithoutCompanyNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutCompanyNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
+  sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
+  openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutSellerConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAccount?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  street?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutCompanyNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutCompanyNestedInput
+  purchaseRequests?: Prisma.PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  auctionDeposits?: Prisma.AuctionDepositUncheckedUpdateManyWithoutCompanyNestedInput
+  bids?: Prisma.BidUncheckedUpdateManyWithoutCompanyNestedInput
+  inspectionRequests?: Prisma.InspectionRequestUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  wallet?: Prisma.WalletUncheckedUpdateOneWithoutCompanyNestedInput
+  coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutCompanyNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
+  openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOpenedDisputesInput = {
@@ -2213,6 +2615,8 @@ export type CompanyCreateWithoutOpenedDisputesInput = {
   coinPurchases?: Prisma.CoinPurchaseCreateNestedManyWithoutCompanyInput
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOpenedDisputesInput = {
@@ -2241,6 +2645,8 @@ export type CompanyUncheckedCreateWithoutOpenedDisputesInput = {
   coinPurchases?: Prisma.CoinPurchaseUncheckedCreateNestedManyWithoutCompanyInput
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOpenedDisputesInput = {
@@ -2285,6 +2691,8 @@ export type CompanyUpdateWithoutOpenedDisputesInput = {
   coinPurchases?: Prisma.CoinPurchaseUpdateManyWithoutCompanyNestedInput
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOpenedDisputesInput = {
@@ -2313,6 +2721,8 @@ export type CompanyUncheckedUpdateWithoutOpenedDisputesInput = {
   coinPurchases?: Prisma.CoinPurchaseUncheckedUpdateManyWithoutCompanyNestedInput
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyCreateWithoutPurchaseRequestsInput = {
@@ -2341,6 +2751,8 @@ export type CompanyCreateWithoutPurchaseRequestsInput = {
   buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPurchaseRequestsInput = {
@@ -2369,6 +2781,8 @@ export type CompanyUncheckedCreateWithoutPurchaseRequestsInput = {
   buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerCompanyInput
   sellerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerCompanyInput
   openedDisputes?: Prisma.OrderDisputeUncheckedCreateNestedManyWithoutOpenedByCompanyInput
+  buyerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutBuyerCompanyInput
+  sellerConversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutSellerCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPurchaseRequestsInput = {
@@ -2413,6 +2827,8 @@ export type CompanyUpdateWithoutPurchaseRequestsInput = {
   buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUpdateManyWithoutSellerCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPurchaseRequestsInput = {
@@ -2441,6 +2857,8 @@ export type CompanyUncheckedUpdateWithoutPurchaseRequestsInput = {
   buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerCompanyNestedInput
   sellerOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerCompanyNestedInput
   openedDisputes?: Prisma.OrderDisputeUncheckedUpdateManyWithoutOpenedByCompanyNestedInput
+  buyerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutBuyerCompanyNestedInput
+  sellerConversations?: Prisma.ConversationUncheckedUpdateManyWithoutSellerCompanyNestedInput
 }
 
 
@@ -2461,6 +2879,8 @@ export type CompanyCountOutputType = {
   buyerOrders: number
   sellerOrders: number
   openedDisputes: number
+  buyerConversations: number
+  sellerConversations: number
 }
 
 export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2476,6 +2896,8 @@ export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   buyerOrders?: boolean | CompanyCountOutputTypeCountBuyerOrdersArgs
   sellerOrders?: boolean | CompanyCountOutputTypeCountSellerOrdersArgs
   openedDisputes?: boolean | CompanyCountOutputTypeCountOpenedDisputesArgs
+  buyerConversations?: boolean | CompanyCountOutputTypeCountBuyerConversationsArgs
+  sellerConversations?: boolean | CompanyCountOutputTypeCountSellerConversationsArgs
 }
 
 /**
@@ -2572,6 +2994,20 @@ export type CompanyCountOutputTypeCountOpenedDisputesArgs<ExtArgs extends runtim
   where?: Prisma.OrderDisputeWhereInput
 }
 
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountBuyerConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountSellerConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationWhereInput
+}
+
 
 export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2600,6 +3036,8 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   buyerOrders?: boolean | Prisma.Company$buyerOrdersArgs<ExtArgs>
   sellerOrders?: boolean | Prisma.Company$sellerOrdersArgs<ExtArgs>
   openedDisputes?: boolean | Prisma.Company$openedDisputesArgs<ExtArgs>
+  buyerConversations?: boolean | Prisma.Company$buyerConversationsArgs<ExtArgs>
+  sellerConversations?: boolean | Prisma.Company$sellerConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -2666,6 +3104,8 @@ export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   buyerOrders?: boolean | Prisma.Company$buyerOrdersArgs<ExtArgs>
   sellerOrders?: boolean | Prisma.Company$sellerOrdersArgs<ExtArgs>
   openedDisputes?: boolean | Prisma.Company$openedDisputesArgs<ExtArgs>
+  buyerConversations?: boolean | Prisma.Company$buyerConversationsArgs<ExtArgs>
+  sellerConversations?: boolean | Prisma.Company$sellerConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2687,6 +3127,8 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     buyerOrders: Prisma.$OrderPayload<ExtArgs>[]
     sellerOrders: Prisma.$OrderPayload<ExtArgs>[]
     openedDisputes: Prisma.$OrderDisputePayload<ExtArgs>[]
+    buyerConversations: Prisma.$ConversationPayload<ExtArgs>[]
+    sellerConversations: Prisma.$ConversationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3109,6 +3551,8 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
   buyerOrders<T extends Prisma.Company$buyerOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$buyerOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sellerOrders<T extends Prisma.Company$sellerOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$sellerOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openedDisputes<T extends Prisma.Company$openedDisputesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$openedDisputesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderDisputePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  buyerConversations<T extends Prisma.Company$buyerConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$buyerConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sellerConversations<T extends Prisma.Company$sellerConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$sellerConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3848,6 +4292,54 @@ export type Company$openedDisputesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.OrderDisputeScalarFieldEnum | Prisma.OrderDisputeScalarFieldEnum[]
+}
+
+/**
+ * Company.buyerConversations
+ */
+export type Company$buyerConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
+  orderBy?: Prisma.ConversationOrderByWithRelationInput | Prisma.ConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
+}
+
+/**
+ * Company.sellerConversations
+ */
+export type Company$sellerConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
+  orderBy?: Prisma.ConversationOrderByWithRelationInput | Prisma.ConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
 }
 
 /**

@@ -23,6 +23,10 @@ const serializePurchaseRequest = (req) => ({
     paymentDeadline: req.paymentDeadline ?? null,
     paidAt: req.order?.paidAt ?? null,
     orderStatus: req.order?.status ?? null,
+    orderId: req.order?.id ?? null,
+    shippingStatus: req.order?.shippingStatus ?? null,
+    escrowReleaseAt: req.order?.escrowReleaseAt ?? null,
+    shippingResponsibility: req.listing?.shippingResponsibility ?? null,
 });
 
 const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
@@ -39,12 +43,22 @@ const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
                 title: true,
                 unit: true,
                 companyId: true,
+                shippingResponsibility: true,
                 company: { select: { name: true } },
             },
         },
         buyerCompany: { select: { name: true } },
         buyerUser: { select: { id: true, name: true, email: true } },
-        order: { select: { id: true, status: true, amount: true, paidAt: true } },
+        order: {
+            select: {
+                id: true,
+                status: true,
+                amount: true,
+                paidAt: true,
+                shippingStatus: true,
+                escrowReleaseAt: true,
+            },
+        },
     };
 
     const [buyerRows, sellerRows] = await Promise.all([

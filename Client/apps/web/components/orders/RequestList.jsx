@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
+import { purchaseRequestAction } from "@/api/purchaseRequests";
+import { confirmOrderDelivery, reportOrderNotReceived } from "@/api/orders";
 import FlairButton from "@bikia/ui/FlairButton";
 import { countdownText, formatDateTime, money } from "./format";
 import styles from "./orders.module.css";
@@ -22,7 +24,10 @@ export default function RequestList({ requests, view }) {
   const { t, lang } = usePreferences();
   const router = useRouter();
   const [busyId, setBusyId] = useState("");
-  const [failure, setFailure] = useState({ id: "", code: "" });
+  const [failure, setFailure] = useState({ id: "", code: "", message: "" });
+  const [reportingId, setReportingId] = useState("");
+  const [reason, setReason] = useState("");
+  const [notice, setNotice] = useState({ id: "", key: "", ticketId: "" });
   const lastRefresh = useRef(0);
   const hasAccepted = requests.some((request) => request.status === "accepted");
   const now = useLiveNow(hasAccepted);
@@ -41,27 +46,67 @@ export default function RequestList({ requests, view }) {
 
   const respond = async (request, action) => {
     setBusyId(request.id);
-    setFailure({ id: "", code: "" });
+    setFailure({ id: "", code: "", message: "" });
     try {
-      const response = await fetch("/api/purchase-requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          requestId: request.id,
-        }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setFailure({
-          id: request.id,
-          code: payload.code ?? "unavailableService",
-        });
-        return;
-      }
+      await purchaseRequestAction({ action, requestId: request.id });
       router.refresh();
-    } catch {
-      setFailure({ id: request.id, code: "unavailableService" });
+    } catch (error) {
+      setFailure({
+        id: request.id,
+        code: error?.data?.code ?? "unavailableService",
+        message: error?.data?.error ?? "",
+      });
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const confirmDelivery = async (request) => {
+    setBusyId(request.id);
+    setFailure({ id: "", code: "", message: "" });
+    setNotice({ id: "", key: "", ticketId: "" });
+    try {
+      await confirmOrderDelivery(request.orderId);
+      setNotice({ id: request.id, key: "orders.deliveredDone", ticketId: "" });
+      router.refresh();
+    } catch (error) {
+      setFailure({
+        id: request.id,
+        code: "delivery",
+        message: error?.data?.message ?? "",
+      });
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const toggleReport = (requestId) => {
+    setReportingId(reportingId === requestId ? "" : requestId);
+    setReason("");
+  };
+
+  const submitNotReceived = async (request) => {
+    const trimmed = reason.trim();
+    if (!trimmed) return;
+    setBusyId(request.id);
+    setFailure({ id: "", code: "", message: "" });
+    setNotice({ id: "", key: "", ticketId: "" });
+    try {
+      const response = await reportOrderNotReceived(request.orderId, trimmed);
+      setReportingId("");
+      setReason("");
+      setNotice({
+        id: request.id,
+        key: "orders.notReceivedDone",
+        ticketId: response?.data?.ticket?.id ?? "",
+      });
+      router.refresh();
+    } catch (error) {
+      setFailure({
+        id: request.id,
+        code: "delivery",
+        message: error?.data?.message ?? "",
+      });
     } finally {
       setBusyId("");
     }
@@ -76,6 +121,12 @@ export default function RequestList({ requests, view }) {
         const accepted = request.status === "accepted";
         const remaining =
           accepted && request.deadline ? request.deadline - now : 0;
+        const shipping = request.shippingStatus ?? "";
+        const inEscrow = request.orderStatus === "ESCROW";
+        const buyerDecides =
+          view === "buyer" &&
+          inEscrow &&
+          ["PROCESSING", "SHIPPED"].includes(request.shippingStatus ?? "");
         return (
           <li key={request.id} className={styles.card}>
             <div className={styles.cardHead}>
@@ -112,6 +163,12 @@ export default function RequestList({ requests, view }) {
                   <dd>{formatDateTime(lang, request.deadline)}</dd>
                 </div>
               )}
+              {inEscrow && shipping && (
+                <div>
+                  <dt>{t("orders.shipping")}</dt>
+                  <dd>{t(`orders.shipping.${shipping}`)}</dd>
+                </div>
+              )}
             </dl>
             {request.noteToSeller && (
               <p className={styles.note}>
@@ -142,8 +199,55 @@ export default function RequestList({ requests, view }) {
               </div>
             )}
 
+            {buyerDecides && (
+              <div className={styles.actions}>
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id || request.shippingStatus !== "SHIPPED"} onClick={() => confirmDelivery(request)}>
+                  {t("orders.delivered")}
+                </FlairButton>
+
+                <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id} onClick={() => toggleReport(request.id)}>
+                  {t("orders.notReceived")}
+                </FlairButton>
+              </div>
+            )}
+
+            {reportingId === request.id && (
+              <div className={styles.reportForm}>
+                <label htmlFor={`reason-${request.id}`}>{t("orders.notReceivedReason")}</label>
+                <textarea id={`reason-${request.id}`} value={reason} maxLength={2000} placeholder={t("orders.notReceivedPlaceholder")} onChange={(event) => setReason(event.target.value)} />
+                <div className={styles.actions}>
+                  <FlairButton type="button" className={styles.actionBtn} disabled={busyId === request.id || !reason.trim()} onClick={() => submitNotReceived(request)}>
+                    {t("orders.notReceivedSubmit")}
+                  </FlairButton>
+                  <FlairButton type="button" className={styles.actionBtn} onClick={() => setReportingId("")}>
+                    {t("orders.notReceivedCancel")}
+                  </FlairButton>
+                </div>
+              </div>
+            )}
+
+            {request.orderId && (
+              <div className={styles.actions}>
+                <Link href={`/dashboard/chats/${request.orderId}`} className={styles.chatLink}>
+                  {t("orders.openChat")}
+                </Link>
+              </div>
+            )}
+
+            {notice.id === request.id && (
+              <p className={styles.notice}>
+                {t(notice.key)}
+                {notice.ticketId && (
+                  <>
+                    {" "}
+                    <Link href={`/dashboard/support/${notice.ticketId}`}>{t("support.title")}</Link>
+                  </>
+                )}
+              </p>
+            )}
+
             {failure.id === request.id && (
-              <p className={styles.error}>{t(`orders.err.${failure.code}`)}</p>
+              <p className={styles.error}>{failure.message || t(`orders.err.${failure.code}`)}</p>
             )}
           </li>
         );

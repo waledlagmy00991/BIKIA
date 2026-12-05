@@ -23,13 +23,14 @@ import s from '../create/CreateListing.module.css';
 const SHIPPING_MAP = {
   seller: 'SELLER',
   buyer: 'BUYER',
-  platform: 'ANY',
+  platform: 'PLATFORM',
   any: 'ANY',
 };
 
 const REVERSE_SHIPPING_MAP = {
   SELLER: 'seller',
   BUYER: 'buyer',
+  PLATFORM: 'platform',
   ANY: 'platform',
 };
 

@@ -18,6 +18,7 @@ import paymobRoutes from './features/payment/paymob/paymob.routes.js';
 import createMockPaymentRouter from './features/payment/mock/mock.payment.routes.js';
 import supportRoutes from './features/support/support.routes.js';
 import notificationRoutes from './features/notifications/notification.routes.js';
+import chatRoutes from './features/chat/chat.routes.js';
 dotenv.config();
 
 const app = express();
@@ -81,6 +82,7 @@ if (process.env.NODE_ENV === 'development' && process.env.PAYMENT_MODE === 'MOCK
 app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/chats', chatRoutes);
 
 
 
@@ -102,6 +104,8 @@ app.use('/api/notifications', notificationRoutes);
             success: false,
             message: err.message || 'Internal Server Error',
             status: err.status || 500,
+            ...(err.code && { code: err.code }),
+            ...(err.reason && { reason: err.reason }),
         });
     });
 

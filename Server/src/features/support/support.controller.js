@@ -59,6 +59,9 @@ const createSupportTicketController = asyncWrapper(async (req, res) => {
         userId: req.userData.userId,
         subject: textField(req.body.subject, "subject", 200),
         description: textField(req.body.description, "description", 5000),
+        orderId: req.body.orderId === undefined || req.body.orderId === null || req.body.orderId === ""
+            ? undefined
+            : requireUuid(req.body.orderId, "orderId"),
     });
     res.status(201).json({ success: true, data });
 });

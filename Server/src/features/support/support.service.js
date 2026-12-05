@@ -2,6 +2,7 @@ import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins, writeAdminAudit } from "../admin/admin.audit.service.js";
 import { reviewListing } from "../admin/site.admin.service.js";
+import { openOrderDispute } from "../auction/order.service.js";
 import { notifyRoleUsers, notifyUser } from "../notifications/user.notification.service.js";
 
 const TICKET_STATUSES = new Set([
@@ -43,10 +44,29 @@ const requireSupportStaff = (roles) => {
     }
 };
 
-const createSupportTicket = async ({ userId, subject, description, db = prisma }) => {
+const createSupportTicket = async ({ userId, subject, description, orderId, db = prisma }) => {
     return db.$transaction(async (tx) => {
+        if (orderId) {
+            const [order, user] = await Promise.all([
+                tx.order.findUnique({
+                    where: { id: orderId },
+                    select: { id: true, buyerCompanyId: true, sellerCompanyId: true },
+                }),
+                tx.user.findUnique({
+                    where: { id: userId },
+                    select: { id: true, companyId: true, roles: { select: { name: true } } },
+                }),
+            ]);
+            const isStaff = user?.roles?.some((role) => SUPPORT_ROLES.has(role.name));
+            const isParty = order && user?.companyId &&
+                [order.buyerCompanyId, order.sellerCompanyId].includes(user.companyId);
+            if (!order || (!isStaff && !isParty)) {
+                throw generateError("Order not found", 404);
+            }
+        }
+
         const ticket = await tx.supportTicket.create({
-            data: { userId, subject, description },
+            data: { userId, subject, description, ...(orderId && { orderId }) },
         });
         await notifyRoleUsers(tx, ["SUPPORT_TEAM"], {
             eventKey: `support-ticket-created:${ticket.id}`,
@@ -59,6 +79,19 @@ const createSupportTicket = async ({ userId, subject, description, db = prisma }
     });
 };
 
+const reportOrderNotReceived = async ({ orderId, userId, companyId, reason, db = prisma }) => {
+    const dispute = await openOrderDispute({ orderId, userId, companyId, reason, db });
+    const ticket = await createSupportTicket({
+        userId,
+        subject: "Order not received",
+        description: reason,
+        orderId,
+        db,
+    });
+
+    return { dispute, ticket };
+};
+
 const listOwnSupportTickets = async ({ userId, status, page, limit, db = prisma }) => {
     if (status && !TICKET_STATUSES.has(status)) {
         throw generateError("Invalid ticket status", 400);
@@ -68,7 +101,17 @@ const listOwnSupportTickets = async ({ userId, status, page, limit, db = prisma 
     const [items, total] = await Promise.all([
         db.supportTicket.findMany({
             where,
-            include: { assignedTo: { select: { id: true, name: true } } },
+            include: {
+                assignedTo: { select: { id: true, name: true } },
+                order: {
+                    select: {
+                        id: true,
+                        status: true,
+                        shippingStatus: true,
+                        listing: { select: { id: true, title: true } },
+                    },
+                },
+            },
             orderBy: { createdAt: "desc" },
             skip: pagination.skip,
             take: pagination.limit,
@@ -108,6 +151,15 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
         where: { id: ticketId },
         include: {
             assignedTo: { select: { id: true, name: true } },
+            order: {
+                select: {
+                    id: true,
+                    status: true,
+                    shippingStatus: true,
+                    amount: true,
+                    listing: { select: { id: true, title: true } },
+                },
+            },
             messages: {
                 orderBy: { createdAt: "asc" },
                 include: { sender: { select: { id: true, name: true } } },
@@ -121,13 +173,12 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
     if (!isStaff && ticket.userId !== userId) {
         throw generateError("Support ticket not found", 404);
     }
-    if (!isStaff) {
-        return {
-            ...ticket,
-            messages: ticket.messages.filter((message) => !message.isInternal),
-        };
-    }
-    return ticket;
+    const visibleMessages = (isStaff
+        ? ticket.messages
+        : ticket.messages.filter((message) => !message.isInternal)
+    ).map((message) => ({ ...message, mine: message.senderId === userId }));
+
+    return { ...ticket, messages: visibleMessages };
 };
 
 const replySupportTicket = async ({ ticketId, userId, roles, message, db = prisma }) => {
@@ -1024,6 +1075,7 @@ export {
     listSupportTickets,
     listOwnSupportTickets,
     replySupportTicket,
+    reportOrderNotReceived,
     reviewAuctionForSupport,
     reviewListingForSupport,
     reviewSupportReport,

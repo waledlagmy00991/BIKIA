@@ -140,7 +140,6 @@ function SettingsPanel({ activeSection, values, t, theme, language, role, canEdi
           <SettingsField label={t('dash.profile.phone')} name="phone" type="tel" value={values.phone} />
         </div>
         <dl className="seller-settings-info">
-          <div><dt>{t('dash.profile.accountId')}</dt><dd>{values.id || '—'}</dd></div>
           <div><dt>{t('dash.settings.accountType')}</dt><dd>{values.role || '—'}</dd></div>
           <div><dt>{t('dash.settings.memberSince')}</dt><dd>{values.createdAt || '—'}</dd></div>
           <div><dt>{t('dash.settings.verification')}</dt><dd>{values.verificationStatus || '—'}</dd></div>

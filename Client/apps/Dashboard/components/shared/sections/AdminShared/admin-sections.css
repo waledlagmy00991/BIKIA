@@ -369,15 +369,11 @@
   margin: 4px 0 0;
   font-weight: 600;
 }
-.adr-details,
-.adr-landmark {
+.adr-details {
   margin: 0;
   color: var(--mut);
   font-size: 13.5px;
   line-height: 1.55;
-}
-.adr-landmark::before {
-  content: "◎ ";
 }
 .adr-phone {
   margin: 0;
@@ -461,6 +457,107 @@
   justify-content: flex-end;
   gap: 10px;
   padding-block-start: 6px;
+}
+
+/* Address map picker */
+.adr-mapRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.adr-mapPoint {
+  font-size: 13px;
+  color: var(--mut);
+  direction: ltr;
+}
+.adr-map {
+  display: grid;
+  gap: 12px;
+}
+.adr-mapHint {
+  margin: 0;
+  color: var(--mut);
+  font-size: 13.5px;
+}
+.adr-mapSearch {
+  display: flex;
+  gap: 8px;
+}
+.adr-mapSearch input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--field-line, var(--line));
+  border-radius: 12px;
+  background: var(--field-bg-soft, var(--card));
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+}
+.adr-mapSearch input:focus {
+  outline: none;
+  border-color: var(--neon);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 22%, transparent);
+}
+.adr-mapCanvas {
+  position: relative;
+  isolation: isolate;
+  block-size: 360px;
+  inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.adr-mapResults {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 160px;
+  overflow-y: auto;
+}
+.adr-mapResults button {
+  inline-size: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field-bg-soft, var(--card));
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+.adr-mapResults button:hover {
+  border-color: var(--neon);
+}
+.adr-mapFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adr-mapActions {
+  display: flex;
+  gap: 8px;
+}
+.adr-mapPin {
+  background: transparent;
+  border: none;
+}
+.adr-mapPinDot {
+  display: block;
+  inline-size: 26px;
+  block-size: 26px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--bad, #d92d20);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transform: rotate(-45deg);
 }
 
 /* Notifications */

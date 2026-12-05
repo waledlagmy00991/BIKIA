@@ -190,7 +190,6 @@ export default function SellerOrders() {
               <Thumb order={o} />
               <div className={styles.main}>
                 <div className={styles.titleRow}>
-                  <span className={styles.id}>{o.id}</span>
                   <span className={styles.kind}>{s(`type_${o.kind}`)}</span>
                   {tab === 'requests' && <Badge tone={TONES[o.status]}>{s(`reqStatus_${o.status}`)}</Badge>}
                   {tab === 'awaiting' && <Badge tone={TONES[o.status]}>{s(`awStatus_${o.status}`)}</Badge>}
@@ -270,7 +269,7 @@ export default function SellerOrders() {
       )}
 
       {detail && (
-        <Modal title={`${detail.id} · ${detail.title}`} wide onClose={() => setDetailId(null)} closeLabel={s('close')}>
+        <Modal title={detail.title || '—'} wide onClose={() => setDetailId(null)} closeLabel={s('close')}>
           <dl className={styles.detailGrid}>
             <Field label={s('filter_type')}>{s(`type_${detail.kind}`)}</Field>
             <Field label={detail.kind === 'auction' ? s('winner') : s('buyer')}>{detail.buyer.name}<small>{detail.buyer.email}</small></Field>

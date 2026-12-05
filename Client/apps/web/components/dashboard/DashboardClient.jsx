@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
-import { ensureAccessToken, getAccessToken } from '@/api/client';
+import { ensureAccessToken, getAccessToken, post } from '@/api/client';
 import { getDashboardStats } from '@/api/dashboard';
 import { deleteListing } from '@/api/listings';
 import FlairButton from '@bikia/ui/FlairButton';
@@ -18,6 +18,7 @@ import {
   uploadAvatar,
 } from '@/api/auth';
 import { sendInvitation } from '@/api/invitations';
+import { confirmOrderDelivery, reportOrderNotReceived } from '@/api/orders';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import { writeProfileUpdate } from '@/lib/profile-update';
 import ProfileClient from '@/components/profile/ProfileClient';
@@ -602,6 +603,9 @@ function buildBuyerOrders(requests = [], auctionOrders = []) {
       deadline: request.deadline ?? request.paymentDeadline ?? request.responseDeadline ?? null,
       createdAt: request.createdAt ?? null,
       fulfillmentStatus: request.fulfillmentStatus ?? request.orderStatus ?? '',
+      orderId: request.orderId ?? null,
+      orderStatus: request.orderStatus ?? null,
+      shippingStatus: request.shippingStatus ?? null,
     };
   });
   const wonAuctions = auctionOrders.map((order) => ({
@@ -736,11 +740,6 @@ function orderInitials(title) {
     .toUpperCase() || 'BK';
 }
 
-function shortOrderId(id) {
-  const raw = String(id ?? '');
-  return raw.length > 8 ? raw.slice(0, 8).toUpperCase() : raw;
-}
-
 function OrderThumb({ order }) {
   return (
     <div className="so-thumb" style={{ '--h': orderHue(order.title || order.sourceId) }} aria-hidden="true">
@@ -771,11 +770,66 @@ function OrderToneBadge({ statusKey, label }) {
 
 function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onPay, onRespond }) {
   const { t, money, number, date } = useFormat();
+  const router = useRouter();
   const [tab, setTab] = useState('requests');
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [kindFilter, setKindFilter] = useState('all');
   const [detailId, setDetailId] = useState('');
+  const [reportingId, setReportingId] = useState('');
+  const [reason, setReason] = useState('');
+  const [deliveryBusy, setDeliveryBusy] = useState('');
+  const [deliveryNotice, setDeliveryNotice] = useState({ id: '', key: '', ticketId: '' });
+  const [deliveryError, setDeliveryError] = useState({ id: '', message: '' });
+
+  const buyerDecides = (order) =>
+    mode === 'buyer' &&
+    String(order.orderStatus ?? '').toUpperCase() === 'ESCROW' &&
+    ['PROCESSING', 'SHIPPED'].includes(String(order.shippingStatus ?? ''));
+
+  const confirmDelivery = async (order) => {
+    setDeliveryBusy(order.id);
+    setDeliveryError({ id: '', message: '' });
+    setDeliveryNotice({ id: '', key: '', ticketId: '' });
+    try {
+      await confirmOrderDelivery(order.orderId);
+      setDeliveryNotice({ id: order.id, key: 'orders.deliveredDone', ticketId: '' });
+      router.refresh();
+    } catch (error) {
+      setDeliveryError({ id: order.id, message: error?.data?.message ?? error?.message ?? '' });
+    } finally {
+      setDeliveryBusy('');
+    }
+  };
+
+  const toggleReport = (orderId) => {
+    setReportingId(reportingId === orderId ? '' : orderId);
+    setReason('');
+    setDeliveryError({ id: '', message: '' });
+  };
+
+  const submitNotReceived = async (order) => {
+    const trimmed = reason.trim();
+    if (!trimmed) return;
+    setDeliveryBusy(order.id);
+    setDeliveryError({ id: '', message: '' });
+    setDeliveryNotice({ id: '', key: '', ticketId: '' });
+    try {
+      const response = await reportOrderNotReceived(order.orderId, trimmed);
+      setReportingId('');
+      setReason('');
+      setDeliveryNotice({
+        id: order.id,
+        key: 'orders.notReceivedDone',
+        ticketId: response?.data?.ticket?.id ?? '',
+      });
+      router.refresh();
+    } catch (error) {
+      setDeliveryError({ id: order.id, message: error?.data?.message ?? error?.message ?? '' });
+    } finally {
+      setDeliveryBusy('');
+    }
+  };
 
   const grouped = useMemo(() => {
     const map = { requests: [], payment: [], history: [] };
@@ -883,7 +937,6 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
                 <OrderThumb order={order} />
                 <div className="so-main">
                   <div className="so-titleRow">
-                    <span className="so-id">#{shortOrderId(order.sourceId)}</span>
                     <span className="so-kind">{t(`ord.type_${order.kind}`)}</span>
                     <OrderToneBadge statusKey={normalizedStatus} label={t(`bd.status.${normalizedStatus}`)} />
                   </div>
@@ -924,6 +977,31 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
                         {busyId === order.id ? t('bd.req.working') : t('orders.pay')}
                       </button>
                     )}
+                    {buyerDecides(order) && order.orderId && (
+                      <>
+                        <button
+                          type="button"
+                          className="so-primary"
+                          disabled={deliveryBusy === order.id || order.shippingStatus !== 'SHIPPED'}
+                          onClick={() => confirmDelivery(order)}
+                        >
+                          {deliveryBusy === order.id ? t('bd.req.working') : t('orders.delivered')}
+                        </button>
+                        <button
+                          type="button"
+                          className="so-ghost"
+                          disabled={deliveryBusy === order.id}
+                          onClick={() => toggleReport(order.id)}
+                        >
+                          {t('orders.notReceived')}
+                        </button>
+                      </>
+                    )}
+                    {order.orderId && (
+                      <Link href={`/dashboard/chats/${order.orderId}`} className="so-ghost so-link">
+                        {t('orders.openChat')}
+                      </Link>
+                    )}
                     {mode === 'seller' && order.kind === 'listing' && order.status === 'pending' && (
                       <>
                         <button type="button" className="so-primary" disabled={busyId === order.id} onClick={() => onRespond?.(order, 'accept')}>
@@ -939,6 +1017,52 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
                     </button>
                   </div>
                 </div>
+                {reportingId === order.id && (
+                  <div className="so-report">
+                    <label className="so-reportLabel" htmlFor={`report-${order.id}`}>
+                      {t('orders.notReceivedReason')}
+                    </label>
+                    <textarea
+                      id={`report-${order.id}`}
+                      className="so-reportArea"
+                      value={reason}
+                      maxLength={2000}
+                      placeholder={t('orders.notReceivedPlaceholder')}
+                      onChange={(event) => setReason(event.target.value)}
+                    />
+                    <div className="so-reportActions">
+                      <button
+                        type="button"
+                        className="so-primary"
+                        disabled={deliveryBusy === order.id || !reason.trim()}
+                        onClick={() => submitNotReceived(order)}
+                      >
+                        {deliveryBusy === order.id ? t('bd.req.working') : t('orders.notReceivedSubmit')}
+                      </button>
+                      <button
+                        type="button"
+                        className="so-ghost"
+                        onClick={() => { setReportingId(''); setReason(''); }}
+                      >
+                        {t('orders.notReceivedCancel')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {deliveryNotice.id === order.id && (
+                  <p className="so-note" role="status">
+                    {t(deliveryNotice.key)}
+                    {deliveryNotice.ticketId && (
+                      <>
+                        {' '}
+                        <Link href={`/dashboard/support/${deliveryNotice.ticketId}`}>{t('support.title')}</Link>
+                      </>
+                    )}
+                  </p>
+                )}
+                {deliveryError.id === order.id && (
+                  <p className="so-error" role="alert">{deliveryError.message || t('bd.req.failed')}</p>
+                )}
               </li>
             );
           })}
@@ -946,7 +1070,7 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
       )}
 
       {detail && (
-        <Modal title={`#${shortOrderId(detail.sourceId)} · ${detail.title || '—'}`} wide onClose={() => setDetailId('')} closeLabel={t('ord.close')}>
+        <Modal title={detail.title || '—'} wide onClose={() => setDetailId('')} closeLabel={t('ord.close')}>
           <dl className="so-detailGrid">
             <OrderField label={t('ord.filter_type')}>{t(`ord.type_${detail.kind}`)}</OrderField>
             <OrderField label={mode === 'buyer' ? t('dash.buyer.orders.seller') : t('ord.buyer')}>
@@ -1007,18 +1131,10 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true }) {
       const body = order.kind === 'auction'
         ? { action: 'pay' }
         : { action: 'pay', requestId: order.sourceId };
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (!response.ok) {
-        setNotice(t('bd.req.failed'));
-        return;
-      }
+      await post(endpoint, body);
       router.refresh();
-    } catch {
-      setNotice(t('bd.req.failed'));
+    } catch (error) {
+      setNotice(error?.data?.error || t('bd.req.failed'));
     } finally {
       setBusyId('');
     }
@@ -1038,18 +1154,10 @@ function SellerOrders({ requests = [], auctions = [], available = true }) {
     setBusyId(order.id);
     setNotice('');
     try {
-      const response = await fetch('/api/purchase-requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, requestId: order.sourceId }),
-      });
-      if (!response.ok) {
-        setNotice(t('bd.req.failed'));
-        return;
-      }
+      await post('/api/purchase-requests', { action, requestId: order.sourceId });
       router.refresh();
-    } catch {
-      setNotice(t('bd.req.failed'));
+    } catch (error) {
+      setNotice(error?.data?.error || t('bd.req.failed'));
     } finally {
       setBusyId('');
     }
@@ -1116,24 +1224,15 @@ function IncomingRequests({ requests, total, available }) {
     setBusyId(request.id);
     setNotice({ kind: '', text: '' });
     try {
-      const response = await fetch('/api/purchase-requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: entry.action, requestId: request.id }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const known = payload.code ? t(`orders.err.${payload.code}`) : '';
-        setNotice({
-          kind: 'error',
-          text: known && known !== `orders.err.${payload.code}` ? known : t('bd.req.failed'),
-        });
-        return;
-      }
+      await post('/api/purchase-requests', { action: entry.action, requestId: request.id });
       setNotice({ kind: 'ok', text: t(entry.doneKey) });
       router.refresh();
-    } catch {
-      setNotice({ kind: 'error', text: t('bd.req.failed') });
+    } catch (error) {
+      const known = error?.data?.code ? t(`orders.err.${error.data.code}`) : '';
+      setNotice({
+        kind: 'error',
+        text: error?.data?.error || (known && known !== `orders.err.${error.data.code}` ? known : t('bd.req.failed')),
+      });
     } finally {
       setBusyId('');
     }

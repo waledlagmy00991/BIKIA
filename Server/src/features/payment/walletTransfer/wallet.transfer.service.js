@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Prisma } from "../../../generated/prisma/client.ts";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 import {
@@ -6,12 +7,18 @@ import {
     debitAvailableWallet,
     normalizeAmount,
 } from "../../auction/wallet.ledger.service.js";
+import { getPlatformWallet } from "../../auction/platform.company.service.js";
 import { toDecimal } from "../../auction/money.js";
 import { getActiveCompanyMember } from "../coinPurchase/coin.purchase.service.js";
 
+const Decimal = Prisma.Decimal;
 const MIN_TRANSFER_AMOUNT = 1;
+const TRANSFER_FEE_RATE = new Decimal("0.01");
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RECENT_TRANSFER_LIMIT = 15;
+
+const calculateTransferFee = (amount) =>
+    amount.mul(TRANSFER_FEE_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
 const normalizeRecipientEmail = (email) => {
     const normalized = String(email ?? "").trim().toLowerCase();
@@ -62,11 +69,15 @@ const serializeTransfer = (transfer, walletId) => {
     const sent = transfer.fromWalletId === walletId;
     const counterpartyName = sent ? transfer.toUserName : transfer.fromUserName;
     const counterpartyCompany = sent ? transfer.toCompanyName : transfer.fromCompanyName;
+    const amount = transfer.amount?.toString?.() ?? transfer.amount;
+    const fee = transfer.feeAmount?.toString?.() ?? transfer.feeAmount ?? "0";
 
     return {
         id: transfer.id,
         direction: sent ? "sent" : "received",
-        amount: transfer.amount?.toString?.() ?? transfer.amount,
+        amount,
+        feeAmount: fee,
+        totalDebited: sent ? toDecimal(amount).plus(toDecimal(fee)).toFixed(2) : amount,
         counterpartyName,
         counterpartyCompany,
         counterpartyEmail: sent ? transfer.toUserEmail : (transfer.fromUserEmail || null),
@@ -124,9 +135,13 @@ const createWalletTransferService = async ({
     }
 
     const amountString = normalizedAmount.toFixed(2);
+    const fee = calculateTransferFee(normalizedAmount);
+    const feeString = fee.toFixed(2);
 
     try {
         const transfer = await db.$transaction(async (tx) => {
+            const { company: platformCompany } = await getPlatformWallet(tx);
+
             await debitAvailableWallet(tx, {
                 companyId: sender.companyId,
                 amount: normalizedAmount,
@@ -135,6 +150,26 @@ const createWalletTransferService = async ({
                 description: `BAME transfer to ${recipient.name}`,
                 actorUserId: sender.id,
             });
+
+            if (fee.greaterThan(0)) {
+                await debitAvailableWallet(tx, {
+                    companyId: sender.companyId,
+                    amount: fee,
+                    type: "TRANSFER_FEE",
+                    idempotencyKey: `${scopedKey}:fee`,
+                    description: `Transfer fee for BAME transfer to ${recipient.name}`,
+                    actorUserId: sender.id,
+                });
+
+                await creditAvailableWallet(tx, {
+                    companyId: platformCompany.id,
+                    amount: fee,
+                    type: "TRANSFER_FEE",
+                    idempotencyKey: `${scopedKey}:fee-income`,
+                    description: "Transfer fee collected from company transfer",
+                    actorUserId: sender.id,
+                });
+            }
 
             const recipientWalletAfter = await creditAvailableWallet(tx, {
                 companyId: recipient.companyId,
@@ -162,6 +197,7 @@ const createWalletTransferService = async ({
                     fromUserEmail: sender.email,
                     toUserEmail: recipient.email,
                     amount: amountString,
+                    feeAmount: feeString,
                     status: "COMPLETED",
                 },
             });

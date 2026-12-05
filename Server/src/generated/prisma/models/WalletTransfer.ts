@@ -28,10 +28,12 @@ export type AggregateWalletTransfer = {
 
 export type WalletTransferAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  feeAmount: runtime.Decimal | null
 }
 
 export type WalletTransferSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  feeAmount: runtime.Decimal | null
 }
 
 export type WalletTransferMinAggregateOutputType = {
@@ -50,6 +52,7 @@ export type WalletTransferMinAggregateOutputType = {
   fromUserEmail: string | null
   toUserEmail: string | null
   amount: runtime.Decimal | null
+  feeAmount: runtime.Decimal | null
   status: string | null
   createdAt: Date | null
 }
@@ -70,6 +73,7 @@ export type WalletTransferMaxAggregateOutputType = {
   fromUserEmail: string | null
   toUserEmail: string | null
   amount: runtime.Decimal | null
+  feeAmount: runtime.Decimal | null
   status: string | null
   createdAt: Date | null
 }
@@ -90,6 +94,7 @@ export type WalletTransferCountAggregateOutputType = {
   fromUserEmail: number
   toUserEmail: number
   amount: number
+  feeAmount: number
   status: number
   createdAt: number
   _all: number
@@ -98,10 +103,12 @@ export type WalletTransferCountAggregateOutputType = {
 
 export type WalletTransferAvgAggregateInputType = {
   amount?: true
+  feeAmount?: true
 }
 
 export type WalletTransferSumAggregateInputType = {
   amount?: true
+  feeAmount?: true
 }
 
 export type WalletTransferMinAggregateInputType = {
@@ -120,6 +127,7 @@ export type WalletTransferMinAggregateInputType = {
   fromUserEmail?: true
   toUserEmail?: true
   amount?: true
+  feeAmount?: true
   status?: true
   createdAt?: true
 }
@@ -140,6 +148,7 @@ export type WalletTransferMaxAggregateInputType = {
   fromUserEmail?: true
   toUserEmail?: true
   amount?: true
+  feeAmount?: true
   status?: true
   createdAt?: true
 }
@@ -160,6 +169,7 @@ export type WalletTransferCountAggregateInputType = {
   fromUserEmail?: true
   toUserEmail?: true
   amount?: true
+  feeAmount?: true
   status?: true
   createdAt?: true
   _all?: true
@@ -267,6 +277,7 @@ export type WalletTransferGroupByOutputType = {
   fromUserEmail: string
   toUserEmail: string
   amount: runtime.Decimal
+  feeAmount: runtime.Decimal
   status: string
   createdAt: Date
   _count: WalletTransferCountAggregateOutputType | null
@@ -310,6 +321,7 @@ export type WalletTransferWhereInput = {
   fromUserEmail?: Prisma.StringFilter<"WalletTransfer"> | string
   toUserEmail?: Prisma.StringFilter<"WalletTransfer"> | string
   amount?: Prisma.DecimalFilter<"WalletTransfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: Prisma.DecimalFilter<"WalletTransfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFilter<"WalletTransfer"> | string
   createdAt?: Prisma.DateTimeFilter<"WalletTransfer"> | Date | string
 }
@@ -330,6 +342,7 @@ export type WalletTransferOrderByWithRelationInput = {
   fromUserEmail?: Prisma.SortOrder
   toUserEmail?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  feeAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -353,6 +366,7 @@ export type WalletTransferWhereUniqueInput = Prisma.AtLeast<{
   fromUserEmail?: Prisma.StringFilter<"WalletTransfer"> | string
   toUserEmail?: Prisma.StringFilter<"WalletTransfer"> | string
   amount?: Prisma.DecimalFilter<"WalletTransfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: Prisma.DecimalFilter<"WalletTransfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFilter<"WalletTransfer"> | string
   createdAt?: Prisma.DateTimeFilter<"WalletTransfer"> | Date | string
 }, "id" | "idempotencyKey">
@@ -373,6 +387,7 @@ export type WalletTransferOrderByWithAggregationInput = {
   fromUserEmail?: Prisma.SortOrder
   toUserEmail?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  feeAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.WalletTransferCountOrderByAggregateInput
@@ -401,6 +416,7 @@ export type WalletTransferScalarWhereWithAggregatesInput = {
   fromUserEmail?: Prisma.StringWithAggregatesFilter<"WalletTransfer"> | string
   toUserEmail?: Prisma.StringWithAggregatesFilter<"WalletTransfer"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"WalletTransfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: Prisma.DecimalWithAggregatesFilter<"WalletTransfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringWithAggregatesFilter<"WalletTransfer"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WalletTransfer"> | Date | string
 }
@@ -421,6 +437,7 @@ export type WalletTransferCreateInput = {
   fromUserEmail?: string
   toUserEmail: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
   createdAt?: Date | string
 }
@@ -441,6 +458,7 @@ export type WalletTransferUncheckedCreateInput = {
   fromUserEmail?: string
   toUserEmail: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
   createdAt?: Date | string
 }
@@ -461,6 +479,7 @@ export type WalletTransferUpdateInput = {
   fromUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   toUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -481,6 +500,7 @@ export type WalletTransferUncheckedUpdateInput = {
   fromUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   toUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -501,6 +521,7 @@ export type WalletTransferCreateManyInput = {
   fromUserEmail?: string
   toUserEmail: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
   createdAt?: Date | string
 }
@@ -521,6 +542,7 @@ export type WalletTransferUpdateManyMutationInput = {
   fromUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   toUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -541,6 +563,7 @@ export type WalletTransferUncheckedUpdateManyInput = {
   fromUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   toUserEmail?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  feeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -561,12 +584,14 @@ export type WalletTransferCountOrderByAggregateInput = {
   fromUserEmail?: Prisma.SortOrder
   toUserEmail?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  feeAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type WalletTransferAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  feeAmount?: Prisma.SortOrder
 }
 
 export type WalletTransferMaxOrderByAggregateInput = {
@@ -585,6 +610,7 @@ export type WalletTransferMaxOrderByAggregateInput = {
   fromUserEmail?: Prisma.SortOrder
   toUserEmail?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  feeAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -605,12 +631,14 @@ export type WalletTransferMinOrderByAggregateInput = {
   fromUserEmail?: Prisma.SortOrder
   toUserEmail?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  feeAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type WalletTransferSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  feeAmount?: Prisma.SortOrder
 }
 
 
@@ -631,6 +659,7 @@ export type WalletTransferSelect<ExtArgs extends runtime.Types.Extensions.Intern
   fromUserEmail?: boolean
   toUserEmail?: boolean
   amount?: boolean
+  feeAmount?: boolean
   status?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["walletTransfer"]>
@@ -651,6 +680,7 @@ export type WalletTransferSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   fromUserEmail?: boolean
   toUserEmail?: boolean
   amount?: boolean
+  feeAmount?: boolean
   status?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["walletTransfer"]>
@@ -671,6 +701,7 @@ export type WalletTransferSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   fromUserEmail?: boolean
   toUserEmail?: boolean
   amount?: boolean
+  feeAmount?: boolean
   status?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["walletTransfer"]>
@@ -691,11 +722,12 @@ export type WalletTransferSelectScalar = {
   fromUserEmail?: boolean
   toUserEmail?: boolean
   amount?: boolean
+  feeAmount?: boolean
   status?: boolean
   createdAt?: boolean
 }
 
-export type WalletTransferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idempotencyKey" | "fromWalletId" | "toWalletId" | "fromCompanyId" | "toCompanyId" | "fromUserId" | "toUserId" | "fromUserName" | "toUserName" | "fromCompanyName" | "toCompanyName" | "fromUserEmail" | "toUserEmail" | "amount" | "status" | "createdAt", ExtArgs["result"]["walletTransfer"]>
+export type WalletTransferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idempotencyKey" | "fromWalletId" | "toWalletId" | "fromCompanyId" | "toCompanyId" | "fromUserId" | "toUserId" | "fromUserName" | "toUserName" | "fromCompanyName" | "toCompanyName" | "fromUserEmail" | "toUserEmail" | "amount" | "feeAmount" | "status" | "createdAt", ExtArgs["result"]["walletTransfer"]>
 
 export type $WalletTransferPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WalletTransfer"
@@ -716,6 +748,7 @@ export type $WalletTransferPayload<ExtArgs extends runtime.Types.Extensions.Inte
     fromUserEmail: string
     toUserEmail: string
     amount: runtime.Decimal
+    feeAmount: runtime.Decimal
     status: string
     createdAt: Date
   }, ExtArgs["result"]["walletTransfer"]>
@@ -1156,6 +1189,7 @@ export interface WalletTransferFieldRefs {
   readonly fromUserEmail: Prisma.FieldRef<"WalletTransfer", 'String'>
   readonly toUserEmail: Prisma.FieldRef<"WalletTransfer", 'String'>
   readonly amount: Prisma.FieldRef<"WalletTransfer", 'Decimal'>
+  readonly feeAmount: Prisma.FieldRef<"WalletTransfer", 'Decimal'>
   readonly status: Prisma.FieldRef<"WalletTransfer", 'String'>
   readonly createdAt: Prisma.FieldRef<"WalletTransfer", 'DateTime'>
 }

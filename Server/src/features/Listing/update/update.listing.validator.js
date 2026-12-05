@@ -44,7 +44,7 @@ export const updateListingSchema = z
 
         fullAddress: optionalNullableText,
 
-        shippingResponsibility: optionalText,
+        shippingResponsibility: z.enum(["SELLER", "BUYER", "ANY", "PLATFORM"]).optional(),
 
         mediaToDelete: z.string().optional(),
     })

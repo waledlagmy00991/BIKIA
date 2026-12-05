@@ -29,6 +29,7 @@ export default function SupportChatWidget({ className = "" }) {
   const [ticket, setTicket] = useState(null);
   const [messages, setMessages] = useState([]);
   const [body, setBody] = useState("");
+  const [composing, setComposing] = useState(false);
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -66,6 +67,7 @@ export default function SupportChatWidget({ className = "" }) {
       } else {
         setTicket(null);
         setMessages([]);
+        setComposing(false);
       }
     } catch {
       setError(t("support.loadError"));
@@ -105,6 +107,8 @@ export default function SupportChatWidget({ className = "" }) {
 
   const ended = Boolean(ticket) && !OPEN_STATUSES.has(String(ticket.status).toUpperCase());
   const hasConversation = Boolean(ticket?.id);
+  const waitingForStaff = String(ticket?.status ?? "").toUpperCase() === "OPEN";
+  const showForm = !hasConversation ? composing : !waitingForStaff;
 
   const send = async (event) => {
     event.preventDefault();
@@ -117,6 +121,7 @@ export default function SupportChatWidget({ className = "" }) {
         const res = await createTicket({ subject: WIDGET_SUBJECT, description: text });
         const created = res?.data ?? {};
         setTicket({ id: created.id, status: created.status ?? "OPEN", description: text });
+        setComposing(false);
       } else {
         const res = await replyToTicket(ticket.id, text);
         const created = res?.data ?? {};
@@ -137,6 +142,7 @@ export default function SupportChatWidget({ className = "" }) {
   const startNew = () => {
     setTicket(null);
     setMessages([]);
+    setComposing(false);
     setError("");
   };
 
@@ -183,7 +189,7 @@ export default function SupportChatWidget({ className = "" }) {
               </div>
             ) : (
               <>
-                {!hasConversation && (
+                {!hasConversation && !composing && (
                   <div className={styles.agentBubble}>
                     <p>{t("support.widget.start")}</p>
                   </div>
@@ -198,11 +204,24 @@ export default function SupportChatWidget({ className = "" }) {
                     </span>
                   </div>
                 ))}
+                {waitingForStaff && (
+                  <div className={styles.agentBubble}>
+                    <p>{t("support.widget.sent")}</p>
+                  </div>
+                )}
               </>
             )}
           </div>
 
-          {user && !ended && (
+          {user && !ended && !hasConversation && !composing && (
+            <div className={styles.form}>
+              <button type="button" className={styles.openTicket} onClick={() => setComposing(true)}>
+                {t("support.widget.openTicket")}
+              </button>
+            </div>
+          )}
+
+          {user && !ended && showForm && (
             <form className={styles.form} onSubmit={send}>
               <input
                 className={styles.input}

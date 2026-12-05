@@ -56,6 +56,7 @@ export default function SupportTicketClient({ ticketId }) {
   if (!ticket) return <p className={styles.empty}>{t("support.empty")}</p>;
 
   const closed = ["RESOLVED", "CLOSED"].includes(ticket.status);
+  const waiting = ticket.status === "OPEN";
 
   return (
     <div className={styles.page}>
@@ -92,8 +93,9 @@ export default function SupportTicketClient({ ticketId }) {
         </div>
 
         {closed && <p className={styles.closed}>{t("support.closedNote")}</p>}
+        {waiting && <p className={styles.closed}>{t("support.openNote")}</p>}
 
-        {!closed && (
+        {!closed && !waiting && (
           <form className={styles.form} onSubmit={send}>
             <textarea className={styles.textarea} value={message} maxLength={5000} placeholder={t("support.placeholder")} onChange={(event) => setMessage(event.target.value)} />
             {failure && <p className={styles.error}>{failure}</p>}

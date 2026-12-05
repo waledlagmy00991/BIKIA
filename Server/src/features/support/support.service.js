@@ -255,7 +255,7 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
         if (!isStaff && ticket.userId !== userId) {
             throw generateError("Support ticket not found", 404);
         }
-        if (!isStaff && ["RESOLVED", "CLOSED"].includes(ticket.status)) {
+        if (!isStaff && ["OPEN", "RESOLVED", "CLOSED"].includes(ticket.status)) {
             throw generateError("Replies are not allowed on this ticket", 409);
         }
         const created = await tx.supportTicketMessage.create({
@@ -269,7 +269,14 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
         await tx.supportTicket.update({
             where: { id: ticketId },
             data: isStaff
-                ? { status: ticket.status === "CLOSED" ? "CLOSED" : "WAITING_FOR_USER" }
+                ? {
+                      status:
+                          ticket.status === "CLOSED"
+                              ? "CLOSED"
+                              : ticket.status === "OPEN"
+                                ? "IN_PROGRESS"
+                                : "WAITING_FOR_USER",
+                  }
                 : { status: ticket.status === "CLOSED" ? "CLOSED" : "IN_PROGRESS" },
         });
         if (isStaff) {

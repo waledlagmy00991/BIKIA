@@ -33,7 +33,7 @@ import { EmptySection, SettingsSection } from '../../../Dashboard/components/sha
 import StatCard from '../../../Dashboard/components/shared/StatCard';
 import { governoratesFor } from '@bikia/i18n/dictionaries';
 import DeliveryPickup from '../../../Dashboard/components/shared/sections/Delivery/DeliveryPickup';
-import ChatMessaging from '../../../Dashboard/components/shared/sections/Messages/ChatMessaging';
+import DashboardChats from '../chat/DashboardChats';
 import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
 import AdminAddresses from '../../../Dashboard/components/shared/sections/AdminAddresses/AdminAddresses';
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
@@ -2962,7 +2962,7 @@ export default function DashboardClient({
         )}
         {activeSection === 'messages' && (
           <DashboardView title={kind === 'SUPPORT' ? t('sup.nav.tickets') : t('chat.title')}>
-            {kind === 'SUPPORT' ? <SupportInbox t={t} language={lang} /> : <ChatMessaging lang={lang} />}
+            {kind === 'SUPPORT' ? <SupportInbox t={t} language={lang} /> : <DashboardChats />}
           </DashboardView>
         )}
         {activeSection === 'profile' && (

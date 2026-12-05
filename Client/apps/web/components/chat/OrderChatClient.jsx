@@ -11,7 +11,7 @@ import styles from "./chat.module.css";
 
 const REFRESH_MS = 15000;
 
-export default function OrderChatClient({ orderId }) {
+export default function OrderChatClient({ orderId, onBack }) {
   const { t, lang } = usePreferences();
   const [state, setState] = useState({ loading: true, conversation: null, error: "" });
   const [body, setBody] = useState("");
@@ -118,9 +118,15 @@ export default function OrderChatClient({ orderId }) {
 
   return (
     <div className={styles.page}>
-      <Link href="/dashboard/chats" className={styles.backLink}>
-        {t("chat.title")}
-      </Link>
+      {onBack ? (
+        <button type="button" className={styles.backLink} onClick={onBack}>
+          {t("chat.title")}
+        </button>
+      ) : (
+        <Link href="/dashboard/chats" className={styles.backLink}>
+          {t("chat.title")}
+        </Link>
+      )}
       <article className={styles.card}>
         <div className={styles.head}>
           <div>

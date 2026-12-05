@@ -18,7 +18,7 @@ function initialsOf(name) {
     .toUpperCase() || "B";
 }
 
-export default function ChatListClient() {
+export default function ChatListClient({ onSelect }) {
   const { t, lang } = usePreferences();
   const [state, setState] = useState({ loading: true, items: [], error: "" });
 
@@ -60,12 +60,8 @@ export default function ChatListClient() {
         const lastBody = conversation.lastMessage?.body ?? "";
         const lastMine = Boolean(conversation.lastMessage?.mine);
         const lastAt = conversation.lastMessage?.createdAt ?? conversation.updatedAt ?? conversation.createdAt;
-        return (
-          <Link
-            key={conversation.orderId}
-            href={`/dashboard/chats/${conversation.orderId}`}
-            className={styles.waRow}
-          >
+        const rowBody = (
+          <>
             <span className={`${styles.waAvatar} ${conversation.isOpen ? "" : styles.waAvatarClosed}`} aria-hidden="true">
               {initialsOf(name)}
             </span>
@@ -87,6 +83,27 @@ export default function ChatListClient() {
                 )}
               </span>
             </span>
+          </>
+        );
+        if (onSelect) {
+          return (
+            <button
+              key={conversation.orderId}
+              type="button"
+              className={`${styles.waRow} ${styles.waRowBtn}`}
+              onClick={() => onSelect(conversation.orderId)}
+            >
+              {rowBody}
+            </button>
+          );
+        }
+        return (
+          <Link
+            key={conversation.orderId}
+            href={`/dashboard/chats/${conversation.orderId}`}
+            className={styles.waRow}
+          >
+            {rowBody}
           </Link>
         );
       })}

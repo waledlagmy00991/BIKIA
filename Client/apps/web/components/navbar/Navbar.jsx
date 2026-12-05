@@ -242,6 +242,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 <div className={styles.wideOnly}>
                   <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} />
                 </div>
+                <SupportChatWidget />
                 <div className={styles.wideOnly} data-tour="nav-account">
                   {authenticated ? (
                     <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={resolvedUserName} role={resolvedRole} avatarUrl={resolvedAvatar} />
@@ -253,7 +254,6 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 </div>
               </>
             )}
-            {!isSupportOnly && <SupportChatWidget />}
             <button ref={burgerRef} type="button" className={`${styles.bubble} ${styles.burger}`} aria-expanded={open} aria-controls="site-menu" aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')} onClick={() => setOpen((v) => !v)}>
               <span />
               <span />

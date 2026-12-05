@@ -110,7 +110,7 @@ export default function SupportChatWidget({ className = "" }) {
   const hasConversation = Boolean(ticket?.id);
   const waitingForStaff = String(ticket?.status ?? "").toUpperCase() === "OPEN";
   const showForm = !hasConversation ? composing : !waitingForStaff;
-  const canFinish = hasConversation && !waitingForStaff && !ended;
+  const canFinish = hasConversation && !ended;
 
   const send = async (event) => {
     event.preventDefault();

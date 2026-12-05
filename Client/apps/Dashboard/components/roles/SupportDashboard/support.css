@@ -423,7 +423,7 @@
 .sup-inbox .ch-search {
   margin-top: 16px;
 }
-.sup-inboxList {
+.sup-inbox .sup-inboxList {
   align-content: start;
   gap: 4px;
 }

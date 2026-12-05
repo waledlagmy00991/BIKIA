@@ -169,11 +169,7 @@ export default function SupportChatWidget({ className = "" }) {
     setError("");
   };
 
-  const bubbles = [];
-  if (ticket?.description) {
-    bubbles.push({ id: "first", body: ticket.description, mine: true, createdAt: null });
-  }
-  bubbles.push(...messages);
+  const bubbles = messages;
 
   return (
     <>

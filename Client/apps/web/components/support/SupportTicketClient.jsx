@@ -78,10 +78,6 @@ export default function SupportTicketClient({ ticketId }) {
         </div>
 
         <div className={styles.messages}>
-          <div className={styles.message}>
-            <span className={styles.author}>{formatDateTime(lang, ticket.createdAt)}</span>
-            <p className={styles.body}>{ticket.description}</p>
-          </div>
           {(ticket.messages ?? []).map((item) => (
             <div key={item.id} className={`${styles.message} ${item.mine ? styles.mine : ""}`}>
               <span className={styles.author}>

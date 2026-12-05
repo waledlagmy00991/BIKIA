@@ -68,6 +68,9 @@ const createSupportTicket = async ({ userId, subject, description, orderId, db =
         const ticket = await tx.supportTicket.create({
             data: { userId, subject, description, ...(orderId && { orderId }) },
         });
+        await tx.supportTicketMessage.create({
+            data: { ticketId: ticket.id, senderId: userId, message: description },
+        });
         await notifyRoleUsers(tx, ["SUPPORT_TEAM"], {
             eventKey: `support-ticket-created:${ticket.id}`,
             type: "SUPPORT_TICKET_CREATED",
@@ -223,6 +226,7 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
     const ticket = await db.supportTicket.findUnique({
         where: { id: ticketId },
         include: {
+            user: { select: { id: true, name: true, email: true } },
             assignedTo: { select: { id: true, name: true } },
             order: {
                 select: {
@@ -250,6 +254,19 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
         ? ticket.messages
         : ticket.messages.filter((message) => !message.isInternal)
     ).map((message) => ({ ...message, mine: message.senderId === userId }));
+
+    if (visibleMessages.length === 0 && ticket.description) {
+        visibleMessages.push({
+            id: `${ticket.id}:description`,
+            ticketId: ticket.id,
+            senderId: ticket.userId,
+            message: ticket.description,
+            isInternal: false,
+            createdAt: ticket.createdAt,
+            sender: ticket.user,
+            mine: ticket.userId === userId,
+        });
+    }
 
     return { ...ticket, messages: visibleMessages };
 };

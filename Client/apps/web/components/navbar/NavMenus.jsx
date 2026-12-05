@@ -110,10 +110,10 @@ export function NotificationsBody({ items = [] }) {
   );
 }
 
-export function NotificationsMenu({ open, onToggle, items = [] }) {
+export function NotificationsMenu({ open, onToggle, items = [], extra = null }) {
   const { t } = usePreferences();
   return (
-    <Menu id="notifications-menu" open={open} onToggle={onToggle} label={t('nav.notifications')} icon="bell" panelClass={styles.panelWide}>
+    <Menu id="notifications-menu" open={open} onToggle={onToggle} label={t('nav.notifications')} icon="bell" panelClass={styles.panelWide} extra={extra}>
       <NotificationsBody items={items} />
     </Menu>
   );

@@ -2,6 +2,7 @@ import './globals.css';
 import { DIRS, THEME_COOKIE } from '@bikia/i18n/config';
 import { getLang, getTheme } from '@/lib/i18n/server';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
+import { UserNotificationsProvider } from '@/components/providers/UserNotificationsProvider';
 import { LoginGateProvider } from '@/components/auth/LoginGate';
 import DashboardNavbar from '@/components/navbar/DashboardNavbar/DashboardNavbar';
 import BootSplash from '@/components/loading/BootSplash';
@@ -30,12 +31,14 @@ export default async function RootLayout({ children }) {
       <body>
         <BootSplash />
         <PreferencesProvider initialLang={lang} initialTheme={theme}>
+          <UserNotificationsProvider>
           <LoginGateProvider authenticated={false}>
             <DashboardNavbar authenticated={false} />
             {children}
             <SiteTour />
             <BikiaChatBot />
           </LoginGateProvider>
+          </UserNotificationsProvider>
         </PreferencesProvider>
       </body>
     </html>

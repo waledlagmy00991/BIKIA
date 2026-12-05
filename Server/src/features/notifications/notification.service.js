@@ -1,5 +1,6 @@
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
+import { getNotificationTemplate } from "./notification.templates.js";
 
 const parsePaginationValue = (value, fallback, maximum, field) => {
     if (value === undefined) {
@@ -12,7 +13,7 @@ const parsePaginationValue = (value, fallback, maximum, field) => {
     return parsed;
 };
 
-const listNotifications = async ({ userId, page = 1, limit = 20, unread, db = prisma }) => {
+const listNotifications = async ({ userId, page = 1, limit = 20, unread, lang = "en", db = prisma }) => {
     const safePage = parsePaginationValue(page, 1, Number.MAX_SAFE_INTEGER, "page");
     const safeLimit = parsePaginationValue(limit, 20, 100, "limit");
     const skip = (safePage - 1) * safeLimit;
@@ -25,7 +26,7 @@ const listNotifications = async ({ userId, page = 1, limit = 20, unread, db = pr
         ...(unread === false && { readAt: { not: null } }),
     };
 
-    const [items, total, unreadCount] = await Promise.all([
+    const [rows, total, unreadCount] = await Promise.all([
         db.userNotification.findMany({
             where,
             orderBy: { createdAt: "desc" },
@@ -35,6 +36,15 @@ const listNotifications = async ({ userId, page = 1, limit = 20, unread, db = pr
         db.userNotification.count({ where }),
         db.userNotification.count({ where: { userId, readAt: null } }),
     ]);
+
+    const items = rows.map((row) => {
+        const localized = getNotificationTemplate(row.type, lang);
+        return {
+            ...row,
+            localizedTitle: localized.title,
+            localizedMessage: localized.message,
+        };
+    });
 
     return { items, page: safePage, limit: safeLimit, total, unreadCount };
 };

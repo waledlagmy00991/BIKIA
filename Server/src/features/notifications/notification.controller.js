@@ -29,6 +29,7 @@ const listNotificationsController = asyncWrapper(async (req, res) => {
         page: req.query.page,
         limit: req.query.limit,
         unread,
+        lang: req.query.lang,
     });
 
     res.status(200).json({ success: true, data });

@@ -7,6 +7,8 @@ import { getSession } from '@/api/auth';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import BikiaLogo from '@/components/brand/BikiaLogo';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
+import { formatNotificationDate, getNotificationHref } from './notification-view';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import { Icon } from './Icons';
 import LanguageSwitch from './LanguageSwitch';
@@ -89,7 +91,19 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
   const authenticated = initialAuthenticated || clientAuthed;
   const isSupportOnly = resolvedRole === 'SUPPORT';
-  const { t } = usePreferences();
+  const { t, lang } = usePreferences();
+  const notifications = useUserNotificationsState();
+  const notifItems = notifications.items.slice(0, 8).map((n) => ({
+    id: n.id,
+    title: n.localizedTitle || n.type || '',
+    text: n.localizedMessage ?? n.message ?? '',
+    time: formatNotificationDate(n.createdAt, lang),
+    unread: !n.readAt,
+    href: getNotificationHref(n),
+  }));
+  const notifBadge = notifications.unreadCount > 0 ? (
+    <span className={styles.notifBadge}>{notifications.unreadCount > 9 ? '9+' : notifications.unreadCount}</span>
+  ) : null;
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get('section') || 'home';
@@ -233,7 +247,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             {isSupportOnly && authenticated && (
               <>
                 <div className={styles.wideOnly}>
-                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} />
+                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} />
                 </div>
                 <div className={styles.wideOnly} data-tour="nav-account">
                   <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
@@ -245,7 +259,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             {!isSupportOnly && (
               <>
                 <div className={styles.wideOnly}>
-                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} />
+                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} />
                 </div>
                 <SupportChatWidget />
                 <div className={styles.wideOnly} data-tour="nav-account">
@@ -290,10 +304,13 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 <Icon name="bell" />
               </span>
               {t('nav.notifications')}
+              {notifications.unreadCount > 0 && (
+                <span className={styles.sheetNotifCount}>{notifications.unreadCount > 9 ? '9+' : notifications.unreadCount}</span>
+              )}
               <Icon name="chevron" size={18} className={styles.sheetChevron} />
             </button>
             <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>
-              <NotificationsBody />
+              <NotificationsBody items={notifItems} />
             </div>
             {authenticated ? (
               <>

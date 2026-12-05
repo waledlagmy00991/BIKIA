@@ -46,6 +46,7 @@ import SupportTicketsSection from '../../../Dashboard/components/roles/SupportDa
 import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/SupportInbox';
 import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard/components/roles/SupportDashboard/SupportReviews';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
+import NotificationsSection from './NotificationsSection';
 
 async function authHeaders() {
   const token = await ensureAccessToken();
@@ -2493,9 +2494,7 @@ function navItemsForRole(role) {
   return SUPPORT_NAV_ITEMS;
 }
 
-const EMPTY_SECTIONS = {
-  notifications: 'bd.nav.notifications',
-};
+const EMPTY_SECTIONS = {};
 
 function isActive(item, pathname, activeSection) {
   if (item.section) return activeSection === item.section;
@@ -2983,6 +2982,7 @@ export default function DashboardClient({
             <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onInviteMember={inviteMember} />
           </DashboardView>
         )}
+        {activeSection === 'notifications' && <NotificationsSection />}
         {activeSection === 'verification' && OWNER_ROLES.includes(activeRole) && (
           <DashboardView title={t('dash.nav.verification')}>
             <CompanyVerification lang={lang} hideTitle />

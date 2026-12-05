@@ -36,6 +36,7 @@ import {
     listSupportTickets,
     replySupportTicket,
     reviewAuctionForSupport,
+    updateOwnSupportTicketStatus,
     reviewListingForSupport,
     reviewSupportReport,
     updateSupportTicketStatus,
@@ -73,6 +74,15 @@ const closeOwnSupportTicketController = asyncWrapper(async (req, res) => {
     const data = await closeOwnSupportTicket({
         ticketId: req.params.ticketId,
         userId: req.userData.userId,
+    });
+    return res.status(200).json({ data });
+});
+
+const resolveOwnSupportTicketController = asyncWrapper(async (req, res) => {
+    const data = await updateOwnSupportTicketStatus({
+        ticketId: req.params.ticketId,
+        userId: req.userData.userId,
+        status: "RESOLVED",
     });
     return res.status(200).json({ data });
 });
@@ -427,5 +437,6 @@ export {
     reviewAuctionForSupportController,
     reviewListingForSupportController,
     reviewSupportReportController,
+    resolveOwnSupportTicketController,
     updateSupportTicketStatusController,
 };

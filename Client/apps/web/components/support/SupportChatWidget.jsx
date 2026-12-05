@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getSessionUser } from "@/lib/auth/client";
 import { ensureAccessToken } from "@/api/client";
-import { createTicket, getTicket, listMyTickets, replyToTicket } from "@/api/support";
+import { closeTicket, createTicket, getTicket, listMyTickets, replyToTicket, resolveTicket } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
 import FlairButton from "@bikia/ui/FlairButton";
 import styles from "./SupportChatWidget.module.css";
@@ -30,6 +30,7 @@ export default function SupportChatWidget({ className = "" }) {
   const [messages, setMessages] = useState([]);
   const [body, setBody] = useState("");
   const [composing, setComposing] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -109,6 +110,7 @@ export default function SupportChatWidget({ className = "" }) {
   const hasConversation = Boolean(ticket?.id);
   const waitingForStaff = String(ticket?.status ?? "").toUpperCase() === "OPEN";
   const showForm = !hasConversation ? composing : !waitingForStaff;
+  const canFinish = hasConversation && !waitingForStaff && !ended;
 
   const send = async (event) => {
     event.preventDefault();
@@ -136,6 +138,27 @@ export default function SupportChatWidget({ className = "" }) {
       setError(err?.data?.message || err?.message || t("support.loadError"));
     } finally {
       setSending(false);
+    }
+  };
+
+  const finish = async (action) => {
+    if (!ticket?.id || finishing) return;
+    setFinishing(true);
+    setError("");
+    try {
+      if (action === "close") {
+        await closeTicket(ticket.id);
+      } else {
+        await resolveTicket(ticket.id);
+      }
+      setTicket(null);
+      setMessages([]);
+      setBody("");
+      setComposing(false);
+    } catch (err) {
+      setError(err?.data?.message || err?.message || t("support.loadError"));
+    } finally {
+      setFinishing(false);
     }
   };
 
@@ -217,6 +240,17 @@ export default function SupportChatWidget({ className = "" }) {
             <div className={styles.form}>
               <button type="button" className={styles.openTicket} onClick={() => setComposing(true)}>
                 {t("support.widget.openTicket")}
+              </button>
+            </div>
+          )}
+
+          {user && !ended && canFinish && (
+            <div className={styles.ticketActions}>
+              <button type="button" className={styles.ticketBtn} disabled={finishing} onClick={() => finish("close")}>
+                {t("support.widget.closeTicket")}
+              </button>
+              <button type="button" className={`${styles.ticketBtn} ${styles.ticketBtnPrimary}`} disabled={finishing} onClick={() => finish("resolve")}>
+                {t("support.widget.completeTicket")}
               </button>
             </div>
           )}

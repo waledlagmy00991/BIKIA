@@ -29,6 +29,14 @@ export function replyToTicket(ticketId, message) {
   return post(`/support/tickets/${encodeURIComponent(ticketId)}/messages`, { message });
 }
 
+export function closeTicket(ticketId) {
+  return post(`/support/tickets/${encodeURIComponent(ticketId)}/close`);
+}
+
+export function resolveTicket(ticketId) {
+  return post(`/support/tickets/${encodeURIComponent(ticketId)}/resolve`);
+}
+
 export function listSupportTickets({ status, assigneeId, page = 1, limit = 20 } = {}) {
   return get(`/api/support/tickets/manage${qs({ status, assigneeId, page, limit })}`);
 }

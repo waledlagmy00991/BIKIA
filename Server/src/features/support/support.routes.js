@@ -35,6 +35,7 @@ import {
     listOwnSupportTicketsController,
     listSupportTeamController,
     replySupportTicketController,
+    resolveOwnSupportTicketController,
     reviewAuctionForSupportController,
     reviewListingForSupportController,
     reviewSupportReportController,
@@ -55,6 +56,7 @@ router.post("/disputes/:disputeId/evidence", addDisputeEvidenceController);
 router.get("/tickets/:ticketId", getSupportTicketController);
 router.post("/tickets/:ticketId/messages", replySupportTicketController);
 router.post("/tickets/:ticketId/close", closeOwnSupportTicketController);
+router.post("/tickets/:ticketId/resolve", resolveOwnSupportTicketController);
 
 const staffRouter = Router();
 staffRouter.use(allowedTo("SUPPORT_TEAM", "SITE_ADMIN"));

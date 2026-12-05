@@ -92,21 +92,30 @@ const reportOrderNotReceived = async ({ orderId, userId, companyId, reason, db =
     return { dispute, ticket };
 };
 
-const closeOwnSupportTicket = async ({ ticketId, userId, db = prisma }) => {
+const updateOwnSupportTicketStatus = async ({ ticketId, userId, status, db = prisma }) => {
     return db.$transaction(async (tx) => {
         const ticket = await tx.supportTicket.findUnique({ where: { id: ticketId } });
         if (!ticket || ticket.userId !== userId) {
             throw generateError("Support ticket not found", 404);
+        }
+        if (!["CLOSED", "RESOLVED"].includes(status)) {
+            throw generateError("Invalid ticket status", 400);
+        }
+        if (ticket.status === status) {
+            throw generateError("Ticket already has this status", 409);
         }
         if (ticket.status === "CLOSED") {
             throw generateError("Ticket is already closed", 409);
         }
         return tx.supportTicket.update({
             where: { id: ticketId },
-            data: { status: "CLOSED" },
+            data: { status },
         });
     });
 };
+
+const closeOwnSupportTicket = async ({ ticketId, userId, db = prisma }) =>
+    updateOwnSupportTicketStatus({ ticketId, userId, status: "CLOSED", db });
 
 const listOwnSupportTickets = async ({ userId, status, page, limit, db = prisma }) => {
     if (status && !TICKET_STATUSES.has(status)) {
@@ -194,7 +203,7 @@ const listSupportConversations = async ({ status, limit = 100, db = prisma }) =>
 
     const bucket = (ticketStatus) => {
         if (ticketStatus === "OPEN") return 0;
-        if (ticketStatus === "CLOSED") return 2;
+        if (ticketStatus === "RESOLVED" || ticketStatus === "CLOSED") return 2;
         return 1;
     };
 
@@ -1150,6 +1159,7 @@ export {
     listSupportTeam,
     replySupportTicket,
     reportOrderNotReceived,
+    updateOwnSupportTicketStatus,
     reviewAuctionForSupport,
     reviewListingForSupport,
     reviewSupportReport,

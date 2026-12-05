@@ -76,7 +76,7 @@ export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
 
   return (
     <div className="sup-overview">
-      <section className="bikia-stat-grid" aria-label={s('nav.tickets')}>
+      <section className="bikia-stat-grid sup-stat-grid" aria-label={s('nav.tickets')}>
         {cards.map((card) => (
           <StatCard
             key={card.key}

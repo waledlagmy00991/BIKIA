@@ -404,6 +404,55 @@
   gap: 8px;
 }
 
+/* Compact stat cards for the support overview */
+.sup-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+.sup-stat-grid .bikia-stat-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+.sup-stat-grid .bikia-stat-inner {
+  gap: 8px;
+}
+.sup-stat-grid .bikia-stat-head {
+  padding-bottom: 8px;
+  gap: 8px;
+}
+.sup-stat-grid .bikia-stat-headMain {
+  gap: 8px;
+}
+.sup-stat-grid .bikia-stat-iconBox {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.sup-stat-grid .bikia-stat-iconBox svg {
+  width: 16px;
+  height: 16px;
+}
+.sup-stat-grid .bikia-stat-title {
+  font-size: 12px;
+}
+.sup-stat-grid .bikia-stat-sub {
+  font-size: 10.5px;
+  margin-top: 1px;
+}
+.sup-stat-grid .bikia-stat-metrics {
+  margin-top: 2px;
+}
+.sup-stat-grid .bikia-stat-metricLabel {
+  font-size: 10.5px;
+}
+.sup-stat-grid .bikia-stat-metricValue {
+  font-size: 17px;
+  margin-top: 2px;
+}
+.sup-stat-grid .bikia-stat-spark {
+  display: none;
+}
+
 /* Support inbox (chat) */
 .sup-inbox {
   grid-template-columns: 440px minmax(0, 1fr);

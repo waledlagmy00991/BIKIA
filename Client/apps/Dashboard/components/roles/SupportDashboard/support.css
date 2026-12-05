@@ -547,6 +547,10 @@
   border-color: var(--mut);
   background: #9aa1a9;
 }
+.sup-bubbleInternal .sup-bubbleMeta strong,
+.sup-bubbleInternal .sup-bubbleMeta small {
+  color: #1b5e20;
+}
 
 @media (max-width: 640px) {
   .sup-tk-composer {

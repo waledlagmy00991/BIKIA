@@ -12,8 +12,8 @@ const ROLE_LABEL_KEYS = {
   ADMIN_WEBSITE: 'dash.permissions.admin',
   PLATFORM_ADMIN: 'dash.permissions.admin',
   ADMIN: 'dash.permissions.admin',
-  SUPPORT: 'dash.permissions.admin',
-  SUPPORT_TEAM: 'dash.permissions.admin',
+  SUPPORT: 'dash.permissions.support',
+  SUPPORT_TEAM: 'dash.permissions.support',
   DRIVER: 'dash.role.driver',
 };
 

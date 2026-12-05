@@ -111,6 +111,9 @@ const requireValidMemberTarget = async (req) => {
   const actorIsOwner = actorRoles.includes("OWNER");
   const targetRoleNames = targetUser.roles.map((r) => r.name);
 
+  if (targetRoleNames.some((name) => ["SITE_ADMIN", "SUPPORT_TEAM"].includes(name))) {
+    throw generateError("Platform role members cannot be modified", 403);
+  }
   if (targetRoleNames.includes("OWNER")) {
     throw generateError("Company owner permissions cannot be modified", 403);
   }

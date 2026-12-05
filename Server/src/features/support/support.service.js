@@ -92,6 +92,22 @@ const reportOrderNotReceived = async ({ orderId, userId, companyId, reason, db =
     return { dispute, ticket };
 };
 
+const closeOwnSupportTicket = async ({ ticketId, userId, db = prisma }) => {
+    return db.$transaction(async (tx) => {
+        const ticket = await tx.supportTicket.findUnique({ where: { id: ticketId } });
+        if (!ticket || ticket.userId !== userId) {
+            throw generateError("Support ticket not found", 404);
+        }
+        if (ticket.status === "CLOSED") {
+            throw generateError("Ticket is already closed", 409);
+        }
+        return tx.supportTicket.update({
+            where: { id: ticketId },
+            data: { status: "CLOSED" },
+        });
+    });
+};
+
 const listOwnSupportTickets = async ({ userId, status, page, limit, db = prisma }) => {
     if (status && !TICKET_STATUSES.has(status)) {
         throw generateError("Invalid ticket status", 400);
@@ -155,6 +171,43 @@ const listSupportTeam = async ({ db = prisma }) => {
         select: { id: true, name: true, email: true },
         orderBy: { name: "asc" },
     });
+};
+
+const listSupportConversations = async ({ status, limit = 100, db = prisma }) => {
+    if (status && !TICKET_STATUSES.has(status)) {
+        throw generateError("Invalid ticket status", 400);
+    }
+    const take = Math.min(Math.max(Number(limit) || 100, 1), 200);
+    const tickets = await db.supportTicket.findMany({
+        where: status ? { status } : {},
+        orderBy: { createdAt: "desc" },
+        take,
+        include: {
+            user: { select: { id: true, name: true, email: true, phone: true } },
+            messages: {
+                orderBy: { createdAt: "desc" },
+                take: 1,
+                include: { sender: { select: { id: true, name: true, email: true } } },
+            },
+        },
+    });
+
+    const bucket = (ticketStatus) => {
+        if (ticketStatus === "OPEN") return 0;
+        if (ticketStatus === "CLOSED") return 2;
+        return 1;
+    };
+
+    const activityAt = (ticket) =>
+        ticket.messages[0]?.createdAt ?? ticket.updatedAt ?? ticket.createdAt;
+
+    tickets.sort((a, b) => {
+        const bucketDiff = bucket(a.status) - bucket(b.status);
+        if (bucketDiff !== 0) return bucketDiff;
+        return new Date(activityAt(b)) - new Date(activityAt(a));
+    });
+
+    return tickets;
 };
 
 const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
@@ -1064,6 +1117,7 @@ export {
     addSupportTicketInternalNote,
     assignSupportTicket,
     createSupportReport,
+    closeOwnSupportTicket,
     createSupportTicket,
     escalateDispute,
     escalateAuction,
@@ -1085,6 +1139,7 @@ export {
     listSupportReports,
     listSupportTickets,
     listOwnSupportTickets,
+    listSupportConversations,
     listSupportTeam,
     replySupportTicket,
     reportOrderNotReceived,

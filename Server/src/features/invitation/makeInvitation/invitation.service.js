@@ -44,8 +44,8 @@ const createInvitationService = async ({ email, roleName, companyId, invitedById
         include: { roles: true },
     });
 
-    if (existingUser?.roles.some((role) => role.name === "SITE_ADMIN")) {
-        throw generateError("SITE_ADMIN users cannot join a company through invitations", 403);
+    if (existingUser?.roles.some((role) => ["SITE_ADMIN", "SUPPORT_TEAM"].includes(role.name))) {
+        throw generateError("Platform role users cannot join a company through invitations", 403);
     }
 
     if (

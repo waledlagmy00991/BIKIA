@@ -44,6 +44,7 @@ import WebsiteAdminDashboard from '../../../Dashboard/components/roles/WebsiteAd
 import SupportOverviewSection from '../../../Dashboard/components/roles/SupportDashboard/SupportOverview';
 import SupportTicketsSection from '../../../Dashboard/components/roles/SupportDashboard/SupportTickets';
 import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/SupportInbox';
+import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard/components/roles/SupportDashboard/SupportReviews';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
 
 async function authHeaders() {
@@ -2419,10 +2420,10 @@ const BUYER_NAV_ITEMS = [
 
 const SUPPORT_NAV_ITEMS = [
   { key: 'home', icon: 'home', section: 'home' },
-  { key: 'tickets', icon: 'tickets', section: 'tickets', labelKey: 'sup.nav.tickets' },
-  { key: 'chat', icon: 'chat', section: 'messages' },
+  { key: 'chat', icon: 'chat', section: 'messages', labelKey: 'sup.nav.tickets' },
   { key: 'notifications', icon: 'bell', section: 'notifications' },
-  { key: 'profile', icon: 'user', section: 'profile' },
+  { key: 'reviewListings', icon: 'shield', section: 'review-listings', labelKey: 'sup.nav.reviewListings' },
+  { key: 'reviewAuctions', icon: 'tag', section: 'review-auctions', labelKey: 'sup.nav.reviewAuctions' },
   { key: 'settings', icon: 'settings', section: 'settings' },
 ];
 
@@ -2490,8 +2491,6 @@ function navItemsForRole(role) {
 }
 
 const EMPTY_SECTIONS = {
-  delivery: 'bd.nav.delivery',
-  messages: 'bd.nav.chat',
   notifications: 'bd.nav.notifications',
 };
 
@@ -2912,6 +2911,16 @@ export default function DashboardClient({
               focusTicket={supportTicket}
               onFocusHandled={() => setSupportTicket(null)}
             />
+          </DashboardView>
+        )}
+        {kind === 'SUPPORT' && activeSection === 'review-listings' && (
+          <DashboardView title={t('sup.nav.reviewListings')}>
+            <SupportReviewListings t={t} language={lang} />
+          </DashboardView>
+        )}
+        {kind === 'SUPPORT' && activeSection === 'review-auctions' && (
+          <DashboardView title={t('sup.nav.reviewAuctions')}>
+            <SupportReviewAuctions t={t} language={lang} />
           </DashboardView>
         )}
         {kind === 'SUPPORT' && activeRole !== 'SUPPORT' && activeSection === 'orders' && (

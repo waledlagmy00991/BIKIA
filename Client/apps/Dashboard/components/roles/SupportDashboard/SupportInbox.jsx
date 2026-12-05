@@ -7,18 +7,28 @@ import '../../shared/sections/Messages/chat.css';
 import {
   addTicketInternalNote,
   getSupportTicket,
-  listSupportTickets,
+  listSupportConversations,
   replySupportTicket,
+  updateTicketStatus,
 } from '../../../../web/api/support';
+import { getSupportSocket } from '../../../../web/lib/socket';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import { Toast } from '../../shared/sections/Orders/components/Feedback';
 import './support.css';
 
-const POLL_MS = 15000;
+const POLL_MS = 30000;
+const FILTERS = [
+  { key: 'ALL', status: '' },
+  { key: 'OPEN', status: 'OPEN' },
+  { key: 'IN_PROGRESS', status: 'IN_PROGRESS' },
+  { key: 'WAITING_FOR_USER', status: 'WAITING_FOR_USER' },
+  { key: 'RESOLVED', status: 'RESOLVED' },
+  { key: 'CLOSED', status: 'CLOSED' },
+];
 
 function statusTone(status) {
   if (status === 'OPEN') return 'warn';
-  if (status === 'IN_PROGRESS') return 'info';
+  if (status === 'IN_PROGRESS' || status === 'WAITING_FOR_USER') return 'info';
   if (status === 'RESOLVED') return 'ok';
   return 'muted';
 }
@@ -35,6 +45,7 @@ export default function SupportInbox({ t, language = 'en' }) {
     return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' }).format(value);
   };
 
+  const [filter, setFilter] = useState('ALL');
   const [query, setQuery] = useState('');
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,26 +59,33 @@ export default function SupportInbox({ t, language = 'en' }) {
   const [draft, setDraft] = useState('');
   const [internalReply, setInternalReply] = useState(false);
   const [sending, setSending] = useState(false);
+  const [completing, setCompleting] = useState(false);
   const [toast, setToast] = useState(null);
   const messagesRef = useRef(null);
+  const socketRef = useRef(null);
 
   const say = useCallback((text, type) => setToast({ text, type, k: Date.now() }), []);
 
-  const loadTickets = useCallback(async () => {
+  const loadTickets = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
-      const res = await listSupportTickets({ limit: 50 });
-      setTickets(Array.isArray(res?.data?.items) ? res.data.items : []);
+      const status = FILTERS.find((f) => f.key === filter)?.status || '';
+      const res = await listSupportConversations({ status: status || undefined, limit: 100 });
+      setTickets(Array.isArray(res?.data) ? res.data : []);
       setError('');
     } catch {
       setError(s('tk.error'));
     } finally {
       setLoading(false);
     }
-  }, [s]);
+  }, [filter, s]);
 
   useEffect(() => {
     loadTickets();
-    const id = setInterval(loadTickets, POLL_MS);
+  }, [loadTickets]);
+
+  useEffect(() => {
+    const id = setInterval(() => loadTickets(true), POLL_MS);
     return () => clearInterval(id);
   }, [loadTickets]);
 
@@ -103,7 +121,7 @@ export default function SupportInbox({ t, language = 'en' }) {
     () => (Array.isArray(ticket?.messages) ? [...ticket.messages].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)) : []),
     [ticket],
   );
-  const closed = ticket?.status === 'CLOSED';
+  const closed = ticket?.status === 'CLOSED' || ticket?.status === 'RESOLVED';
 
   useEffect(() => {
     const el = messagesRef.current;
@@ -122,7 +140,7 @@ export default function SupportInbox({ t, language = 'en' }) {
 
   const lastMessage = (item) => {
     const list = Array.isArray(item.messages) ? item.messages : [];
-    return list.length ? list[list.length - 1] : null;
+    return list.length ? list[0] : null;
   };
 
   const selectTicket = (item) => {
@@ -132,6 +150,39 @@ export default function SupportInbox({ t, language = 'en' }) {
     setInternalReply(false);
   };
 
+  // Socket.io: join the ticket room and listen for live updates.
+  useEffect(() => {
+    let disposed = false;
+    let sock = null;
+
+    getSupportSocket().then((instance) => {
+      if (disposed || !instance) return;
+      sock = instance;
+      socketRef.current = instance;
+
+      instance.on('ticket:message', (payload) => {
+        if (!payload?.ticketId) return;
+        loadTickets(true);
+        if (payload.ticketId === selectedId) loadDetail(payload.ticketId, true);
+      });
+      instance.on('ticket:list', () => loadTickets(true));
+      instance.on('ticket:status', (payload) => {
+        if (!payload?.ticketId) return;
+        loadTickets(true);
+        if (payload.ticketId === selectedId) loadDetail(payload.ticketId, true);
+      });
+
+      if (selectedId) {
+        instance.emit('ticket:join', { ticketId: selectedId });
+      }
+    });
+
+    return () => {
+      disposed = true;
+      if (sock && selectedId) sock.emit('ticket:leave', { ticketId: selectedId });
+    };
+  }, [selectedId, loadTickets, loadDetail]);
+
   const send = async () => {
     const message = draft.trim();
     if (!message || !selectedId || sending) return;
@@ -140,15 +191,44 @@ export default function SupportInbox({ t, language = 'en' }) {
       if (internalReply) {
         await addTicketInternalNote(selectedId, message);
       } else {
-        await replySupportTicket(selectedId, message);
+        const sock = socketRef.current;
+        if (sock?.connected) {
+          const ack = await new Promise((resolve) => {
+            sock.timeout(8000).emit('ticket:message', { ticketId: selectedId, message }, (err, res) => {
+              resolve(err ? { ok: false, message: err.message } : res);
+            });
+          });
+          if (ack?.ok === false) throw new Error(ack.message || s('tk.error'));
+        } else {
+          await replySupportTicket(selectedId, message);
+        }
       }
       setDraft('');
       await loadDetail(selectedId);
-      loadTickets();
+      loadTickets(true);
     } catch (err) {
       say(err?.message || s('tk.error'), 'error');
     } finally {
       setSending(false);
+    }
+  };
+
+  const completeTicket = async () => {
+    if (!selectedId || completing) return;
+    setCompleting(true);
+    try {
+      await updateTicketStatus(selectedId, 'RESOLVED');
+      const sock = socketRef.current;
+      if (sock?.connected) {
+        sock.emit('ticket:status', { ticketId: selectedId, status: 'RESOLVED' });
+      }
+      await loadDetail(selectedId);
+      loadTickets(true);
+      say(s('tk.resolved'), 'success');
+    } catch (err) {
+      say(err?.message || s('tk.error'), 'error');
+    } finally {
+      setCompleting(false);
     }
   };
 
@@ -167,6 +247,20 @@ export default function SupportInbox({ t, language = 'en' }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+        </div>
+        <div className="sup-tk-filters" role="tablist">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              role="tab"
+              aria-selected={filter === f.key}
+              className={`sup-tk-filter ${filter === f.key ? 'sup-tk-filterOn' : ''}`}
+              onClick={() => setFilter(f.key)}
+            >
+              {f.key === 'ALL' ? s('tk.filterAll') : s(`st.${f.key}`)}
+            </button>
+          ))}
         </div>
         <div className="ch-listBody sup-inboxList">
           {loading ? (
@@ -203,7 +297,7 @@ export default function SupportInbox({ t, language = 'en' }) {
                       <span className="sup-inboxMeta">
                         <span className="sup-inboxTop">
                           <strong>{item.subject}</strong>
-                          <small>{fmtTime(item.updatedAt ?? item.createdAt)}</small>
+                          <small>{fmtTime(item.messages?.[0]?.createdAt ?? item.updatedAt ?? item.createdAt)}</small>
                         </span>
                         <span className="sup-inboxSub">
                           {item.user?.name ?? item.user?.email ?? '—'}
@@ -239,6 +333,16 @@ export default function SupportInbox({ t, language = 'en' }) {
                 </small>
               </div>
               {ticket?.status && <Badge tone={statusTone(ticket.status)}>{s(`st.${ticket.status}`)}</Badge>}
+              {ticket?.status && !['RESOLVED', 'CLOSED'].includes(ticket.status) && (
+                <button
+                  type="button"
+                  className="sup-tk-complete"
+                  onClick={completeTicket}
+                  disabled={completing}
+                >
+                  {completing ? s('tk.resolving') : s('tk.resolve')}
+                </button>
+              )}
             </header>
 
             <div className="ch-messages sup-inboxMessages" role="log" aria-live="polite" ref={messagesRef}>
@@ -311,4 +415,3 @@ export default function SupportInbox({ t, language = 'en' }) {
     </div>
   );
 }
-

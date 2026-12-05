@@ -33,6 +33,10 @@ export function listSupportTickets({ status, assigneeId, page = 1, limit = 20 } 
   return get(`/api/support/tickets/manage${qs({ status, assigneeId, page, limit })}`);
 }
 
+export function listSupportConversations({ status, limit = 100 } = {}) {
+  return get(`/api/support/tickets/conversations${qs({ status, limit })}`);
+}
+
 export function getSupportTicket(ticketId) {
   return get(`/api/support/tickets/${encodeURIComponent(ticketId)}`);
 }
@@ -67,4 +71,40 @@ export function listSupportReports({ status, resourceType, page = 1, limit = 20 
 
 export function listEscalatedListings({ page = 1, limit = 20 } = {}) {
   return get(`/api/support/listings${qs({ page, limit })}`);
+}
+
+export function getSupportListing(listingId) {
+  return get(`/api/support/listings/${encodeURIComponent(listingId)}`);
+}
+
+export function reviewSupportListing(listingId, payload) {
+  return patch(`/api/support/listings/${encodeURIComponent(listingId)}/review`, payload);
+}
+
+export function escalateSupportListing(listingId, reason) {
+  return post(`/api/support/listings/${encodeURIComponent(listingId)}/escalate`, { reason });
+}
+
+export function addListingNote(listingId, note) {
+  return post(`/api/support/listings/${encodeURIComponent(listingId)}/notes`, { note });
+}
+
+export function listEscalatedAuctions({ page = 1, limit = 20 } = {}) {
+  return get(`/api/support/auctions${qs({ page, limit })}`);
+}
+
+export function getSupportAuction(auctionId) {
+  return get(`/api/support/auctions/${encodeURIComponent(auctionId)}`);
+}
+
+export function reviewSupportAuction(auctionId, payload) {
+  return patch(`/api/support/auctions/${encodeURIComponent(auctionId)}/review`, payload);
+}
+
+export function escalateSupportAuction(auctionId, reason) {
+  return post(`/api/support/auctions/${encodeURIComponent(auctionId)}/escalate`, { reason });
+}
+
+export function addAuctionNote(auctionId, note) {
+  return post(`/api/support/auctions/${encodeURIComponent(auctionId)}/notes`, { note });
 }

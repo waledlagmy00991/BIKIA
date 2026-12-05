@@ -1,9 +1,9 @@
-import { createServer } from "node:http";
+import { createServer } from 'node:http';
 import dotenv from 'dotenv';
 import app from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { startAuctionLifecycleWorker } from './features/auction/auction.lifecycle.worker.js';
-import { initChatSockets } from './socket/chat.socket.js';
+import { initSocket } from './socket/index.js';
 
 dotenv.config();
 
@@ -14,7 +14,7 @@ const start = async () => {
     startAuctionLifecycleWorker();
 
     const server = createServer(app);
-    initChatSockets(server);
+    initSocket(server);
 
     server.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);

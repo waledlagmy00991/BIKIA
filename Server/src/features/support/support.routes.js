@@ -11,6 +11,7 @@ import {
     assignSupportTicketController,
     escalateAuctionController,
     createSupportReportController,
+    closeOwnSupportTicketController,
     createSupportTicketController,
     escalateDisputeController,
     escalateListingController,
@@ -29,6 +30,7 @@ import {
     listSupportDisputesController,
     listSupportOrdersController,
     listSupportReportsController,
+    listSupportConversationsController,
     listSupportTicketsController,
     listOwnSupportTicketsController,
     listSupportTeamController,
@@ -52,11 +54,13 @@ router.post("/disputes/:disputeId/evidence", addDisputeEvidenceController);
 
 router.get("/tickets/:ticketId", getSupportTicketController);
 router.post("/tickets/:ticketId/messages", replySupportTicketController);
+router.post("/tickets/:ticketId/close", closeOwnSupportTicketController);
 
 const staffRouter = Router();
 staffRouter.use(allowedTo("SUPPORT_TEAM", "SITE_ADMIN"));
 
 staffRouter.get("/team", listSupportTeamController);
+staffRouter.get("/tickets/conversations", listSupportConversationsController);
 staffRouter.get("/tickets/manage", listSupportTicketsController);
 staffRouter.patch("/tickets/:ticketId/status", updateSupportTicketStatusController);
 staffRouter.patch("/tickets/:ticketId/assign", assignSupportTicketController);

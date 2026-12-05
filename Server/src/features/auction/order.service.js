@@ -12,6 +12,7 @@ import { notifyCompanyMembers, notifyUser } from "../notifications/user.notifica
 import { purgeConversationForOrder } from "../chat/chat.service.js";
 
 const ORDER_MEMBER_ROLES = new Set(["BUYER", "SELLER", "ADMIN", "OWNER"]);
+const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
 
 const lockOrder = async (tx, orderId) => {
     await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
@@ -385,7 +386,10 @@ const updateOrderShipping = async ({
             ...(carrier !== undefined && { shippingCarrier: carrier || null }),
             ...(trackingNumber !== undefined && { trackingNumber: trackingNumber || null }),
             ...(trackingUrl !== undefined && { trackingUrl: trackingUrl || null }),
-            ...(shippingStatus === "SHIPPED" && !order.shippedAt && { shippedAt: now }),
+            ...(shippingStatus === "SHIPPED" && !order.shippedAt && {
+                shippedAt: now,
+                escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
+            }),
         },
     });
 

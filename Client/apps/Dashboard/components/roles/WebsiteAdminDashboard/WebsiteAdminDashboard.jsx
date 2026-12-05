@@ -8,6 +8,7 @@ import "../../../layouts/admin-light.css";
 import { DashboardSection } from "../../shared/Header/Header";
 import StatCard from "../../shared/StatCard";
 import ProfileClient from "../../../../web/components/profile/ProfileClient";
+import EscrowCountdown from "./EscrowCountdown";
 import "./WebsiteAdminDashboard.css";
 
 const LIMIT = 20;
@@ -1464,6 +1465,7 @@ export default function WebsiteAdminDashboard({
           ["buyer", "Buyer", (r) => r.buyerCompany?.name],
           ["seller", "Seller", (r) => r.sellerCompany?.name],
           ["amount", "Total"],
+          ["escrowRelease", "Auto-release", (r) => <EscrowCountdown order={r} />],
           ["status", "Status"],
         ]}
       />

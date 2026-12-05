@@ -1027,6 +1027,7 @@ const releaseMatureEscrows = async ({ db = prisma, now = new Date(), batchSize =
     const orders = await db.order.findMany({
         where: {
             status: "ESCROW",
+            shippingStatus: { in: ["SHIPPED", "DELIVERED"] },
             escrowReleaseAt: { lte: now },
         },
         select: { id: true },

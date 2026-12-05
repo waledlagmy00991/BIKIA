@@ -84,7 +84,18 @@ const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 
         db.order.findMany({
             where,
             include: {
-                listing: { select: { id: true, title: true, unit: true, createdById: true, managerId: true } },
+                listing: {
+                    select: {
+                        id: true,
+                        title: true,
+                        unit: true,
+                        createdById: true,
+                        managerId: true,
+                        company: { select: { name: true } },
+                    },
+                },
+                buyerCompany: { select: { name: true } },
+                sellerCompany: { select: { name: true } },
                 dispute: true,
             },
             orderBy: { createdAt: "desc" },
@@ -135,12 +146,7 @@ const openOrderDispute = async ({
         throw generateError("Order not found", 404);
     }
 
-    if (
-        order.status !== "ESCROW" ||
-        order.escrowAmount.lessThanOrEqualTo(0) ||
-        !order.escrowReleaseAt ||
-        order.escrowReleaseAt <= now
-    ) {
+    if (order.status !== "ESCROW" || order.escrowAmount.lessThanOrEqualTo(0)) {
         throw generateError("This order is no longer eligible for a dispute", 409);
     }
 

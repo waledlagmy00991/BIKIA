@@ -7,6 +7,7 @@ const COPY = {
   en: {
     receipt: 'RECEIPT',
     poweredBy: 'Bikia',
+    receiptNo: 'Receipt No.',
     to: 'To',
     method: 'Payment method',
     date: 'Date',
@@ -23,6 +24,7 @@ const COPY = {
   ar: {
     receipt: 'إيصال',
     poweredBy: 'بيكيا',
+    receiptNo: 'رقم الإيصال',
     to: 'إلى',
     method: 'طريقة الدفع',
     date: 'التاريخ',
@@ -36,6 +38,14 @@ const COPY = {
     done: 'تم',
     wallet: 'محفظة بيكيا',
   },
+};
+
+const receiptRef = (value) => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  const clean = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (clean.length <= 12) return clean || raw;
+  return `BKM-${clean.slice(0, 4)}-${clean.slice(4, 8)}`;
 };
 
 const fmtAmount = (value, locale) =>
@@ -116,7 +126,8 @@ function buildReceiptHtml({ data, lang, autoPrint = true }) {
   const amount = fmtAmount(data.amount, locale);
   const currency = data.currency || 'BAME';
   const dateStr = fmtDateTime(data.date, locale);
-  const bars = barcodeBars(`${data.amount}|${data.date}`);
+  const txn = receiptRef(data.transactionId) || '—';
+  const bars = barcodeBars(txn);
 
   const rows = [
     [t.description, data.title],
@@ -140,7 +151,7 @@ function buildReceiptHtml({ data, lang, autoPrint = true }) {
     .map((w) => `<span style="display:inline-block;width:${w}px;height:38px;background:#111;"></span>`)
     .join('');
 
-  return `<!doctype html><html dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escapeHtml(t.receipt)} · ${escapeHtml(dateStr)}</title>
+  return `<!doctype html><html dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escapeHtml(t.receipt)} ${escapeHtml(txn)}</title>
 <style>
   body{font-family:Arial,Helvetica,sans-serif;background:#e5e7eb;margin:0;padding:32px 16px;color:#111;}
   .sheet{max-width:380px;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:28px 26px 0;position:relative;}
@@ -222,6 +233,7 @@ export default function PaymentReceipt({ data, lang = 'en', onClose, onDone }) {
           </div>
           <div className={s.paperRule} />
           <dl className={s.paperRows}>
+            <div className={s.paperRow}><dt>{t.receiptNo}</dt><dd dir="ltr">{receiptRef(data.transactionId) || '—'}</dd></div>
             <div className={s.paperRow}><dt>{data.partyLabel || t.to}</dt><dd>{data.partyName}</dd></div>
             {data.partySub ? <div className={s.paperRow}><dt /><dd>{data.partySub}</dd></div> : null}
             <div className={s.paperRow}><dt>{t.method}</dt><dd>{data.method}</dd></div>
@@ -232,7 +244,7 @@ export default function PaymentReceipt({ data, lang = 'en', onClose, onDone }) {
             <div className={s.paperRow}><dt>{t.subtotal}</dt><dd dir="ltr">{amountText}</dd></div>
             <div className={`${s.paperRow} ${s.paperRowTotal}`}><dt>{t.total}</dt><dd dir="ltr">{amountText}</dd></div>
           </dl>
-          <Barcode seed={`${data.amount}|${data.date}`} className={s.barcode} />
+          <Barcode seed={data.transactionId || String(data.amount)} className={s.barcode} />
           <div className={s.paperFoot}>{t.poweredBy}</div>
           <div className={s.zigzag} aria-hidden="true" />
         </div>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
-import { purchaseRequestAction } from "@/api/purchaseRequests";
+import { ensureAccessToken } from "@/api/client";
 import { confirmOrderDelivery, reportOrderNotReceived } from "@/api/orders";
 import FlairButton from "@bikia/ui/FlairButton";
 import { countdownText, formatDateTime, money } from "./format";
@@ -48,7 +48,26 @@ export default function RequestList({ requests, view }) {
     setBusyId(request.id);
     setFailure({ id: "", code: "", message: "" });
     try {
-      await purchaseRequestAction({ action, requestId: request.id });
+      const token = await ensureAccessToken();
+      const response = await fetch("/api/purchase-requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action,
+          requestId: request.id,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setFailure({
+          id: request.id,
+          code: payload.code ?? "unavailableService",
+        });
+        return;
+      }
       router.refresh();
     } catch (error) {
       setFailure({

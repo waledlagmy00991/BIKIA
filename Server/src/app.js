@@ -19,6 +19,7 @@ import createMockPaymentRouter from './features/payment/mock/mock.payment.routes
 import supportRoutes from './features/support/support.routes.js';
 import notificationRoutes from './features/notifications/notification.routes.js';
 import chatRoutes from './features/chat/chat.routes.js';
+import platformStatsRoutes from './features/stats/platform.stats.routes.js';
 dotenv.config();
 
 const app = express();
@@ -83,6 +84,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/chats', chatRoutes);
+app.use('/api/stats', platformStatsRoutes);
 
 
 

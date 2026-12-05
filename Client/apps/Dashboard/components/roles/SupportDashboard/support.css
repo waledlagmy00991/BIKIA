@@ -1,0 +1,451 @@
+.sup-overview,
+.sup-tickets {
+  display: grid;
+  gap: 20px;
+  color: var(--ink);
+}
+
+.sup-muted {
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.sup-recentHead {
+  margin-bottom: 12px;
+}
+.sup-recentHead h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink-strong, var(--ink));
+}
+
+.sup-ticketList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.sup-ticketRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: start;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.sup-ticketRow:hover {
+  border-color: var(--field-line-hover, var(--line));
+  background: var(--field-bg-soft, transparent);
+}
+
+.sup-ticketMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.sup-ticketMain strong {
+  font-size: 14px;
+  color: var(--ink-strong, var(--ink));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sup-ticketMain small {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.sup-ticketSide {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+  flex-shrink: 0;
+}
+.sup-ticketAssignee {
+  font-size: 11.5px;
+  color: var(--mut);
+}
+
+/* Tickets panel */
+.sup-tk-panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.sup-ticketTable {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.sup-ticketTable li + li .sup-ticketRow {
+  border-top: none;
+  border-radius: 0;
+}
+.sup-ticketTable li:first-child .sup-ticketRow {
+  border-radius: 12px 12px 0 0;
+}
+.sup-ticketTable li:last-child .sup-ticketRow {
+  border-radius: 0 0 12px 12px;
+}
+.sup-ticketTable li:only-child .sup-ticketRow {
+  border-radius: 12px;
+}
+
+.sup-tk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sup-tk-tab {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--mut);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.sup-tk-tabOn {
+  background: var(--neon-fill, var(--neon-soft));
+  border-color: var(--neon-fill, var(--neon-soft));
+  color: var(--neon-fill-ink, #fff);
+}
+
+.sup-tk-search {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--field-line, var(--line));
+  background: var(--field-bg-soft, transparent);
+  color: var(--ink);
+  font-size: 14px;
+}
+.sup-tk-search:focus {
+  outline: none;
+  border-color: var(--neon-soft, var(--neon));
+}
+
+.sup-empty {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 18px 6px;
+}
+.sup-empty strong {
+  color: var(--ink-strong, var(--ink));
+}
+.sup-empty span {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.sup-tk-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--mut);
+  font-size: 13px;
+}
+.sup-tk-pager button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sup-tk-pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Ticket detail (inside modal) */
+.sup-tk-detailBody {
+  display: grid;
+  gap: 14px;
+}
+.sup-tk-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sup-tk-head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink-strong, var(--ink));
+}
+.sup-tk-head p {
+  margin: 4px 0 0;
+}
+
+.sup-tk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sup-field {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mut);
+}
+.sup-field select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--field-line, var(--line));
+  background: var(--field-bg-soft, var(--card, transparent));
+  color: var(--ink);
+  font-size: 13px;
+  min-width: 150px;
+}
+
+.sup-tk-desc {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--field-bg-soft, transparent);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.sup-tk-messages {
+  display: grid;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.sup-msg {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--field-bg-soft, transparent);
+}
+.sup-msgInternal {
+  border-style: dashed;
+  border-color: var(--warn, #f5c451);
+}
+.sup-msgMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.sup-msgMeta strong {
+  font-size: 12.5px;
+  color: var(--ink-strong, var(--ink));
+}
+.sup-msgMeta small {
+  color: var(--mut);
+  font-size: 11.5px;
+}
+.sup-msg p {
+  margin: 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.sup-tk-composer {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+.sup-tk-internalToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  font-size: 12.5px;
+  color: var(--mut);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sup-tk-composer textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--field-line, var(--line));
+  background: var(--field-bg-soft, transparent);
+  color: var(--ink);
+  font-size: 14px;
+  font-family: inherit;
+}
+.sup-tk-composer textarea:focus {
+  outline: none;
+  border-color: var(--neon-soft, var(--neon));
+}
+
+.sup-btn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sup-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sup-btnPrimary {
+  background: var(--neon-fill, var(--neon-soft));
+  border-color: var(--neon-fill, var(--neon-soft));
+  color: var(--neon-fill-ink, #fff);
+}
+
+/* Support inbox (chat) */
+.sup-inbox {
+  min-height: 560px;
+}
+.sup-inboxList {
+  align-content: start;
+  gap: 4px;
+}
+.sup-inboxItems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.sup-inboxItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: start;
+}
+.sup-inboxItem:hover {
+  background: var(--field-bg-soft, transparent);
+}
+.sup-inboxItemOn {
+  background: var(--field-bg-soft, transparent);
+  border-color: var(--neon-soft, var(--neon));
+}
+.sup-inboxAvatar {
+  flex-shrink: 0;
+  inline-size: 38px;
+  block-size: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--field-bg-soft, var(--line));
+  color: var(--mut);
+}
+.sup-inboxMeta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.sup-inboxTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sup-inboxTop strong {
+  font-size: 13.5px;
+  color: var(--ink-strong, var(--ink));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sup-inboxTop small {
+  color: var(--mut);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.sup-inboxSub {
+  font-size: 12px;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sup-inboxMessages {
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+}
+.sup-bubble {
+  align-self: flex-start;
+}
+.sup-bubbleInternal {
+  align-self: flex-end;
+}
+.sup-inboxClosed {
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.sup-bubble {
+  max-inline-size: 78%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 9px 12px;
+  background: var(--field-bg-soft, transparent);
+}
+.sup-bubble p {
+  margin: 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.sup-bubbleMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+.sup-bubbleMeta strong {
+  font-size: 12px;
+  color: var(--ink-strong, var(--ink));
+}
+.sup-bubbleMeta small {
+  color: var(--mut);
+  font-size: 11px;
+}
+.sup-bubbleInternal {
+  border-style: dashed;
+  border-color: var(--warn, #f5c451);
+  margin-inline-start: auto;
+}
+
+@media (max-width: 640px) {
+  .sup-tk-composer {
+    grid-template-columns: 1fr auto;
+  }
+  .sup-tk-internalToggle {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+  .sup-bubble {
+    max-inline-size: 92%;
+  }
+}

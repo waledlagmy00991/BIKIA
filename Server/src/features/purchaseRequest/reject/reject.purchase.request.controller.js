@@ -9,8 +9,8 @@ const rejectPurchaseRequestController = asyncWrapper(async (req, res) => {
         throw generateError("requestId must be a valid UUID", 400);
     }
     const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
-    if (!reason || reason.length > 2000) {
-        throw generateError("A rejection reason between 1 and 2000 characters is required", 400);
+    if (reason.length > 2000) {
+        throw generateError("A rejection reason must be at most 2000 characters", 400);
     }
 
     const data = await rejectPurchaseRequestService({

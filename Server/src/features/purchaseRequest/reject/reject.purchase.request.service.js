@@ -46,7 +46,7 @@ const rejectPurchaseRequestService = async ({
             status: "REJECTED",
             respondedAt: now,
             respondedById: userId,
-            responseReason: reason,
+            responseReason: reason || null,
         },
     });
 

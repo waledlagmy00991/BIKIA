@@ -25,6 +25,8 @@ const SELLER_ROLES = ['SELLER', 'SELLER_BUYER', ...COMPANY_ROLES];
 const BUYER_ROLES = ['BUYER', 'SELLER_BUYER', ...COMPANY_ROLES];
 const BUYER_MENU_ROLES = [...BUYER_ROLES, 'DRIVER'];
 
+const SUPPORT_MENU_ROLES = ['SUPPORT', 'SUPPORT_TEAM'];
+
 function section(id, labelKey, icon, roles) {
   return { id, labelKey, icon, roles, abilities: [] };
 }
@@ -42,6 +44,18 @@ const DASHBOARD_GROUPS = [
       section('listings', 'dash.nav.listings', 'listings', SELLER_ROLES),
       section('auctions', 'dash.nav.auctions', 'auctions', SELLER_ROLES),
       section('sales', 'dash.nav.sales', 'sales', [...SELLER_ROLES, ...PLATFORM_ROLES]),
+    ],
+  },
+  {
+    id: 'support',
+    labelKey: 'sup.group.support',
+    sections: [
+      section('overview', 'bd.nav.home', 'overview', SUPPORT_MENU_ROLES),
+      section('tickets', 'sup.nav.tickets', 'tickets', SUPPORT_MENU_ROLES),
+      section('messages', 'bd.nav.chat', 'messages', SUPPORT_MENU_ROLES),
+      section('notifications', 'bd.nav.notifications', 'notifications', SUPPORT_MENU_ROLES),
+      section('profile', 'dash.nav.profile', 'profile', SUPPORT_MENU_ROLES),
+      section('settings', 'dash.nav.settings', 'settings', SUPPORT_MENU_ROLES),
     ],
   },
   {

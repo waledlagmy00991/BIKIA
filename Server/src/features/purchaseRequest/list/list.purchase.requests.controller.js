@@ -27,6 +27,11 @@ const serializePurchaseRequest = (req) => ({
     shippingStatus: req.order?.shippingStatus ?? null,
     escrowReleaseAt: req.order?.escrowReleaseAt ?? null,
     shippingResponsibility: req.listing?.shippingResponsibility ?? null,
+    shippingCarrier: req.order?.shippingCarrier ?? null,
+    trackingNumber: req.order?.trackingNumber ?? null,
+    trackingUrl: req.order?.trackingUrl ?? null,
+    shippedAt: req.order?.shippedAt ?? null,
+    deliveredAt: req.order?.deliveredAt ?? null,
 });
 
 const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
@@ -57,6 +62,11 @@ const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
                 paidAt: true,
                 shippingStatus: true,
                 escrowReleaseAt: true,
+                shippingCarrier: true,
+                trackingNumber: true,
+                trackingUrl: true,
+                shippedAt: true,
+                deliveredAt: true,
             },
         },
     };

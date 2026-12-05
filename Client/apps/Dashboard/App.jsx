@@ -11,6 +11,8 @@ import CompanyOwnerDashboard from './components/roles/CompanyOwnerDashboard/Comp
 import DriverDashboard from './components/roles/DriverDashboard/DriverDashboard';
 import SellerDashboard from './components/roles/SellerDashboard/SellerDashboard';
 import WebsiteAdminDashboard from './components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
+import SupportDashboard from './components/roles/SupportDashboard/SupportDashboard';
+import SupportInbox from './components/roles/SupportDashboard/SupportInbox';
 import { DashboardSection, EmptySection, SettingsSection } from './components/shared/Header/Header';
 import OverviewSection from './components/shared/sections/OverviewSection/OverviewSection';
 import ProfileSection from './components/shared/sections/Profile/Profile';
@@ -33,7 +35,7 @@ const ROLE_DASHBOARDS = {
   COMPANY_ADMIN: { Component: CompanyAdminDashboard, labelKey: 'dash.role.companyAdmin' },
   ADMIN_WEBSITE: { Component: WebsiteAdminDashboard, labelKey: 'dash.role.websiteAdmin' },
   PLATFORM_ADMIN: { Component: WebsiteAdminDashboard, labelKey: 'dash.role.websiteAdmin' },
-  SUPPORT: { Component: WebsiteAdminDashboard, labelKey: 'dash.role.websiteAdmin' },
+  SUPPORT: { Component: SupportDashboard, labelKey: 'sup.role.support' },
   DRIVER: { Component: DriverDashboard, labelKey: 'dash.role.driver' },
 };
 
@@ -187,7 +189,8 @@ export default function DashboardApp({
   const title = section ? t(section.labelKey) : t('dash.nav.overview');
   const isMigrated = MIGRATED_SECTIONS.includes(activeSection)
     && !(isOrderDashboardRole(dashboardRole) && activeSection === 'orders');
-  const isSharedSection = SHARED_SECTIONS.includes(activeSection);
+  const isSharedSection = SHARED_SECTIONS.includes(activeSection)
+    && !(dashboardRole === 'SUPPORT' && activeSection === 'overview');
   const isAdminPage = ADMIN_PAGES.includes(activeSection);
   const canOpenSection = (id) => Boolean(section_for_role(id, dashboardRole));
 
@@ -235,7 +238,13 @@ export default function DashboardApp({
           <AdminNotifications lang={currentLanguage} onNavigate={setActiveSection} canOpen={canOpenSection} />
         )
       ) : isMigrated ? (
-        <MigratedSection section={activeSection} language={currentLanguage} />
+        dashboardRole === 'SUPPORT' && activeSection === 'messages' ? (
+          <DashboardSection title={title}>
+            <SupportInbox t={t} language={currentLanguage} />
+          </DashboardSection>
+        ) : (
+          <MigratedSection section={activeSection} language={currentLanguage} />
+        )
       ) : isSharedSection ? (
         <DashboardSection title={title}>
           <SharedSection
@@ -274,6 +283,7 @@ export default function DashboardApp({
           onChangePassword={onChangePassword}
           onPhotoChange={onPhotoChange}
           onSaveSettings={onSaveSettings}
+          onNavigate={setActiveSection}
         />
       )}
     </DashboardLayout>

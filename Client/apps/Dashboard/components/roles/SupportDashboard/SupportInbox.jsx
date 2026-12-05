@@ -118,14 +118,14 @@ export default function SupportInbox({ t, language = 'en' }) {
     [detail, selectedMeta],
   );
   const messages = useMemo(
-    () => (Array.isArray(ticket?.messages) ? [...ticket.messages].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)) : []),
+    () => (Array.isArray(ticket?.messages) ? [...ticket.messages].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) : []),
     [ticket],
   );
   const closed = ticket?.status === 'CLOSED' || ticket?.status === 'RESOLVED';
 
   useEffect(() => {
     const el = messagesRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el) el.scrollTop = 0;
   }, [messages.length, selectedId]);
 
   const visible = useMemo(() => {

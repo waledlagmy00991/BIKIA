@@ -57,7 +57,7 @@ function isSold(settlement) {
   );
 }
 
-function auctionDeals(auctions, subject) {
+function auctionDeals(auctions, subject, companyId) {
   const deals = [];
   for (const auction of auctions) {
     const settlement = auction.settlement;
@@ -70,7 +70,10 @@ function auctionDeals(auctions, subject) {
     if (at === null) continue;
     const base = { kind: 'auction', amount: finite(settlement.soldAmount), at, title: auction.title ?? '' };
     const href = `/auctions/${auction.id}`;
-    if (String(auction.creatorId) === subject)
+    if (
+      String(auction.creatorId) === subject ||
+      (companyId && String(auction.sellerCompanyId ?? '') === String(companyId))
+    )
       deals.push({ ...base, id: `auction-sale-${auction.id}`, role: 'seller', href });
     if (String(settlement.soldToId) === subject)
       deals.push({ ...base, id: `auction-buy-${auction.id}`, role: 'buyer', href });
@@ -136,6 +139,9 @@ function requestActivities(requests, role) {
 }
 
 function auctionActivityStatus(auction, now) {
+  if (auction.listingStatus && auction.listingStatus !== 'PUBLISHED') {
+    return auction.listingStatus === 'REJECTED' ? 'rejected' : 'pending';
+  }
   const state = auctionState(auction, now);
   if (state !== 'ended') return 'active';
   return isSold(auction.settlement) ? 'completed' : 'cancelled';
@@ -154,9 +160,13 @@ function listingActivities(listings) {
     .filter((activity) => activity.at !== null);
 }
 
-function auctionActivities(auctions, subject, now) {
+function auctionActivities(auctions, subject, companyId, now) {
   return auctions
-    .filter((auction) => String(auction.creatorId) === subject)
+    .filter(
+      (auction) =>
+        String(auction.creatorId) === subject ||
+        (companyId && String(auction.sellerCompanyId ?? '') === String(companyId)),
+    )
     .map((auction) => ({
       id: `auction-${auction.id}`,
       status: auctionActivityStatus(auction, now),
@@ -210,11 +220,12 @@ const countActiveAuction = (auction, now) => ['live', 'ending', 'upcoming'].incl
 
 function buildDashboardStats({
   subject,
-  companyId = '',
+  companyId,
   buyerRequests = [],
   sellerRequests = [],
   listings = [],
   companyListings = null,
+  companyAuctions = null,
   auctions = [],
   availability = {},
   now = Date.now(),
@@ -225,11 +236,11 @@ function buildDashboardStats({
 
   const buyerDeals = [
     ...orderDeals(buyerRequests, 'buyer'),
-    ...auctionDeals(auctions, subject).filter((d) => d.role === 'buyer'),
+    ...auctionDeals(auctions, subject, companyId).filter((d) => d.role === 'buyer'),
   ];
   const sellerDeals = [
     ...orderDeals(sellerRequests, 'seller'),
-    ...auctionDeals(auctions, subject).filter((d) => d.role === 'seller'),
+    ...auctionDeals(auctions, subject, companyId).filter((d) => d.role === 'seller'),
   ];
   const deals = [...buyerDeals, ...sellerDeals];
   const orderEvents = buyerRequests.map((request) => ({ at: time(request.createdAt) }));
@@ -237,27 +248,29 @@ function buildDashboardStats({
   const month = monthStart(now);
   const nextMonth = addMonths(month, 1);
   const inMonth = (deal) => within(deal.at, month, nextMonth);
-  const ownerMatches = (listing) => {
-    const owners = [listing.sellerId, listing.ownerId, listing.createdById].filter(Boolean).map(String);
-    if (owners.includes(subject)) return true;
-    return Boolean(companyId && listing.companyId && String(listing.companyId) === String(companyId));
-  };
+  const ownerMatches = (listing) =>
+    [listing.sellerId, listing.ownerId, listing.createdById]
+      .filter(Boolean)
+      .map(String)
+      .includes(subject);
   const myListings = Array.isArray(companyListings) ? companyListings : listings.filter(ownerMatches);
   const isListingActive = (listing) =>
     ['active', 'published'].includes(String(listing.status ?? 'active').toLowerCase());
   const activeListings = myListings.filter(isListingActive);
-  const myAuctions = auctions.filter(
-    (auction) =>
-      String(auction.creatorId ?? '') === subject ||
-      (companyId && String(auction.sellerCompanyId ?? '') === String(companyId)),
-  );
+  const myAuctions = Array.isArray(companyAuctions)
+    ? companyAuctions
+    : auctions.filter((auction) =>
+        companyId
+          ? String(auction.sellerCompanyId ?? '') === String(companyId)
+          : String(auction.creatorId ?? '') === subject,
+      );
   const incoming = incomingRequests(sellerRequests);
 
   const activity = [
     ...requestActivities(buyerRequests, 'buyer'),
     ...requestActivities(sellerRequests, 'seller'),
     ...listingActivities(myListings),
-    ...auctionActivities(auctions, subject, now),
+    ...auctionActivities(auctions, subject, companyId, now),
     ...dealActivities(deals),
   ]
     .sort((first, second) => second.at - first.at)
@@ -293,7 +306,9 @@ function buildDashboardStats({
     },
     pendingRequests: incoming.length,
     activeListings: activeListings.length,
-    activeAuctions: myAuctions.filter((auction) => countActiveAuction(auction, now)).length,
+    activeAuctions: myAuctions.filter(
+      (auction) => auction.listingStatus === 'PUBLISHED' && countActiveAuction(auction, now),
+    ).length,
     incoming: incoming.slice(0, INCOMING_LIMIT),
     activity,
     chart: {
@@ -316,8 +331,10 @@ function normalizeBackendOrder(order) {
     id: String(order.id),
     listingId: String(order.listingId ?? ''),
     listingTitle: order.listing?.title ?? order.productSnapshot?.title ?? '',
-    buyerId: String(order.buyerUserId ?? order.buyerCompanyId ?? ''),
+    buyerId: String(order.buyerUserId ?? ''),
+    buyerUserId: String(order.buyerUserId ?? ''),
     sellerId: String(order.sellerCompanyId ?? ''),
+    sellerUserId: String(order.listing?.managerId ?? order.listing?.createdById ?? ''),
     quantity: finite(order.quantity),
     unit: order.listing?.unit ?? order.productSnapshot?.unit ?? '',
     unitPrice: order.unitPrice == null ? null : finite(order.unitPrice),
@@ -363,11 +380,11 @@ function normalizeBackendPurchaseRequest(pr) {
   };
 }
 
-async function fetchBackendOrdersAndRequests(authHeader, companyId) {
+async function fetchBackendOrdersAndRequests(authHeader, companyId, subject) {
   if (!authHeader || !companyId) return { ok: false, buyer: [], seller: [] };
   const [ordersRes, prRes] = await Promise.all([
-    callBackend('/orders', { headers: { Authorization: authHeader }, query: { limit: 100 } }),
-    callBackend('/purchase-requests', { headers: { Authorization: authHeader } }),
+    callBackend('/orders', { headers: { Authorization: authHeader }, query: { limit: 100, scope: 'personal' } }),
+    callBackend('/purchase-requests', { headers: { Authorization: authHeader }, query: { scope: 'personal' } }),
   ]);
   const buyer = [];
   const seller = [];
@@ -387,8 +404,8 @@ async function fetchBackendOrdersAndRequests(authHeader, companyId) {
     for (const order of items) {
       if (order.purchaseRequestId && prOk) continue;
       const normalized = normalizeBackendOrder(order);
-      if (String(order.buyerCompanyId ?? '') === companyId) buyer.push(normalized);
-      if (String(order.sellerCompanyId ?? '') === companyId) seller.push(normalized);
+      if (String(order.buyerUserId ?? '') === subject) buyer.push(normalized);
+      if (String(order.listing?.managerId ?? order.listing?.createdById ?? '') === subject) seller.push(normalized);
     }
   }
   return { ok: Boolean(ordersOk || prOk), buyer, seller };
@@ -396,7 +413,7 @@ async function fetchBackendOrdersAndRequests(authHeader, companyId) {
 
 async function fetchBackendAuctions(authHeader) {
   if (!authHeader) return { ok: false, items: [] };
-  const result = await callBackend('/auctions', {
+  const result = await callBackend('/auctions/mine', {
     headers: { Authorization: authHeader },
     query: { limit: 100 },
   });
@@ -413,6 +430,7 @@ async function fetchBackendMyListings(authHeader) {
   if (!authHeader) return { ok: false, items: null };
   const result = await callBackend('/listings/mine', {
     headers: { Authorization: authHeader },
+    query: { scope: 'personal' },
   });
   if (!result || result.status !== 200) return { ok: false, items: null };
   const rows = Array.isArray(result.data?.data) ? result.data.data : [];
@@ -435,9 +453,13 @@ async function fetchBackendMyListings(authHeader) {
 
 export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
   const [buyer, seller, backendOrders] = await Promise.all([
-    listBuyerRequests(subject).catch(() => ({ ok: false })),
-    listSellerRequests(subject).catch(() => ({ ok: false })),
-    fetchBackendOrdersAndRequests(auth.authHeader, auth.companyId).catch(() => ({ ok: false, buyer: [], seller: [] })),
+    auth.authHeader ? Promise.resolve({ ok: false }) : listBuyerRequests(subject).catch(() => ({ ok: false })),
+    auth.authHeader ? Promise.resolve({ ok: false }) : listSellerRequests(subject).catch(() => ({ ok: false })),
+    fetchBackendOrdersAndRequests(auth.authHeader, auth.companyId, String(subject)).catch(() => ({
+      ok: false,
+      buyer: [],
+      seller: [],
+    })),
   ]);
   const [listingsResult, myListingsResult, auctionsResult, backendAuctions] = await Promise.all([
     searchListings({}).catch(() => null),
@@ -445,7 +467,13 @@ export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
     listAuctions(now).catch(() => null),
     fetchBackendAuctions(auth.authHeader).catch(() => ({ ok: false, items: [] })),
   ]);
-  const rawAuctions = backendAuctions.ok ? backendAuctions.items : auctionsResult;
+  const rawAuctions = backendAuctions.ok
+    ? Array.from(
+        new Map(
+          [...(auctionsResult ?? []), ...backendAuctions.items].map((auction) => [String(auction.id), auction]),
+        ).values(),
+      )
+    : auctionsResult;
   const auctions = rawAuctions
     ? await Promise.all(
         rawAuctions.map((auction) =>
@@ -453,6 +481,12 @@ export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
         ),
       )
     : [];
+  const companyAuctionIds = new Set(
+    backendAuctions.ok ? backendAuctions.items.map((auction) => String(auction.id)) : [],
+  );
+  const companyAuctions = backendAuctions.ok
+    ? auctions.filter((auction) => companyAuctionIds.has(String(auction.id)))
+    : null;
   const buyerRequests = buyer.ok ? buyer.requests : backendOrders.ok ? backendOrders.buyer : [];
   const sellerRequests = seller.ok ? seller.requests : backendOrders.ok ? backendOrders.seller : [];
   const buyerOk = Boolean(buyer.ok || backendOrders.ok);
@@ -460,11 +494,12 @@ export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {
   const availableAuctions = Boolean(auctionsResult || backendAuctions.ok);
   const stats = buildDashboardStats({
     subject,
-    companyId: auth.companyId ?? '',
+    companyId: auth.companyId,
     buyerRequests,
     sellerRequests,
     listings: listingsResult ?? [],
     companyListings: myListingsResult.ok ? myListingsResult.items : null,
+    companyAuctions,
     auctions: auctions.filter(Boolean),
     availability: {
       orders: buyerOk && sellerOk,

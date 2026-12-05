@@ -2,6 +2,7 @@ import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins, writeAdminAudit } from "../admin/admin.audit.service.js";
 import { getPlatformWallet } from "./platform.company.service.js";
+import { settleEscrowToSeller } from "./escrow.settlement.service.js";
 import {
     changeLockedBalance,
     creditAvailableWallet,
@@ -38,7 +39,7 @@ const requireOrderMember = async (tx, { userId, companyId }) => {
     return user;
 };
 
-const getCompanyOrders = async ({ userId, companyId, status, page = 1, limit = 20, db = prisma }) => {
+const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 1, limit = 20, personal = false, db = prisma }) => {
     const user = await db.user.findUnique({
         where: { id: userId },
         select: {
@@ -61,8 +62,21 @@ const getCompanyOrders = async ({ userId, companyId, status, page = 1, limit = 2
 
     const safePage = Math.max(1, Number(page) || 1);
     const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const canSeeBuyerOrders = roles.some((role) => ["BUYER", "OWNER", "ADMIN"].includes(role));
+    const canSeeSellerOrders = roles.some((role) => ["SELLER", "OWNER", "ADMIN"].includes(role));
+    const personalOrderScopes = [
+        ...(canSeeBuyerOrders ? [{ buyerUserId: userId }] : []),
+        ...(canSeeSellerOrders
+            ? [{
+                sellerCompanyId: companyId,
+                listing: { OR: [{ createdById: userId }, { managerId: userId }] },
+            }]
+            : []),
+    ];
     const where = {
-        OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }],
+        OR: personal
+            ? (personalOrderScopes.length ? personalOrderScopes : [{ id: "00000000-0000-0000-0000-000000000000" }])
+            : [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }],
         ...(status && { status }),
     };
 
@@ -70,7 +84,7 @@ const getCompanyOrders = async ({ userId, companyId, status, page = 1, limit = 2
         db.order.findMany({
             where,
             include: {
-                listing: { select: { id: true, title: true, unit: true } },
+                listing: { select: { id: true, title: true, unit: true, createdById: true, managerId: true } },
                 dispute: true,
             },
             orderBy: { createdAt: "desc" },
@@ -207,35 +221,36 @@ const resolveOrderDispute = async (tx, {
 
     const { wallet: platformWallet } = await getPlatformWallet(tx);
     const refundBuyer = resolution === "BUYER_REFUND";
-    const recipientCompanyId = refundBuyer
-        ? dispute.order.buyerCompanyId
-        : dispute.order.sellerCompanyId;
 
-    await changeLockedBalance(tx, {
-        walletId: platformWallet.id,
-        amount: dispute.order.amount,
-        direction: "DECREASE",
-        type: refundBuyer ? "ESCROW_REFUND" : "ESCROW_RELEASE",
-        idempotencyKey: `order:${dispute.orderId}:dispute-release`,
-        description: refundBuyer
-            ? "Release disputed escrow for buyer refund"
-            : "Release disputed escrow to seller",
-        actorUserId: actorId,
-        orderId: dispute.orderId,
-    });
+    if (refundBuyer) {
+        await changeLockedBalance(tx, {
+            walletId: platformWallet.id,
+            amount: dispute.order.amount,
+            direction: "DECREASE",
+            type: "ESCROW_REFUND",
+            idempotencyKey: `order:${dispute.orderId}:dispute-release`,
+            description: "Release disputed escrow for buyer refund",
+            actorUserId: actorId,
+            orderId: dispute.orderId,
+        });
 
-    await creditAvailableWallet(tx, {
-        companyId: recipientCompanyId,
-        amount: dispute.order.amount,
-        type: refundBuyer ? "ESCROW_REFUND" : "ESCROW_RELEASE",
-        idempotencyKey: `order:${dispute.orderId}:dispute-recipient-credit`,
-        description: refundBuyer
-            ? "Order escrow refunded to buyer after dispute resolution"
-            : "Order escrow released to seller after dispute resolution",
-        actorUserId: actorId,
-        orderId: dispute.orderId,
-        createIfMissing: true,
-    });
+        await creditAvailableWallet(tx, {
+            companyId: dispute.order.buyerCompanyId,
+            amount: dispute.order.amount,
+            type: "ESCROW_REFUND",
+            idempotencyKey: `order:${dispute.orderId}:dispute-recipient-credit`,
+            description: "Order escrow refunded to buyer after dispute resolution",
+            actorUserId: actorId,
+            orderId: dispute.orderId,
+            createIfMissing: true,
+        });
+    } else {
+        await settleEscrowToSeller(tx, {
+            order: dispute.order,
+            actorUserId: actorId,
+            keyPrefix: `order:${dispute.orderId}:dispute`,
+        });
+    }
 
     const resolved = await tx.orderDispute.update({
         where: { id: disputeId },
@@ -303,7 +318,10 @@ const updateOrderShipping = async ({
 }) => db.$transaction(async (tx) => {
     await lockOrder(tx, orderId);
     const user = await requireOrderMember(tx, { userId, companyId });
-    const order = await tx.order.findUnique({ where: { id: orderId } });
+    const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { listing: { select: { shippingResponsibility: true } } },
+    });
 
     if (!order || order.sellerCompanyId !== companyId) {
         throw generateError("Order not found", 404);
@@ -314,9 +332,12 @@ const updateOrderShipping = async ({
     if (order.status !== "ESCROW" || order.shippingStatus === "DELIVERED") {
         throw generateError("This order cannot be updated for shipping", 409);
     }
+    const buyerCollects = order.listing?.shippingResponsibility === "BUYER";
     if (
         (shippingStatus === "PROCESSING" && !["NOT_STARTED", "PROCESSING"].includes(order.shippingStatus)) ||
-        (shippingStatus === "SHIPPED" && !["PROCESSING", "SHIPPED"].includes(order.shippingStatus))
+        (shippingStatus === "SHIPPED" &&
+            !["PROCESSING", "SHIPPED"].includes(order.shippingStatus) &&
+            !(order.shippingStatus === "NOT_STARTED" && buyerCollects))
     ) {
         throw generateError("Invalid shipping status transition", 409);
     }
@@ -372,10 +393,19 @@ const confirmOrderDelivery = async ({
         throw generateError("Only shipped orders can be confirmed as delivered", 409);
     }
 
+    const settlement = order.escrowAmount.greaterThan(0)
+        ? await settleEscrowToSeller(tx, { order, actorUserId: user.id })
+        : null;
+
     const updated = await tx.order.update({
         where: { id: order.id },
-        data: { shippingStatus: "DELIVERED", deliveredAt: now },
+        data: {
+            shippingStatus: "DELIVERED",
+            deliveredAt: now,
+            ...(settlement && { status: "COMPLETED", escrowAmount: 0, completedAt: now }),
+        },
     });
+
     await notifyCompanyMembers(tx, order.sellerCompanyId, {
         eventKey: `order-delivered:${order.id}`,
         type: "ORDER_DELIVERY_CONFIRMED",
@@ -383,6 +413,31 @@ const confirmOrderDelivery = async ({
         resourceType: "Order",
         resourceId: order.id,
     });
+
+    if (settlement) {
+        await notifySiteAdmins(tx, {
+            eventKey: `order-escrow-released:${order.id}`,
+            type: "ESCROW_RELEASED",
+            message: "An order escrow was released to the seller.",
+            resourceType: "Order",
+            resourceId: order.id,
+        });
+        await notifyUser(tx, order.buyerUserId, {
+            eventKey: `order-completed:${order.id}`,
+            type: "ORDER_COMPLETED",
+            message: "You confirmed delivery and your order was completed.",
+            resourceType: "Order",
+            resourceId: order.id,
+        });
+        await notifyCompanyMembers(tx, order.sellerCompanyId, {
+            eventKey: `order-escrow-released:${order.id}`,
+            type: "ORDER_COMPLETED",
+            message: "The buyer confirmed delivery and the order funds were released to your wallet.",
+            resourceType: "Order",
+            resourceId: order.id,
+            payload: { amount: settlement.sellerAmount.toString() },
+        });
+    }
 
     return updated;
 });

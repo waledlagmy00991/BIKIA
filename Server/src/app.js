@@ -13,6 +13,7 @@ import purchaseRequestRoutes from './features/purchaseRequest/purchase.request.r
 import adminRoutes from './features/admin/admin.routes.js';
 import userRoutes from './features/users/user.routes.js';
 import coinPurchaseRoutes from './features/payment/coinPurchase/coin.purchase.routes.js';
+import walletTransferRoutes from './features/payment/walletTransfer/wallet.transfer.routes.js';
 import paymobRoutes from './features/payment/paymob/paymob.routes.js';
 import createMockPaymentRouter from './features/payment/mock/mock.payment.routes.js';
 import supportRoutes from './features/support/support.routes.js';
@@ -20,17 +21,11 @@ import notificationRoutes from './features/notifications/notification.routes.js'
 dotenv.config();
 
 const app = express();
-const allowedOrigins = [
-    process.env.CLIENT_URL?.trim().replace(/\/+$/, ''),
-    ...(process.env.NODE_ENV === 'development'
-        ? ['http://localhost:3001', 'http://127.0.0.1:3001']
-        : []),
-].filter(Boolean);
 
 app.use(
     ratelimiter({
         windowMs: 15 * 60 * 1000,
-        max: process.env.NODE_ENV === 'production' ? 100 : 2000,
+        max: process.env.NODE_ENV === 'production' ? 300 : 2000,
         standardHeaders: true,
         legacyHeaders: false,
         skip: (req) =>
@@ -38,12 +33,19 @@ app.use(
             ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip),
     })
 );
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.CLIENT_URL,
+    process.env.BACKEND_URL,
+    'http://localhost:3000',
+    'http://localhost:3001',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:3001',
+].filter(Boolean);
 
 app.use(
     cors({
-        origin: (origin, callback) => {
-            callback(null, !origin || allowedOrigins.includes(origin));
-        },
+        origin: allowedOrigins,
         credentials: true,
     })
 );
@@ -70,8 +72,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/auctions', auctionRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/coin-purchases', coinPurchaseRoutes);
+app.use('/api/wallet-transfers', walletTransferRoutes);
 app.use('/api/payments/paymob', paymobRoutes);
-app.use('/api/v1/notifications', notificationRoutes);
 if (process.env.NODE_ENV === 'development' && process.env.PAYMENT_MODE === 'MOCK') {
     app.use('/api/mock-payments', createMockPaymentRouter());
 }
@@ -93,21 +95,15 @@ app.use('/api/notifications', notificationRoutes);
     });
 
     // Global Error Handler
-    export const globalErrorHandler = (err, req, res, next) => {
-        const status = Number.isInteger(err.status) ? err.status : 500;
-        const isUnexpected = status === 500 && !err.status;
-        const message = process.env.NODE_ENV === "production" && isUnexpected
-            ? "Internal Server Error"
-            : (err.message || "Internal Server Error");
+    app.use((err, req, res, next) => {
+        console.error(err.stack);
 
-        res.status(status).json({
+        res.status(err.status || 500).json({
             success: false,
-            message,
-            status,
+            message: err.message || 'Internal Server Error',
+            status: err.status || 500,
         });
-    };
-
-    app.use(globalErrorHandler);
+    });
 
 
     export default app;

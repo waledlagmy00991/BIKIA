@@ -16,7 +16,7 @@ For protected endpoints, send:
 Authorization: Bearer <accessToken>
 ```
 
-For endpoints using the `refreshToken` cookie, make browser requests with credentials enabled (for example, `credentials: "include"` in `fetch`). Credentialed CORS allows the origin configured by `CLIENT_URL`; in development, it also allows `http://localhost:3001` and `http://127.0.0.1:3001`.
+For endpoints using the `refreshToken` cookie, make browser requests with credentials enabled (for example, `credentials: "include"` in `fetch`). The server currently enables credentialed CORS for the origin configured by `BACKEND_URL`.
 
 Path parameters such as `:listingId` and query values such as `{token}` are placeholders; replace them with actual values and URL-encode query values.
 
@@ -89,12 +89,11 @@ Request bodies:
 
 | Method | Full URL | Authentication |
 |---|---|---|
-| `GET` | `http://localhost:3000/api/listings/categories` | None |
 | `POST` | `http://localhost:3000/api/listings/` | Access Token; `SELLER`, `ADMIN`, or `OWNER` |
 | `PATCH` | `http://localhost:3000/api/listings/:listingId` | Access Token; `SELLER`, `ADMIN`, or `OWNER` |
 | `DELETE` | `http://localhost:3000/api/listings/:listingId` | Access Token; `SELLER`, `ADMIN`, or `OWNER` |
 
-The categories endpoint returns active categories. Replace `:listingId` with the listing UUID.
+Replace `:listingId` with the listing UUID.
 
 - Create uses `multipart/form-data`: send listing fields (`title`, `description`, `type`, `price`, `totalQuantity`, `minimumOrderQuantity` when `type` is `DYNAMIC`, `unit`, `condition`, `storageRequirements`, `defects`, `specifications`, `governorate`, `city`, `fullAddress`, `shippingResponsibility`, and `categoryId`) along with `images` and `videos` file fields. Creation requires 3–10 images and 1–2 videos.
 - Update uses `multipart/form-data`; supported fields include listing details and optional new `images`/`videos`. `mediaToDelete`, if used, must be a JSON-encoded array of media IDs, for example `["id-1","id-2"]`.
@@ -156,11 +155,12 @@ All auction endpoints require an Access Token. The listing's company cannot part
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/participants` | Join and pay the participation deposit from wallet |
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/bids` | Place a bid; JSON `{ "amount": 1100 }` |
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/inspections` | Request an inspection; optional JSON `{ "scheduledAt": "<ISO date>" }` |
+| `POST` | `http://localhost:3000/api/auctions/:auctionId/seller-decision` | Listing-company `OWNER` or `ADMIN` approves/rejects the winning offer; JSON `{ "decision": "approve"|"reject" }` |
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/pay` | Pay the selected winning bid from wallet |
 
-Auction creation uses `multipart/form-data`: send `listingData` and `auctionData` as JSON strings, plus 3–10 `images` and 1–2 `videos`. Set `listingData.salesMethod` to `AUCTION`; the listing type is fixed and its quantity is sold as one lot. `auctionData` includes `startingPrice` and optional `reservePrice`.
+Auction creation uses `multipart/form-data`: send `listingData` and `auctionData` as JSON strings, plus 3–10 `images` and 1–2 `videos`. Set `listingData.salesMethod` to `AUCTION`; the listing type is fixed and its quantity is sold as one lot. `auctionData` requires `startingPrice` and `durationDays` (an integer from 1 through 14), and accepts an optional `reservePrice`. The server rejects client-supplied `startsAt`, `endsAt`, or `minimumBidIncrement`; it sets the participation schedule and calculates the bid increment itself.
 
-The first two participating companies schedule the auction. The auction runs for 48 hours after it starts; a bid during the last five minutes extends the end by five minutes. The selected bidder has 24 hours to pay the full winning bid in SPX. Payment creates an order and locks the amount in platform escrow for 14 days. Inspection requests cost 200 SPX. Participation deposits are calculated by the server and cannot be supplied by the caller.
+The initial participation period is 5 days after publication. At its end, at least two distinct participating companies are required or the auction is cancelled; if the second company joins in the final 24 hours, the start is extended once by 24 hours. The selected duration countdown starts only when the auction transitions to `ACTIVE`; the server then stores `startedAt` and calculates `endsAt = startedAt + durationDays`. Bid activity in the final ten minutes extends `endsAt` by 30 minutes. Once a qualifying auction ends, the seller must approve or reject the winning offer. Approval gives the winner 72 hours to pay the full winning bid from their BAME wallet. Rejection offers the auction to the next eligible bidder for 24 hours; if none is eligible, the auction closes without sale and participation deposits are returned. Existing non-payment settlement rules remain in effect. Payment creates an order and locks the amount in platform escrow for 14 days. Inspection requests cost 200 BAME. Participation deposits are calculated by the server and cannot be supplied by the caller.
 
 ## Orders and disputes
 
@@ -249,20 +249,6 @@ Available route groups:
 
 The dedicated platform company must be an existing company not used for marketplace activity. Configure its UUID as `PLATFORM_COMPANY_ID`, then run `npm run configure:platform-company`. This provisions its wallet and marks it as the platform account. The setting is required for auction deposits, inspection fees, escrow, and successful wallet settlement; those money-moving operations fail closed when it is missing or invalid. Do not use a normal buyer or seller company as the platform account.
 
-## User notifications
-
-All routes require an Access Token and are scoped to the authenticated user. They are available under both `/api/notifications` and `/api/v1/notifications`.
-
-| Method | Path | Behavior |
-|---|---|---|
-| `GET` | `/api/notifications?page=1&limit=20&unreadOnly=true` | Paginated feed with unread count; `unread` is a supported alias |
-| `GET` | `/api/notifications/unread-count` | Current user's unread count |
-| `PATCH` | `/api/notifications/:notificationId/read` | Mark one owned notification read |
-| `PATCH` | `/api/notifications/read-all` | Mark all current user's unread notifications read |
-| `DELETE` | `/api/notifications/:notificationId` | Soft-delete one owned notification |
-
-`page` must be positive, `limit` must be from 1 to 100, and either unread filter accepts only `true` or `false`. The filters cannot be combined. Requests for another user's or previously deleted notification return 404. See [NOTIFICATION_EVENTS.md](./docs/NOTIFICATION_EVENTS.md) for event and privacy details.
-
 ## Local mock payment mode
 
 For development only, set `NODE_ENV=development` and `PAYMENT_MODE=MOCK`. Create a normal coin purchase, then post `{ "outcome": "success" }` or `{ "outcome": "failure" }` to `/api/mock-payments/:purchaseId` with the same user's Access Token. The endpoint is not mounted outside that exact development configuration and never accepts a wallet amount. See [PAYMOB.md](./PAYMOB.md#local-mock-wallet-purchase-mode). Mocking validates local wallet lifecycle behavior only; it does not validate Paymob.
@@ -288,7 +274,6 @@ POST   http://localhost:3000/api/invitations/
 POST   http://localhost:3000/api/invitations/resend
 POST   http://localhost:3000/api/invitations/accept?token={token}
 POST   http://localhost:3000/api/invitations/complete
-GET    http://localhost:3000/api/listings/categories
 POST   http://localhost:3000/api/listings/
 PATCH  http://localhost:3000/api/listings/:listingId
 DELETE http://localhost:3000/api/listings/:listingId
@@ -304,6 +289,7 @@ GET    http://localhost:3000/api/auctions/:auctionId/bids
 POST   http://localhost:3000/api/auctions/:auctionId/participants
 POST   http://localhost:3000/api/auctions/:auctionId/bids
 POST   http://localhost:3000/api/auctions/:auctionId/inspections
+POST   http://localhost:3000/api/auctions/:auctionId/seller-decision
 POST   http://localhost:3000/api/auctions/:auctionId/pay
 GET    http://localhost:3000/api/orders
 GET    http://localhost:3000/api/orders/:orderId

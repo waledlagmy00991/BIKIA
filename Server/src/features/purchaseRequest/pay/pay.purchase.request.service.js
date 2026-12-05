@@ -5,11 +5,7 @@ import {
     changeLockedBalance,
     debitAvailableWallet,
 } from "../../auction/wallet.ledger.service.js";
-import {
-    notifyCompanyMembers,
-    notifyListingStakeholders,
-    notifyUser,
-} from "../../notifications/user.notification.service.js";
+import { notifyCompanyMembers, notifyUser } from "../../notifications/user.notification.service.js";
 
 const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
 const PURCHASER_ROLES = new Set(["BUYER", "ADMIN", "OWNER"]);
@@ -127,10 +123,6 @@ const payPurchaseOrder = async ({
         const total = order.amount;
 
         const isLegacyReservation = order.purchaseRequest.inventoryReserved;
-        const listingWillBeSold = isLegacyReservation
-            ? order.listing.availableQuantity.isZero() &&
-                order.listing.reservedQuantity.equals(order.quantity)
-            : order.listing.availableQuantity.equals(order.quantity);
         const quantityConsumed = await tx.listing.updateMany({
             where: {
                 id: order.listingId,
@@ -152,17 +144,6 @@ const payPurchaseOrder = async ({
         });
         if (quantityConsumed.count !== 1) {
             throw generateError("Listing inventory changed before payment", 409);
-        }
-        if (listingWillBeSold) {
-            await notifyListingStakeholders(tx, {
-                listingId: order.listingId,
-                companyId: order.sellerCompanyId,
-                eventKey: `listing-sold-out:${order.listingId}`,
-                type: "LISTING_SOLD_OUT",
-                message: "Your listing has no remaining available quantity.",
-                resourceType: "Listing",
-                resourceId: order.listingId,
-            });
         }
 
         await debitAvailableWallet(tx, {
@@ -196,6 +177,7 @@ const payPurchaseOrder = async ({
                 escrowAmount: total,
                 paidAt: now,
                 escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
+                shippingStatus: order.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
             },
         });
 

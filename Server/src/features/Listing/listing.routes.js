@@ -1,5 +1,10 @@
 
 import { Router } from "express";
+import multer from "multer";
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 import upload from "../../middlewares/upload.middleware.js";
 import {
@@ -31,6 +36,62 @@ import {
 } from "./read/listing.read.service.js";
 
 const router = Router();
+
+const SEARCH_IMAGE_DIR = path.resolve(process.cwd(), "uploads", "search-images");
+const SEARCH_IMAGE_EXT = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+};
+const SEARCH_IMAGE_MIME = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+};
+
+const searchImageUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 8 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        cb(null, Boolean(SEARCH_IMAGE_EXT[file.mimetype]));
+    },
+});
+
+// Public image-search upload: stores the photo so the AI search service can
+// consume it later. Returns an id that travels with the listings query as
+// ?image=<id>.
+router.post(
+    "/search-image",
+    searchImageUpload.single("image"),
+    asyncWrapper(async (req, res) => {
+        if (!req.file?.buffer) {
+            throw generateError("Image file is required", 400);
+        }
+        const id = `${randomUUID()}${SEARCH_IMAGE_EXT[req.file.mimetype]}`;
+        await mkdir(SEARCH_IMAGE_DIR, { recursive: true });
+        await writeFile(path.join(SEARCH_IMAGE_DIR, id), req.file.buffer);
+        return res.status(201).json({
+            success: true,
+            message: "Search image uploaded successfully",
+            data: { id },
+        });
+    })
+);
+
+router.get(
+    "/search-image/:id",
+    asyncWrapper(async (req, res) => {
+        const id = path.basename(String(req.params.id ?? ""));
+        const filePath = path.join(SEARCH_IMAGE_DIR, id);
+        if (!id || !existsSync(filePath)) {
+            throw generateError("Search image not found", 404);
+        }
+        const mime = SEARCH_IMAGE_MIME[path.extname(id).toLowerCase()] ?? "application/octet-stream";
+        res.type(mime);
+        return res.sendFile(filePath);
+    })
+);
 
 const requireFixedPriceListing = (req, res, next) => {
     if (req.body.salesMethod !== "FIXED_PRICE") {
@@ -73,10 +134,13 @@ router.get(
     verifyAccessToken,
     asyncWrapper(async (req, res) => {
         const listings = await getCompanyListingsService(req.userData.companyId);
+        const visibleListings = req.query.scope === "personal"
+            ? listings.filter((listing) => String(listing.createdById ?? "") === String(req.userData.userId))
+            : listings;
         return res.status(200).json({
             success: true,
             message: "Company listings fetched successfully",
-            data: listings,
+            data: visibleListings,
         });
     })
 );

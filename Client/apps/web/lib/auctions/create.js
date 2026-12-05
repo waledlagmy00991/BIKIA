@@ -1,4 +1,4 @@
-import { MIN_INCREMENT, MIN_STARTING_PRICE } from '@bikia/catalog/auctions';
+import { MIN_STARTING_PRICE } from '@bikia/catalog/auctions';
 import {
   LIMITS as LISTING_LIMITS,
   MATERIAL_CATEGORIES,
@@ -10,9 +10,9 @@ import {
 export const STEPS = ['material', 'quantity', 'pricing', 'schedule', 'review'];
 export const STEP_COUNT = STEPS.length;
 export const STEP_PERCENT = 100 / STEP_COUNT;
-export const DAY_MS = 24 * 60 * 60 * 1000;
 export const DURATIONS = ['1', '3', '7', '14'];
-export const START_MODES = ['now', 'later'];
+export const MIN_DURATION_DAYS = 1;
+export const MAX_DURATION_DAYS = 14;
 
 export const LIMITS = {
   titleMin: LISTING_LIMITS.titleMin,
@@ -46,14 +46,11 @@ export const initialForm = () => ({
   quantityNotes: '',
 
   startPrice: '',
-  increment: '',
   useReserve: false,
   reserve: '',
 
-  startMode: 'now',
-  startAt: '',
   duration: '',
-  endAt: '',
+  customDurationDays: '',
 
   country: '',
   city: '',
@@ -69,36 +66,15 @@ export function reserveValue(form) {
   return form.useReserve && text ? text : '';
 }
 
-export function resolveWindow(form, now = Date.now()) {
-  const start = form.startMode === 'later' ? Date.parse(form.startAt) : now;
-  const end = form.duration === 'custom' ? Date.parse(form.endAt) : start + Number(form.duration) * DAY_MS;
-  return { start, end };
-}
-
-export function toLocalInput(ms) {
-  const date = new Date(ms);
-  const pad = (n) => String(n).padStart(2, '0');
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  return `${day}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+export function selectedDurationDays(form) {
+  const raw = form.duration === 'custom' ? form.customDurationDays : form.duration;
+  const value = Number(raw);
+  return Number.isInteger(value) ? value : null;
 }
 
 export function formatWhen(ms, lang) {
   const locale = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
   return new Date(ms).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-export function previewValues(form) {
-  const start = Number(form.startPrice);
-  const step = Number(form.increment);
-  if (!(start >= MIN_STARTING_PRICE) || !(step >= MIN_INCREMENT)) return null;
-  const reserve = Number(reserveValue(form));
-  const hasReserve = reserve >= start && reserve > 0;
-  return {
-    opening: start,
-    firstBid: start + step,
-    reserve: hasReserve ? reserve : null,
-    bids: hasReserve ? Math.max(1, Math.ceil((reserve - start) / step)) : 0,
-  };
 }
 
 function amount(value, { decimals, max }) {
@@ -173,9 +149,6 @@ const validators = {
     const start = amount(form.startPrice, { decimals: 2, max: LIMITS.priceMax });
     if (start) errors.startPrice = start;
     else if (Number(form.startPrice) < MIN_STARTING_PRICE) errors.startPrice = 'auc.err.startPrice';
-    const step = amount(form.increment, { decimals: 2, max: LIMITS.priceMax });
-    if (step) errors.increment = step;
-    else if (Number(form.increment) < MIN_INCREMENT) errors.increment = 'auc.err.increment';
     const reserve = reserveValue(form);
     if (reserve) {
       const problem = amount(reserve, { decimals: 2, max: LIMITS.priceMax });
@@ -185,19 +158,14 @@ const validators = {
     return errors;
   },
 
-  schedule(form, now = Date.now()) {
+  schedule(form) {
     const errors = {};
-    if (!oneOf(form.startMode, START_MODES)) errors.startMode = REQUIRED;
-    if (form.startMode === 'later') {
-      const start = Date.parse(form.startAt);
-      if (!form.startAt || Number.isNaN(start)) errors.startAt = 'auc.err.startAt';
-      else if (start < now) errors.startAt = 'auc.new.err.startPast';
-    }
     if (!oneOf(form.duration, [...DURATIONS, 'custom'])) errors.duration = 'auc.new.err.duration';
     if (form.duration === 'custom') {
-      const { start, end } = resolveWindow(form, now);
-      if (!form.endAt || Number.isNaN(end)) errors.endAt = 'auc.err.endAt';
-      else if (!errors.startAt && end <= start) errors.endAt = 'auc.err.endAt';
+      const durationDays = selectedDurationDays(form);
+      if (durationDays === null || durationDays < MIN_DURATION_DAYS || durationDays > MAX_DURATION_DAYS) {
+        errors.customDurationDays = 'auc.new.err.customDuration';
+      }
     }
     const country = place(form.country);
     if (country) errors.country = country;
@@ -235,8 +203,7 @@ function resolveCategoryId(slug, categories = []) {
   return fallback?.id ?? categories[0]?.id ?? '';
 }
 
-export function buildAuctionPayload(form, now = Date.now()) {
-  const { start, end } = resolveWindow(form, now);
+export function buildAuctionPayload(form) {
   const reserve = reserveValue(form);
   return {
     title: asText(form.title),
@@ -250,17 +217,14 @@ export function buildAuctionPayload(form, now = Date.now()) {
     unit: form.unit,
     quantityNotes: asText(form.quantityNotes),
     startingPrice: Number(form.startPrice),
-    increment: Number(form.increment),
     reservePrice: reserve ? Number(reserve) : null,
-    startAt: new Date(start).toISOString(),
-    endAt: new Date(end).toISOString(),
+    durationDays: selectedDurationDays(form),
     country: asText(form.country),
     city: asText(form.city),
   };
 }
 
-export function buildAuctionFormData(form, categories = [], now = Date.now()) {
-  const { start, end } = resolveWindow(form, now);
+export function buildAuctionFormData(form, categories = []) {
   const reserve = reserveValue(form);
   const country = asText(form.country);
   const city = asText(form.city);
@@ -284,9 +248,7 @@ export function buildAuctionFormData(form, categories = [], now = Date.now()) {
   const auctionData = {
     startingPrice: Number(form.startPrice),
     reservePrice: reserve ? Number(reserve) : null,
-    minimumBidIncrement: Number(form.increment),
-    startsAt: new Date(start).toISOString(),
-    endsAt: new Date(end).toISOString(),
+    durationDays: selectedDurationDays(form),
   };
   const body = new FormData();
   body.append('listingData', JSON.stringify(listingData));

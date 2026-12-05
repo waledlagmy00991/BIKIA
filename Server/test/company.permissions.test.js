@@ -367,20 +367,6 @@ test("invitations transfer external users to the inviting company and merge same
       },
     },
     user: {
-    findMany: async ({ where }) => {
-      let users = Object.values(usersByEmail).filter((user) => user.status === "ACTIVE");
-      if (where.id?.in) {
-        users = users.filter((user) => where.id.in.includes(user.id));
-      }
-      if (where.companyId) {
-        users = users.filter((user) => user.companyId === where.companyId);
-      }
-      const roleNames = where.roles?.some?.name?.in;
-      if (roleNames) {
-        users = users.filter((user) => user.roles.some((role) => roleNames.includes(role.name)));
-      }
-      return users.map(({ id }) => ({ id }));
-    },
       findUnique: async ({ where }) => {
         if (where.email) return usersByEmail[where.email] ?? null;
         return Object.values(usersByEmail).find((u) => u.id === where.id) ?? null;
@@ -405,9 +391,6 @@ test("invitations transfer external users to the inviting company and merge same
     },
     company: {
       update: async ({ where, data }) => Object.assign(companies[where.id], data),
-    },
-    userNotification: {
-      createMany: async ({ data }) => ({ count: data.length }),
     },
   };
 

@@ -5,7 +5,6 @@ import generateError from "../../../utils/generate.error.js";
 
 import deleteFromCloudinary from "../../../utils/delete.from.cloudinary.js";
 import { normalizeMoney, normalizeQuantity, toDecimal } from "../../auction/money.js";
-import { notifyListingStakeholders } from "../../notifications/user.notification.service.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
 
 const ACTIVE_REQUEST_STATUSES = [
@@ -657,16 +656,6 @@ const updateListingService = async (
                     category: true,
                     purchaseRequests: true,
                 },
-            });
-
-            await notifyListingStakeholders(tx, {
-                listingId,
-                companyId,
-                eventKey: `listing-updated:${listingId}:${result.updatedAt.toISOString()}`,
-                type: "LISTING_UPDATED",
-                message: "Your listing was updated successfully.",
-                resourceType: "Listing",
-                resourceId: listingId,
             });
 
             await notifySiteAdmins(tx, {

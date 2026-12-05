@@ -52,7 +52,10 @@ function requestsFromBackend(data, view) {
 
 async function backendRequests(view, auth) {
   if (!auth) return null;
-  const backendRes = await callBackend('/purchase-requests', { headers: { Authorization: auth } });
+  const backendRes = await callBackend('/purchase-requests', {
+    headers: { Authorization: auth },
+    query: { scope: 'personal' },
+  });
   if (backendRes?.status !== 200) return null;
   return requestsFromBackend(backendRes.data, view);
 }

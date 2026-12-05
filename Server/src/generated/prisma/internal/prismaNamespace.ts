@@ -410,6 +410,7 @@ export const ModelName = {
   Wallet: 'Wallet',
   CoinPurchase: 'CoinPurchase',
   WalletTransaction: 'WalletTransaction',
+  WalletTransfer: 'WalletTransfer',
   InspectionRequest: 'InspectionRequest',
   Order: 'Order',
   OrderDispute: 'OrderDispute',
@@ -443,7 +444,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "companyDocument" | "user" | "address" | "role" | "invitation" | "listing" | "auction" | "bid" | "auctionDeposit" | "wallet" | "coinPurchase" | "walletTransaction" | "inspectionRequest" | "order" | "orderDispute" | "supportTicket" | "supportTicketMessage" | "supportReport" | "disputeEvidence" | "supportNote" | "adminAuditLog" | "adminNotification" | "userNotification" | "listingHistory" | "listingMedia" | "purchaseRequest" | "listingDocument" | "supportTeam" | "listingReview" | "materialCategory"
+    modelProps: "company" | "companyDocument" | "user" | "address" | "role" | "invitation" | "listing" | "auction" | "bid" | "auctionDeposit" | "wallet" | "coinPurchase" | "walletTransaction" | "walletTransfer" | "inspectionRequest" | "order" | "orderDispute" | "supportTicket" | "supportTicketMessage" | "supportReport" | "disputeEvidence" | "supportNote" | "adminAuditLog" | "adminNotification" | "userNotification" | "listingHistory" | "listingMedia" | "purchaseRequest" | "listingDocument" | "supportTeam" | "listingReview" | "materialCategory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1406,6 +1407,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WalletTransactionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WalletTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
+    WalletTransfer: {
+      payload: Prisma.$WalletTransferPayload<ExtArgs>
+      fields: Prisma.WalletTransferFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WalletTransferFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WalletTransferFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>
+        }
+        findFirst: {
+          args: Prisma.WalletTransferFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WalletTransferFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>
+        }
+        findMany: {
+          args: Prisma.WalletTransferFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>[]
+        }
+        create: {
+          args: Prisma.WalletTransferCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>
+        }
+        createMany: {
+          args: Prisma.WalletTransferCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WalletTransferCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>[]
+        }
+        delete: {
+          args: Prisma.WalletTransferDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>
+        }
+        update: {
+          args: Prisma.WalletTransferUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>
+        }
+        deleteMany: {
+          args: Prisma.WalletTransferDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WalletTransferUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WalletTransferUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>[]
+        }
+        upsert: {
+          args: Prisma.WalletTransferUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransferPayload>
+        }
+        aggregate: {
+          args: Prisma.WalletTransferAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWalletTransfer>
+        }
+        groupBy: {
+          args: Prisma.WalletTransferGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalletTransferGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WalletTransferCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalletTransferCountAggregateOutputType> | number
         }
       }
     }
@@ -2925,17 +3000,16 @@ export const AuctionScalarFieldEnum = {
   startingPrice: 'startingPrice',
   reservePrice: 'reservePrice',
   minimumBidIncrement: 'minimumBidIncrement',
+  durationDays: 'durationDays',
   depositPercentage: 'depositPercentage',
   depositAmount: 'depositAmount',
-  originalParticipationDeadline: 'originalParticipationDeadline',
-  participationDeadline: 'participationDeadline',
-  participationExtendedAt: 'participationExtendedAt',
-  usesPublicationBasedSchedule: 'usesPublicationBasedSchedule',
   startsAt: 'startsAt',
+  startedAt: 'startedAt',
   endsAt: 'endsAt',
   originalEndsAt: 'originalEndsAt',
   status: 'status',
   cancellationReason: 'cancellationReason',
+  sellerDecision: 'sellerDecision',
   winnerBidId: 'winnerBidId',
   offeredToBidId: 'offeredToBidId',
   winnerPaymentDeadline: 'winnerPaymentDeadline',
@@ -3027,6 +3101,29 @@ export const WalletTransactionScalarFieldEnum = {
 } as const
 
 export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
+export const WalletTransferScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  fromWalletId: 'fromWalletId',
+  toWalletId: 'toWalletId',
+  fromCompanyId: 'fromCompanyId',
+  toCompanyId: 'toCompanyId',
+  fromUserId: 'fromUserId',
+  toUserId: 'toUserId',
+  fromUserName: 'fromUserName',
+  toUserName: 'toUserName',
+  fromCompanyName: 'fromCompanyName',
+  toCompanyName: 'toCompanyName',
+  fromUserEmail: 'fromUserEmail',
+  toUserEmail: 'toUserEmail',
+  amount: 'amount',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type WalletTransferScalarFieldEnum = (typeof WalletTransferScalarFieldEnum)[keyof typeof WalletTransferScalarFieldEnum]
 
 
 export const InspectionRequestScalarFieldEnum = {
@@ -3209,7 +3306,6 @@ export const UserNotificationScalarFieldEnum = {
   resourceId: 'resourceId',
   payload: 'payload',
   readAt: 'readAt',
-  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -3773,20 +3869,6 @@ export type ListEnumReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
- * Reference to a field of type 'NotificationType'
- */
-export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType'>
-    
-
-
-/**
- * Reference to a field of type 'NotificationType[]'
- */
-export type ListEnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType[]'>
-    
-
-
-/**
  * Reference to a field of type 'MediaType'
  */
 export type EnumMediaTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaType'>
@@ -4033,6 +4115,7 @@ export type GlobalOmitConfig = {
   wallet?: Prisma.WalletOmit
   coinPurchase?: Prisma.CoinPurchaseOmit
   walletTransaction?: Prisma.WalletTransactionOmit
+  walletTransfer?: Prisma.WalletTransferOmit
   inspectionRequest?: Prisma.InspectionRequestOmit
   order?: Prisma.OrderOmit
   orderDispute?: Prisma.OrderDisputeOmit

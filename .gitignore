@@ -35,6 +35,5 @@ Docs/
 # Seed documentation requested for the backend development fixtures
 !Server/docs/
 Server/docs/*
-!Server/docs/NOTIFICATION_EVENTS.md
 !Server/docs/SEED_DATA.md
 !Server/docs/SEED_CREDENTIALS.md

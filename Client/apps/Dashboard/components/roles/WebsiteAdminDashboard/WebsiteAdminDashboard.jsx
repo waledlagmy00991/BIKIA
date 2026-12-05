@@ -363,7 +363,7 @@ const INFO = {
     "Auctions with their pricing, bids and schedule. Active ones can be cancelled.",
   requests: "Buyer purchase requests.",
   verification:
-    "Companies waiting for verification. Approve or reject after reviewing their documents.",
+    "Open each company's two submitted documents, then approve or reject the request. Only you can verify a company.",
   support:
     "Disputes opened on orders. Resolve each one by releasing funds or refunding the buyer.",
   notifications: "Alerts sent to your admin account.",
@@ -379,6 +379,7 @@ const TONES = {
     "ACTIVE",
     "PUBLISHED",
     "VERIFIED",
+    "APPROVED",
     "COMPLETED",
     "RESOLVED",
     "READ",
@@ -844,7 +845,7 @@ function Reports() {
             dash.data?.walletBalances?.escrowLocked,
             "cyan",
           )}
-          {stat("Total SPX purchased", dash.data?.totalSpxPurchased, "blue")}
+          {stat("Total BAME purchased", dash.data?.totalSpxPurchased, "blue")}
         </div>
       </Status>
       <ListSection
@@ -888,7 +889,7 @@ function PlatformWallet() {
         />
         <StatCard
           title="Currency"
-          value={data?.currency ?? "SPX"}
+          value={data?.currency ?? "BAME"}
           tone="teal"
           available
         />
@@ -908,7 +909,7 @@ function PlatformWallet() {
                   <span className="wad-muted">{tx.description ?? ""}</span>
                 </div>
                 <span className="wad-muted">
-                  {tx.amount} {data?.currency ?? "SPX"}
+                  {tx.amount} {data?.currency ?? "BAME"}
                 </span>
                 <time className="wad-muted">{date(tx.createdAt)}</time>
               </li>
@@ -917,6 +918,358 @@ function PlatformWallet() {
         )}
       </section>
     </Status>
+  );
+}
+
+const REQUIRED_DOCUMENTS = [
+  ["COMMERCIAL_REGISTRATION", "Commercial registration"],
+  ["TAX_REGISTRATION", "Tax registration"],
+];
+
+const VERIFICATION_TABS = [
+  ["PENDING", "Pending"],
+  ["VERIFIED", "Approved"],
+  ["REJECTED", "Rejected"],
+];
+
+const isPdf = (url) => /\.pdf($|[?#])/i.test(url ?? "");
+
+const attachmentUrl = (doc) =>
+  doc.resourceType === "image" && doc.url.includes("/upload/")
+    ? doc.url.replace("/upload/", "/upload/fl_attachment/")
+    : doc.url;
+
+function DocumentCard({ label, doc }) {
+  const [open, setOpen] = useState(false);
+
+  if (!doc) {
+    return (
+      <div className="wad-docCard">
+        <h3>{label}</h3>
+        <p className="wad-muted">This document was not submitted.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="wad-docCard">
+      <div className="wad-docHead">
+        <h3>{label}</h3>
+        <span className={`wad-badge wad-tone-${tone(doc.status)}`}>
+          {pretty(doc.status)}
+        </span>
+      </div>
+      <p className="wad-muted">
+        Submitted {date(doc.createdAt)}
+        {doc.reviewedAt ? ` · Reviewed ${date(doc.reviewedAt)}` : ""}
+      </p>
+      {doc.reviewNotes && (
+        <p className="wad-docNote">Reason: {doc.reviewNotes}</p>
+      )}
+      <div className="wad-docActions">
+        <button
+          type="button"
+          className="wad-btn wad-btn-primary"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? "Hide preview" : "Preview"}
+        </button>
+        <a
+          className="wad-btn"
+          href={doc.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open in new tab
+        </a>
+        <a
+          className="wad-btn"
+          href={attachmentUrl(doc)}
+          target="_blank"
+          rel="noopener noreferrer"
+          download
+        >
+          Download
+        </a>
+      </div>
+      {open &&
+        (isPdf(doc.url) ? (
+          <iframe
+            className="wad-docFrame"
+            src={doc.url}
+            title={`${label} preview`}
+          />
+        ) : (
+          <img
+            className="wad-docImage"
+            src={doc.url}
+            alt={`${label} preview`}
+          />
+        ))}
+    </div>
+  );
+}
+
+function VerificationDetail({ companyId, onBack }) {
+  const {
+    data: company,
+    loading,
+    error,
+    reload,
+  } = useApi(`/admin/companies/${companyId}`);
+  const [mode, setMode] = useState(null);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const documents = company?.documents ?? [];
+  const documentOf = (type) =>
+    documents.find((item) => item.documentType === type);
+  const pending = company?.verificationStatus === "PENDING";
+  const complete = REQUIRED_DOCUMENTS.every(([type]) => documentOf(type));
+  const owners = (company?.users ?? [])
+    .filter((user) => user.roles?.some((role) => role.name === "OWNER"))
+    .map((user) => `${user.name} (${user.email})`)
+    .join(", ");
+
+  const decide = async (decision) => {
+    if (busy) return;
+    const trimmed = reason.trim();
+    if (decision === "REJECT" && !trimmed) {
+      setMessage("A rejection reason is required.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      await patch(`/admin/companies/${companyId}/verification`, {
+        decision,
+        ...(decision === "REJECT" && { reason: trimmed }),
+      });
+      setMode(null);
+      setReason("");
+      reload();
+    } catch (err) {
+      setMessage(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const chooseMode = (next) => {
+    setMode(next);
+    setMessage("");
+  };
+
+  return (
+    <section className="seller-panel wad-panel">
+      <div className="wad-panelHead">
+        <h2>{company?.name ?? "Company verification"}</h2>
+        <button type="button" className="wad-btn" onClick={onBack}>
+          Back to requests
+        </button>
+      </div>
+
+      <Status loading={loading} error={error} onRetry={reload}>
+        {company && (
+          <>
+            <dl className="wad-facts">
+              <div>
+                <dt>Verification</dt>
+                <dd>
+                  <span
+                    className={`wad-badge wad-tone-${tone(company.verificationStatus)}`}
+                  >
+                    {pretty(company.verificationStatus)}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>{company.email ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>Phone</dt>
+                <dd>{company.phone ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>
+                  {[company.city, company.country].filter(Boolean).join(", ") ||
+                    "—"}
+                </dd>
+              </div>
+              <div>
+                <dt>Owner</dt>
+                <dd>{owners || "—"}</dd>
+              </div>
+            </dl>
+
+            <div className="wad-docGrid">
+              {REQUIRED_DOCUMENTS.map(([type, label]) => (
+                <DocumentCard key={type} label={label} doc={documentOf(type)} />
+              ))}
+            </div>
+
+            {message && <ErrorBox message={message} />}
+
+            {!pending && (
+              <p className="wad-muted">
+                {company.verificationStatus === "NOT_SUBMITTED"
+                  ? "This company has not submitted documents."
+                  : "This request has already been reviewed."}
+              </p>
+            )}
+
+            {pending && !complete && (
+              <p className="wad-muted">
+                Both documents must be submitted before this request can be
+                approved.
+              </p>
+            )}
+
+            {pending && mode === null && (
+              <div className="wad-decision">
+                <button
+                  type="button"
+                  className="wad-btn wad-btn-primary"
+                  disabled={busy || !complete}
+                  onClick={() => chooseMode("approve")}
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  className="wad-btn wad-btn-danger"
+                  disabled={busy}
+                  onClick={() => chooseMode("reject")}
+                >
+                  Reject
+                </button>
+              </div>
+            )}
+
+            {pending && mode === "approve" && (
+              <div className="wad-decision wad-decisionBox">
+                <p>
+                  Approve this company? Its owner will receive the verified
+                  badge.
+                </p>
+                <div className="wad-decision">
+                  <button
+                    type="button"
+                    className="wad-btn wad-btn-primary"
+                    disabled={busy}
+                    onClick={() => decide("APPROVE")}
+                  >
+                    {busy ? "Approving…" : "Confirm approval"}
+                  </button>
+                  <button
+                    type="button"
+                    className="wad-btn"
+                    disabled={busy}
+                    onClick={() => chooseMode(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {pending && mode === "reject" && (
+              <div className="wad-decision wad-decisionBox">
+                <label className="wad-reasonField">
+                  <span>Reason for rejection (shown to the company owner)</span>
+                  <textarea
+                    value={reason}
+                    maxLength={1000}
+                    rows={4}
+                    disabled={busy}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </label>
+                <div className="wad-decision">
+                  <button
+                    type="button"
+                    className="wad-btn wad-btn-danger"
+                    disabled={busy || !reason.trim()}
+                    onClick={() => decide("REJECT")}
+                  >
+                    {busy ? "Rejecting…" : "Confirm rejection"}
+                  </button>
+                  <button
+                    type="button"
+                    className="wad-btn"
+                    disabled={busy}
+                    onClick={() => chooseMode(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </Status>
+    </section>
+  );
+}
+
+function VerificationReview() {
+  const [tab, setTab] = useState("PENDING");
+  const [selected, setSelected] = useState(null);
+  const [version, setVersion] = useState(0);
+
+  if (selected) {
+    return (
+      <VerificationDetail
+        companyId={selected}
+        onBack={() => {
+          setSelected(null);
+          setVersion((n) => n + 1);
+        }}
+      />
+    );
+  }
+
+  return (
+    <>
+      <div className="wad-tabs" role="tablist" aria-label="Verification status">
+        {VERIFICATION_TABS.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={tab === value}
+            className={`wad-btn${tab === value ? " wad-btn-primary" : ""}`}
+            onClick={() => setTab(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <ListSection
+        key={`${tab}-${version}`}
+        title="Verification requests"
+        path="/admin/companies"
+        fixed={{ verificationStatus: tab }}
+        columns={[
+          ["name", "Company"],
+          ["email", "Email"],
+          ["documents", "Documents submitted", (r) => r._count?.documents],
+          ["createdAt", "Created", (r) => date(r.createdAt)],
+          ["status", "Status", (r) => r.verificationStatus],
+        ]}
+        actions={(row) => [
+          {
+            label: tab === "PENDING" ? "Review" : "View",
+            run: async () => setSelected(row.id),
+          },
+        ]}
+        emptyText={`No ${tab === "PENDING" ? "pending" : tab === "VERIFIED" ? "approved" : "rejected"} verification requests.`}
+      />
+    </>
   );
 }
 
@@ -934,17 +1287,6 @@ export default function WebsiteAdminDashboard({
   const setUserStatus = (row, status) => ({
     label: status === "INACTIVE" ? "Suspend" : "Activate",
     run: () => patch(`/admin/users/${row.id}/status`, { status }),
-  });
-
-  const reviewCompany = (row, decision) => ({
-    label: decision === "APPROVE" ? "Approve" : "Reject",
-    run: () =>
-      patch(`/admin/companies/${row.id}/verification`, {
-        decision,
-        ...(decision === "REJECT" && {
-          reason: askReason("Reason for rejection:"),
-        }),
-      }),
   });
 
   const content = {
@@ -1119,25 +1461,7 @@ export default function WebsiteAdminDashboard({
         message="This feature is not available yet. The admin API has no purchase request endpoint."
       />
     ),
-    verification: (
-      <ListSection
-        title="Pending company verification"
-        path="/admin/companies"
-        fixed={{ verificationStatus: "PENDING" }}
-        columns={[
-          ["name", "Company"],
-          ["email", "Email"],
-          ["documents", "Documents submitted", (r) => r._count?.documents],
-          ["createdAt", "Created", (r) => date(r.createdAt)],
-          ["status", "Status", (r) => r.verificationStatus],
-        ]}
-        actions={(row) => [
-          reviewCompany(row, "APPROVE"),
-          reviewCompany(row, "REJECT"),
-        ]}
-        emptyText="No pending verification requests."
-      />
-    ),
+    verification: <VerificationReview />,
     support: (
       <ListSection
         title="Order disputes"

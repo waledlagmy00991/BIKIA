@@ -332,6 +332,13 @@
     font-size: 13px;
 }
 
+.reviewStatus {
+    margin: 0;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+}
+
 .priceRow {
     display: flex;
     align-items: baseline;

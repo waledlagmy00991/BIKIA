@@ -6,8 +6,10 @@ import { optionalAccessToken, verifyAccessToken } from "../../middlewares/verify
 import {
     getAuctionBidsController,
     getAuctionController,
+    decideAuctionWinnerOfferController,
     joinAuctionController,
     listAuctionsController,
+    listMyAuctionsController,
     payAuctionWinnerController,
     placeBidController,
     requestInspectionController,
@@ -18,12 +20,25 @@ import { validateAuctionCreation } from "./auction.validator.js";
 const router = express.Router();
 
 router.get("/", validateAuctionStatus, listAuctionsController);
+router.get(
+    "/mine",
+    verifyAccessToken,
+    allowedTo("OWNER", "ADMIN", "SELLER"),
+    validateAuctionStatus,
+    listMyAuctionsController
+);
 router.get("/:auctionId/bids", getAuctionBidsController);
 router.get("/:auctionId", optionalAccessToken, getAuctionController);
 router.post("/:auctionId/participants", verifyAccessToken, joinAuctionController);
 router.post("/:auctionId/bids", verifyAccessToken, placeBidController);
 router.post("/:auctionId/inspections", verifyAccessToken, requestInspectionController);
 router.post("/:auctionId/pay", verifyAccessToken, payAuctionWinnerController);
+router.post(
+    "/:auctionId/seller-decision",
+    verifyAccessToken,
+    allowedTo("OWNER", "ADMIN"),
+    decideAuctionWinnerOfferController
+);
 
 router.post(
     "/",

@@ -42,6 +42,7 @@ const makeTransaction = (overrides = {}) => ({
     order: {
         id: 9001,
         currency: "EGP",
+        paid_amount_cents: 25_000,
     },
     owner: 123,
     source_data: {
@@ -502,7 +503,7 @@ test("a successful Paymob callback credits the company wallet and ledger once", 
     assert.equal(db.state.transactions[0].balanceAfter, "250.00");
 });
 
-test("invalid HMAC, wrong currency, and mismatched transaction amount cannot credit a wallet", async () => {
+test("invalid HMAC, wrong currency, and mismatched paid amount cannot credit a wallet", async () => {
     const db = makeFakeDb();
     const config = {
         PAYMOB_HMAC_SECRET: TEST_HMAC_SECRET,
@@ -532,7 +533,9 @@ test("invalid HMAC, wrong currency, and mismatched transaction amount cannot cre
         { status: 400 }
     );
 
-    const wrongAmount = makeTransaction({ amount_cents: 24_999 });
+    const wrongAmount = makeTransaction({
+        order: { id: 9001, currency: "EGP", paid_amount_cents: 24_999 },
+    });
     await assert.rejects(
         processPaymobWebhook({
             payload: { type: "TRANSACTION", obj: wrongAmount },
@@ -769,7 +772,7 @@ test("mock-mode purchase creation skips Paymob and returns its local confirmatio
     assert.equal(purchase.spxAmount, "250.00");
 });
 
-test("mock success credits the stored SPX amount and writes one ledger entry", async () => {
+test("mock success credits the stored BAME amount and writes one ledger entry", async () => {
     const db = makeMockPaymentDb();
 
     const result = await simulateMockPaymentService({

@@ -34,6 +34,9 @@ const getPlatformWallet = async (db, env = process.env) => {
         //     user.roles.length !== 1 || user.roles[0].name !== "SITE_ADMIN"
         // )
     ) {
+        console.log('company', company);
+        console.log('company.wallet', company.wallet);
+        console.log('company.users', company.users.map((user) => user.roles[0].name));
         throw generateError("Configured platform company or wallet is invalid", 503);
     }
 

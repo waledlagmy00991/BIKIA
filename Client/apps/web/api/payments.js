@@ -15,3 +15,11 @@ export function getCoinPurchaseStatus(purchaseId) {
 export function confirmMockPayment(purchaseId, outcome = 'success') {
   return post(`/mock-payments/${encodeURIComponent(purchaseId)}`, { outcome });
 }
+
+export function lookupTransferRecipient(email) {
+  return get(`/wallet-transfers/lookup?email=${encodeURIComponent(email)}`);
+}
+
+export function createWalletTransfer(payload) {
+  return post('/wallet-transfers', payload);
+}

@@ -14,11 +14,21 @@ const ACTION_PATHS = {
 
 function errorCodeFromMessage(message) {
   const lower = String(message ?? '').toLowerCase();
+  if (lower.includes('another company must place a bid')) return 'turnRequired';
   if (lower.includes('deposit') && lower.includes('forfeit')) return 'depositForfeited';
   if (lower.includes('deposit')) return 'depositRequired';
+  if (lower.includes('insufficient') || lower.includes('balance')) return 'insufficientFunds';
   if (lower.includes('increment')) return 'invalidStep';
   if (lower.includes('at least') || lower.includes('higher than') || lower.includes('minimum')) return 'belowMinimum';
-  if (lower.includes('own auction') || lower.includes('not allowed')) return 'notAllowed';
+  if (
+    lower.includes('own auction') ||
+    lower.includes('not allowed') ||
+    lower.includes('only a company owner') ||
+    lower.includes('only the listing company')
+  ) {
+    return 'notAllowed';
+  }
+  if (lower.includes('seller decision') || lower.includes('winning offer')) return 'invalidState';
   if (lower.includes('not currently open') || lower.includes('not open') || lower.includes('ended')) return 'closed';
   if (lower.includes('expired') || lower.includes('window')) return 'expired';
   if (lower.includes('verified') || lower.includes('sign in')) return 'auth';

@@ -15,6 +15,11 @@ const createAuctionController = asyncWrapper(async (req, res) => {
     const videos = req.files?.videos || [];
     const uploadedFiles = [];
 
+    console.log('req.validatedListingData', listingData);
+    console.log('req.validatedAuctionData', auctionData);
+    console.log('req.files', { images, videos });
+
+
     if (images.length < 1 || images.length > 10) {
         throw generateError("An auction must have between 1 and 10 images", 400);
     }
@@ -48,7 +53,10 @@ const createAuctionController = asyncWrapper(async (req, res) => {
         return res.status(201).json({
             success: true,
             message: "Auction created successfully",
-            data: auction,
+            data: {
+                ...auction,
+                listingStatus: auction.listing.status,
+            },
             ...(failedVideos.length > 0 && {
                 warnings: {
                     message: "Some videos failed to upload",

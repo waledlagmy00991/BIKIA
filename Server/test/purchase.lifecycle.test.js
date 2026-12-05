@@ -242,6 +242,9 @@ const makePurchaseDb = () => {
                         listing: { ...state.listing },
                     };
                 }
+                if (include?.listing) {
+                    return { ...order, listing: { ...state.listing } };
+                }
                 return { ...order };
             },
             async update({ where, data }) {
@@ -310,6 +313,16 @@ const makePurchaseDb = () => {
                 if (data.lockedBalance?.decrement) {
                     wallet.lockedBalance = wallet.lockedBalance.minus(data.lockedBalance.decrement);
                 }
+                return wallet;
+            },
+            async create({ data }) {
+                const wallet = {
+                    id: `wallet-${data.companyId}`,
+                    companyId: data.companyId,
+                    balance: data.balance,
+                    lockedBalance: decimal("0"),
+                };
+                state.buyerWallets.set(data.companyId, wallet);
                 return wallet;
             },
         },
@@ -549,19 +562,25 @@ test("seller rejection and buyer cancellation are non-financial and do not reser
     assert.equal(state.ledger.length, 0);
 });
 
-test("shipping and buyer delivery confirmation do not release escrow early", async () => {
+test("buyer delivery confirmation releases escrow to the seller net of the platform fee", async (t) => {
+    const previousPlatformId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformId === undefined) delete process.env.PLATFORM_COMPANY_ID;
+        else process.env.PLATFORM_COMPANY_ID = previousPlatformId;
+    });
     const { db, state, now } = makePurchaseDb();
     state.order = {
         id: "00000000-0000-4000-8000-000000000104",
         buyerCompanyId: "buyer-company",
         sellerCompanyId: "seller-company",
         buyerUserId: "buyer-user",
+        amount: decimal("25.00"),
         status: "ESCROW",
         shippingStatus: "NOT_STARTED",
         escrowAmount: decimal("25.00"),
         escrowReleaseAt: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
     };
-    const releaseAt = state.order.escrowReleaseAt;
 
     await updateOrderShipping({
         orderId: state.order.id,
@@ -589,10 +608,49 @@ test("shipping and buyer delivery confirmation do not release escrow early", asy
         now,
     });
 
-    assert.equal(state.order.status, "ESCROW");
+    assert.equal(state.order.status, "COMPLETED");
     assert.equal(state.order.shippingStatus, "DELIVERED");
     assert.equal(state.order.deliveredAt.getTime(), now.getTime());
-    assert.equal(state.order.escrowReleaseAt, releaseAt);
+    assert.equal(state.order.completedAt.getTime(), now.getTime());
+    assert.equal(state.order.escrowAmount.toFixed(2), "0.00");
+    assert.equal(state.platformWallet.lockedBalance.toFixed(2), "0.00");
+    assert.equal(state.platformWallet.balance.toFixed(2), "2.50");
+    assert.deepEqual(
+        state.ledger.map(({ type }) => type),
+        [WalletTransactionType.ESCROW_RELEASE, WalletTransactionType.ESCROW_RELEASE, WalletTransactionType.PLATFORM_FEE]
+    );
+    assert.deepEqual(
+        state.ledger.map(({ amount }) => amount.toFixed(2)),
+        ["25.00", "22.50", "2.50"]
+    );
+});
+
+test("seller can hand over a buyer-collected order without a processing step", async () => {
+    const { db, state, now } = makePurchaseDb();
+    state.listing.shippingResponsibility = "BUYER";
+    state.order = {
+        id: "00000000-0000-4000-8000-000000000107",
+        buyerCompanyId: "buyer-company",
+        sellerCompanyId: "seller-company",
+        buyerUserId: "buyer-user",
+        amount: decimal("25.00"),
+        status: "ESCROW",
+        shippingStatus: "NOT_STARTED",
+        escrowAmount: decimal("25.00"),
+        escrowReleaseAt: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
+    };
+
+    await updateOrderShipping({
+        orderId: state.order.id,
+        userId: "seller-user",
+        companyId: "seller-company",
+        shippingStatus: "SHIPPED",
+        db,
+        now,
+    });
+
+    assert.equal(state.order.shippingStatus, "SHIPPED");
+    assert.equal(state.order.shippedAt.getTime(), now.getTime());
 });
 
 test("notification feed is scoped to the requesting user and validates pagination", async () => {
@@ -601,19 +659,7 @@ test("notification feed is scoped to the requesting user and validates paginatio
         userNotification: {
             async findMany({ where }) {
                 queries.push(where);
-                return [{
-                    id: "notification-1",
-                    userId: where.userId,
-                    type: "SUPPORT_TICKET_CREATED",
-                    message: "A support ticket was created.",
-                    payload: null,
-                    resourceType: null,
-                    resourceId: null,
-                    eventKey: null,
-                    readAt: null,
-                    deletedAt: null,
-                    createdAt: new Date(),
-                }];
+                return [{ id: "notification-1", userId: where.userId }];
             },
             async count({ where }) {
                 queries.push(where);

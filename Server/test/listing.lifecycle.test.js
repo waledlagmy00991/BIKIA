@@ -62,7 +62,6 @@ test("editing a published listing resets status to PENDING_AI_REVIEW, clears pub
             $queryRaw: async () => [],
             listing: {
                 findFirst: async () => stored,
-                findUnique: async () => ({ createdById: CREATOR_ID }),
                 update: async ({ data }) => {
                     updatedPayload = data;
                     return { ...stored, ...data };
@@ -70,20 +69,7 @@ test("editing a published listing resets status to PENDING_AI_REVIEW, clears pub
             },
             purchaseRequest: { update: async () => ({}), updateMany: async () => ({ count: 0 }) },
             listingMedia: { deleteMany: async () => ({ count: 0 }), createMany: async () => ({ count: 0 }) },
-            user: {
-                findMany: async ({ where }) => {
-                    if (
-                        where.roles?.some?.name === "SITE_ADMIN" ||
-                        where.roles?.some?.name?.in?.includes("SITE_ADMIN")
-                    ) {
-                        return [{ id: "site-admin-1" }];
-                    }
-                    return where.id?.in?.map((id) => ({ id })) ?? [];
-                },
-            },
-            userNotification: {
-                createMany: async ({ data }) => ({ count: data.length }),
-            },
+            user: { findMany: async () => [{ id: "site-admin-1" }] },
             adminNotification: {
                 createMany: async ({ data }) => {
                     adminNotifications += data.length;
@@ -151,18 +137,10 @@ test("deleting a listing archives it when allowed and rejects unauthorized selle
         const tx = {
             listing: {
                 findFirst: async () => stored,
-                findUnique: async () => ({ createdById: CREATOR_ID }),
                 update: async ({ data }) => {
                     archived = data.status === "ARCHIVED";
                     return { ...stored, ...data };
                 },
-            },
-            user: {
-                findMany: async ({ where }) =>
-                    where.id?.in?.map((id) => ({ id })) ?? [],
-            },
-            userNotification: {
-                createMany: async ({ data }) => ({ count: data.length }),
             },
             purchaseRequest: {
                 findFirst: async () => blocking,

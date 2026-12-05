@@ -5,7 +5,6 @@ import { parseAmountEgp } from "../coinPurchase/coin.purchase.service.js";
 import { settleCoinPurchaseSuccess } from "../coinPurchase/coin.purchase.settlement.service.js";
 import { getIntegrationId, requiredValue } from "./paymob.service.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
-import { notifyUser } from "../../notifications/user.notification.service.js";
 
 const HMAC_FIELDS = [
     "amount_cents",
@@ -205,7 +204,7 @@ const processPaymobWebhook = async ({
         throw generateError("Paymob callback does not contain a valid transaction amount", 400);
     }
 
-    if (isPaid && rawPaidAmount !== undefined && rawPaidAmount !== null && (
+    if (isPaid && (
         !Number.isSafeInteger(paidAmountCents) ||
         paidAmountCents <= 0 ||
         amountCents !== paidAmountCents
@@ -236,17 +235,10 @@ const processPaymobWebhook = async ({
 
             const result = await claimFailedPurchase(tx, purchase, providerTransactionId);
             if (!result.duplicate) {
-                await notifyUser(tx, purchase.purchasedById, {
-                    eventKey: `coin-purchase-failed:${purchase.id}`,
-                    type: "WALLET_PAYMENT_FAILED",
-                    message: "Your SPX purchase could not be completed.",
-                    resourceType: "CoinPurchase",
-                    resourceId: purchase.id,
-                });
                 await notifySiteAdmins(tx, {
                     eventKey: `coin-purchase-failed:${purchase.id}`,
                     type: "COIN_PURCHASE_FAILED",
-                    message: "An SPX purchase was declined by Paymob.",
+                    message: "A BAME purchase was declined by Paymob.",
                     resourceType: "CoinPurchase",
                     resourceId: purchase.id,
                     payload: { reason: "PAYMENT_FAILED" },
@@ -277,7 +269,7 @@ const processPaymobWebhook = async ({
             purchase,
             providerTransactionId,
             paidAt,
-            description: "SPX credit from Paymob card payment",
+            description: "BAME credit from Paymob card payment",
             env,
         });
     });

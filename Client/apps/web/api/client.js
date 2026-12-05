@@ -63,6 +63,8 @@ export async function refreshAccessToken() {
 
   refreshInFlight = (async () => {
     const endpoints = ['/api/auth/refresh-token', `${API_BASE_URL}/auth/refresh-token`];
+    let rejected = false;
+    let transientFailure = false;
     for (const url of endpoints) {
       try {
         const response = await fetch(url, {
@@ -70,7 +72,11 @@ export async function refreshAccessToken() {
           credentials: 'include',
           cache: 'no-store',
         });
-        if (!response.ok) continue;
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) rejected = true;
+          else transientFailure = true;
+          continue;
+        }
         const payload = await response.json().catch(() => ({}));
         const newToken = payload?.accessToken ?? payload?.data?.accessToken;
         if (typeof newToken === 'string' && newToken) {
@@ -78,9 +84,10 @@ export async function refreshAccessToken() {
           return newToken;
         }
       } catch {
+        transientFailure = true;
       }
     }
-    clearAccessToken();
+    if (rejected && !transientFailure) clearAccessToken();
     return null;
   })().finally(() => {
     refreshInFlight = null;
@@ -123,7 +130,6 @@ export async function apiRequest(path, options = {}) {
     if (refreshed) {
       return apiRequest(path, { ...options, retry: false });
     }
-    clearAccessToken();
   }
 
   const data = await response.json().catch(() => ({}));

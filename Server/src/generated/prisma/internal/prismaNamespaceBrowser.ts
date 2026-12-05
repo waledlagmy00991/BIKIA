@@ -64,6 +64,7 @@ export const ModelName = {
   Wallet: 'Wallet',
   CoinPurchase: 'CoinPurchase',
   WalletTransaction: 'WalletTransaction',
+  WalletTransfer: 'WalletTransfer',
   InspectionRequest: 'InspectionRequest',
   Order: 'Order',
   OrderDispute: 'OrderDispute',
@@ -245,17 +246,16 @@ export const AuctionScalarFieldEnum = {
   startingPrice: 'startingPrice',
   reservePrice: 'reservePrice',
   minimumBidIncrement: 'minimumBidIncrement',
+  durationDays: 'durationDays',
   depositPercentage: 'depositPercentage',
   depositAmount: 'depositAmount',
-  originalParticipationDeadline: 'originalParticipationDeadline',
-  participationDeadline: 'participationDeadline',
-  participationExtendedAt: 'participationExtendedAt',
-  usesPublicationBasedSchedule: 'usesPublicationBasedSchedule',
   startsAt: 'startsAt',
+  startedAt: 'startedAt',
   endsAt: 'endsAt',
   originalEndsAt: 'originalEndsAt',
   status: 'status',
   cancellationReason: 'cancellationReason',
+  sellerDecision: 'sellerDecision',
   winnerBidId: 'winnerBidId',
   offeredToBidId: 'offeredToBidId',
   winnerPaymentDeadline: 'winnerPaymentDeadline',
@@ -347,6 +347,29 @@ export const WalletTransactionScalarFieldEnum = {
 } as const
 
 export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
+export const WalletTransferScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  fromWalletId: 'fromWalletId',
+  toWalletId: 'toWalletId',
+  fromCompanyId: 'fromCompanyId',
+  toCompanyId: 'toCompanyId',
+  fromUserId: 'fromUserId',
+  toUserId: 'toUserId',
+  fromUserName: 'fromUserName',
+  toUserName: 'toUserName',
+  fromCompanyName: 'fromCompanyName',
+  toCompanyName: 'toCompanyName',
+  fromUserEmail: 'fromUserEmail',
+  toUserEmail: 'toUserEmail',
+  amount: 'amount',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type WalletTransferScalarFieldEnum = (typeof WalletTransferScalarFieldEnum)[keyof typeof WalletTransferScalarFieldEnum]
 
 
 export const InspectionRequestScalarFieldEnum = {
@@ -529,7 +552,6 @@ export const UserNotificationScalarFieldEnum = {
   resourceId: 'resourceId',
   payload: 'payload',
   readAt: 'readAt',
-  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 

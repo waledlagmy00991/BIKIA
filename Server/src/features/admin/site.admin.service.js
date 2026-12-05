@@ -3,14 +3,10 @@ import generateError from "../../utils/generate.error.js";
 import { resolveOrderDispute } from "../auction/order.service.js";
 import {
     cancelAuctionInTransaction,
-    INITIAL_PARTICIPATION_WINDOW_MS,
+    INITIAL_SCHEDULE_DELAY_MS,
 } from "../auction/auction.lifecycle.service.js";
 import { notifySiteAdmins, writeAdminAudit } from "./admin.audit.service.js";
-import {
-    notifyCompanyOwners,
-    notifyListingStakeholders,
-    notifyUser,
-} from "../notifications/user.notification.service.js";
+import { notifyCompanyMembers } from "../notifications/user.notification.service.js";
 
 const pageArgs = (page, limit) => {
     const currentPage = page === undefined ? 1 : Number(page);
@@ -305,6 +301,9 @@ const reviewCompanyVerification = async ({
     if (decision === "REJECT" && !reason?.trim()) {
         throw generateError("A rejection reason is required", 400);
     }
+    if (decision === "REJECT" && reason.trim().length > 1000) {
+        throw generateError("The rejection reason must be 1000 characters or fewer", 400);
+    }
 
     return db.$transaction(async (tx) => {
         const company = await tx.company.findUnique({
@@ -316,6 +315,9 @@ const reviewCompanyVerification = async ({
         }
         if (company.isPlatformAccount) {
             throw generateError("Platform company verification cannot be changed here", 409);
+        }
+        if (company.verificationStatus !== "PENDING") {
+            throw generateError("Only a pending verification request can be reviewed", 409);
         }
 
         if (decision === "APPROVE") {
@@ -367,11 +369,9 @@ const reviewCompanyVerification = async ({
                 status: nextStatus,
             },
         });
-        await notifyCompanyOwners(tx, companyId, {
+        await notifyCompanyMembers(tx, companyId, {
             eventKey: `company-verification:${companyId}:${nextStatus}:${now.getTime()}`,
-            type: decision === "APPROVE"
-                ? "COMPANY_VERIFICATION_APPROVED"
-                : "COMPANY_VERIFICATION_REJECTED",
+            type: "COMPANY_VERIFICATION_UPDATED",
             message: decision === "APPROVE"
                 ? "Your company verification was approved."
                 : "Your company verification was rejected.",
@@ -443,7 +443,6 @@ const reviewListing = async ({
     requireManualReview = false,
     allowAuctionCancellation = true,
     db = prisma,
-    now = new Date(),
 }) => {
     const allowedDecisions = reviewerType === "SUPPORT"
         ? ["APPROVE", "REJECT", "REQUEST_CHANGES"]
@@ -503,40 +502,19 @@ const reviewListing = async ({
                 : decision === "REJECT"
                     ? "REJECTED"
                     : "PAUSED";
+        const publishedAt = decision === "APPROVE" ? new Date() : null;
         const updated = await tx.listing.update({
             where: { id: listingId },
             data: {
                 status,
-                publishedAt: decision === "APPROVE" ? now : null,
+                publishedAt,
             },
         });
-        if (
-            decision === "APPROVE" &&
-            listing.auction?.status === "SCHEDULED" &&
-            listing.auction.usesPublicationBasedSchedule === true &&
-            !listing.auction.originalParticipationDeadline &&
-            !listing.auction.participationDeadline
-        ) {
-            const originalParticipationDeadline = new Date(
-                now.getTime() + INITIAL_PARTICIPATION_WINDOW_MS
-            );
+        if (publishedAt && listing.auction?.status === "SCHEDULED") {
+            const startsAt = new Date(publishedAt.getTime() + INITIAL_SCHEDULE_DELAY_MS);
             await tx.auction.update({
                 where: { id: listing.auction.id },
-                data: {
-                    originalParticipationDeadline,
-                    participationDeadline: originalParticipationDeadline,
-                    participationExtendedAt: null,
-                },
-            });
-            await notifyCompanyOwners(tx, listing.companyId, {
-                eventKey: `auction-scheduled:${listing.auction.id}`,
-                type: "AUCTION_SCHEDULED",
-                message: "Your auction participation period has started.",
-                resourceType: "Auction",
-                resourceId: listing.auction.id,
-                payload: {
-                    participationDeadline: originalParticipationDeadline.toISOString(),
-                },
+                data: { startsAt, endsAt: null, originalEndsAt: null },
             });
         }
         const review = await tx.listingReview.create({
@@ -571,15 +549,9 @@ const reviewListing = async ({
                 : undefined,
             details: { previousStatus: listing.status, status },
         });
-        await notifyListingStakeholders(tx, {
-            listingId,
-            companyId: listing.companyId,
+        await notifyCompanyMembers(tx, listing.companyId, {
             eventKey: `listing-review:${review.id}`,
-            type: decision === "APPROVE"
-                ? "LISTING_PUBLISHED"
-                : decision === "REJECT"
-                    ? "LISTING_REJECTED"
-                    : "LISTING_REVIEW_UPDATED",
+            type: "LISTING_REVIEW_UPDATED",
             message: decision === "APPROVE"
                 ? "Your listing was approved and published."
                 : decision === "REJECT"
@@ -921,15 +893,6 @@ const assignInspection = async ({
         resourceId: inspectionId,
         details: { assigneeId, scheduledAt: scheduledAt || null },
     });
-    if (inspection.status === "PENDING") {
-        await notifyUser(tx, inspection.requestedById, {
-            eventKey: `inspection-accepted:${inspectionId}`,
-            type: "INSPECTION_ACCEPTED",
-            message: "Your inspection request was accepted and assigned.",
-            resourceType: "InspectionRequest",
-            resourceId: inspectionId,
-        });
-    }
     return updated;
 });
 
@@ -966,13 +929,6 @@ const updateInspectionReport = async ({
         resourceType: "InspectionRequest",
         resourceId: inspectionId,
         details: { status: "COMPLETED" },
-    });
-    await notifyUser(tx, inspection.requestedById, {
-        eventKey: `inspection-report-ready:${inspectionId}`,
-        type: "INSPECTION_REPORT_READY",
-        message: "Your private inspection report is ready to view.",
-        resourceType: "InspectionRequest",
-        resourceId: inspectionId,
     });
     return updated;
 });

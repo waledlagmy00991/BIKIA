@@ -65,7 +65,7 @@ function Menu({
   );
 }
 
-export function NotificationsBody({ items = [] }) {
+export function NotificationsBody({ items = [], onSelect }) {
   const { t } = usePreferences();
   return (
     <>
@@ -93,11 +93,11 @@ export function NotificationsBody({ items = [] }) {
             return (
               <li key={n.id} data-unread={n.unread || undefined}>
                 {n.href ? (
-                  <Link href={n.href} role="menuitem" className={styles.notifItem}>
+                  <Link href={n.href} role="menuitem" className={styles.notifItem} onClick={() => onSelect?.(n)}>
                     {inner}
                   </Link>
                 ) : (
-                  <div role="menuitem" tabIndex={-1} className={styles.notifItem}>
+                  <div role="menuitem" tabIndex={-1} className={styles.notifItem} onClick={() => onSelect?.(n)}>
                     {inner}
                   </div>
                 )}
@@ -110,11 +110,11 @@ export function NotificationsBody({ items = [] }) {
   );
 }
 
-export function NotificationsMenu({ open, onToggle, items = [] }) {
+export function NotificationsMenu({ open, onToggle, items = [], onSelect }) {
   const { t } = usePreferences();
   return (
     <Menu id="notifications-menu" open={open} onToggle={onToggle} label={t('nav.notifications')} icon="bell" panelClass={styles.panelWide}>
-      <NotificationsBody items={items} />
+      <NotificationsBody items={items} onSelect={onSelect} />
     </Menu>
   );
 }

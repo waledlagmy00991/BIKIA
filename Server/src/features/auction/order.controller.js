@@ -33,9 +33,11 @@ const listOrdersController = asyncWrapper(async (req, res) => {
     const data = await getCompanyOrders({
         userId: req.userData.userId,
         companyId: req.userData.companyId,
+        roles: req.userData.roles,
         status: req.query.status,
         page: req.query.page,
         limit: req.query.limit,
+        personal: req.query.scope === "personal",
     });
 
     res.status(200).json({ success: true, data });

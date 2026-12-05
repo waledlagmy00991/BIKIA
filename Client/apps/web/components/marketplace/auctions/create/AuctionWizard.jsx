@@ -164,6 +164,17 @@ export default function AuctionWizard() {
   const Body = BODY[step - 1];
   const name = (n) => t(`auc.new.step.${STEPS[n - 1]}`);
   const money = (value) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${t('auc.unit.egp')}`;
+  const listingStatus = String(submitted?.listingStatus ?? '').toUpperCase();
+  const listingStatusLabel = listingStatus
+    ? t(`listings.manage.status.${listingStatus}`)
+    : t('auc.ok.statusUnknown');
+  const reviewMessageKey = {
+    PENDING_AI_REVIEW: 'auc.ok.reviewPending',
+    PENDING_MANUAL_REVIEW: 'auc.ok.reviewPending',
+    PUBLISHED: 'auc.ok.reviewPublished',
+    REJECTED: 'auc.ok.reviewRejected',
+    PAUSED: 'auc.ok.reviewChanges',
+  }[listingStatus] ?? 'auc.ok.reviewStatus';
   const eligibility = useCreateEligibility();
 
   if (eligibility.status === 'done' && !eligibility.allowed) {
@@ -224,7 +235,7 @@ export default function AuctionWizard() {
               <Check />
             </span>
             <h2>{t('auc.ok.title')}</h2>
-            <p>{t('auc.ok.text')}</p>
+            <p>{t(reviewMessageKey).replace('{status}', listingStatusLabel)}</p>
             <dl className={a.summary}>
               <div>
                 <dt>{t('auc.new.f.title')}</dt>
@@ -235,17 +246,22 @@ export default function AuctionWizard() {
                 <dd>{money(submitted.startingPrice)}</dd>
               </div>
               <div>
-                <dt>{t('auc.new.window.to')}</dt>
-                <dd>{formatWhen(Date.parse(submitted.endAt), lang)}</dd>
+                <dt>{t('auc.new.f.duration')}</dt>
+                <dd>{t('auc.duration.days').replace('{days}', String(submitted.durationDays))}</dd>
+              </div>
+              <div>
+                <dt>{t('auc.details.listingStatus')}</dt>
+                <dd>{listingStatusLabel}</dd>
+              </div>
+              <div>
+                <dt>{t('auc.details.endsAt')}</dt>
+                <dd>{submitted.endAt ? formatWhen(Date.parse(submitted.endAt), lang) : t('auc.details.endPending')}</dd>
               </div>
             </dl>
             <div className={a.successActions}>
               <FlairButton type="button" className={s.primary} onClick={reset}>
                 {t('auc.ok.again')}
               </FlairButton>
-              <Link href={`/auctions/${submitted.id}`} className={s.prev}>
-                {t('auc.ok.view')}
-              </Link>
               <Link href="/auctions" className={s.prev}>
                 {t('auc.new.back')}
               </Link>

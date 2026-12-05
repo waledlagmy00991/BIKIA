@@ -3,7 +3,6 @@ import generateError from "../../../utils/generate.error.js";
 import { createPaymobIntention } from "../paymob/paymob.service.js";
 import { isMockPaymentMode } from "../mock/mock.payment.config.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
-import { notifyUser } from "../../notifications/user.notification.service.js";
 
 const MIN_PURCHASE_PIASTERS = 1_000;
 const MAX_PURCHASE_PIASTERS = 10_000_000;
@@ -67,7 +66,7 @@ const getActiveCompanyMember = async (db, userId, { allowPlatformAccount = false
     }
 
     if (user.company.isPlatformAccount && !allowPlatformAccount) {
-        throw generateError("The platform company cannot purchase SPX", 403);
+        throw generateError("The platform company cannot purchase BAME", 403);
     }
 
     const roleNames = user.roles.map(({ name }) => name);
@@ -76,7 +75,7 @@ const getActiveCompanyMember = async (db, userId, { allowPlatformAccount = false
         : roleNames.some((name) => AUTHORIZED_PURCHASE_ROLES.has(name));
 
     if (!allowed) {
-        throw generateError("You are not allowed to purchase SPX for this company", 403);
+        throw generateError("You are not allowed to purchase BAME for this company", 403);
     }
 
     return user;
@@ -156,18 +155,11 @@ const createCoinPurchaseService = async ({
                     failureReason: "PAYMOB_INTENTION_FAILED",
                 },
             });
-            await notifyUser(tx, user.id, {
-                eventKey: `coin-purchase-failed:${purchase.id}`,
-                type: "WALLET_PAYMENT_FAILED",
-                message: "Your SPX purchase could not be completed.",
-                resourceType: "CoinPurchase",
-                resourceId: purchase.id,
-            });
 
             await notifySiteAdmins(tx, {
                 eventKey: `coin-purchase-failed:${purchase.id}`,
                 type: "COIN_PURCHASE_FAILED",
-                message: "An SPX purchase failed during Paymob checkout initialization.",
+                message: "A BAME purchase failed during Paymob checkout initialization.",
                 resourceType: "CoinPurchase",
                 resourceId: purchase.id,
                 payload: { reason: "PAYMOB_INTENTION_FAILED" },
@@ -211,15 +203,17 @@ const getCoinPurchaseStatusService = async ({ purchaseId, userId, db = prisma })
 const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = process.env }) => {
     const user = await getActiveCompanyMember(db, userId, { allowPlatformAccount: true });
 
-    const [wallet, recentPurchases, recentTransactions] = await Promise.all([
-        db.wallet.findUnique({
-            where: { companyId: user.companyId },
-            select: {
-                balance: true,
-                lockedBalance: true,
-                updatedAt: true,
-            },
-        }),
+    const wallet = await db.wallet.findUnique({
+        where: { companyId: user.companyId },
+        select: {
+            id: true,
+            balance: true,
+            lockedBalance: true,
+            updatedAt: true,
+        },
+    });
+
+    const [recentPurchases, recentTransactions, recentTransfers] = await Promise.all([
         db.coinPurchase.findMany({
             where: { companyId: user.companyId },
             orderBy: { createdAt: "desc" },
@@ -249,12 +243,24 @@ const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = proce
                 createdAt: true,
             },
         }),
+        wallet
+            ? db.walletTransfer.findMany({
+                  where: {
+                      OR: [
+                          { fromWalletId: wallet.id },
+                          { toWalletId: wallet.id },
+                      ],
+                  },
+                  orderBy: { createdAt: "desc" },
+                  take: 10,
+              })
+            : Promise.resolve([]),
     ]);
 
     return {
         availableBalance: wallet?.balance?.toString?.() ?? "0.00",
         reservedBalance: wallet?.lockedBalance?.toString?.() ?? "0.00",
-        currency: "SPX",
+        currency: "BAME",
         paymentMode: isMockPaymentMode(env) ? "MOCK" : "PAYMOB",
         recentPurchases: recentPurchases.map((p) => ({
             ...p,
@@ -267,6 +273,19 @@ const getCompanyWalletSummaryService = async ({ userId, db = prisma, env = proce
             balanceAfter: tx.balanceAfter?.toString?.() ?? tx.balanceAfter,
             lockedBalanceAfter: tx.lockedBalanceAfter?.toString?.() ?? tx.lockedBalanceAfter,
         })),
+        recentTransfers: recentTransfers.map((transfer) => {
+            const sent = wallet ? transfer.fromWalletId === wallet.id : false;
+            return {
+                id: transfer.id,
+                direction: sent ? "sent" : "received",
+                amount: transfer.amount?.toString?.() ?? transfer.amount,
+                counterpartyName: sent ? transfer.toUserName : transfer.fromUserName,
+                counterpartyCompany: sent ? transfer.toCompanyName : transfer.fromCompanyName,
+                counterpartyEmail: sent ? transfer.toUserEmail : (transfer.fromUserEmail || null),
+                status: transfer.status,
+                createdAt: transfer.createdAt,
+            };
+        }),
     };
 };
 

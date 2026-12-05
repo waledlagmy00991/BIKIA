@@ -1,6 +1,5 @@
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
-import { notifyListingStakeholders } from "../../notifications/user.notification.service.js";
 
 const deleteListingService = async (
     listingId,
@@ -92,15 +91,6 @@ const deleteListingService = async (
             data: {
                 status: "ARCHIVED",
             },
-        });
-        await notifyListingStakeholders(tx, {
-            listingId,
-            companyId,
-            eventKey: `listing-archived:${listingId}`,
-            type: "LISTING_DELETED",
-            message: "Your listing was archived.",
-            resourceType: "Listing",
-            resourceId: listingId,
         });
 
         return {

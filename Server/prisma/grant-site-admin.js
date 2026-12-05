@@ -30,6 +30,7 @@ const main = async () => {
         });
     }
 
+    console.log(`SITE_ADMIN granted to ${user.email} (${user.id}).`);
 };
 
 main()

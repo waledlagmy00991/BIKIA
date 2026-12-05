@@ -3,10 +3,6 @@ import { createHash } from "node:crypto";
 import bcryptjs from "bcryptjs";
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
-import {
-    notifyCompanyOwners,
-    notifyUser,
-} from "../../notifications/user.notification.service.js";
 import { generateAccessToken, generateRefreshToken } from "../../../utils/generate.jwt.js";
 import { hashRefreshToken } from "../../../utils/hashing.js";
 import { resolveInvitationRoleTransition } from "../../../utils/role.policy.js";
@@ -113,8 +109,6 @@ const completeInvitationService = async ({
         }
 
         let user;
-        let membershipChange = "ADDED";
-        let previousCompanyId = null;
         // 1- New user
         if (!existingUser) {
             if (!name?.trim() || !phone?.trim() || !password)
@@ -171,7 +165,6 @@ const completeInvitationService = async ({
                         : { connect: { id: invitation.roleId } },
                 },
             });
-            membershipChange = "ROLE_UPDATED";
 
             user = {
                 id: existingUser.id,
@@ -189,16 +182,7 @@ const completeInvitationService = async ({
             }
 
             const oldCompanyId = existingUser.companyId;
-            previousCompanyId = oldCompanyId;
             const oldCompanyVerified = existingUser.company?.verificationStatus === "VERIFIED";
-            if (oldCompanyId && confirmTransfer !== true) {
-                throw generateError(
-                    confirmTransfer === false
-                        ? "Company transfer was not approved"
-                        : "Explicit confirmation is required to transfer companies",
-                    409
-                );
-            }
 
             // Move the user to the inviting company and assign the invited role
             const transferredUser = await tx.user.update({
@@ -247,32 +231,6 @@ const completeInvitationService = async ({
             }
 
             user = transferredUser;
-        }
-
-        const membershipType = membershipChange === "ROLE_UPDATED"
-            ? "COMPANY_MEMBER_ROLE_UPDATED"
-            : "COMPANY_MEMBER_ADDED";
-        const membershipMessage = membershipChange === "ROLE_UPDATED"
-            ? "Your company role was updated."
-            : "Your company membership was updated.";
-        const membershipNotification = {
-            eventKey: `company-member-change:${invitation.id}`,
-            type: membershipType,
-            message: membershipMessage,
-            resourceType: "Company",
-            resourceId: invitation.companyId,
-        };
-        await notifyUser(tx, user.id, membershipNotification);
-        await notifyCompanyOwners(tx, invitation.companyId, membershipNotification);
-
-        if (previousCompanyId) {
-            await notifyCompanyOwners(tx, previousCompanyId, {
-                eventKey: `company-member-removed:${invitation.id}`,
-                type: "COMPANY_MEMBER_REMOVED",
-                message: "A user was removed from your company.",
-                resourceType: "Company",
-                resourceId: previousCompanyId,
-            });
         }
   
         const refreshedUser = await tx.user.findUnique({

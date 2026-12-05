@@ -4,6 +4,13 @@ import { PrismaClient } from "../generated/prisma/client.ts";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
+  max: 1,
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 10_000,
+}, {
+  onPoolError: (error) => {
+    console.error("PostgreSQL connection pool error:", error.message);
+  },
 });
 
 const prisma = new PrismaClient({
@@ -19,7 +26,8 @@ const connectDB = async () => {
     await prisma.$connect();
     console.log("Database connected successfully");
   } catch (error) {
-    throw new Error("Database connection failed", { cause: error });
+    console.error("Database connection failed:", error);
+    process.exit(1);
   }
 };
 

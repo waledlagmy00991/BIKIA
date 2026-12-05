@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ensureAccessToken, getAccessToken } from '@/api/client';
+import { ensureAccessToken, get, getAccessToken, patch } from '@/api/client';
 import { getSession } from '@/api/auth';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import BikiaLogo from '@/components/brand/BikiaLogo';
@@ -41,6 +41,7 @@ function resolveNavbarRole(roles = []) {
 export default function Navbar({ authenticated: initialAuthenticated = false, userName = '', role = '' }) {
   const [clientAuthed, setClientAuthed] = useState(false);
   const [sessionUser, setSessionUser] = useState(null);
+  const [notificationItems, setNotificationItems] = useState([]);
 
   useEffect(() => {
     let alive = true;
@@ -87,7 +88,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const resolvedAvatar = sessionUser?.avatarUrl || '';
 
   const authenticated = initialAuthenticated || clientAuthed;
-  const { t } = usePreferences();
+  const { t, lang } = usePreferences();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get('section') || 'home';
@@ -101,6 +102,64 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const clearOnTop = CLEAR_ON_TOP_ROUTES.includes(pathname);
 
   const surface = clearOnTop ? (scrolled ? 'glass' : 'clear') : 'solid';
+
+  useEffect(() => {
+    if (!authenticated) {
+      setNotificationItems([]);
+      return undefined;
+    }
+    if (menu !== 'notifications-menu' && !notifOpen) return undefined;
+
+    let active = true;
+    get('/notifications?limit=8')
+      .then((response) => {
+        if (!active) return;
+        const notifications = response?.data?.items ?? [];
+        setNotificationItems(notifications.map((notification) => {
+          const createdAt = Date.parse(notification.createdAt ?? '');
+          const href = notification.resourceType === 'Auction' && notification.resourceId
+            ? `/auctions/${encodeURIComponent(notification.resourceId)}`
+            : notification.resourceType === 'Order'
+              ? '/dashboard?section=orders'
+              : undefined;
+          return {
+            id: notification.id,
+            title: String(notification.type ?? 'update').replaceAll('_', ' ').toLowerCase(),
+            text: notification.message ?? '',
+            time: Number.isFinite(createdAt)
+              ? new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(createdAt))
+              : '',
+            href,
+            unread: !notification.readAt,
+          };
+        }));
+      })
+      .catch((error) => {
+        console.error('Unable to load notifications:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authenticated, lang, menu, notifOpen]);
+
+  const selectNotification = async (item) => {
+    if (!item.unread) return;
+    try {
+      await patch(`/notifications/${encodeURIComponent(item.id)}/read`, {});
+      setNotificationItems((current) => current.map((notification) =>
+        notification.id === item.id ? { ...notification, unread: false } : notification
+      ));
+    } catch (error) {
+      console.error('Unable to mark notification as read:', error);
+    }
+  };
+  const notificationsMenuProps = {
+    open: menu === 'notifications-menu',
+    onToggle: setMenu,
+    items: notificationItems,
+    onSelect: selectNotification,
+  };
 
   useEffect(() => {
     const probe = document.createElement('div');
@@ -229,7 +288,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
           <div className={styles.end}>
             <div className={styles.wideOnly}>
-              <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} />
+              <NotificationsMenu {...notificationsMenuProps} />
             </div>
             <div className={styles.wideOnly} data-tour="nav-account">
               {authenticated ? (
@@ -273,7 +332,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
               <Icon name="chevron" size={18} className={styles.sheetChevron} />
             </button>
             <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>
-              <NotificationsBody />
+              <NotificationsBody items={notificationItems} onSelect={selectNotification} />
             </div>
             {authenticated ? (
               <>

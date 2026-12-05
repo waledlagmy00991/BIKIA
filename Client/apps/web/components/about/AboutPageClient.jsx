@@ -9,7 +9,7 @@ import TeamGallery from './TeamGallery';
 import s from './AboutPage.module.css';
 
 const TEAM_MEMBERS = [
-  { id: 'malak', name: 'Malak Hany', email: 'malakhany1422006@gmail.com', src: '/images/team/member-1.jpg', roleKey: 'aboutPage.member1Role' },
+  { id: 'malak', name: 'Malak Hany', email: 'malakhany1422006@gmail.com', src: '/images/team/member-1.png', roleKey: 'aboutPage.member1Role' },
   { id: 'bassant', name: 'Bassant Farag', email: 'bassanttech@gmail.com', src: '/images/team/member-2.jpg', roleKey: 'aboutPage.member2Role' },
   { id: 'eslam', name: 'Eslam Najm', email: 'eslamnagm61@gmail.com', src: '/images/team/member-4.jpg', roleKey: 'aboutPage.member3Role' },
   { id: 'amr', name: 'Amr Khaled', email: 'amrkhaledhassan72@gmail.com', src: '/images/team/member-3.jpg', roleKey: 'aboutPage.member4Role' },

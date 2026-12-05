@@ -21,7 +21,10 @@ import AuctionBidAction from './AuctionBidAction';
 import AuctionInspectionAction from './AuctionInspectionAction';
 import AuctionSellerChoices from './AuctionSellerChoices';
 import AuctionSettlementAction from './AuctionSettlementAction';
+import AuctionWinnerDecision from './AuctionWinnerDecision';
 import AuctionCountdown from '../AuctionCountdown';
+import ListingGallery from '@/components/marketplace/listings/details/ListingGallery';
+import listingStyles from '@/components/marketplace/listings/details/ListingDetails.module.css';
 import sharedStyles from '../auctions.module.css';
 import styles from './AuctionDetails.module.css';
 
@@ -49,6 +52,10 @@ function inspectionFrom(payload) {
   };
 }
 
+function ListingVideo({ src }) {
+  return <video src={src} controls preload="metadata" className={listingStyles.detailVideo} />;
+}
+
 export default function AuctionDetails({ auction }) {
   const { t, lang } = usePreferences();
   const [viewer, setViewer] = useState(null);
@@ -67,6 +74,7 @@ export default function AuctionDetails({ auction }) {
       inspection: null,
       sellerDecision: auctionSellerDecision(auction, viewerId),
       canChooseSellerAction: auctionSellerChoices(auction, viewerId),
+      canDecideSeller: auction.viewerCanDecideSeller === true,
     });
     getInspections({ auctionId: auction.id })
       .then((payload) => {
@@ -81,27 +89,46 @@ export default function AuctionDetails({ auction }) {
   const viewerDeposit = viewer?.deposit ?? null;
   const viewerSettlement = viewer?.settlement ?? null;
   const viewerInspection = viewer?.inspection ?? null;
-  const sellerDecision = viewer?.sellerDecision ?? null;
+  const sellerChoiceDecision = viewer?.sellerDecision ?? null;
   const canChooseSellerAction = viewer?.canChooseSellerAction ?? false;
-  const sellerAuction = canChooseSellerAction || sellerDecision ? publicAuction(auction) : null;
+  const canDecideSeller = viewer?.canDecideSeller ?? false;
+  const sellerAuction = canChooseSellerAction || sellerChoiceDecision ? publicAuction(auction) : null;
 
-  const money = (value) => Number(value).toLocaleString(lang);
+  const money = (value) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString(lang);
   const ranking = rankAuctionParticipants(auction);
   const active = isActive(state);
+  const listingPublished = auction.listingStatus === 'PUBLISHED';
   const outcome = auctionOutcome(auction);
   const visibleAuction = publicAuction(auction);
   const condition = CONDITIONS.includes(auction.condition) ? t(`listings.cond.${auction.condition}`) : auction.condition;
   const startsOn = formatDateTime(lang, auction.startAt);
   const endsOn = formatDateTime(lang, auction.endAt);
+  const duration = auction.durationDays == null
+    ? '—'
+    : t('auc.duration.days').replace('{days}', String(auction.durationDays));
+  const galleryImages = Array.isArray(auction.images)
+    ? auction.images.filter((image) => typeof image === 'string' && image.trim())
+    : [];
+  const videos = Array.isArray(auction.videos)
+    ? auction.videos.filter((video) => typeof video === 'string' && video.trim())
+    : [];
+  const galleryLabels = {
+    previous: t('listings.new.prev'),
+    next: t('listings.new.next'),
+    close: t('listings.close'),
+    noImage: t('listings.noImage'),
+  };
   const facts = [
+    [t('auc.details.listingStatus'), auction.listingStatus ? t(`listings.manage.status.${auction.listingStatus}`) : '—'],
     [t('auc.details.type'), t('auc.details.typeValue')],
     [t('auc.details.seller'), auction.sellerCompany],
     [t('auc.details.lot'), t('auc.details.lotValue')],
     [t('listings.filter.condition'), condition],
     [t('auc.details.startsAt'), startsOn],
-    [t('auc.details.endsAt'), endsOn],
+    [t('auc.details.duration'), duration],
+    [t('auc.details.endsAt'), auction.endAt ? endsOn : t('auc.details.endPending')],
     [t('auc.startingPrice'), `${money(auction.startingPrice)} ${t('auc.unit.egp')}`],
-    [t('auc.details.increment'), `${money(auction.increment)} ${t('auc.unit.egp')}`],
+    [t('auc.details.increment'), `${money(auction.minimumBidIncrement)} ${t('auc.unit.egp')}`],
   ];
   const soldAmount = auction.settlement?.soldAmount ?? auction.currentBid;
   const soldLabel = auction.settlement?.status === 'second-offer-accepted' ? 'auc.outcome.soldFallback' : 'auc.outcome.sold';
@@ -109,12 +136,14 @@ export default function AuctionDetails({ auction }) {
     ? `${t(soldLabel)} ${money(soldAmount)} ${t('auc.unit.egp')}`
     : outcome === 'awaiting-payment'
       ? t('auc.settlement.awaiting')
+      : outcome === 'seller-review'
+        ? t('auc.offer.publicPending')
       : outcome === 'second-offer'
         ? t('auc.settlement.secondOffer')
         : t('auc.outcome.unsold');
   const outcomeClass = outcome === 'sold'
     ? styles.outcomeSold
-    : outcome === 'awaiting-payment' || outcome === 'second-offer'
+    : outcome === 'awaiting-payment' || outcome === 'seller-review' || outcome === 'second-offer'
       ? styles.outcomePending
       : styles.outcomeUnsold;
 
@@ -125,8 +154,13 @@ export default function AuctionDetails({ auction }) {
       </Link>
       <article className={styles.detailCard}>
         <div className={styles.detailMedia}>
-          {auction.image ? <img src={auction.image} alt={auction.title} /> : <span className={sharedStyles.noImage}>{t('auc.noImage')}</span>}
-          <span className={`${sharedStyles.badge} ${sharedStyles[state]}`}>{t(`auc.state.${state}`)}</span>
+          <div className={styles.detailGallery}>
+            <ListingGallery key={auction.id} images={galleryImages} title={auction.title} labels={galleryLabels} />
+            <span className={`${sharedStyles.badge} ${sharedStyles[state]}`}>{t(`auc.state.${state}`)}</span>
+          </div>
+          {videos.map((video, index) => (
+            <ListingVideo key={`${video}-${index}`} src={video} />
+          ))}
         </div>
 
         <div className={styles.detailBody}>
@@ -151,7 +185,7 @@ export default function AuctionDetails({ auction }) {
               )}
             </div>
           </div>
-          <AuctionCountdown auction={visibleAuction} state={state} endsOn={endsOn} />
+          {listingPublished && <AuctionCountdown auction={visibleAuction} state={state} endsOn={endsOn} />}
           <dl className={styles.detailFacts}>
             {facts.map(([label, value]) => (
               <div key={label}>
@@ -172,16 +206,19 @@ export default function AuctionDetails({ auction }) {
               <p>{auction.quantityNotes}</p>
             </section>
           )}
-          {(state === 'upcoming' || active) && (
+          {listingPublished && (state === 'upcoming' || active) && (
             <div className={styles.detailActions}>
               <div className={styles.actionSlot}>
                 <AuctionInspectionAction auction={visibleAuction} viewerInspection={viewerInspection} />
               </div>
-              {active && (
-                <div className={styles.actionSlot}>
-                  <AuctionBidAction auction={visibleAuction} viewerDeposit={viewerDeposit} canBid={active} />
-                </div>
-              )}
+              <div className={styles.actionSlot}>
+                <AuctionBidAction
+                  auction={visibleAuction}
+                  viewerDeposit={viewerDeposit}
+                  canBid={active}
+                  viewerMustWaitForOtherCompany={auction.viewerMustWaitForOtherCompany}
+                />
+              </div>
             </div>
           )}
           {viewerSettlement && <AuctionSettlementAction auction={visibleAuction} viewer={viewerSettlement} />}
@@ -193,7 +230,8 @@ export default function AuctionDetails({ auction }) {
           <strong>{outcomeLabel}</strong>
         </div>
       )}
-      {(canChooseSellerAction || sellerDecision) && <AuctionSellerChoices auction={sellerAuction} decision={sellerDecision} canChoose={canChooseSellerAction} />}
+      {(canChooseSellerAction || sellerChoiceDecision) && <AuctionSellerChoices auction={sellerAuction} decision={sellerChoiceDecision} canChoose={canChooseSellerAction} />}
+      {canDecideSeller && <AuctionWinnerDecision auction={auction} canDecide={canDecideSeller} />}
     </main>
   );
 }

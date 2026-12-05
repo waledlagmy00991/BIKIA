@@ -2,13 +2,12 @@ export const AUCTION_STATES = ['live', 'ending', 'upcoming', 'ended'];
 export const AUCTION_SORTS = ['ending', 'newest', 'price-asc', 'price-desc'];
 export const DEFAULT_AUCTION_SORT = 'ending';
 export const MIN_STARTING_PRICE = 1000;
-export const MIN_INCREMENT = 10;
 export const AUCTION_TYPE = 'ascending-open';
 export const AUCTION_SALE_MODE = 'whole-lot';
 export const MIN_AUCTION_COMPANIES = 2;
 export const AUCTION_EXTENSION_WINDOW_MS = 10 * 60 * 1000;
 export const AUCTION_EXTENSION_MS = 30 * 60 * 1000;
-export const WINNER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const WINNER_PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 export const SECOND_BIDDER_OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export const AUCTION_SELLER_ACTIONS = {
@@ -115,7 +114,8 @@ export function nextBid(auction) {
   }
   const currentBid = Number(auction.currentBid ?? auction.startingPrice);
   const startingPrice = Number(auction.startingPrice);
-  const increment = Number(auction.increment ?? auction.minimumBidIncrement ?? 0);
+  const increment = Number(auction.minimumBidIncrement);
+  if (!Number.isFinite(increment) || increment <= 0) return null;
   const base = Number.isFinite(currentBid) && currentBid > startingPrice ? currentBid : startingPrice;
   return base + increment;
 }
@@ -126,7 +126,7 @@ export function calculateAuctionDeposit(auction) {
   }
   const startingPrice = Number(auction.startingPrice);
   const deposit = Math.ceil((startingPrice * 0.075) / 10) * 10;
-  return Math.max(10, deposit);
+  return Math.max(100, deposit);
 }
 
 export function payAuctionDeposit(auction, { actorId, actorName, now = Date.now() }) {
@@ -164,7 +164,10 @@ export function placeAuctionBid(auction, { actorId, actorName, amount, now = Dat
 
   const bidAmount = Number(amount);
   const minimum = nextBid(auction);
-  const increment = Number(auction.increment);
+  const increment = Number(auction.minimumBidIncrement);
+  if (!Number.isFinite(minimum) || !Number.isFinite(increment) || increment <= 0) {
+    return fail('incrementUnavailable');
+  }
   if (!Number.isFinite(bidAmount)) return fail('invalidAmount');
   if (bidAmount < minimum) return fail('belowMinimum');
   if (Number.isFinite(increment) && increment > 0 && Math.abs((bidAmount - minimum) % increment) > 1e-6) {
@@ -280,6 +283,7 @@ export function advanceAuctionSettlement(auction, now = Date.now()) {
 export function auctionOutcome(auction, now = Date.now()) {
   const settled = advanceAuctionSettlement(auction, now);
   const status = settled.settlement?.status;
+  if (status === 'seller-review') return 'seller-review';
   if (status === AUCTION_SETTLEMENT_STATES.PAID) return 'sold';
   if (status === AUCTION_SETTLEMENT_STATES.SECOND_OFFER_ACCEPTED) return 'sold';
   if (status === AUCTION_SETTLEMENT_STATES.AWAITING_PAYMENT) return 'awaiting-payment';
@@ -295,7 +299,7 @@ export function auctionEndedWithoutSale(auction, now = Date.now()) {
 
 export function auctionSellerDecision(auction, viewerId) {
   if (!viewerId || auction.creatorId !== viewerId) return null;
-  return auction.sellerDecision ? { ...auction.sellerDecision } : null;
+  return auction.sellerDecision?.action ? { ...auction.sellerDecision } : null;
 }
 
 export function auctionSellerChoices(auction, viewerId, now = Date.now()) {
@@ -388,6 +392,21 @@ export function auctionViewerSettlement(auction, viewerId, now = Date.now()) {
   const settlement = settled.settlement;
   if (!settlement) return null;
 
+  if (settlement.status === 'seller-review' && settlement.winnerId === viewerId) {
+    return { role: 'seller-review', amount: settlement.winnerAmount };
+  }
+  if (settlement.rejectedWinnerId === viewerId && settlement.status === 'second-offer') {
+    return { role: 'seller-rejected', amount: settlement.winnerAmount };
+  }
+  if (settlement.rejectedWinnerId === viewerId && settlement.status === 'seller-rejected-closed') {
+    return { role: 'seller-rejected-closed', amount: settlement.winnerAmount };
+  }
+  if (settlement.rejectedWinnerId === viewerId && settlement.status === 'seller-rejected-expired') {
+    return { role: 'seller-rejected-expired', amount: settlement.winnerAmount };
+  }
+  if (settlement.rejectedWinnerId === viewerId && settlement.status === 'paid') {
+    return { role: 'seller-rejected-completed', amount: settlement.winnerAmount };
+  }
   if (settlement.status === AUCTION_SETTLEMENT_STATES.AWAITING_PAYMENT && settlement.winnerId === viewerId) {
     return { role: 'winner', amount: settlement.winnerAmount, deadline: settlement.paymentDeadline };
   }
@@ -415,7 +434,14 @@ export function publicAuction(auction) {
   delete visible.extensions;
   delete visible.reservePrice;
   delete visible.creatorId;
+  delete visible.sellerCompanyId;
+  delete visible.viewerIsSeller;
+  delete visible.viewerCanDecideSeller;
+  delete visible.sellerReviewPending;
   delete visible.sellerDecision;
+  delete visible.winnerBid;
+  delete visible.offeredToBid;
+  delete visible.rejectedBid;
   return {
     ...visible,
     participantCount: auction.participantCount ?? rankAuctionParticipants(auction).length,

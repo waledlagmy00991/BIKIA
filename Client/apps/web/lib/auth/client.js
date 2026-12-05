@@ -46,7 +46,8 @@ export function useCreateEligibility() {
       }
       const tokenRoles = Array.isArray(user?.roles) ? user.roles : [];
       const applyMe = (me) => {
-        const roles = Array.isArray(me?.roles) && me.roles.length ? me.roles : tokenRoles;
+        const sessionRoles = me?.user?.roles ?? me?.roles;
+        const roles = Array.isArray(sessionRoles) && sessionRoles.length ? sessionRoles : tokenRoles;
         const hasRole = roles.some((role) => SELLER_ROLES.includes(String(role).toUpperCase()));
         const verified = String(me?.company?.verificationStatus ?? '').toUpperCase() === 'VERIFIED';
         if (!hasRole) setState({ status: 'done', allowed: false, reason: 'role' });

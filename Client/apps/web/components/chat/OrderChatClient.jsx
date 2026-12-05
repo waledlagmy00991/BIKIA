@@ -6,6 +6,7 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getConversation, sendChatMessage } from "@/api/chats";
 import { getSocket } from "@/lib/socket";
 import { formatDateTime } from "@/components/orders/format";
+import MessageAvatar from "./MessageAvatar";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
 import "../../../Dashboard/components/roles/SupportDashboard/support.css";
@@ -160,13 +161,16 @@ export default function OrderChatClient({ orderId, onBack }) {
             {messages.map((message) => (
               <div
                 key={message.id}
-                className={`sup-bubble ${message.mine ? "sup-bubbleMine" : ""}`}
+                className={`sup-msg ${message.mine ? "sup-msgEnd" : ""}`}
               >
-                <div className="sup-bubbleMeta">
-                  <strong>{message.mine ? t("chat.you") : conversation.counterpartyCompany}</strong>
-                  <small>{formatDateTime(lang, message.createdAt)}</small>
+                <MessageAvatar name={message.sender?.name} avatarUrl={message.sender?.avatarUrl} />
+                <div className={`sup-bubble ${message.mine ? "sup-bubbleMine" : ""}`}>
+                  <div className="sup-bubbleMeta">
+                    <strong>{message.sender?.name ?? (message.mine ? t("chat.you") : conversation.counterpartyCompany)}</strong>
+                    <small>{formatDateTime(lang, message.createdAt)}</small>
+                  </div>
+                  <p>{message.body}</p>
                 </div>
-                <p>{message.body}</p>
               </div>
             ))}
           </div>

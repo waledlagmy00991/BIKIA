@@ -199,7 +199,7 @@ const listSupportConversations = async ({ status, limit = 100, db = prisma }) =>
             messages: {
                 orderBy: { createdAt: "desc" },
                 take: 1,
-                include: { sender: { select: { id: true, name: true, email: true } } },
+                include: { sender: { select: { id: true, name: true, email: true, avatarUrl: true } } },
             },
         },
     });
@@ -226,7 +226,7 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
     const ticket = await db.supportTicket.findUnique({
         where: { id: ticketId },
         include: {
-            user: { select: { id: true, name: true, email: true } },
+            user: { select: { id: true, name: true, email: true, avatarUrl: true } },
             assignedTo: { select: { id: true, name: true } },
             order: {
                 select: {
@@ -239,7 +239,7 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
             },
             messages: {
                 orderBy: { createdAt: "asc" },
-                include: { sender: { select: { id: true, name: true } } },
+                include: { sender: { select: { id: true, name: true, avatarUrl: true } } },
             },
         },
     });

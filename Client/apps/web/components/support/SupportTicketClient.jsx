@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getTicket, replyToTicket } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
+import MessageAvatar from "@/components/chat/MessageAvatar";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
 import "../../../Dashboard/components/roles/SupportDashboard/support.css";
@@ -94,13 +95,16 @@ export default function SupportTicketClient({ ticketId }) {
             {messages.map((item) => (
               <div
                 key={item.id}
-                className={`sup-bubble ${item.mine ? "sup-bubbleMine" : ""}`}
+                className={`sup-msg ${item.mine ? "sup-msgEnd" : ""}`}
               >
-                <div className="sup-bubbleMeta">
-                  <strong>{item.sender?.name ?? (item.mine ? t("chat.you") : "—")}</strong>
-                  <small>{formatDateTime(lang, item.createdAt)}</small>
+                <MessageAvatar name={item.sender?.name} avatarUrl={item.sender?.avatarUrl} />
+                <div className={`sup-bubble ${item.mine ? "sup-bubbleMine" : ""}`}>
+                  <div className="sup-bubbleMeta">
+                    <strong>{item.sender?.name ?? (item.mine ? t("chat.you") : "—")}</strong>
+                    <small>{formatDateTime(lang, item.createdAt)}</small>
+                  </div>
+                  <p>{item.message}</p>
                 </div>
-                <p>{item.message}</p>
               </div>
             ))}
           </div>

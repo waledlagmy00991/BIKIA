@@ -121,7 +121,7 @@ export function initSocket(httpServer) {
                 });
                 const full = await prisma.supportTicketMessage.findUnique({
                     where: { id: sent.id },
-                    include: { sender: { select: { id: true, name: true, email: true } } },
+                    include: { sender: { select: { id: true, name: true, email: true, avatarUrl: true } } },
                 });
                 const ticketRow = await prisma.supportTicket.findUnique({
                     where: { id: ticketId },

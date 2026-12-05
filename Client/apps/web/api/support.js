@@ -38,81 +38,81 @@ export function resolveTicket(ticketId) {
 }
 
 export function listSupportTickets({ status, assigneeId, page = 1, limit = 20 } = {}) {
-  return get(`/api/support/tickets/manage${qs({ status, assigneeId, page, limit })}`);
+  return get(`/support/tickets/manage${qs({ status, assigneeId, page, limit })}`);
 }
 
 export function listSupportConversations({ status, limit = 100 } = {}) {
-  return get(`/api/support/tickets/conversations${qs({ status, limit })}`);
+  return get(`/support/tickets/conversations${qs({ status, limit })}`);
 }
 
 export function getSupportTicket(ticketId) {
-  return get(`/api/support/tickets/${encodeURIComponent(ticketId)}`);
+  return get(`/support/tickets/${encodeURIComponent(ticketId)}`);
 }
 
 export function replySupportTicket(ticketId, message) {
-  return post(`/api/support/tickets/${encodeURIComponent(ticketId)}/reply`, { message });
+  return post(`/support/tickets/${encodeURIComponent(ticketId)}/reply`, { message });
 }
 
 export function addTicketInternalNote(ticketId, message) {
-  return post(`/api/support/tickets/${encodeURIComponent(ticketId)}/internal-notes`, { message });
+  return post(`/support/tickets/${encodeURIComponent(ticketId)}/internal-notes`, { message });
 }
 
 export function updateTicketStatus(ticketId, status) {
-  return patch(`/api/support/tickets/${encodeURIComponent(ticketId)}/status`, { status });
+  return patch(`/support/tickets/${encodeURIComponent(ticketId)}/status`, { status });
 }
 
 export function assignTicket(ticketId, assigneeId) {
-  return patch(`/api/support/tickets/${encodeURIComponent(ticketId)}/assign`, { assigneeId });
+  return patch(`/support/tickets/${encodeURIComponent(ticketId)}/assign`, { assigneeId });
 }
 
 export function listSupportTeam() {
-  return get('/api/support/team');
+  return get('/support/team');
 }
 
 export function listSupportDisputes({ status, page = 1, limit = 20 } = {}) {
-  return get(`/api/support/disputes${qs({ status, page, limit })}`);
+  return get(`/support/disputes${qs({ status, page, limit })}`);
 }
 
 export function listSupportReports({ status, resourceType, page = 1, limit = 20 } = {}) {
-  return get(`/api/support/reports${qs({ status, resourceType, page, limit })}`);
+  return get(`/support/reports${qs({ status, resourceType, page, limit })}`);
 }
 
 export function listEscalatedListings({ page = 1, limit = 20 } = {}) {
-  return get(`/api/support/listings${qs({ page, limit })}`);
+  return get(`/support/listings${qs({ page, limit })}`);
 }
 
 export function getSupportListing(listingId) {
-  return get(`/api/support/listings/${encodeURIComponent(listingId)}`);
+  return get(`/support/listings/${encodeURIComponent(listingId)}`);
 }
 
 export function reviewSupportListing(listingId, payload) {
-  return patch(`/api/support/listings/${encodeURIComponent(listingId)}/review`, payload);
+  return patch(`/support/listings/${encodeURIComponent(listingId)}/review`, payload);
 }
 
 export function escalateSupportListing(listingId, reason) {
-  return post(`/api/support/listings/${encodeURIComponent(listingId)}/escalate`, { reason });
+  return post(`/support/listings/${encodeURIComponent(listingId)}/escalate`, { reason });
 }
 
 export function addListingNote(listingId, note) {
-  return post(`/api/support/listings/${encodeURIComponent(listingId)}/notes`, { note });
+  return post(`/support/listings/${encodeURIComponent(listingId)}/notes`, { note });
 }
 
 export function listEscalatedAuctions({ page = 1, limit = 20 } = {}) {
-  return get(`/api/support/auctions${qs({ page, limit })}`);
+  return get(`/support/auctions${qs({ page, limit })}`);
 }
 
 export function getSupportAuction(auctionId) {
-  return get(`/api/support/auctions/${encodeURIComponent(auctionId)}`);
+  return get(`/support/auctions/${encodeURIComponent(auctionId)}`);
 }
 
 export function reviewSupportAuction(auctionId, payload) {
-  return patch(`/api/support/auctions/${encodeURIComponent(auctionId)}/review`, payload);
+  return patch(`/support/auctions/${encodeURIComponent(auctionId)}/review`, payload);
 }
 
 export function escalateSupportAuction(auctionId, reason) {
-  return post(`/api/support/auctions/${encodeURIComponent(auctionId)}/escalate`, { reason });
+  return post(`/support/auctions/${encodeURIComponent(auctionId)}/escalate`, { reason });
 }
 
 export function addAuctionNote(auctionId, note) {
-  return post(`/api/support/auctions/${encodeURIComponent(auctionId)}/notes`, { note });
+  return post(`/support/auctions/${encodeURIComponent(auctionId)}/notes`, { note });
 }

@@ -235,9 +235,6 @@ export default function SupportInbox({ t, language = 'en' }) {
   return (
     <div className="ch-root sup-inbox" dir={dir}>
       <section className="ch-list" aria-label={s('nav.tickets')}>
-        <header className="ch-listHead">
-          <h2>{s('nav.tickets')}</h2>
-        </header>
         <div className="ch-search">
           <Icon name="search" size={18} />
           <input

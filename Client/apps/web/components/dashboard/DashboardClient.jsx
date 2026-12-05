@@ -745,9 +745,13 @@ function formatCountdown(deadline, now) {
   const deadlineTime = new Date(deadline).getTime();
   if (!Number.isFinite(deadlineTime)) return '--:--:--';
   const remaining = Math.max(0, deadlineTime - now);
-  const hours = Math.floor(remaining / 3600000);
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
   const minutes = Math.floor((remaining % 3600000) / 60000);
   const seconds = Math.floor((remaining % 60000) / 1000);
+  if (days > 0) {
+    return `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+  }
   return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
 }
 

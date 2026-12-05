@@ -68,6 +68,15 @@ export const ICONS = {
       <path d="M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z" />
     </>
   ),
+  headset: (
+    <>
+      <path d="M4 14v-3a8 8 0 0 1 16 0v3" />
+      <rect x="3" y="12" width="4" height="8" rx="2" />
+      <rect x="17" y="12" width="4" height="8" rx="2" />
+      <path d="M19 16.5c-2.8 1.2-5 .6-6.2-1" />
+      <circle cx="12.4" cy="14.8" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
   chevron: <path d="m6 9 6 6 6-6" />,
 };
 

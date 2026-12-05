@@ -220,7 +220,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
               {ITEMS.map((it) => (
                 <li key={it.id}>
                   <Link href={it.href} data-tour={`nav-${it.id}`} className={styles.navLink} data-active={isActive(it.id) || undefined} aria-current={isActive(it.id) ? 'page' : undefined}>
-                    <Icon name={it.icon} size={18} />
+                    <Icon name={it.icon} size={22} />
                     <span>{t(it.labelKey)}</span>
                   </Link>
                 </li>
@@ -230,11 +230,16 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
           <div className={styles.end}>
             {isSupportOnly && authenticated && (
-              <div className={styles.wideOnly} data-tour="nav-account">
-                <FlairButton href="/dashboard" className={styles.navLogin}>
-                  {t('dash.title') || 'Dashboard'}
-                </FlairButton>
-              </div>
+              <>
+                <div className={styles.wideOnly}>
+                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} />
+                </div>
+                <div className={styles.wideOnly} data-tour="nav-account">
+                  <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
+                    <Icon name="headset" size={22} />
+                  </Link>
+                </div>
+              </>
             )}
             {!isSupportOnly && (
               <>

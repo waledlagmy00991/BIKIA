@@ -2049,7 +2049,7 @@ export const dictionaries = {
     'listings.new.f.address': 'Full address',
     'listings.new.ph.address': 'e.g. Plot 14, Industrial Zone, 10th of Ramadan',
     'sup.group.support': 'Support',
-    'sup.nav.tickets': 'Support tickets',
+    'sup.nav.tickets': 'Support Tickets',
     'sup.nav.reviewListings': 'Review listings',
     'sup.nav.reviewAuctions': 'Review auctions',
     'sup.role.support': 'Support dashboard',

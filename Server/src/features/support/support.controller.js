@@ -30,6 +30,7 @@ import {
     listSupportDisputes,
     listSupportOrders,
     listSupportReports,
+    listSupportTeam,
     listSupportTickets,
     replySupportTicket,
     reviewAuctionForSupport,
@@ -80,6 +81,11 @@ const listSupportTicketsController = asyncWrapper(async (req, res) => {
         page: req.query.page,
         limit: req.query.limit,
     });
+    res.status(200).json({ success: true, data });
+});
+
+const listSupportTeamController = asyncWrapper(async (req, res) => {
+    const data = await listSupportTeam();
     res.status(200).json({ success: true, data });
 });
 
@@ -393,6 +399,7 @@ export {
     listSupportReportsController,
     listSupportTicketsController,
     listOwnSupportTicketsController,
+    listSupportTeamController,
     replySupportTicketController,
     reviewAuctionForSupportController,
     reviewListingForSupportController,

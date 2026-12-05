@@ -103,6 +103,17 @@ const listSupportTickets = async ({ status, assigneeId, page, limit, db = prisma
     return paginated(items, total, pagination.page, pagination.limit);
 };
 
+const listSupportTeam = async ({ db = prisma }) => {
+    return db.user.findMany({
+        where: {
+            status: "ACTIVE",
+            roles: { some: { name: "SUPPORT_TEAM" } },
+        },
+        select: { id: true, name: true, email: true },
+        orderBy: { name: "asc" },
+    });
+};
+
 const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
     const ticket = await db.supportTicket.findUnique({
         where: { id: ticketId },
@@ -1023,6 +1034,7 @@ export {
     listSupportReports,
     listSupportTickets,
     listOwnSupportTickets,
+    listSupportTeam,
     replySupportTicket,
     reviewAuctionForSupport,
     reviewListingForSupport,

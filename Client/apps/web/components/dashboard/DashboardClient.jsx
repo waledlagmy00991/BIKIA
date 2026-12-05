@@ -35,6 +35,9 @@ import CompanyVerification from '../../../Dashboard/components/shared/sections/C
 import { ConfirmDialog, Modal, Toast } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import WebsiteAdminDashboard from '../../../Dashboard/components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
+import SupportOverviewSection from '../../../Dashboard/components/roles/SupportDashboard/SupportOverview';
+import SupportTicketsSection from '../../../Dashboard/components/roles/SupportDashboard/SupportTickets';
+import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/SupportInbox';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
 
 async function authHeaders() {
@@ -132,18 +135,7 @@ function DashboardOverview({ stats, role, activeRole }) {
   );
 }
 
-function SupportOverview({ role }) {
-  const { t } = useFormat();
 
-  return (
-    <div className="db-root">
-      <DashboardHeader title={t('dash.nav.overview')} role={role} t={t} />
-      <div className="db-centeredEmpty">
-        <EmptySection title={t('dash.nav.overview')} message={t('dash.common.noData')} t={t} />
-      </div>
-    </div>
-  );
-}
 
 function DashboardHeader({ title = '', role = '', t }) {
   return (
@@ -203,6 +195,14 @@ const PATHS = {
     <>
       <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
       <path d="M10 20a2 2 0 0 0 4 0" />
+    </>
+  ),
+  tickets: (
+    <>
+      <path d="M4 14v3a2 2 0 0 0 2 2h1v-5H6a2 2 0 0 0-2 0" />
+      <path d="M20 14v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 0" />
+      <path d="M4 14a8 8 0 0 1 16 0" />
+      <path d="M12 6a3 3 0 0 0-3 3" />
     </>
   ),
   user: (
@@ -2127,8 +2127,7 @@ const BUYER_NAV_ITEMS = [
 
 const SUPPORT_NAV_ITEMS = [
   { key: 'home', icon: 'home', section: 'home' },
-  { key: 'orders', icon: 'orders', section: 'orders' },
-  { key: 'favorites', icon: 'heart', section: 'favorites' },
+  { key: 'tickets', icon: 'tickets', section: 'tickets', labelKey: 'sup.nav.tickets' },
   { key: 'chat', icon: 'chat', section: 'messages' },
   { key: 'notifications', icon: 'bell', section: 'notifications' },
   { key: 'profile', icon: 'user', section: 'profile' },
@@ -2347,6 +2346,7 @@ export default function DashboardClient({
   const [members, setMembers] = useState(initialMembers);
   const [membersLoading, setMembersLoading] = useState(false);
   const [permissionNotice, setPermissionNotice] = useState(null);
+  const [supportTicket, setSupportTicket] = useState(null);
 
   const refreshCompanyMembers = () => {
     if (!canManagePermissions || !getAccessToken()) return Promise.resolve();
@@ -2467,7 +2467,18 @@ export default function DashboardClient({
   return (
     <DashboardShell activeSection={activeSection} onNavigate={navigate} role={activeRole}>
       <div className="db-dashboardContent">
-        {activeSection === 'home' && kind === 'SUPPORT' && <SupportOverview role={activeRole} />}
+        {activeSection === 'home' && kind === 'SUPPORT' && (
+          <DashboardView title={t('dash.nav.overview')}>
+            <SupportOverviewSection
+              t={t}
+              language={lang}
+              onOpenTicket={(ticket) => {
+                setSupportTicket(ticket);
+                navigate('tickets');
+              }}
+            />
+          </DashboardView>
+        )}
         {activeSection === 'home' && kind !== 'SUPPORT' && (
           <DashboardOverview stats={activeStats} role={kind} activeRole={activeRole} />
         )}
@@ -2485,7 +2496,17 @@ export default function DashboardClient({
             )}
           </DashboardView>
         )}
-        {kind === 'SUPPORT' && activeSection === 'orders' && (
+        {kind === 'SUPPORT' && activeSection === 'tickets' && (
+          <DashboardView title={t('sup.nav.tickets')}>
+            <SupportTicketsSection
+              t={t}
+              language={lang}
+              focusTicket={supportTicket}
+              onFocusHandled={() => setSupportTicket(null)}
+            />
+          </DashboardView>
+        )}
+        {kind === 'SUPPORT' && activeRole !== 'SUPPORT' && activeSection === 'orders' && (
           <DashboardView title={t('bd.nav.orders')}>
             <div className="db-centeredEmpty">
               <EmptySection title={t('bd.nav.orders')} message={t('dash.common.noData')} t={t} />
@@ -2523,8 +2544,8 @@ export default function DashboardClient({
           </DashboardView>
         )}
         {activeSection === 'messages' && (
-          <DashboardView title={t('chat.title')}>
-            <ChatMessaging lang={lang} />
+          <DashboardView title={kind === 'SUPPORT' ? t('sup.nav.tickets') : t('chat.title')}>
+            {kind === 'SUPPORT' ? <SupportInbox t={t} language={lang} /> : <ChatMessaging lang={lang} />}
           </DashboardView>
         )}
         {activeSection === 'profile' && (

@@ -31,6 +31,7 @@ import {
     listSupportReportsController,
     listSupportTicketsController,
     listOwnSupportTicketsController,
+    listSupportTeamController,
     replySupportTicketController,
     reviewAuctionForSupportController,
     reviewListingForSupportController,
@@ -52,6 +53,7 @@ router.post("/disputes/:disputeId/evidence", addDisputeEvidenceController);
 const staffRouter = Router();
 staffRouter.use(allowedTo("SUPPORT_TEAM", "SITE_ADMIN"));
 
+staffRouter.get("/team", listSupportTeamController);
 staffRouter.get("/tickets/manage", listSupportTicketsController);
 staffRouter.patch("/tickets/:ticketId/status", updateSupportTicketStatusController);
 staffRouter.patch("/tickets/:ticketId/assign", assignSupportTicketController);

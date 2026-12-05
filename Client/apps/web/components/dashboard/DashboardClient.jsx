@@ -573,7 +573,7 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
     const tone = LISTING_STATUS_TONE[status] ?? 'pending';
     const cardListing = archivedView
       ? normalizeArchivedCard(listing)
-      : status === 'PUBLISHED'
+      : status === 'PUBLISHED' || status === 'SOLD'
         ? listing
         : { ...listing, href: `/listings/${listing.id}/edit` };
     const footer = (

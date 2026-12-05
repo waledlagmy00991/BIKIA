@@ -128,6 +128,7 @@ export default function ListingActions({ listing, viewerInspection }) {
   }, []);
 
   const canManage = canViewerManageListing(viewer, listing);
+  const isSold = String(listing.status ?? '').toUpperCase() === 'SOLD';
 
   const confirmDelete = async () => {
     if (deleting) return;
@@ -191,6 +192,14 @@ export default function ListingActions({ listing, viewerInspection }) {
           </div>,
           document.body,
         )}
+      </div>
+    );
+  }
+
+  if (isSold) {
+    return (
+      <div className={styles.actionRow}>
+        <span className={styles.status}>{t('listings.manage.status.SOLD')}</span>
       </div>
     );
   }

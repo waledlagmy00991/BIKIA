@@ -2,6 +2,7 @@ import { Server } from 'socket.io';
 import JWT from 'jsonwebtoken';
 import { prisma } from '../config/db.js';
 import { allowedOrigins } from '../app.js';
+import { registerChatHandlers } from './chat.socket.js';
 import {
     getSupportTicket,
     replySupportTicket,
@@ -17,8 +18,9 @@ const STAFF_ROOM = 'support:staff';
 
 const isStaff = (user) => STAFF_ROLES.some((role) => user.roles.includes(role));
 
-async function resolveSocketUser(token) {
-    if (!token) return null;
+async function resolveSocketUser(rawToken) {
+    if (!rawToken || typeof rawToken !== 'string') return null;
+    const token = rawToken.replace(/^Bearer\s+/i, '');
     let payload;
     try {
         payload = JWT.verify(token, process.env.ACCESS_TOKEN_SECRET_KEY);
@@ -59,8 +61,11 @@ export function initSocket(httpServer) {
 
     io.use(async (socket, next) => {
         try {
-            const token = socket.handshake.auth?.token;
-            const user = await resolveSocketUser(token);
+            const authHeader =
+                socket.handshake.auth?.token ??
+                socket.handshake.headers?.authorization ??
+                socket.handshake.headers?.Authorization;
+            const user = await resolveSocketUser(authHeader);
             if (!user) return next(new Error('Unauthorized'));
             socket.data.user = user;
             next();
@@ -108,20 +113,24 @@ export function initSocket(httpServer) {
                 if (!(await canAccessTicket(user, ticket))) {
                     throw generateError('You cannot access this ticket', 403);
                 }
-                const result = await replySupportTicket({
+                const message = await replySupportTicket({
                     ticketId,
                     userId: user.userId,
                     roles: user.roles,
                     message: message.trim(),
                 });
                 const full = await prisma.supportTicketMessage.findUnique({
-                    where: { id: result.message.id },
+                    where: { id: message.id },
                     include: { sender: { select: { id: true, name: true, email: true } } },
+                });
+                const ticketRow = await prisma.supportTicket.findUnique({
+                    where: { id: ticketId },
+                    select: { status: true },
                 });
                 io.to(ticketRoom(ticketId)).emit('ticket:message', {
                     ticketId,
                     message: full,
-                    ticketStatus: result.ticket.status,
+                    ticketStatus: ticketRow?.status,
                 });
                 io.to(STAFF_ROOM).emit('ticket:list', { ticketId });
                 ack?.({ ok: true, message: full });
@@ -151,6 +160,8 @@ export function initSocket(httpServer) {
 
         socket.on('disconnect', () => {});
     });
+
+    registerChatHandlers(io);
 
     return io;
 }

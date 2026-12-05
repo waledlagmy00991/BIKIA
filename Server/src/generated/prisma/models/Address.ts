@@ -28,10 +28,14 @@ export type AggregateAddress = {
 
 export type AddressAvgAggregateOutputType = {
   gov: number | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export type AddressSumAggregateOutputType = {
   gov: number | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export type AddressMinAggregateOutputType = {
@@ -44,6 +48,8 @@ export type AddressMinAggregateOutputType = {
   details: string | null
   landmark: string | null
   phone: string | null
+  latitude: number | null
+  longitude: number | null
   isDefault: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,6 +65,8 @@ export type AddressMaxAggregateOutputType = {
   details: string | null
   landmark: string | null
   phone: string | null
+  latitude: number | null
+  longitude: number | null
   isDefault: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -74,6 +82,8 @@ export type AddressCountAggregateOutputType = {
   details: number
   landmark: number
   phone: number
+  latitude: number
+  longitude: number
   isDefault: number
   createdAt: number
   updatedAt: number
@@ -83,10 +93,14 @@ export type AddressCountAggregateOutputType = {
 
 export type AddressAvgAggregateInputType = {
   gov?: true
+  latitude?: true
+  longitude?: true
 }
 
 export type AddressSumAggregateInputType = {
   gov?: true
+  latitude?: true
+  longitude?: true
 }
 
 export type AddressMinAggregateInputType = {
@@ -99,6 +113,8 @@ export type AddressMinAggregateInputType = {
   details?: true
   landmark?: true
   phone?: true
+  latitude?: true
+  longitude?: true
   isDefault?: true
   createdAt?: true
   updatedAt?: true
@@ -114,6 +130,8 @@ export type AddressMaxAggregateInputType = {
   details?: true
   landmark?: true
   phone?: true
+  latitude?: true
+  longitude?: true
   isDefault?: true
   createdAt?: true
   updatedAt?: true
@@ -129,6 +147,8 @@ export type AddressCountAggregateInputType = {
   details?: true
   landmark?: true
   phone?: true
+  latitude?: true
+  longitude?: true
   isDefault?: true
   createdAt?: true
   updatedAt?: true
@@ -231,6 +251,8 @@ export type AddressGroupByOutputType = {
   details: string
   landmark: string | null
   phone: string
+  latitude: number | null
+  longitude: number | null
   isDefault: boolean
   createdAt: Date
   updatedAt: Date
@@ -269,6 +291,8 @@ export type AddressWhereInput = {
   details?: Prisma.StringFilter<"Address"> | string
   landmark?: Prisma.StringNullableFilter<"Address"> | string | null
   phone?: Prisma.StringFilter<"Address"> | string
+  latitude?: Prisma.FloatNullableFilter<"Address"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Address"> | number | null
   isDefault?: Prisma.BoolFilter<"Address"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Address"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Address"> | Date | string
@@ -285,6 +309,8 @@ export type AddressOrderByWithRelationInput = {
   details?: Prisma.SortOrder
   landmark?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
+  latitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  longitude?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -304,6 +330,8 @@ export type AddressWhereUniqueInput = Prisma.AtLeast<{
   details?: Prisma.StringFilter<"Address"> | string
   landmark?: Prisma.StringNullableFilter<"Address"> | string | null
   phone?: Prisma.StringFilter<"Address"> | string
+  latitude?: Prisma.FloatNullableFilter<"Address"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Address"> | number | null
   isDefault?: Prisma.BoolFilter<"Address"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Address"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Address"> | Date | string
@@ -320,6 +348,8 @@ export type AddressOrderByWithAggregationInput = {
   details?: Prisma.SortOrder
   landmark?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
+  latitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  longitude?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -343,6 +373,8 @@ export type AddressScalarWhereWithAggregatesInput = {
   details?: Prisma.StringWithAggregatesFilter<"Address"> | string
   landmark?: Prisma.StringNullableWithAggregatesFilter<"Address"> | string | null
   phone?: Prisma.StringWithAggregatesFilter<"Address"> | string
+  latitude?: Prisma.FloatNullableWithAggregatesFilter<"Address"> | number | null
+  longitude?: Prisma.FloatNullableWithAggregatesFilter<"Address"> | number | null
   isDefault?: Prisma.BoolWithAggregatesFilter<"Address"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Address"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Address"> | Date | string
@@ -357,6 +389,8 @@ export type AddressCreateInput = {
   details: string
   landmark?: string | null
   phone: string
+  latitude?: number | null
+  longitude?: number | null
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -373,6 +407,8 @@ export type AddressUncheckedCreateInput = {
   details: string
   landmark?: string | null
   phone: string
+  latitude?: number | null
+  longitude?: number | null
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -387,6 +423,8 @@ export type AddressUpdateInput = {
   details?: Prisma.StringFieldUpdateOperationsInput | string
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -403,6 +441,8 @@ export type AddressUncheckedUpdateInput = {
   details?: Prisma.StringFieldUpdateOperationsInput | string
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +458,8 @@ export type AddressCreateManyInput = {
   details: string
   landmark?: string | null
   phone: string
+  latitude?: number | null
+  longitude?: number | null
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -432,6 +474,8 @@ export type AddressUpdateManyMutationInput = {
   details?: Prisma.StringFieldUpdateOperationsInput | string
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -447,6 +491,8 @@ export type AddressUncheckedUpdateManyInput = {
   details?: Prisma.StringFieldUpdateOperationsInput | string
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -472,6 +518,8 @@ export type AddressCountOrderByAggregateInput = {
   details?: Prisma.SortOrder
   landmark?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -479,6 +527,8 @@ export type AddressCountOrderByAggregateInput = {
 
 export type AddressAvgOrderByAggregateInput = {
   gov?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type AddressMaxOrderByAggregateInput = {
@@ -491,6 +541,8 @@ export type AddressMaxOrderByAggregateInput = {
   details?: Prisma.SortOrder
   landmark?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -506,6 +558,8 @@ export type AddressMinOrderByAggregateInput = {
   details?: Prisma.SortOrder
   landmark?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -513,6 +567,8 @@ export type AddressMinOrderByAggregateInput = {
 
 export type AddressSumOrderByAggregateInput = {
   gov?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type AddressCreateNestedManyWithoutUserInput = {
@@ -565,6 +621,14 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type AddressCreateWithoutUserInput = {
   id?: string
   gov: number
@@ -574,6 +638,8 @@ export type AddressCreateWithoutUserInput = {
   details: string
   landmark?: string | null
   phone: string
+  latitude?: number | null
+  longitude?: number | null
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -588,6 +654,8 @@ export type AddressUncheckedCreateWithoutUserInput = {
   details: string
   landmark?: string | null
   phone: string
+  latitude?: number | null
+  longitude?: number | null
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -632,6 +700,8 @@ export type AddressScalarWhereInput = {
   details?: Prisma.StringFilter<"Address"> | string
   landmark?: Prisma.StringNullableFilter<"Address"> | string | null
   phone?: Prisma.StringFilter<"Address"> | string
+  latitude?: Prisma.FloatNullableFilter<"Address"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Address"> | number | null
   isDefault?: Prisma.BoolFilter<"Address"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Address"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Address"> | Date | string
@@ -646,6 +716,8 @@ export type AddressCreateManyUserInput = {
   details: string
   landmark?: string | null
   phone: string
+  latitude?: number | null
+  longitude?: number | null
   isDefault?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -660,6 +732,8 @@ export type AddressUpdateWithoutUserInput = {
   details?: Prisma.StringFieldUpdateOperationsInput | string
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -674,6 +748,8 @@ export type AddressUncheckedUpdateWithoutUserInput = {
   details?: Prisma.StringFieldUpdateOperationsInput | string
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -688,6 +764,8 @@ export type AddressUncheckedUpdateManyWithoutUserInput = {
   details?: Prisma.StringFieldUpdateOperationsInput | string
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -705,6 +783,8 @@ export type AddressSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   details?: boolean
   landmark?: boolean
   phone?: boolean
+  latitude?: boolean
+  longitude?: boolean
   isDefault?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -721,6 +801,8 @@ export type AddressSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   details?: boolean
   landmark?: boolean
   phone?: boolean
+  latitude?: boolean
+  longitude?: boolean
   isDefault?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -737,6 +819,8 @@ export type AddressSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   details?: boolean
   landmark?: boolean
   phone?: boolean
+  latitude?: boolean
+  longitude?: boolean
   isDefault?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -753,12 +837,14 @@ export type AddressSelectScalar = {
   details?: boolean
   landmark?: boolean
   phone?: boolean
+  latitude?: boolean
+  longitude?: boolean
   isDefault?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AddressOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "gov" | "city" | "street" | "building" | "details" | "landmark" | "phone" | "isDefault" | "createdAt" | "updatedAt", ExtArgs["result"]["address"]>
+export type AddressOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "gov" | "city" | "street" | "building" | "details" | "landmark" | "phone" | "latitude" | "longitude" | "isDefault" | "createdAt" | "updatedAt", ExtArgs["result"]["address"]>
 export type AddressInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -784,6 +870,8 @@ export type $AddressPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     details: string
     landmark: string | null
     phone: string
+    latitude: number | null
+    longitude: number | null
     isDefault: boolean
     createdAt: Date
     updatedAt: Date
@@ -1220,6 +1308,8 @@ export interface AddressFieldRefs {
   readonly details: Prisma.FieldRef<"Address", 'String'>
   readonly landmark: Prisma.FieldRef<"Address", 'String'>
   readonly phone: Prisma.FieldRef<"Address", 'String'>
+  readonly latitude: Prisma.FieldRef<"Address", 'Float'>
+  readonly longitude: Prisma.FieldRef<"Address", 'Float'>
   readonly isDefault: Prisma.FieldRef<"Address", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Address", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Address", 'DateTime'>

@@ -14,6 +14,8 @@ const SELECT_ADDRESS = {
   details: true,
   landmark: true,
   phone: true,
+  latitude: true,
+  longitude: true,
   isDefault: true,
   createdAt: true,
   updatedAt: true,
@@ -29,6 +31,8 @@ function serializeAddress(address) {
     details: address.details,
     landmark: address.landmark ?? "",
     phone: address.phone,
+    latitude: address.latitude ?? null,
+    longitude: address.longitude ?? null,
     isDefault: Boolean(address.isDefault),
     createdAt: address.createdAt,
     updatedAt: address.updatedAt,
@@ -58,7 +62,7 @@ const listAddresses = asyncWrapper(async (req, res) => {
 
 const createAddress = asyncWrapper(async (req, res) => {
   const userId = req.userData.userId;
-  const { gov, city, street, building, details, landmark, phone, isDefault } = req.body;
+  const { gov, city, street, building, details, landmark, phone, latitude, longitude, isDefault } = req.body;
 
   const address = await prisma.$transaction(async (tx) => {
     const existingCount = await tx.address.count({ where: { userId } });
@@ -81,6 +85,8 @@ const createAddress = asyncWrapper(async (req, res) => {
         details,
         landmark: landmark || null,
         phone,
+        latitude: latitude ?? null,
+        longitude: longitude ?? null,
         isDefault: makeDefault,
       },
       select: SELECT_ADDRESS,
@@ -108,7 +114,7 @@ const updateAddress = asyncWrapper(async (req, res) => {
     throw generateError("Address not found", 404);
   }
 
-  const { gov, city, street, building, details, landmark, phone, isDefault } = req.body;
+  const { gov, city, street, building, details, landmark, phone, latitude, longitude, isDefault } = req.body;
 
   const address = await prisma.$transaction(async (tx) => {
     if (isDefault === true) {
@@ -128,6 +134,8 @@ const updateAddress = asyncWrapper(async (req, res) => {
         ...(details !== undefined && { details }),
         ...(landmark !== undefined && { landmark: landmark || null }),
         ...(phone !== undefined && { phone }),
+        ...(latitude !== undefined && { latitude }),
+        ...(longitude !== undefined && { longitude }),
         ...(isDefault !== undefined && { isDefault }),
       },
       select: SELECT_ADDRESS,

@@ -24,6 +24,7 @@ const NAV = [
   ["support", "Support & Complaints", "support"],
   ["notifications", "Notifications", "notifications"],
   ["reports", "Reports & Analytics", "reports"],
+  ["finance", "Site Earnings & Escrow", "reports"],
   ["wallet", "Wallet", "wallet"],
   ["profile", "Profile", "profile"],
   ["settings", "Settings", "settings"],
@@ -370,6 +371,8 @@ const INFO = {
   reports:
     "Platform totals, wallet balances and the audit trail of admin actions.",
   wallet: "Platform wallet balances and recent ledger movements.",
+  finance:
+    "What the site earned from commissions and transfer fees, separated from the money held until shipping completes.",
   profile: "Your site admin account details.",
   settings: "Platform configuration.",
 };
@@ -912,6 +915,59 @@ function PlatformWallet() {
                   {tx.amount} {data?.currency ?? "BAME"}
                 </span>
                 <time className="wad-muted">{date(tx.createdAt)}</time>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </Status>
+  );
+}
+
+function SiteFinance() {
+  const finance = useApi("/admin/finance");
+  const data = finance.data;
+  const earnings = data?.earnings;
+  const escrow = data?.escrow;
+  const fees = data?.recentFees ?? [];
+  const stat = (title, value, tone) => (
+    <StatCard title={title} value={value ?? "—"} tone={tone} available={value != null} />
+  );
+
+  return (
+    <Status loading={finance.loading} error={finance.error} onRetry={finance.reload}>
+      <h3 className="wad-groupTitle">Site earnings</h3>
+      <div className="wad-stats">
+        {stat("Order commission (10%)", earnings?.orderCommission, "green")}
+        {stat("Transfer fees (1%)", earnings?.transferFees, "teal")}
+        {stat("Total site earnings", earnings?.total, "blue")}
+        {stat("Commissioned orders", earnings?.orderCommissionCount, "violet")}
+        {stat("Charged transfers", earnings?.transferFeesCount, "indigo")}
+      </div>
+      <h3 className="wad-groupTitle">Money held until shipping completes</h3>
+      <div className="wad-stats">
+        {stat("Locked escrow balance", escrow?.lockedBalance, "gold")}
+        {stat("Orders holding escrow", escrow?.ordersCount, "amber")}
+        {stat("Escrow amount in orders", escrow?.ordersAmount, "cyan")}
+      </div>
+      <section className="seller-panel wad-panel">
+        <div className="wad-panelHead">
+          <h2>Recent site fees</h2>
+        </div>
+        {fees.length === 0 ? (
+          <Empty>No site fees collected yet.</Empty>
+        ) : (
+          <ul className="wad-feed">
+            {fees.map((fee) => (
+              <li key={fee.id}>
+                <div>
+                  <strong>{pretty(fee.type)}</strong>
+                  <span className="wad-muted">
+                    {fee.order?.listing?.title ?? fee.description ?? ""}
+                  </span>
+                </div>
+                <span className="wad-muted">{fee.amount} BAME</span>
+                <time className="wad-muted">{date(fee.createdAt)}</time>
               </li>
             ))}
           </ul>
@@ -1530,6 +1586,7 @@ export default function WebsiteAdminDashboard({
       />
     ),
     reports: <Reports />,
+    finance: <SiteFinance />,
     wallet: <PlatformWallet />,
     profile: <ProfileClient />,
     settings: (

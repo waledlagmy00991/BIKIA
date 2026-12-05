@@ -6,6 +6,7 @@ import {
     assignInspectionController,
     cancelAuctionController,
     dashboardController,
+    financeController,
     getCompanyController,
     getListingController,
     getOrderController,
@@ -34,6 +35,7 @@ const router = Router();
 router.use(verifyAccessToken, allowedTo("SITE_ADMIN"));
 
 router.get("/dashboard", dashboardController);
+router.get("/finance", financeController);
 
 router.get("/users", listUsersController);
 router.get("/users/:userId", getUserController);

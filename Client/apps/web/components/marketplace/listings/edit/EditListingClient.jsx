@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FlairButton from '@bikia/ui/FlairButton';
-import { getMyListing, updateListing } from '@/api/listings';
+import { getMyListing, saveDraftListing, updateListing } from '@/api/listings';
 import { ensureAccessToken } from '@/api/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { DIRS } from '@bikia/i18n/config';
@@ -23,13 +23,14 @@ import s from '../create/CreateListing.module.css';
 const SHIPPING_MAP = {
   seller: 'SELLER',
   buyer: 'BUYER',
-  platform: 'ANY',
+  platform: 'PLATFORM',
   any: 'ANY',
 };
 
 const REVERSE_SHIPPING_MAP = {
   SELLER: 'seller',
   BUYER: 'buyer',
+  PLATFORM: 'platform',
   ANY: 'platform',
 };
 
@@ -72,6 +73,33 @@ function toInitialState(listing) {
     shippingIncluded: specs.shippingIncluded === true ? 'yes' : 'no',
     quantityNotes: String(specs.quantityNotes ?? ''),
     customCategory: String(specs.customCategory ?? ''),
+  };
+}
+
+function buildDraftBody(form, isDynamic) {
+  const specifications = {
+    negotiable: form.negotiable === 'yes',
+    shippingIncluded: form.shippingIncluded === 'yes',
+    ...(form.quantityNotes.trim() ? { quantityNotes: form.quantityNotes.trim() } : {}),
+    ...(form.customCategory ? { customCategory: form.customCategory } : {}),
+  };
+  return {
+    title: form.title.trim(),
+    description: form.description.trim(),
+    condition: form.condition,
+    unit: form.unit,
+    governorate: form.governorate.trim(),
+    city: form.city.trim(),
+    fullAddress: form.fullAddress.trim(),
+    storageRequirements: form.storageRequirements.trim(),
+    defects: form.defects.trim(),
+    shippingResponsibility: SHIPPING_MAP[form.shippingResponsibility] ?? 'SELLER',
+    specifications,
+    ...(form.price.trim() ? { price: form.price.trim() } : {}),
+    ...(form.totalQuantity.trim() ? { totalQuantity: form.totalQuantity.trim() } : {}),
+    ...(isDynamic && form.minimumOrderQuantity.trim()
+      ? { minimumOrderQuantity: form.minimumOrderQuantity.trim() }
+      : {}),
   };
 }
 
@@ -135,6 +163,9 @@ export default function EditListingClient({ listingId }) {
   const [banner, setBanner] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [isDraft, setIsDraft] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const draftConvertedRef = useRef(false);
   const mediaUrlsRef = useRef([]);
 
   useEffect(() => () => {
@@ -163,6 +194,16 @@ export default function EditListingClient({ listingId }) {
         setListing(item);
         setForm(seed);
         setInitial(seed);
+        if (String(item.status) === 'DRAFT') {
+          setIsDraft(true);
+        } else if (!draftConvertedRef.current) {
+          draftConvertedRef.current = true;
+          saveDraftListing(listingId, {})
+            .then(() => {
+              if (alive) setIsDraft(true);
+            })
+            .catch(() => {});
+        }
       } catch (err) {
         if (!alive) return;
         setLoadError(err?.status === 403 ? t('listings.edit.notAllowed') : err?.message || t('listings.edit.loadError'));
@@ -361,6 +402,19 @@ export default function EditListingClient({ listingId }) {
     }
   };
 
+  const handleCancel = async () => {
+    if (leaving || !form) return;
+    setLeaving(true);
+    setBanner('');
+    try {
+      await saveDraftListing(listingId, buildDraftBody(form, isDynamic));
+      router.push('/dashboard?section=listings');
+    } catch (err) {
+      setBanner(err?.message || t('listings.new.err.submit'));
+      setLeaving(false);
+    }
+  };
+
   if (loading) {
     return (
       <main className={mk.page}>
@@ -416,6 +470,7 @@ export default function EditListingClient({ listingId }) {
         ) : (
           <form className={s.card} onSubmit={handleSubmit} noValidate>
             <p className={s.banner}>{t('listings.edit.reviewNotice')}</p>
+            {isDraft && <p className={s.draftNote}>{t('listings.edit.draftNotice')}</p>}
             {banner && <p className={s.banner} role="alert">{banner}</p>}
 
             <div className={s.grid2}>
@@ -549,10 +604,10 @@ export default function EditListingClient({ listingId }) {
             </div>
 
             <div className={s.actions}>
-              <FlairButton href="/dashboard?section=listings" className={s.back}>
-                {t('listings.manage.keep')}
-              </FlairButton>
-              <FlairButton type="submit" className={s.primary} disabled={saving}>
+              <button type="button" className={s.draft} onClick={handleCancel} disabled={leaving || saving}>
+                {leaving ? t('listings.new.savingDraft') : t('listings.edit.saveDraftExit')}
+              </button>
+              <FlairButton type="submit" className={s.primary} disabled={saving || leaving}>
                 {saving ? t('listings.edit.saving') : t('listings.edit.save')}
               </FlairButton>
             </div>

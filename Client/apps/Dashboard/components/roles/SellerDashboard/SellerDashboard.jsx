@@ -88,10 +88,6 @@ function statusText(status, t) {
   return translated === key ? value : translated;
 }
 
-function shortId(id) {
-  return String(id ?? '').split(':').pop().split('@')[0];
-}
-
 function orderInitials(title) {
   const words = String(title ?? '').trim().split(/\s+/).filter(Boolean);
   return words.slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '—';
@@ -119,7 +115,6 @@ function orderMatchesFilters(order, query, status, kind) {
 function listingOrder(request) {
   const listing = request.listing ?? {};
   const listingId = listing.id ?? request.listingId ?? '';
-  const buyerId = request.buyerId ?? request.buyer?.id;
   const quantity = request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity;
   const unitPrice = request.acceptedUnitPrice
     ?? request.agreedUnitPrice
@@ -132,7 +127,7 @@ function listingOrder(request) {
     requestId: request.id,
     kind: 'listing',
     title: listing.title ?? request.listingTitle ?? '',
-    buyer: request.buyerName ?? request.buyer?.name ?? request.buyerCompany?.name ?? shortId(buyerId),
+    buyer: request.buyerName ?? request.buyer?.name ?? request.buyerCompany?.name ?? '—',
     buyerEmail: request.buyerEmail ?? request.buyer?.email ?? '',
     buyerPhone: request.buyerPhone ?? request.buyer?.phone ?? '',
     buyerAddress: request.shippingAddress ?? request.buyer?.address ?? '',
@@ -153,7 +148,6 @@ function listingOrder(request) {
 
 function auctionOrder(auction) {
   const settlement = auction.settlement ?? {};
-  const buyerId = settlement.soldToId ?? settlement.winnerId ?? settlement.secondBidderId ?? auction.winnerId;
   const amount = settlement.soldAmount ?? settlement.winnerAmount ?? settlement.secondBidAmount ?? auction.currentBid;
 
   return {
@@ -161,7 +155,7 @@ function auctionOrder(auction) {
     requestId: null,
     kind: 'auction',
     title: auction.title ?? auction.listing?.title ?? '',
-    buyer: settlement.buyerName ?? auction.winnerName ?? shortId(buyerId),
+    buyer: settlement.buyerName ?? auction.winnerName ?? '—',
     buyerEmail: settlement.buyerEmail ?? settlement.buyer?.email ?? auction.winnerEmail ?? '',
     buyerPhone: settlement.buyerPhone ?? settlement.buyer?.phone ?? auction.winnerPhone ?? '',
     buyerAddress: settlement.shippingAddress ?? settlement.buyer?.address ?? auction.shippingAddress ?? '',
@@ -324,7 +318,6 @@ function SellerOrderCard({
       </div>
       <div className="seller-order-main">
         <div className="seller-order-title-row">
-          <span className="seller-order-id">{order.requestId ?? order.id}</span>
           <span className="seller-order-kind">{typeLabel}</span>
           <SellerOrderBadge status={displayStatus} t={t} />
           {order.paymentStatus && <SellerOrderBadge status={order.paymentStatus} t={t} />}

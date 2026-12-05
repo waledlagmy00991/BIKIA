@@ -1,6 +1,7 @@
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { resolveOrderDispute } from "../auction/order.service.js";
+import { getPlatformWallet } from "../auction/platform.company.service.js";
 import {
     AUCTION_DURATION_MS,
     cancelAuctionInTransaction,
@@ -78,6 +79,64 @@ const getAdminDashboard = async (db = prisma) => {
         },
         totalSpxPurchased: purchasedSpx._sum.spxAmount || "0",
         recentActivity,
+    };
+};
+
+const getAdminFinance = async (db = prisma) => {
+    const { company: platformCompany, wallet: platformWallet } = await getPlatformWallet(db);
+
+    const [orderCommission, transferFees, escrowOrders, recentFees] = await Promise.all([
+        db.walletTransaction.aggregate({
+            where: { walletId: platformWallet.id, type: "PLATFORM_FEE" },
+            _sum: { amount: true },
+            _count: { _all: true },
+        }),
+        db.walletTransaction.aggregate({
+            where: { walletId: platformWallet.id, type: "TRANSFER_FEE" },
+            _sum: { amount: true },
+            _count: { _all: true },
+        }),
+        db.order.aggregate({
+            where: { status: { in: ["ESCROW", "DISPUTED"] } },
+            _sum: { escrowAmount: true },
+            _count: { _all: true },
+        }),
+        db.walletTransaction.findMany({
+            where: {
+                walletId: platformWallet.id,
+                type: { in: ["PLATFORM_FEE", "TRANSFER_FEE"] },
+            },
+            include: {
+                order: { select: { id: true, listing: { select: { id: true, title: true } } } },
+                actor: { select: { id: true, name: true } },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 20,
+        }),
+    ]);
+
+    const commission = orderCommission._sum.amount || 0;
+    const fees = transferFees._sum.amount || 0;
+
+    return {
+        platformCompany: { id: platformCompany.id, name: platformCompany.name },
+        earnings: {
+            orderCommission: commission,
+            orderCommissionCount: orderCommission._count._all,
+            transferFees: fees,
+            transferFeesCount: transferFees._count._all,
+            total: Number(commission) + Number(fees),
+        },
+        escrow: {
+            lockedBalance: platformWallet.lockedBalance,
+            ordersCount: escrowOrders._count._all,
+            ordersAmount: escrowOrders._sum.escrowAmount || 0,
+        },
+        wallet: {
+            balance: platformWallet.balance,
+            lockedBalance: platformWallet.lockedBalance,
+        },
+        recentFees,
     };
 };
 
@@ -943,6 +1002,7 @@ export {
     cancelAdminAuction,
     getAdminCompany,
     getAdminDashboard,
+    getAdminFinance,
     getAdminListing,
     getAdminOrder,
     getAdminUser,

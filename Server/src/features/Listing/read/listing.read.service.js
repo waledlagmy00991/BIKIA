@@ -249,6 +249,21 @@ export async function getCompanyListingsService(companyId) {
   return rows.map(serializeListing);
 }
 
+export async function getArchivedCompanyListingsService(companyId) {
+  if (!companyId) return [];
+  const rows = await prisma.listing.findMany({
+    where: {
+      companyId,
+      salesMethod: "FIXED_PRICE",
+      status: "ARCHIVED",
+    },
+    include: LISTING_INCLUDE,
+    orderBy: [{ updatedAt: "desc" }],
+  });
+
+  return rows.map(serializeListing);
+}
+
 export async function getCompanyListingByIdService(listingId, companyId, userId, roles = []) {
   if (!UUID_PATTERN.test(String(listingId ?? ""))) {
     throw generateError("Listing not found", 404);

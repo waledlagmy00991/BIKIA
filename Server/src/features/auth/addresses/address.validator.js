@@ -17,6 +17,8 @@ const createAddressSchema = z.object({
     .min(8, "Detailed address must be at least 8 characters")
     .max(500),
   landmark: z.string().trim().max(160).optional().nullable(),
+  latitude: z.coerce.number().min(-90).max(90).optional().nullable(),
+  longitude: z.coerce.number().min(-180).max(180).optional().nullable(),
   phone: z
     .string()
     .trim()

@@ -2,18 +2,23 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { ensureAccessToken, getAccessToken } from '@/api/client';
 import { getDashboardStats } from '@/api/dashboard';
-import { deleteListing } from '@/api/listings';
+import { deleteListing, getArchivedListings, unarchiveListing } from '@/api/listings';
 import FlairButton from '@bikia/ui/FlairButton';
 import {
+  getAddresses,
   getCompanyMembers,
   getSession as fetchClientMe,
   removeCompanyMember,
+  updateCompanyProfile,
+  updateProfile,
+  uploadAvatar,
 } from '@/api/auth';
 import { sendInvitation } from '@/api/invitations';
+import { confirmOrderDelivery, reportOrderNotReceived } from '@/api/orders';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import { writeProfileUpdate } from '@/lib/profile-update';
 import ProfileClient from '@/components/profile/ProfileClient';
@@ -26,8 +31,9 @@ import { AUCTION_SETTLEMENT_STATES, auctionState } from '@bikia/catalog/auctions
 import { runThemeTransition } from '@/lib/theme/transition';
 import { EmptySection, SettingsSection } from '../../../Dashboard/components/shared/Header/Header';
 import StatCard from '../../../Dashboard/components/shared/StatCard';
+import { governoratesFor } from '@bikia/i18n/dictionaries';
 import DeliveryPickup from '../../../Dashboard/components/shared/sections/Delivery/DeliveryPickup';
-import ChatMessaging from '../../../Dashboard/components/shared/sections/Messages/ChatMessaging';
+import DashboardChats from '../chat/DashboardChats';
 import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
 import AdminAddresses from '../../../Dashboard/components/shared/sections/AdminAddresses/AdminAddresses';
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
@@ -103,7 +109,7 @@ function ActivityItem({ activity }) {
   );
 }
 
-function DashboardOverview({ stats, role, activeRole }) {
+function DashboardOverview({ stats, role, activeRole, loading = false }) {
   const { t } = useFormat();
   const ordersAvailable = role === 'BUYER'
     ? stats.availability.buyerOrders || stats.availability.auctions
@@ -114,7 +120,7 @@ function DashboardOverview({ stats, role, activeRole }) {
 
   if (resolvedRole === 'SELLER_BUYER' || COMPANY_ROLES.includes(resolvedRole)) {
     return (
-      <BuyerSellerDashboard header={header} statsGrid={<StatisticsGrid stats={stats} role="SELLER_BUYER" />} performanceChart={<PerformanceChart chart={stats.chart} available={ordersAvailable} />} monthlyActivity={<MonthlyActivity stats={stats} role="SELLER_BUYER" />} recentActivity={<RecentActivity activity={stats.activity} available={ordersAvailable} role="SELLER_BUYER" />} incomingRequests={<IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />} buyerOrdersPreview={<BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />} />
+      <BuyerSellerDashboard header={header} statsGrid={<StatisticsGrid stats={stats} role="SELLER_BUYER" />} performanceChart={<PerformanceChart chart={stats.chart} available={ordersAvailable} />} monthlyActivity={<MonthlyActivity stats={stats} role="SELLER_BUYER" />} recentActivity={<RecentActivity activity={stats.activity} available={ordersAvailable} role="SELLER_BUYER" />} incomingRequests={loading ? <SkeletonCards count={3} /> : <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />} buyerOrdersPreview={loading ? <SkeletonCards count={3} /> : <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />} />
     );
   }
 
@@ -127,9 +133,9 @@ function DashboardOverview({ stats, role, activeRole }) {
       <div className={"db-twoCol"}>
         <RecentActivity activity={stats.activity} available={ordersAvailable} role={role} />
         {role === 'BUYER' ? (
-          <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />
+          loading ? <SkeletonCards count={3} /> : <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />
         ) : (
-          <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
+          loading ? <SkeletonCards count={3} /> : <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
         )}
       </div>
     </div>
@@ -434,7 +440,17 @@ const LISTING_STATUS_TONE = {
   PAUSED: 'pending',
   DRAFT: 'pending',
   SOLD: 'active',
+  ARCHIVED: 'cancelled',
 };
+
+const LISTING_GROUP_ORDER = [
+  { key: 'PUBLISHED', statuses: ['PUBLISHED'] },
+  { key: 'PENDING_MANUAL_REVIEW', statuses: ['PENDING_AI_REVIEW', 'PENDING_MANUAL_REVIEW'] },
+  { key: 'DRAFT', statuses: ['DRAFT'] },
+  { key: 'REJECTED', statuses: ['REJECTED'] },
+  { key: 'PAUSED', statuses: ['PAUSED'] },
+  { key: 'SOLD', statuses: ['SOLD'] },
+];
 
 function listingStatusLabel(t, status) {
   const normalized = String(status ?? '').toUpperCase();
@@ -442,11 +458,47 @@ function listingStatusLabel(t, status) {
   return String(status ?? '');
 }
 
-function MyListings({ listings = [], currentUserId = '', canManageCompany = false, onDeleted }) {
+function groupListingsByStatus(listings) {
+  const buckets = new Map();
+  listings.forEach((listing) => {
+    const status = String(listing.status ?? '').toUpperCase();
+    const group = LISTING_GROUP_ORDER.find((item) => item.statuses.includes(status));
+    const key = group ? group.key : 'OTHER';
+    const bucket = buckets.get(key) ?? [];
+    bucket.push(listing);
+    buckets.set(key, bucket);
+  });
+  const keys = [...LISTING_GROUP_ORDER.map((item) => item.key), 'OTHER'];
+  return keys
+    .filter((key) => buckets.has(key))
+    .map((key) => ({ key, items: buckets.get(key) }));
+}
+
+function normalizeArchivedCard(listing) {
+  const mediaImages = Array.isArray(listing.media)
+    ? listing.media
+        .filter((item) => item?.url && String(item.type ?? '').toUpperCase() !== 'VIDEO')
+        .map((item) => item.url)
+    : [];
+  return {
+    ...listing,
+    href: null,
+    category: listing.category?.name ?? listing.category ?? '',
+    price: Number(listing.price ?? 0).toLocaleString('en-US'),
+    images: mediaImages.length ? mediaImages : (listing.images ?? []),
+  };
+}
+
+function MyListings({ listings = [], currentUserId = '', canManageCompany = false, onDeleted, onRestored, loading = false }) {
   const { t } = useFormat();
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [busyId, setBusyId] = useState('');
   const [toast, setToast] = useState(null);
+  const [inArchive, setInArchive] = useState(false);
+  const [activeGroup, setActiveGroup] = useState('ALL');
+  const [archived, setArchived] = useState([]);
+  const [archiveLoading, setArchiveLoading] = useState(false);
+  const [restoringId, setRestoringId] = useState('');
 
   const labels = {
     noImage: t('listings.noImage'),
@@ -457,6 +509,22 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
     currency: t('auc.unit.egp'),
   };
 
+  const loadArchived = useCallback(async () => {
+    setArchiveLoading(true);
+    try {
+      const res = await getArchivedListings();
+      setArchived(Array.isArray(res?.data) ? res.data : []);
+    } catch {
+      setArchived([]);
+    } finally {
+      setArchiveLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadArchived();
+  }, [loadArchived]);
+
   const confirmDelete = async () => {
     if (!confirmTarget || busyId) return;
     const targetId = confirmTarget.id;
@@ -466,6 +534,7 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
       setConfirmTarget(null);
       onDeleted?.(targetId);
       setToast({ text: t('listings.manage.deleted'), k: Date.now() });
+      loadArchived();
     } catch (err) {
       setToast({ text: err?.message || t('listings.manage.deleteError'), type: 'error', k: Date.now() });
     } finally {
@@ -473,50 +542,147 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
     }
   };
 
-  if (!listings.length) {
-    return (
-      <div className="db-centeredEmpty">
-        <EmptySection title={t('nav.myListings')} message={t('dash.common.noData')} t={t} />
-        <Toast toast={toast} onClose={() => setToast(null)} />
+  const restoreListing = async (listingId) => {
+    if (restoringId) return;
+    setRestoringId(listingId);
+    try {
+      const res = await unarchiveListing(listingId);
+      const status = String(res?.data?.status ?? '');
+      setArchived((current) => current.filter((item) => String(item.id) !== String(listingId)));
+      onRestored?.(listingId);
+      setToast({
+        text: status === 'PUBLISHED'
+          ? t('listings.manage.archive.restoredPublished')
+          : t('listings.manage.archive.restoredReview'),
+        k: Date.now(),
+      });
+    } catch (err) {
+      setToast({ text: err?.message || t('listings.manage.archive.restoreError'), type: 'error', k: Date.now() });
+    } finally {
+      setRestoringId('');
+    }
+  };
+
+  const renderCard = (listing, archivedView) => {
+    const status = String(listing.status ?? 'PUBLISHED').toUpperCase();
+    const creatorId = String(listing.createdById ?? listing.ownerId ?? listing.sellerId ?? '');
+    const canEdit = !archivedView
+      && status !== 'SOLD'
+      && status !== 'ARCHIVED'
+      && (canManageCompany || !currentUserId || !creatorId || creatorId === String(currentUserId));
+    const tone = LISTING_STATUS_TONE[status] ?? 'pending';
+    const cardListing = archivedView
+      ? normalizeArchivedCard(listing)
+      : status === 'PUBLISHED'
+        ? listing
+        : { ...listing, href: `/listings/${listing.id}/edit` };
+    const footer = (
+      <div className="db-myListingFoot">
+        <div className="db-myListingMeta">
+          <span className={`db-pill db-pill_${tone}`}>
+            <span className="db-pillDot" />
+            {listingStatusLabel(t, status)}
+          </span>
+        </div>
+        {archivedView ? (
+          <div className="db-myListingBtns">
+            <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm" disabled={restoringId === listing.id} onClick={() => restoreListing(listing.id)}>
+              {restoringId === listing.id ? t('listings.manage.archive.restoring') : t('listings.manage.archive.restore')}
+            </FlairButton>
+          </div>
+        ) : canEdit && (
+          <div className="db-myListingBtns">
+            <FlairButton href={`/listings/${encodeURIComponent(listing.id)}/edit`} className="ux-btnFlair ux-btnFlairSm">
+              {t('listings.manage.edit')}
+            </FlairButton>
+            <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm ux-btnFlairDanger" disabled={busyId === listing.id} onClick={() => setConfirmTarget(listing)}>
+              {busyId === listing.id ? t('listings.manage.deleting') : t('listings.manage.delete')}
+            </FlairButton>
+          </div>
+        )}
       </div>
     );
+
+    return <ListingCard key={listing.id} listing={cardListing} labels={labels} footer={footer} />;
+  };
+
+  const groups = useMemo(() => groupListingsByStatus(listings), [listings]);
+  const tabs = useMemo(
+    () => [{ key: 'ALL', items: listings }, ...groups],
+    [listings, groups],
+  );
+  const visibleGroup = tabs.some((tab) => tab.key === activeGroup) ? activeGroup : 'ALL';
+  const visibleItems = tabs.find((tab) => tab.key === visibleGroup)?.items ?? [];
+
+  if (loading) {
+    return <SkeletonCards count={6} grid />;
   }
 
   return (
     <>
-      <ul className="db-favGrid">
-        {listings.map((listing) => {
-          const status = String(listing.status ?? 'PUBLISHED').toUpperCase();
-          const creatorId = String(listing.createdById ?? listing.ownerId ?? listing.sellerId ?? '');
-          const isEditable = status === 'DRAFT' || status === 'REJECTED';
-          const canEdit = isEditable
-            && (canManageCompany || !currentUserId || !creatorId || creatorId === String(currentUserId));
-          const tone = LISTING_STATUS_TONE[status] ?? 'pending';
-          const cardListing = isEditable ? { ...listing, href: `/listings/${listing.id}/edit` } : listing;
-          const footer = (
-            <div className="db-myListingFoot">
-              <div className="db-myListingMeta">
-                <span className={`db-pill db-pill_${tone}`}>
-                  <span className="db-pillDot" />
-                  {listingStatusLabel(t, status)}
-                </span>
-              </div>
-              {canEdit && (
-                <div className="db-myListingBtns">
-                  <FlairButton href={`/listings/${encodeURIComponent(listing.id)}/edit`} className="ux-btnFlair ux-btnFlairSm">
-                    {t('listings.manage.edit')}
-                  </FlairButton>
-                  <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm ux-btnFlairDanger" disabled={busyId === listing.id} onClick={() => setConfirmTarget(listing)}>
-                    {busyId === listing.id ? t('listings.manage.deleting') : t('listings.manage.delete')}
-                  </FlairButton>
-                </div>
-              )}
+      {inArchive ? (
+        <div className="db-archiveView">
+          <div className="db-archiveHead">
+            <button type="button" className="db-archiveBack" onClick={() => setInArchive(false)}>
+              <svg className="db-flipIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 12H5M11 18l-6-6 6-6" />
+              </svg>
+              {t('listings.manage.archive.back')}
+            </button>
+            <h3 className="db-sectionTitle">{t('listings.manage.archive.title')}</h3>
+          </div>
+          {archiveLoading ? (
+            <p className="db-sectionSub">{t('listings.manage.archive.loading')}</p>
+          ) : archived.length ? (
+            <ul className="db-favGrid">
+              {archived.map((listing) => renderCard(listing, true))}
+            </ul>
+          ) : (
+            <EmptySection title={t('listings.manage.archive.title')} message={t('listings.manage.archive.empty')} t={t} />
+          )}
+        </div>
+      ) : (
+        <>
+          <button type="button" className="db-archiveRow" onClick={() => setInArchive(true)}>
+            <span className="db-archiveIcon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 7h18v4H3zM5 11v8h14v-8M10 15h4" />
+              </svg>
+            </span>
+            <span className="db-archiveText">
+              <b>{t('listings.manage.archive.title')}</b>
+              <small>{t('listings.manage.archive.hint')}</small>
+            </span>
+            <span className="db-archiveCount">{archived.length}</span>
+          </button>
+          {tabs.length > 1 && (
+            <div className="db-listingTabs" role="tablist">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={visibleGroup === tab.key}
+                  className={`db-listingTab${visibleGroup === tab.key ? ' isActive' : ''}`}
+                  onClick={() => setActiveGroup(tab.key)}
+                >
+                  <span>{tab.key === 'ALL' ? t('common.all') : tab.key === 'OTHER' ? t('listings.manage.status.other') : listingStatusLabel(t, tab.key)}</span>
+                  <span className="db-listingTabCount">{tab.items.length}</span>
+                </button>
+              ))}
             </div>
-          );
-
-          return <ListingCard key={listing.id} listing={cardListing} labels={labels} footer={footer} />;
-        })}
-      </ul>
+          )}
+          {visibleItems.length ? (
+            <ul key={visibleGroup} className="db-favGrid db-favGridSwitch">
+              {visibleItems.map((listing) => renderCard(listing, false))}
+            </ul>
+          ) : (
+            <div className="db-centeredEmpty">
+              <EmptySection title={t('nav.myListings')} message={t('dash.common.noData')} t={t} />
+            </div>
+          )}
+        </>
+      )}
       {confirmTarget && (
         <ConfirmDialog danger title={t('listings.manage.deleteTitle')} text={t('listings.manage.deleteText')} confirmLabel={busyId ? t('listings.manage.deleting') : t('listings.manage.confirmDelete')} cancelLabel={t('listings.manage.keep')} confirmDisabled={Boolean(busyId)} onConfirm={confirmDelete} onCancel={() => (!busyId ? setConfirmTarget(null) : null)} />
       )}
@@ -525,8 +691,12 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
   );
 }
 
-function MyAuctions({ auctions = [] }) {
+function MyAuctions({ auctions = [], loading = false }) {
   const { t, date } = useFormat();
+
+  if (loading) {
+    return <SkeletonCards count={4} grid />;
+  }
 
   if (!auctions.length) {
     return (
@@ -582,6 +752,8 @@ function orderAmount(request) {
 
 const orderShipping = (request) => ({
   orderId: request.orderId ?? null,
+  orderStatus: request.orderStatus ?? null,
+  fulfillmentStatus: request.fulfillmentStatus ?? request.orderStatus ?? '',
   shippingStatus: request.shippingStatus ?? null,
   shippingCarrier: request.shippingCarrier ?? null,
   trackingNumber: request.trackingNumber ?? null,
@@ -612,6 +784,8 @@ function buildBuyerOrders(requests = [], auctionOrders = []) {
         ? `/auctions/${encodeURIComponent(request.auctionId)}`
         : listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
       seller: request.sellerName ?? request.seller?.name ?? request.sellerCompany?.name ?? '',
+      image: request.image ?? request.listing?.media?.[0]?.url ?? null,
+      note: request.noteToSeller ?? null,
       quantity,
       unit: request.unit ?? request.listing?.unit ?? '',
       unitPrice,
@@ -633,6 +807,7 @@ function buildBuyerOrders(requests = [], auctionOrders = []) {
       sourceId: order.sourceId ?? order.id,
       kind: 'auction',
       status: String(order.status ?? '').toLowerCase(),
+      image: order.image ?? record?.image ?? null,
       paidAt: record?.paidAt ?? order.paidAt ?? null,
       ...orderShipping(record ?? order),
     };
@@ -682,6 +857,8 @@ function buildSellerOrders(requests = [], auctions = []) {
         ? `/auctions/${encodeURIComponent(request.auctionId)}`
         : listingId ? `/listings/${encodeURIComponent(listingId)}` : '',
       buyer: buyerNameOf(request),
+      image: request.image ?? request.listing?.media?.[0]?.url ?? null,
+      note: request.noteToSeller ?? null,
       quantity,
       unit: request.unit ?? request.listing?.unit ?? '',
       unitPrice,
@@ -730,6 +907,7 @@ function buildSellerOrders(requests = [], auctions = []) {
           ?? auction.createdAt
           ?? null,
         paidAt: record?.paidAt ?? settlement.winnerPaidAt ?? null,
+        image: record?.image ?? auction.listing?.media?.[0]?.url ?? null,
         ...orderShipping(record ?? {}),
       };
     });
@@ -791,6 +969,14 @@ function orderInitials(title) {
 }
 
 function OrderThumb({ order }) {
+  if (order.image) {
+    return (
+      <div className="so-thumb so-thumbImg" style={{ '--h': orderHue(order.title || order.sourceId) }} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={order.image} alt="" loading="lazy" />
+      </div>
+    );
+  }
   return (
     <div className="so-thumb" style={{ '--h': orderHue(order.title || order.sourceId) }} aria-hidden="true">
       <span>{orderInitials(order.title)}</span>
@@ -826,7 +1012,10 @@ function OrderShippingBadge({ status, t }) {
   );
 }
 
-function OrderShippingControls({ order, mode, busy, onShip, onConfirm, t }) {
+function OrderShippingControls({ order, mode, busy, onShip, onConfirm, onReport, t }) {
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const shipped = order.shippingStatus === 'SHIPPED';
   return (
     <div className="so-ship">
       <span className="so-shipLabel">{t('ord.shippingStatus')}</span>
@@ -838,10 +1027,60 @@ function OrderShippingControls({ order, mode, busy, onShip, onConfirm, t }) {
           <option value="SHIPPED">{t('ord.ship_shipped')}</option>
         </select>
       )}
-      {mode === 'buyer' && order.shippingStatus === 'SHIPPED' && (
+      {mode === 'buyer' && shipped && (
         <button type="button" className="so-primary" disabled={busy} onClick={() => onConfirm?.(order)}>
           {busy ? t('bd.req.working') : t('ord.confirmReceived')}
         </button>
+      )}
+      {mode === 'buyer' && order.orderId && (
+        <Link href={`/dashboard/chats/${order.orderId}`} className="so-ghost so-link">
+          {t('orders.openChat')}
+        </Link>
+      )}
+      {mode === 'buyer' && shipped && (
+        <button
+          type="button"
+          className="so-ghost"
+          disabled={busy}
+          onClick={() => { setReportOpen((open) => !open); setReason(''); }}
+        >
+          {t('orders.notReceived')}
+        </button>
+      )}
+      {mode === 'buyer' && shipped && reportOpen && (
+        <div className="so-report">
+          <label className="so-reportLabel" htmlFor={`report-${order.id}`}>
+            {t('orders.notReceivedReason')}
+          </label>
+          <textarea
+            id={`report-${order.id}`}
+            className="so-reportArea"
+            value={reason}
+            maxLength={2000}
+            placeholder={t('orders.notReceivedPlaceholder')}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          <div className="so-reportActions">
+            <button
+              type="button"
+              className="so-primary"
+              disabled={busy || !reason.trim()}
+              onClick={() => {
+                const result = onReport?.(order, reason.trim());
+                if (result?.then) {
+                  result.then((ok) => {
+                    if (ok) { setReportOpen(false); setReason(''); }
+                  });
+                }
+              }}
+            >
+              {busy ? t('bd.req.working') : t('orders.notReceivedSubmit')}
+            </button>
+            <button type="button" className="so-ghost" onClick={() => { setReportOpen(false); setReason(''); }}>
+              {t('orders.notReceivedCancel')}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -877,7 +1116,34 @@ function OrderToneBadge({ statusKey, label }) {
   );
 }
 
-function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onPay, onRespond, onShip, onConfirm }) {
+function SkeletonCards({ count = 4, grid = false }) {
+  return (
+    <ul className={`db-skelGrid${grid ? ' db-skelGridCols' : ''}`} aria-hidden="true">
+      {Array.from({ length: count }).map((_, index) => (
+        <li key={index} className={grid ? '' : 'db-skelCard'}>
+          {grid ? (
+            <>
+              <span className="db-skel db-skelMedia" />
+              <span className="db-skel db-skelLine db-skelLineW90" />
+              <span className="db-skel db-skelLine db-skelLineW45" />
+            </>
+          ) : (
+            <>
+              <span className="db-skel db-skelThumb" />
+              <span>
+                <span className="db-skel db-skelLine db-skelLineW70" />
+                <span className="db-skel db-skelLine db-skelLineW45" />
+              </span>
+              <span className="db-skel db-skelLine db-skelLineW64" />
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function OrdersBoardView({ orders, mode, available, loading = false, notice, busyId, now = 0, onPay, onRespond, onShip, onConfirm, onReport }) {
   const { t, money, number, date } = useFormat();
   const [tab, setTab] = useState('requests');
   const [query, setQuery] = useState('');
@@ -915,6 +1181,10 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
 
   const detail = orders.find((order) => order.id === detailId) ?? null;
   const activeTabMeta = ORDER_TABS.find((item) => item.key === tab) ?? ORDER_TABS[0];
+
+  if (loading) {
+    return <SkeletonCards count={5} />;
+  }
 
   if (!available) {
     return (
@@ -1017,11 +1287,14 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
                       </OrderField>
                     )}
                   </dl>
+                  {order.note && (
+                    <p className="so-note"><b>{t('orders.note')}:</b> {order.note}</p>
+                  )}
                 </div>
 
                 <div className="so-side">
                   {tab === 'history' && order.orderId && order.status === 'paid' && (
-                    <OrderShippingControls order={order} mode={mode} busy={busyId === order.id} onShip={onShip} onConfirm={onConfirm} t={t} />
+                    <OrderShippingControls order={order} mode={mode} busy={busyId === order.id} onShip={onShip} onConfirm={onConfirm} onReport={onReport} t={t} />
                   )}
                   {order.status === 'accepted' && order.deadline && (
                     <div className={`so-timer ${expired ? 'so-timerOff' : urgent ? 'so-timerUrgent' : ''}`}>
@@ -1089,6 +1362,9 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
                 <OrderShippingBadge status={detail.shippingStatus} t={t} />
               </OrderField>
             )}
+            {detail.fulfillmentStatus && (
+              <OrderField label={t('ord.delivery')}>{detail.fulfillmentStatus}</OrderField>
+            )}
             {detail.paidAt && (
               <OrderField label={t('ord.orderDate')}>
                 {date(detail.paidAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -1116,7 +1392,7 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
           {detail.orderId && detail.status === 'paid' && (
             <>
               <h3 className="so-sub">{t('ord.shippingStatus')}</h3>
-              <OrderShippingControls order={detail} mode={mode} busy={busyId === detail.id} onShip={onShip} onConfirm={onConfirm} t={t} />
+              <OrderShippingControls order={detail} mode={mode} busy={busyId === detail.id} onShip={onShip} onConfirm={onConfirm} onReport={onReport} t={t} />
               {mode === 'seller' && detail.shippingStatus !== 'DELIVERED' && (
                 <OrderShippingEditor order={detail} busy={busyId === detail.id} onShip={onShip} t={t} />
               )}
@@ -1128,7 +1404,7 @@ function OrdersBoardView({ orders, mode, available, notice, busyId, now = 0, onP
   );
 }
 
-function BuyerOrders({ requests = [], auctionOrders = [], available = true }) {
+function BuyerOrders({ requests = [], auctionOrders = [], available = true, loading = false }) {
   const { t } = useFormat();
   const router = useRouter();
   const [busyId, setBusyId] = useState('');
@@ -1175,33 +1451,49 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true }) {
     setBusyId(order.id);
     setNotice('');
     try {
-      const response = await fetch(`/api/orders/${encodeURIComponent(order.orderId)}/delivery`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-        body: JSON.stringify({}),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setNotice(payload?.error || t('bd.req.failed'));
-        return;
-      }
+      await confirmOrderDelivery(order.orderId);
       router.refresh();
-    } catch {
-      setNotice(t('bd.req.failed'));
+    } catch (error) {
+      setNotice(error?.data?.error || error?.data?.message || t('bd.req.failed'));
     } finally {
       setBusyId('');
     }
   };
 
-  return <OrdersBoardView orders={orders} mode="buyer" available={available} notice={notice} busyId={busyId} now={now} onPay={payOrder} onConfirm={confirmDelivery} />;
+  const reportNotReceived = async (order, reason) => {
+    if (!order?.orderId || !reason) return false;
+    setBusyId(order.id);
+    setNotice('');
+    try {
+      await reportOrderNotReceived(order.orderId, reason);
+      setNotice(t('orders.notReceivedDone'));
+      router.refresh();
+      return true;
+    } catch (error) {
+      setNotice(error?.data?.error || error?.data?.message || t('bd.req.failed'));
+      return false;
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  return <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={payOrder} onConfirm={confirmDelivery} onReport={reportNotReceived} />;
 }
 
-function SellerOrders({ requests = [], auctions = [], available = true }) {
+function SellerOrders({ requests = [], auctions = [], available = true, loading = false }) {
   const { t } = useFormat();
   const router = useRouter();
   const [busyId, setBusyId] = useState('');
   const [notice, setNotice] = useState('');
+  const [now, setNow] = useState(() => Date.now());
   const orders = buildSellerOrders(requests, auctions);
+  const hasDeadline = orders.some((order) => order.status === 'accepted' && order.deadline);
+
+  useEffect(() => {
+    if (!hasDeadline) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [hasDeadline]);
 
   const respond = async (order, action) => {
     setBusyId(order.id);
@@ -1248,7 +1540,7 @@ function SellerOrders({ requests = [], auctions = [], available = true }) {
     }
   };
 
-  return <OrdersBoardView orders={orders} mode="seller" available={available} notice={notice} busyId={busyId} onRespond={respond} onShip={shipOrder} />;
+  return <OrdersBoardView orders={orders} mode="seller" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onRespond={respond} onShip={shipOrder} />;
 }
 
 function BuyerOrdersPreview({ orders, available }) {
@@ -2273,6 +2565,7 @@ export default function DashboardClient({
   stats,
   role = 'SELLER',
   profile = null,
+  onSaveSettings,
   onRemoveMember,
   onInviteMember,
 }) {
@@ -2282,6 +2575,16 @@ export default function DashboardClient({
   const [clientProfile, setClientProfile] = useState(profile);
   const [clientRole, setClientRole] = useState(role);
   const [liveStats, setLiveStats] = useState(stats);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [statsReady, setStatsReady] = useState(() => Boolean(
+    stats && (
+      stats.buyerRequests?.length
+      || stats.sellerRequests?.length
+      || stats.myListings?.length
+      || stats.myAuctions?.length
+      || stats.availability
+    ),
+  ));
 
   useEffect(() => {
     setLiveStats(stats);
@@ -2290,6 +2593,13 @@ export default function DashboardClient({
   useEffect(() => {
     if (profile) return undefined;
     let live = true;
+    const syncAddresses = () => {
+      getAddresses()
+        .then((res) => {
+          if (live) setSavedAddresses(Array.isArray(res?.data?.addresses) ? res.data.addresses : []);
+        })
+        .catch(() => {});
+    };
     const init = async () => {
       const token = await ensureAccessToken();
       if (!live) return;
@@ -2317,15 +2627,21 @@ export default function DashboardClient({
         .then((res) => {
           if (live && res?.data) setLiveStats(res.data);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          if (live) setStatsReady(true);
+        });
+      syncAddresses();
     };
     init();
     window.addEventListener('bikia-auth-change', init);
     window.addEventListener('storage', init);
+    window.addEventListener('bikia:addresses-updated', syncAddresses);
     return () => {
       live = false;
       window.removeEventListener('bikia-auth-change', init);
       window.removeEventListener('storage', init);
+      window.removeEventListener('bikia:addresses-updated', syncAddresses);
     };
   }, [profile, router]);
 
@@ -2342,6 +2658,90 @@ export default function DashboardClient({
     : defaultSection;
   const emptySection = EMPTY_SECTIONS[activeSection];
   const kind = roleKind(activeRole);
+  const canEditBusiness = ['COMPANY_OWNER', 'OWNER_COMPANY', 'COMPANY_ADMIN', 'ADMIN_COMPANY'].includes(String(activeRole).trim().toUpperCase());
+  const accountSettings = useMemo(() => {
+    const base = stats?.settings ?? {};
+    const comp = clientProfile?.company ?? {};
+    const defAddr = savedAddresses.find((item) => item.isDefault) ?? savedAddresses[0] ?? null;
+    const govList = governoratesFor(lang);
+    const defAddrLine = defAddr
+      ? [defAddr.street, defAddr.building ? `${t('addr.building')} ${defAddr.building}` : '', defAddr.details]
+        .filter(Boolean)
+        .join(', ')
+      : '';
+    return {
+      ...base,
+      account: {
+        ...(base.account ?? {}),
+        id: clientProfile?.id ?? base.account?.id ?? '',
+        name: clientProfile?.name ?? base.account?.name ?? '',
+        fullName: clientProfile?.name ?? base.account?.fullName ?? '',
+        email: clientProfile?.email ?? base.account?.email ?? '',
+        phone: clientProfile?.phone ?? base.account?.phone ?? '',
+        avatar: clientProfile?.avatarUrl ?? base.account?.avatar ?? '',
+        role: activeRole,
+        createdAt: clientProfile?.createdAt ?? base.account?.createdAt ?? '',
+        verificationStatus: comp?.verificationStatus ?? base.account?.verificationStatus ?? '',
+      },
+      business: {
+        ...(base.business ?? {}),
+        company: comp?.name ?? base.business?.company ?? '',
+        description: comp?.description ?? base.business?.description ?? '',
+        address: comp?.street || defAddrLine || base.business?.address || '',
+        city: comp?.city || defAddr?.city || base.business?.city || '',
+        country: comp?.country || base.business?.country || '',
+        phone: comp?.phone || defAddr?.phone || base.business?.phone || '',
+      },
+      shipping: {
+        ...(base.shipping ?? {}),
+        address: defAddrLine || base.shipping?.address || '',
+        city: defAddr ? [defAddr.city, govList[defAddr.gov]].filter(Boolean).join(', ') : (base.shipping?.city ?? ''),
+        contact: clientProfile?.name ?? base.shipping?.contact ?? '',
+        phone: defAddr?.phone || clientProfile?.phone || base.shipping?.phone || '',
+      },
+    };
+  }, [stats?.settings, clientProfile, activeRole, savedAddresses, lang, t]);
+
+  const handleSaveSettings = async (sectionKey, values) => {
+    if (onSaveSettings) return onSaveSettings(sectionKey, values);
+    if (sectionKey === 'account') {
+      let avatarUrl = clientProfile?.avatarUrl ?? '';
+      if (values?.avatarFile) {
+        const avatarRes = await uploadAvatar(values.avatarFile);
+        avatarUrl = avatarRes?.data?.user?.avatarUrl ?? avatarUrl;
+      }
+      const nextName = String(values?.fullName ?? values?.name ?? '').trim();
+      if (nextName && nextName.length >= 2) {
+        await updateProfile({ name: nextName });
+      }
+      setClientProfile((current) => (
+        current
+          ? {
+              ...current,
+              ...(nextName ? { name: nextName } : {}),
+              ...(avatarUrl ? { avatarUrl } : {}),
+            }
+          : current
+      ));
+      return { avatarUrl };
+    }
+    if (sectionKey === 'business' && canEditBusiness) {
+      const res = await updateCompanyProfile({
+        name: values?.company,
+        description: values?.description,
+        street: values?.address,
+        phone: values?.phone,
+      });
+      const updatedCompany = res?.data?.company;
+      if (updatedCompany) {
+        setClientProfile((current) => (
+          current ? { ...current, company: { ...current.company, ...updatedCompany } } : current
+        ));
+      }
+    }
+    return undefined;
+  };
+
   const canManagePermissions = COMPANY_ROLES.includes(activeRole);
   const showPermissionAdmins = OWNER_ROLES.includes(activeRole);
   const permissionData = stats?.permissions ?? stats?.company ?? {};
@@ -2422,6 +2822,14 @@ export default function DashboardClient({
       .catch(() => {});
   };
 
+  const handleListingsChanged = () => {
+    getDashboardStats()
+      .then((res) => {
+        if (res?.data) setLiveStats(res.data);
+      })
+      .catch(() => {});
+  };
+
   const inviteMember = async ({ email, role: inviteRole }) => {
     setPermissionNotice(null);
     try {
@@ -2483,19 +2891,19 @@ export default function DashboardClient({
           </DashboardView>
         )}
         {activeSection === 'home' && kind !== 'SUPPORT' && (
-          <DashboardOverview stats={activeStats} role={kind} activeRole={activeRole} />
+          <DashboardOverview stats={activeStats} role={kind} activeRole={activeRole} loading={!statsReady} />
         )}
         {kind === 'BUYER' && activeSection === 'orders' && (
           <DashboardView title={t('bd.nav.orders')}>
-            <BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} />
+            <BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} loading={!statsReady} />
           </DashboardView>
         )}
         {kind === 'SELLER' && activeSection === 'orders' && (
           <DashboardView title={t('bd.nav.orders')}>
             {activeRole === 'SELLER_BUYER' || COMPANY_ROLES.includes(activeRole) ? (
-              <BuyerSellerOrdersView label={t('bd.nav.orders')} allLabel={t('common.all')} sellerLabel={t('dash.permissions.seller')} buyerLabel={t('dash.permissions.buyer')} sellerNode={<SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} />} buyerNode={<BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} />} />
+              <BuyerSellerOrdersView label={t('bd.nav.orders')} allLabel={t('common.all')} sellerLabel={t('dash.permissions.seller')} buyerLabel={t('dash.permissions.buyer')} sellerNode={<SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} loading={!statsReady} />} buyerNode={<BuyerOrders requests={buyerRequests} auctionOrders={buyerAuctionOrders} available={buyerOrdersAvailable} loading={!statsReady} />} />
             ) : (
-              <SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} />
+              <SellerOrders requests={sellerRequests} auctions={sellerAuctions} available={sellerOrdersAvailable} loading={!statsReady} />
             )}
           </DashboardView>
         )}
@@ -2543,12 +2951,12 @@ export default function DashboardClient({
         )}
         {kind === 'SELLER' && activeSection === 'listings' && (
           <DashboardView title={t('nav.myListings')}>
-            <MyListings listings={activeStats.myListings ?? []} currentUserId={clientProfile?.id ?? getSessionUser()?.id ?? ''} canManageCompany={COMPANY_ROLES.includes(activeRole)} onDeleted={handleListingDeleted} />
+            <MyListings listings={activeStats.myListings ?? []} currentUserId={clientProfile?.id ?? getSessionUser()?.id ?? ''} canManageCompany={COMPANY_ROLES.includes(activeRole)} onDeleted={handleListingDeleted} onRestored={handleListingsChanged} loading={!statsReady} />
           </DashboardView>
         )}
         {kind === 'SELLER' && activeSection === 'auctions' && (
           <DashboardView title={t('bd.nav.auctions')}>
-            <MyAuctions auctions={activeStats.myAuctions ?? []} />
+            <MyAuctions auctions={activeStats.myAuctions ?? []} loading={!statsReady} />
           </DashboardView>
         )}
         {activeSection === 'delivery' && (
@@ -2558,7 +2966,7 @@ export default function DashboardClient({
         )}
         {activeSection === 'messages' && (
           <DashboardView title={kind === 'SUPPORT' ? t('sup.nav.tickets') : t('chat.title')}>
-            {kind === 'SUPPORT' ? <SupportInbox t={t} language={lang} /> : <ChatMessaging lang={lang} />}
+            {kind === 'SUPPORT' ? <SupportInbox t={t} language={lang} /> : <DashboardChats />}
           </DashboardView>
         )}
         {activeSection === 'profile' && (
@@ -2568,7 +2976,7 @@ export default function DashboardClient({
         )}
         {activeSection === 'settings' && (
           <DashboardView title={t('bd.nav.settings')}>
-            <SettingsSection t={t} theme={theme} language={lang} onThemeChange={changeTheme} onLanguageChange={setLang} />
+            <SettingsSection t={t} theme={theme} language={lang} role={activeRole} settings={accountSettings} canEditBusiness={canEditBusiness} onThemeChange={changeTheme} onLanguageChange={setLang} onSave={handleSaveSettings} />
           </DashboardView>
         )}
         {activeSection === 'permissions' && canManagePermissions && (

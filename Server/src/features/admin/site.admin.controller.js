@@ -5,6 +5,7 @@ import {
     cancelAdminAuction,
     getAdminCompany,
     getAdminDashboard,
+    getAdminFinance,
     getAdminListing,
     getAdminOrder,
     getAdminUser,
@@ -45,6 +46,11 @@ const requireUuid = (value, label) => {
 
 const dashboardController = asyncWrapper(async (req, res) => {
     const data = await getAdminDashboard();
+    res.status(200).json({ success: true, data });
+});
+
+const financeController = asyncWrapper(async (req, res) => {
+    const data = await getAdminFinance();
     res.status(200).json({ success: true, data });
 });
 
@@ -230,6 +236,10 @@ const listWalletTransactionsController = asyncWrapper(async (req, res) => {
             "DEPOSIT_FORFEITURE",
             "INSPECTION_FEE_DEBIT",
             "INSPECTION_FEE_CREDIT",
+            "PLATFORM_FEE",
+            "TRANSFER_SENT",
+            "TRANSFER_RECEIVED",
+            "TRANSFER_FEE",
         ]),
         "wallet transaction type"
     );
@@ -330,6 +340,7 @@ export {
     assignInspectionController,
     cancelAuctionController,
     dashboardController,
+    financeController,
     getCompanyController,
     getListingController,
     getOrderController,

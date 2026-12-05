@@ -11,9 +11,10 @@ import {
 import { createTranslator, governoratesFor } from '@bikia/i18n/dictionaries';
 import { ConfirmDialog, Modal, Toast } from '../Orders/components/Feedback';
 import PageIntro from '../AdminShared/PageIntro';
+import AddressMapPicker from './AddressMapPicker';
 import '../AdminShared/admin-sections.css';
 
-const BLANK = { gov: '', city: '', street: '', building: '', details: '', landmark: '', phone: '' };
+const BLANK = { gov: '', city: '', street: '', building: '', details: '', phone: '', latitude: null, longitude: null };
 const PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
 
 function validate(form, s) {
@@ -42,10 +43,25 @@ function PinIcon() {
 function AddressForm({ s, lang, initial, busy = false, submitError = '', onSubmit, onCancel }) {
   const [form, setForm] = useState({ ...BLANK, ...initial });
   const [errors, setErrors] = useState({});
+  const [mapOpen, setMapOpen] = useState(false);
   const set = (key) => (ev) => {
     const value = ev.target.value;
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((er) => (er[key] ? { ...er, [key]: undefined } : er));
+  };
+  const applyPick = (picked) => {
+    setForm((f) => ({
+      ...f,
+      latitude: picked.latitude,
+      longitude: picked.longitude,
+      gov: picked.gov ?? f.gov,
+      city: picked.city || f.city,
+      street: picked.street || f.street,
+      building: picked.building || f.building,
+      details: f.details.trim() ? f.details : picked.details || f.details,
+    }));
+    setErrors({});
+    setMapOpen(false);
   };
   const submit = (ev) => {
     ev.preventDefault();
@@ -77,8 +93,17 @@ function AddressForm({ s, lang, initial, busy = false, submitError = '', onSubmi
       {field('street', s('street'))}
       {field('building', s('building'))}
       {field('details', s('details'), { as: 'textarea', wide: true })}
-      {field('landmark', s('landmark'))}
       {field('phone', s('phone'), { type: 'tel', inputMode: 'tel', ltr: true })}
+      <div className="adr-mapRow ux-wide">
+        <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm ux-btnFlairSoft" disabled={busy} onClick={() => setMapOpen(true)}>
+          {s('map.open')}
+        </FlairButton>
+        <span className="adr-mapPoint">
+          {form.latitude != null && form.longitude != null
+            ? `${Number(form.latitude).toFixed(5)}, ${Number(form.longitude).toFixed(5)}`
+            : s('map.none')}
+        </span>
+      </div>
       {submitError && <p className="db-notice db-notice_error ux-wide" role="alert">{submitError}</p>}
       <div className="ux-formFoot ux-wide">
         <FlairButton type="button" className="ux-btnFlair" disabled={busy} onClick={onCancel}>
@@ -88,6 +113,11 @@ function AddressForm({ s, lang, initial, busy = false, submitError = '', onSubmi
           {busy ? s('saving') : s('save')}
         </FlairButton>
       </div>
+      {mapOpen && (
+        <Modal wide title={s('map.title')} closeLabel={s('close')} onClose={() => setMapOpen(false)}>
+          <AddressMapPicker s={s} latitude={form.latitude} longitude={form.longitude} onPick={applyPick} onCancel={() => setMapOpen(false)} />
+        </Modal>
+      )}
     </form>
   );
 }
@@ -224,7 +254,16 @@ export default function AdminAddresses({ lang = 'en', hideTitle = false }) {
       />
 
       {loading ? (
-        <div className="so-empty"><span>{s('loading')}</span></div>
+        <ul className="adr-grid" aria-hidden="true">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <li key={index} className="adr-card">
+              <span className="adr-skel adr-skelLine" style={{ inlineSize: '45%', blockSize: '16px' }} />
+              <span className="adr-skel adr-skelLine adr-skelLineW85" />
+              <span className="adr-skel adr-skelLine adr-skelLineW60" />
+              <span className="adr-skel adr-skelLine adr-skelLineW40" />
+            </li>
+          ))}
+        </ul>
       ) : sorted.length === 0 ? (
         <div className="so-empty"><strong>{s('emptyTitle')}</strong></div>
       ) : (
@@ -240,7 +279,6 @@ export default function AdminAddresses({ lang = 'en', hideTitle = false }) {
               </div>
               <p className="adr-line">{a.street}, {s('building')} {a.building}</p>
               <p className="adr-details">{a.details}</p>
-              {a.landmark && <p className="adr-landmark">{a.landmark}</p>}
               <p className="adr-phone" dir="ltr">{a.phone}</p>
               <div className="adr-actions">
                 {!a.isDefault && (

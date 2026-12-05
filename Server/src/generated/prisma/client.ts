@@ -122,6 +122,16 @@ export type InspectionRequest = Prisma.InspectionRequestModel
  */
 export type Order = Prisma.OrderModel
 /**
+ * Model Conversation
+ * 
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model ChatMessage
+ * 
+ */
+export type ChatMessage = Prisma.ChatMessageModel
+/**
  * Model OrderDispute
  * 
  */

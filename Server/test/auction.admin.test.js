@@ -412,11 +412,46 @@ test("mature escrow is released once with a seller credit and balanced ledger", 
     assert.equal(state.order.status, "COMPLETED");
     assert.equal(state.order.escrowAmount, 0);
     assert.equal(state.platformWallet.lockedBalanceMinor, 0n);
+    assert.equal(state.platformWallet.balanceMinor, 1_250n);
     assert.equal(
         state.companyWallets.get("seller-company").balanceMinor,
-        12_500n
+        11_250n
     );
-    assert.equal(state.transactions.length, 2);
+    assert.equal(state.transactions.length, 3);
+});
+
+test("SITE_ADMIN dispute resolution for the seller keeps the platform fee", async (t) => {
+    const previousPlatformId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformId === undefined) {
+            delete process.env.PLATFORM_COMPANY_ID;
+        } else {
+            process.env.PLATFORM_COMPANY_ID = previousPlatformId;
+        }
+    });
+    const { db, state } = makeEscrowDb({
+        status: "DISPUTED",
+        escrowAmount: "75.00",
+        releaseAt: new Date("2026-12-10T12:00:00.000Z"),
+    });
+
+    await resolveAdminDispute({
+        disputeId: "dispute-1",
+        actorId: "admin-user",
+        resolution: "SELLER_RELEASE",
+        reason: "The buyer confirmed the goods were as described",
+        db,
+    });
+
+    assert.equal(state.order.status, "COMPLETED");
+    assert.equal(state.platformWallet.lockedBalanceMinor, 0n);
+    assert.equal(state.platformWallet.balanceMinor, 750n);
+    assert.equal(
+        state.companyWallets.get("seller-company").balanceMinor,
+        6_750n
+    );
+    assert.equal(state.transactions.length, 3);
 });
 
 test("SITE_ADMIN dispute resolution refunds escrow to the buyer atomically", async (t) => {

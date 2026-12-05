@@ -27,6 +27,7 @@ export type AggregateSupportTicket = {
 export type SupportTicketMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  orderId: string | null
   subject: string | null
   description: string | null
   status: $Enums.SupportTicketStatus | null
@@ -38,6 +39,7 @@ export type SupportTicketMinAggregateOutputType = {
 export type SupportTicketMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  orderId: string | null
   subject: string | null
   description: string | null
   status: $Enums.SupportTicketStatus | null
@@ -49,6 +51,7 @@ export type SupportTicketMaxAggregateOutputType = {
 export type SupportTicketCountAggregateOutputType = {
   id: number
   userId: number
+  orderId: number
   subject: number
   description: number
   status: number
@@ -62,6 +65,7 @@ export type SupportTicketCountAggregateOutputType = {
 export type SupportTicketMinAggregateInputType = {
   id?: true
   userId?: true
+  orderId?: true
   subject?: true
   description?: true
   status?: true
@@ -73,6 +77,7 @@ export type SupportTicketMinAggregateInputType = {
 export type SupportTicketMaxAggregateInputType = {
   id?: true
   userId?: true
+  orderId?: true
   subject?: true
   description?: true
   status?: true
@@ -84,6 +89,7 @@ export type SupportTicketMaxAggregateInputType = {
 export type SupportTicketCountAggregateInputType = {
   id?: true
   userId?: true
+  orderId?: true
   subject?: true
   description?: true
   status?: true
@@ -168,6 +174,7 @@ export type SupportTicketGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type SupportTicketGroupByOutputType = {
   id: string
   userId: string
+  orderId: string | null
   subject: string
   description: string
   status: $Enums.SupportTicketStatus
@@ -200,6 +207,7 @@ export type SupportTicketWhereInput = {
   NOT?: Prisma.SupportTicketWhereInput | Prisma.SupportTicketWhereInput[]
   id?: Prisma.UuidFilter<"SupportTicket"> | string
   userId?: Prisma.UuidFilter<"SupportTicket"> | string
+  orderId?: Prisma.UuidNullableFilter<"SupportTicket"> | string | null
   subject?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   status?: Prisma.EnumSupportTicketStatusFilter<"SupportTicket"> | $Enums.SupportTicketStatus
@@ -208,12 +216,14 @@ export type SupportTicketWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   assignedTo?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   messages?: Prisma.SupportTicketMessageListRelationFilter
 }
 
 export type SupportTicketOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -222,6 +232,7 @@ export type SupportTicketOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   assignedTo?: Prisma.UserOrderByWithRelationInput
+  order?: Prisma.OrderOrderByWithRelationInput
   messages?: Prisma.SupportTicketMessageOrderByRelationAggregateInput
 }
 
@@ -231,6 +242,7 @@ export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.SupportTicketWhereInput[]
   NOT?: Prisma.SupportTicketWhereInput | Prisma.SupportTicketWhereInput[]
   userId?: Prisma.UuidFilter<"SupportTicket"> | string
+  orderId?: Prisma.UuidNullableFilter<"SupportTicket"> | string | null
   subject?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   status?: Prisma.EnumSupportTicketStatusFilter<"SupportTicket"> | $Enums.SupportTicketStatus
@@ -239,12 +251,14 @@ export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   assignedTo?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   messages?: Prisma.SupportTicketMessageListRelationFilter
 }, "id">
 
 export type SupportTicketOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -262,6 +276,7 @@ export type SupportTicketScalarWhereWithAggregatesInput = {
   NOT?: Prisma.SupportTicketScalarWhereWithAggregatesInput | Prisma.SupportTicketScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"SupportTicket"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"SupportTicket"> | string
+  orderId?: Prisma.UuidNullableWithAggregatesFilter<"SupportTicket"> | string | null
   subject?: Prisma.StringWithAggregatesFilter<"SupportTicket"> | string
   description?: Prisma.StringWithAggregatesFilter<"SupportTicket"> | string
   status?: Prisma.EnumSupportTicketStatusWithAggregatesFilter<"SupportTicket"> | $Enums.SupportTicketStatus
@@ -279,12 +294,14 @@ export type SupportTicketCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedSupportTicketsInput
+  order?: Prisma.OrderCreateNestedOneWithoutSupportTicketsInput
   messages?: Prisma.SupportTicketMessageCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateInput = {
   id?: string
   userId: string
+  orderId?: string | null
   subject: string
   description: string
   status?: $Enums.SupportTicketStatus
@@ -303,12 +320,14 @@ export type SupportTicketUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSupportTicketsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedSupportTicketsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutSupportTicketsNestedInput
   messages?: Prisma.SupportTicketMessageUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
@@ -321,6 +340,7 @@ export type SupportTicketUncheckedUpdateInput = {
 export type SupportTicketCreateManyInput = {
   id?: string
   userId: string
+  orderId?: string | null
   subject: string
   description: string
   status?: $Enums.SupportTicketStatus
@@ -341,6 +361,7 @@ export type SupportTicketUpdateManyMutationInput = {
 export type SupportTicketUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
@@ -362,6 +383,7 @@ export type SupportTicketOrderByRelationAggregateInput = {
 export type SupportTicketCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -373,6 +395,7 @@ export type SupportTicketCountOrderByAggregateInput = {
 export type SupportTicketMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -384,6 +407,7 @@ export type SupportTicketMaxOrderByAggregateInput = {
 export type SupportTicketMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -481,6 +505,48 @@ export type SupportTicketUncheckedUpdateManyWithoutAssignedToNestedInput = {
   deleteMany?: Prisma.SupportTicketScalarWhereInput | Prisma.SupportTicketScalarWhereInput[]
 }
 
+export type SupportTicketCreateNestedManyWithoutOrderInput = {
+  create?: Prisma.XOR<Prisma.SupportTicketCreateWithoutOrderInput, Prisma.SupportTicketUncheckedCreateWithoutOrderInput> | Prisma.SupportTicketCreateWithoutOrderInput[] | Prisma.SupportTicketUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SupportTicketCreateOrConnectWithoutOrderInput | Prisma.SupportTicketCreateOrConnectWithoutOrderInput[]
+  createMany?: Prisma.SupportTicketCreateManyOrderInputEnvelope
+  connect?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+}
+
+export type SupportTicketUncheckedCreateNestedManyWithoutOrderInput = {
+  create?: Prisma.XOR<Prisma.SupportTicketCreateWithoutOrderInput, Prisma.SupportTicketUncheckedCreateWithoutOrderInput> | Prisma.SupportTicketCreateWithoutOrderInput[] | Prisma.SupportTicketUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SupportTicketCreateOrConnectWithoutOrderInput | Prisma.SupportTicketCreateOrConnectWithoutOrderInput[]
+  createMany?: Prisma.SupportTicketCreateManyOrderInputEnvelope
+  connect?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+}
+
+export type SupportTicketUpdateManyWithoutOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportTicketCreateWithoutOrderInput, Prisma.SupportTicketUncheckedCreateWithoutOrderInput> | Prisma.SupportTicketCreateWithoutOrderInput[] | Prisma.SupportTicketUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SupportTicketCreateOrConnectWithoutOrderInput | Prisma.SupportTicketCreateOrConnectWithoutOrderInput[]
+  upsert?: Prisma.SupportTicketUpsertWithWhereUniqueWithoutOrderInput | Prisma.SupportTicketUpsertWithWhereUniqueWithoutOrderInput[]
+  createMany?: Prisma.SupportTicketCreateManyOrderInputEnvelope
+  set?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  disconnect?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  delete?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  connect?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  update?: Prisma.SupportTicketUpdateWithWhereUniqueWithoutOrderInput | Prisma.SupportTicketUpdateWithWhereUniqueWithoutOrderInput[]
+  updateMany?: Prisma.SupportTicketUpdateManyWithWhereWithoutOrderInput | Prisma.SupportTicketUpdateManyWithWhereWithoutOrderInput[]
+  deleteMany?: Prisma.SupportTicketScalarWhereInput | Prisma.SupportTicketScalarWhereInput[]
+}
+
+export type SupportTicketUncheckedUpdateManyWithoutOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportTicketCreateWithoutOrderInput, Prisma.SupportTicketUncheckedCreateWithoutOrderInput> | Prisma.SupportTicketCreateWithoutOrderInput[] | Prisma.SupportTicketUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SupportTicketCreateOrConnectWithoutOrderInput | Prisma.SupportTicketCreateOrConnectWithoutOrderInput[]
+  upsert?: Prisma.SupportTicketUpsertWithWhereUniqueWithoutOrderInput | Prisma.SupportTicketUpsertWithWhereUniqueWithoutOrderInput[]
+  createMany?: Prisma.SupportTicketCreateManyOrderInputEnvelope
+  set?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  disconnect?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  delete?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  connect?: Prisma.SupportTicketWhereUniqueInput | Prisma.SupportTicketWhereUniqueInput[]
+  update?: Prisma.SupportTicketUpdateWithWhereUniqueWithoutOrderInput | Prisma.SupportTicketUpdateWithWhereUniqueWithoutOrderInput[]
+  updateMany?: Prisma.SupportTicketUpdateManyWithWhereWithoutOrderInput | Prisma.SupportTicketUpdateManyWithWhereWithoutOrderInput[]
+  deleteMany?: Prisma.SupportTicketScalarWhereInput | Prisma.SupportTicketScalarWhereInput[]
+}
+
 export type EnumSupportTicketStatusFieldUpdateOperationsInput = {
   set?: $Enums.SupportTicketStatus
 }
@@ -507,11 +573,13 @@ export type SupportTicketCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedSupportTicketsInput
+  order?: Prisma.OrderCreateNestedOneWithoutSupportTicketsInput
   messages?: Prisma.SupportTicketMessageCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutUserInput = {
   id?: string
+  orderId?: string | null
   subject: string
   description: string
   status?: $Enums.SupportTicketStatus
@@ -539,12 +607,14 @@ export type SupportTicketCreateWithoutAssignedToInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
+  order?: Prisma.OrderCreateNestedOneWithoutSupportTicketsInput
   messages?: Prisma.SupportTicketMessageCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutAssignedToInput = {
   id?: string
   userId: string
+  orderId?: string | null
   subject: string
   description: string
   status?: $Enums.SupportTicketStatus
@@ -585,6 +655,7 @@ export type SupportTicketScalarWhereInput = {
   NOT?: Prisma.SupportTicketScalarWhereInput | Prisma.SupportTicketScalarWhereInput[]
   id?: Prisma.UuidFilter<"SupportTicket"> | string
   userId?: Prisma.UuidFilter<"SupportTicket"> | string
+  orderId?: Prisma.UuidNullableFilter<"SupportTicket"> | string | null
   subject?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   status?: Prisma.EnumSupportTicketStatusFilter<"SupportTicket"> | $Enums.SupportTicketStatus
@@ -609,6 +680,56 @@ export type SupportTicketUpdateManyWithWhereWithoutAssignedToInput = {
   data: Prisma.XOR<Prisma.SupportTicketUpdateManyMutationInput, Prisma.SupportTicketUncheckedUpdateManyWithoutAssignedToInput>
 }
 
+export type SupportTicketCreateWithoutOrderInput = {
+  id?: string
+  subject: string
+  description: string
+  status?: $Enums.SupportTicketStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
+  assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedSupportTicketsInput
+  messages?: Prisma.SupportTicketMessageCreateNestedManyWithoutTicketInput
+}
+
+export type SupportTicketUncheckedCreateWithoutOrderInput = {
+  id?: string
+  userId: string
+  subject: string
+  description: string
+  status?: $Enums.SupportTicketStatus
+  assignedToId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.SupportTicketMessageUncheckedCreateNestedManyWithoutTicketInput
+}
+
+export type SupportTicketCreateOrConnectWithoutOrderInput = {
+  where: Prisma.SupportTicketWhereUniqueInput
+  create: Prisma.XOR<Prisma.SupportTicketCreateWithoutOrderInput, Prisma.SupportTicketUncheckedCreateWithoutOrderInput>
+}
+
+export type SupportTicketCreateManyOrderInputEnvelope = {
+  data: Prisma.SupportTicketCreateManyOrderInput | Prisma.SupportTicketCreateManyOrderInput[]
+  skipDuplicates?: boolean
+}
+
+export type SupportTicketUpsertWithWhereUniqueWithoutOrderInput = {
+  where: Prisma.SupportTicketWhereUniqueInput
+  update: Prisma.XOR<Prisma.SupportTicketUpdateWithoutOrderInput, Prisma.SupportTicketUncheckedUpdateWithoutOrderInput>
+  create: Prisma.XOR<Prisma.SupportTicketCreateWithoutOrderInput, Prisma.SupportTicketUncheckedCreateWithoutOrderInput>
+}
+
+export type SupportTicketUpdateWithWhereUniqueWithoutOrderInput = {
+  where: Prisma.SupportTicketWhereUniqueInput
+  data: Prisma.XOR<Prisma.SupportTicketUpdateWithoutOrderInput, Prisma.SupportTicketUncheckedUpdateWithoutOrderInput>
+}
+
+export type SupportTicketUpdateManyWithWhereWithoutOrderInput = {
+  where: Prisma.SupportTicketScalarWhereInput
+  data: Prisma.XOR<Prisma.SupportTicketUpdateManyMutationInput, Prisma.SupportTicketUncheckedUpdateManyWithoutOrderInput>
+}
+
 export type SupportTicketCreateWithoutMessagesInput = {
   id?: string
   subject: string
@@ -618,11 +739,13 @@ export type SupportTicketCreateWithoutMessagesInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedSupportTicketsInput
+  order?: Prisma.OrderCreateNestedOneWithoutSupportTicketsInput
 }
 
 export type SupportTicketUncheckedCreateWithoutMessagesInput = {
   id?: string
   userId: string
+  orderId?: string | null
   subject: string
   description: string
   status?: $Enums.SupportTicketStatus
@@ -656,11 +779,13 @@ export type SupportTicketUpdateWithoutMessagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSupportTicketsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedSupportTicketsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutSupportTicketsNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
@@ -671,6 +796,7 @@ export type SupportTicketUncheckedUpdateWithoutMessagesInput = {
 
 export type SupportTicketCreateManyUserInput = {
   id?: string
+  orderId?: string | null
   subject: string
   description: string
   status?: $Enums.SupportTicketStatus
@@ -682,6 +808,7 @@ export type SupportTicketCreateManyUserInput = {
 export type SupportTicketCreateManyAssignedToInput = {
   id?: string
   userId: string
+  orderId?: string | null
   subject: string
   description: string
   status?: $Enums.SupportTicketStatus
@@ -697,11 +824,13 @@ export type SupportTicketUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedSupportTicketsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutSupportTicketsNestedInput
   messages?: Prisma.SupportTicketMessageUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
@@ -713,6 +842,7 @@ export type SupportTicketUncheckedUpdateWithoutUserInput = {
 
 export type SupportTicketUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
@@ -729,12 +859,14 @@ export type SupportTicketUpdateWithoutAssignedToInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSupportTicketsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutSupportTicketsNestedInput
   messages?: Prisma.SupportTicketMessageUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutAssignedToInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
@@ -746,9 +878,56 @@ export type SupportTicketUncheckedUpdateWithoutAssignedToInput = {
 export type SupportTicketUncheckedUpdateManyWithoutAssignedToInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SupportTicketCreateManyOrderInput = {
+  id?: string
+  userId: string
+  subject: string
+  description: string
+  status?: $Enums.SupportTicketStatus
+  assignedToId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SupportTicketUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSupportTicketsNestedInput
+  assignedTo?: Prisma.UserUpdateOneWithoutAssignedSupportTicketsNestedInput
+  messages?: Prisma.SupportTicketMessageUpdateManyWithoutTicketNestedInput
+}
+
+export type SupportTicketUncheckedUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.SupportTicketMessageUncheckedUpdateManyWithoutTicketNestedInput
+}
+
+export type SupportTicketUncheckedUpdateManyWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSupportTicketStatusFieldUpdateOperationsInput | $Enums.SupportTicketStatus
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -787,6 +966,7 @@ export type SupportTicketCountOutputTypeCountMessagesArgs<ExtArgs extends runtim
 export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  orderId?: boolean
   subject?: boolean
   description?: boolean
   status?: boolean
@@ -795,6 +975,7 @@ export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.SupportTicket$assignedToArgs<ExtArgs>
+  order?: boolean | Prisma.SupportTicket$orderArgs<ExtArgs>
   messages?: boolean | Prisma.SupportTicket$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTicketCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
@@ -802,6 +983,7 @@ export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
 export type SupportTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  orderId?: boolean
   subject?: boolean
   description?: boolean
   status?: boolean
@@ -810,11 +992,13 @@ export type SupportTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.SupportTicket$assignedToArgs<ExtArgs>
+  order?: boolean | Prisma.SupportTicket$orderArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
 
 export type SupportTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  orderId?: boolean
   subject?: boolean
   description?: boolean
   status?: boolean
@@ -823,11 +1007,13 @@ export type SupportTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.SupportTicket$assignedToArgs<ExtArgs>
+  order?: boolean | Prisma.SupportTicket$orderArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
 
 export type SupportTicketSelectScalar = {
   id?: boolean
   userId?: boolean
+  orderId?: boolean
   subject?: boolean
   description?: boolean
   status?: boolean
@@ -836,20 +1022,23 @@ export type SupportTicketSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "subject" | "description" | "status" | "assignedToId" | "createdAt" | "updatedAt", ExtArgs["result"]["supportTicket"]>
+export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderId" | "subject" | "description" | "status" | "assignedToId" | "createdAt" | "updatedAt", ExtArgs["result"]["supportTicket"]>
 export type SupportTicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.SupportTicket$assignedToArgs<ExtArgs>
+  order?: boolean | Prisma.SupportTicket$orderArgs<ExtArgs>
   messages?: boolean | Prisma.SupportTicket$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTicketCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SupportTicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.SupportTicket$assignedToArgs<ExtArgs>
+  order?: boolean | Prisma.SupportTicket$orderArgs<ExtArgs>
 }
 export type SupportTicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.SupportTicket$assignedToArgs<ExtArgs>
+  order?: boolean | Prisma.SupportTicket$orderArgs<ExtArgs>
 }
 
 export type $SupportTicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -857,11 +1046,13 @@ export type $SupportTicketPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     assignedTo: Prisma.$UserPayload<ExtArgs> | null
+    order: Prisma.$OrderPayload<ExtArgs> | null
     messages: Prisma.$SupportTicketMessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
+    orderId: string | null
     subject: string
     description: string
     status: $Enums.SupportTicketStatus
@@ -1264,6 +1455,7 @@ export interface Prisma__SupportTicketClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assignedTo<T extends Prisma.SupportTicket$assignedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$assignedToArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  order<T extends Prisma.SupportTicket$orderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$orderArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.SupportTicket$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1296,6 +1488,7 @@ export interface Prisma__SupportTicketClient<T, Null = never, ExtArgs extends ru
 export interface SupportTicketFieldRefs {
   readonly id: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly userId: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly orderId: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly subject: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly description: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly status: Prisma.FieldRef<"SupportTicket", 'SupportTicketStatus'>
@@ -1719,6 +1912,25 @@ export type SupportTicket$assignedToArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * SupportTicket.order
+ */
+export type SupportTicket$orderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
 }
 
 /**

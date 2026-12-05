@@ -79,7 +79,8 @@ export const WalletTransactionType = {
   INSPECTION_FEE_CREDIT: 'INSPECTION_FEE_CREDIT',
   TRANSFER_SENT: 'TRANSFER_SENT',
   TRANSFER_RECEIVED: 'TRANSFER_RECEIVED',
-  PLATFORM_FEE: 'PLATFORM_FEE'
+  PLATFORM_FEE: 'PLATFORM_FEE',
+  TRANSFER_FEE: 'TRANSFER_FEE'
 } as const
 
 export type WalletTransactionType = (typeof WalletTransactionType)[keyof typeof WalletTransactionType]
@@ -169,7 +170,8 @@ export type ListingStatus = (typeof ListingStatus)[keyof typeof ListingStatus]
 export const ShippingResponsibility = {
   SELLER: 'SELLER',
   BUYER: 'BUYER',
-  ANY: 'ANY'
+  ANY: 'ANY',
+  PLATFORM: 'PLATFORM'
 } as const
 
 export type ShippingResponsibility = (typeof ShippingResponsibility)[keyof typeof ShippingResponsibility]

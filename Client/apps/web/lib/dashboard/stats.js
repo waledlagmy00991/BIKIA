@@ -338,6 +338,7 @@ function normalizeBackendOrder(order) {
     paidAt: order.paidAt ?? null,
     createdAt: order.createdAt ?? null,
     deadline: null,
+    image: order.image ?? order.listing?.media?.[0]?.url ?? null,
     ...orderShippingFields(order),
   };
 }
@@ -372,7 +373,12 @@ function normalizeBackendPurchaseRequest(pr) {
     paidAt: pr.paidAt ?? null,
     createdAt: pr.createdAt ?? null,
     deadline: pr.paymentDeadline ?? pr.responseDeadline ?? null,
+    noteToSeller: pr.noteToSeller ?? null,
+    image: pr.image ?? pr.listing?.media?.[0]?.url ?? null,
     ...orderShippingFields(pr),
+    orderStatus: pr.orderStatus ?? null,
+    shippingResponsibility: pr.shippingResponsibility ?? null,
+    escrowReleaseAt: pr.escrowReleaseAt ?? null,
   };
 }
 
@@ -458,6 +464,20 @@ async function fetchBackendMyListings(authHeader) {
     };
   });
   return { ok: true, items };
+}
+
+export async function loadPurchaseRequests(authHeader) {
+  if (!authHeader) return { buyer: [], seller: [] };
+  const result = await callBackend('/purchase-requests', {
+    headers: { Authorization: authHeader },
+    query: { scope: 'personal' },
+  }).catch(() => null);
+  if (result?.status !== 200) return { buyer: [], seller: [] };
+  const data = result.data?.data ?? {};
+  return {
+    buyer: (Array.isArray(data.buyer) ? data.buyer : []).map(normalizeBackendPurchaseRequest),
+    seller: (Array.isArray(data.seller) ? data.seller : []).map(normalizeBackendPurchaseRequest),
+  };
 }
 
 export async function loadDashboardStats(subject, now = Date.now(), auth = {}) {

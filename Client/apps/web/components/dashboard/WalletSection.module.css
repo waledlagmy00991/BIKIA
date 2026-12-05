@@ -564,3 +564,25 @@
     align-items: flex-start;
   }
 }
+
+.wskel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ink, #1c1c1c) 7%, transparent);
+    min-height: 120px;
+}
+
+.wskel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--card, #fff) 55%, transparent) 50%, transparent 75%);
+    background-size: 220% 100%;
+    animation: wskelShimmer 1.4s linear infinite;
+}
+
+@keyframes wskelShimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}

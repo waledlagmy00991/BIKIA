@@ -6,10 +6,11 @@ import { auctionState } from '@bikia/catalog/auctions';
 import { listAuctions } from '@/lib/auctions/backend';
 import { getFilterOptions, searchListings } from '@/lib/listings/backend';
 import CtaContent from './CtaContent';
-import { STATS } from '@/lib/home/stats';
+import { getHomeStats } from '@/lib/home/stats';
 import BuyerSeller from './BuyerSeller';
 import CountUp from './CountUp';
 import HomeIcon from './HomeIcons';
+import StatChart from './StatChart';
 import Reveal from './Reveal';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './HomeSections.module.css';
@@ -53,20 +54,22 @@ function Head({ eyebrow, title, sub, id, children }) {
 
 export async function StatsSection() {
   const t = await getT();
+  const stats = await getHomeStats();
   return (
     <section className={styles.section} aria-labelledby="stats-title">
       <span className={`${styles.blob} ${styles.blobA}`} aria-hidden />
       <div className={styles.container}>
         <Head id="stats-title" eyebrow={t('h.stats.eyebrow')} title={t('h.stats.title')} />
-        {STATS.length ? (
+        {stats.length ? (
           <ul className={styles.statGrid}>
-            {STATS.map((s, i) => (
+            {stats.map((s, i) => (
               <Reveal as="li" key={s.id} delay={i * 90} className={styles.statCard}>
                 <span className={styles.statIcon}>
                   <HomeIcon name={s.icon} />
                 </span>
-                <CountUp value={s.value} unit={s.unit === 'tonnes' ? ` ${t('h.stats.tonnes')}` : undefined} />
+                <CountUp value={s.value} />
                 <span className={styles.statLabel}>{t(`h.stats.${s.id}`)}</span>
+                <StatChart series={s.series} trend={s.trend} t={t} />
               </Reveal>
             ))}
           </ul>

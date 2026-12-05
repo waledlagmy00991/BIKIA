@@ -13,6 +13,7 @@ import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
+import SupportChatWidget from '@/components/support/SupportChatWidget';
 import styles from './Navbar.module.css';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -246,6 +247,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 <div className={styles.wideOnly}>
                   <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} />
                 </div>
+                <SupportChatWidget />
                 <div className={styles.wideOnly} data-tour="nav-account">
                   {authenticated ? (
                     <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={resolvedUserName} role={resolvedRole} avatarUrl={resolvedAvatar} />

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { listConversations } from "@/api/chats";
-import { formatDateTime, formatRelativeTime } from "@/components/orders/format";
+import { formatRelativeTime } from "@/components/orders/format";
 import styles from "./chat.module.css";
 
 function initialsOf(name) {

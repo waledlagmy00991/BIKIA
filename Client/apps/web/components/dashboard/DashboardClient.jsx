@@ -972,7 +972,6 @@ function OrderThumb({ order }) {
   if (order.image) {
     return (
       <div className="so-thumb so-thumbImg" style={{ '--h': orderHue(order.title || order.sourceId) }} aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={order.image} alt="" loading="lazy" />
       </div>
     );

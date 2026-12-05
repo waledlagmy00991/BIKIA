@@ -5,9 +5,7 @@ let socket = null;
 let connecting = null;
 
 const socketUrl = () =>
-  (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api')
-    .replace(/\/api\/?$/, '')
-    .replace(/\/+$/, '');
+  (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '').replace(/\/+$/, '');
 
 export async function getChatSocket() {
   if (socket?.connected) return socket;

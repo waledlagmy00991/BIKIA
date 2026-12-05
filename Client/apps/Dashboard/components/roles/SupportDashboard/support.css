@@ -409,6 +409,17 @@
   grid-template-columns: 440px minmax(0, 1fr);
   min-height: 560px;
 }
+@media (max-width: 1279px) {
+  .sup-inbox {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .sup-inbox {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(520px, 1fr);
+  }
+}
 .sup-inbox .ch-search {
   margin-top: 16px;
 }

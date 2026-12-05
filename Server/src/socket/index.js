@@ -113,14 +113,14 @@ export function initSocket(httpServer) {
                 if (!(await canAccessTicket(user, ticket))) {
                     throw generateError('You cannot access this ticket', 403);
                 }
-                const message = await replySupportTicket({
+                const sent = await replySupportTicket({
                     ticketId,
                     userId: user.userId,
                     roles: user.roles,
                     message: message.trim(),
                 });
                 const full = await prisma.supportTicketMessage.findUnique({
-                    where: { id: message.id },
+                    where: { id: sent.id },
                     include: { sender: { select: { id: true, name: true, email: true } } },
                 });
                 const ticketRow = await prisma.supportTicket.findUnique({

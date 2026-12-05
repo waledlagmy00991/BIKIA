@@ -11,7 +11,7 @@ import {
   replySupportTicket,
   updateTicketStatus,
 } from '../../../../web/api/support';
-import { getSupportSocket } from '../../../../web/lib/socket';
+import { getSocket } from '../../../../web/lib/socket';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import { Toast } from '../../shared/sections/Orders/components/Feedback';
 import './support.css';
@@ -155,7 +155,7 @@ export default function SupportInbox({ t, language = 'en' }) {
     let disposed = false;
     let sock = null;
 
-    getSupportSocket().then((instance) => {
+    getSocket().then((instance) => {
       if (disposed || !instance) return;
       sock = instance;
       socketRef.current = instance;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getConversation, sendChatMessage } from "@/api/chats";
-import { getChatSocket } from "@/lib/chat-socket";
+import { getSocket } from "@/lib/socket";
 import { formatDateTime } from "@/components/orders/format";
 import FlairButton from "@bikia/ui/FlairButton";
 import styles from "./chat.module.css";
@@ -59,7 +59,7 @@ export default function OrderChatClient({ orderId, onBack }) {
       if (payload?.orderId === orderId) appendMessage(payload.message);
     };
 
-    getChatSocket()
+    getSocket()
       .then(async (sock) => {
         if (!sock || cancelled) return;
         activeSocket = sock;
@@ -86,7 +86,7 @@ export default function OrderChatClient({ orderId, onBack }) {
     setSending(true);
     setWarning("");
     try {
-      const sock = socketReady ? await getChatSocket() : null;
+      const sock = socketReady ? await getSocket() : null;
       if (sock?.connected) {
         const ack = await new Promise((resolve) => {
           sock.emit("chat:send", { orderId, body: trimmed }, (res) => resolve(res));

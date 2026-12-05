@@ -9,7 +9,7 @@ const SOCKET_URL = API_BASE_URL.replace(/\/api$/, '');
 let socket = null;
 let connecting = null;
 
-export async function getSupportSocket() {
+export async function getSocket() {
   if (typeof window === 'undefined') return null;
   if (socket?.connected) return socket;
   if (connecting) return connecting;
@@ -42,7 +42,7 @@ export async function getSupportSocket() {
   }
 }
 
-export function disconnectSupportSocket() {
+export function disconnectSocket() {
   if (socket) {
     socket.disconnect();
     socket = null;

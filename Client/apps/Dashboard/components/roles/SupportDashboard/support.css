@@ -406,6 +406,7 @@
 
 /* Support inbox (chat) */
 .sup-inbox {
+  grid-template-columns: 340px minmax(0, 1fr);
   min-height: 560px;
 }
 .sup-inboxList {

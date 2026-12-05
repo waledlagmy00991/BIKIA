@@ -533,6 +533,11 @@
   border-color: var(--warn, #f5c451);
   margin-inline-start: auto;
 }
+.sup-bubbleMine {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--neon, #98e442) 14%, transparent);
+  border-color: color-mix(in srgb, var(--neon, #98e442) 45%, transparent);
+}
 
 @media (max-width: 640px) {
   .sup-tk-composer {

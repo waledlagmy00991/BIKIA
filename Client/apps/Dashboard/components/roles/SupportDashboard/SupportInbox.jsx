@@ -359,7 +359,7 @@ export default function SupportInbox({ t, language = 'en' }) {
                 messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`sup-bubble ${message.isInternal ? 'sup-bubbleInternal' : ''}`}
+                    className={`sup-bubble ${message.isInternal ? 'sup-bubbleInternal' : ''} ${message.mine ? 'sup-bubbleMine' : ''}`}
                   >
                     <div className="sup-bubbleMeta">
                       <strong>{message.isInternal ? s('tk.internal') : message.sender?.name ?? '—'}</strong>

@@ -545,7 +545,7 @@
   align-self: flex-end;
   border-style: dashed;
   border-color: var(--mut);
-  background: #c9ced4;
+  background: #9aa1a9;
 }
 
 @media (max-width: 640px) {

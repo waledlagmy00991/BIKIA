@@ -223,7 +223,9 @@ function buildDashboardStats({
     ...auctionDeals(auctions, subject).filter((d) => d.role === 'seller'),
   ];
   const deals = [...buyerDeals, ...sellerDeals];
-  const orderEvents = buyerRequests.map((request) => ({ at: time(request.createdAt) }));
+  const orderEvents = [...buyerRequests, ...sellerRequests].map((request) => ({
+    at: time(request.createdAt),
+  }));
 
   const month = monthStart(now);
   const nextMonth = addMonths(month, 1);

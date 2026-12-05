@@ -1,6 +1,8 @@
 
 import dotenv from 'dotenv';
+import { createServer } from 'node:http';
 import app from './app.js';
+import { initSocket } from './socket/index.js';
 import { connectDB } from './config/db.js';
 import { startAuctionLifecycleWorker } from './features/auction/auction.lifecycle.worker.js';
 
@@ -12,7 +14,10 @@ const start = async () => {
     await connectDB();
     startAuctionLifecycleWorker();
 
-    app.listen(PORT, () => {
+    const httpServer = createServer(app);
+    initSocket(httpServer);
+
+    httpServer.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
     });
 };

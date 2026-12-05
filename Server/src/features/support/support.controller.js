@@ -10,6 +10,7 @@ import {
     addSupportTicketInternalNote,
     assignSupportTicket,
     createSupportReport,
+    closeOwnSupportTicket,
     createSupportTicket,
     escalateDispute,
     escalateAuction,
@@ -30,6 +31,7 @@ import {
     listSupportDisputes,
     listSupportOrders,
     listSupportReports,
+    listSupportConversations,
     listSupportTeam,
     listSupportTickets,
     replySupportTicket,
@@ -64,6 +66,14 @@ const createSupportTicketController = asyncWrapper(async (req, res) => {
     res.status(201).json({ success: true, data });
 });
 
+const closeOwnSupportTicketController = asyncWrapper(async (req, res) => {
+    const data = await closeOwnSupportTicket({
+        ticketId: req.params.ticketId,
+        userId: req.userData.userId,
+    });
+    return res.status(200).json({ data });
+});
+
 const listOwnSupportTicketsController = asyncWrapper(async (req, res) => {
     const data = await listOwnSupportTickets({
         userId: req.userData.userId,
@@ -87,6 +97,14 @@ const listSupportTicketsController = asyncWrapper(async (req, res) => {
 const listSupportTeamController = asyncWrapper(async (req, res) => {
     const data = await listSupportTeam();
     res.status(200).json({ success: true, data });
+});
+
+const listSupportConversationsController = asyncWrapper(async (req, res) => {
+    const data = await listSupportConversations({
+        status: req.query.status,
+        limit: req.query.limit,
+    });
+    return res.status(200).json({ data });
 });
 
 const getSupportTicketController = asyncWrapper(async (req, res) => {
@@ -378,6 +396,7 @@ export {
     addSupportTicketInternalNoteController,
     assignSupportTicketController,
     createSupportReportController,
+    closeOwnSupportTicketController,
     createSupportTicketController,
     escalateDisputeController,
     escalateAuctionController,
@@ -397,6 +416,7 @@ export {
     listSupportDisputesController,
     listSupportOrdersController,
     listSupportReportsController,
+    listSupportConversationsController,
     listSupportTicketsController,
     listOwnSupportTicketsController,
     listSupportTeamController,

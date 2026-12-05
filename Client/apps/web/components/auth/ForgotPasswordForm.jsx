@@ -1,5 +1,5 @@
 'use client';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { forgotSchema } from '@/lib/auth/auth-schema';
 import { requestPasswordReset } from '@/lib/auth/auth-service';
 import { translate } from '@bikia/i18n/dictionaries';
@@ -15,9 +15,18 @@ export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
   const [touched, setTouched] = useState(false);
   const [formError, setFormError] = useState(null);
   const [status, setStatus] = useState('idle');
+  const [cooldown, setCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
   const emailRef = useRef(null);
   const doneRef = useRef(null);
   const busy = status === 'loading';
+
+  const cooling = cooldown > 0;
+  useEffect(() => {
+    if (!cooling) return undefined;
+    const timer = setInterval(() => setCooldown((c) => (c > 0 ? c - 1 : 0)), 1000);
+    return () => clearInterval(timer);
+  }, [cooling]);
 
   const local = useMemo(() => {
     const r = forgotSchema.safeParse({ email });
@@ -42,6 +51,7 @@ export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
 
     if (r.ok) {
       setStatus('sent');
+      setCooldown(30);
       setTimeout(() => doneRef.current?.focus(), 0);
       return;
     }
@@ -69,13 +79,36 @@ export default function ForgotPasswordForm({ onBack, lang = 'en' }) {
           {lang === 'ar' ? '، ' : ', '}
           {t('forgot.sentText2')}
         </p>
+        {formError && <p className="lf-alert" role="alert">{formError}</p>}
         <div className="lf-actions">
           <FlairButton href="/login" className="lf-submit" onClick={backClick(onBack)}>
             {t('auth.backToSignIn')}
           </FlairButton>
-          <button type="button" className="lf-linkbtn" onClick={() => { setStatus('idle'); setEmail(''); setTouched(false); }}>
-            {t('forgot.otherEmail')}
-          </button>
+          <div className="lf-resend-row">
+            <button
+              type="button"
+              className="lf-linkbtn"
+              disabled={cooldown > 0 || resending}
+              onClick={async () => {
+                if (cooldown > 0 || resending) return;
+                setResending(true);
+                setFormError(null);
+                const r = await requestPasswordReset({ email });
+                setResending(false);
+                setCooldown(30);
+                if (!r.ok) setFormError(localizeMessage(lang, r.error));
+              }}
+            >
+              {resending
+                ? t('forgot.sending')
+                : cooldown > 0
+                  ? `${t('forgot.resendIn')} ${cooldown}s`
+                  : t('forgot.resend')}
+            </button>
+            <button type="button" className="lf-linkbtn" onClick={() => { setStatus('idle'); setEmail(''); setTouched(false); setCooldown(0); setFormError(null); }}>
+              {t('forgot.otherEmail')}
+            </button>
+          </div>
         </div>
       </div>
     );

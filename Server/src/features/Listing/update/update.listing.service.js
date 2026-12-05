@@ -277,6 +277,13 @@ const updateListingService = async (
                 );
             }
 
+            if (!["DRAFT", "REJECTED"].includes(listing.status)) {
+                throw generateError(
+                    "Published listings are view-only and cannot be edited",
+                    409
+                );
+            }
+
             /////////////////////////// PURCHASE REQUESTS ///////////////////////////
 
             const activeRequests = listing.purchaseRequests.filter(

@@ -33,7 +33,7 @@ app.use(
             ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip),
     })
 );
-const allowedOrigins = [
+export const allowedOrigins = [
     process.env.FRONTEND_URL,
     process.env.CLIENT_URL,
     process.env.BACKEND_URL,

@@ -294,13 +294,15 @@ export default function SupportInbox({ t, language = 'en' }) {
                       <span className="sup-inboxMeta">
                         <span className="sup-inboxTop">
                           <strong>{item.subject}</strong>
-                          <small>{fmtTime(item.messages?.[0]?.createdAt ?? item.updatedAt ?? item.createdAt)}</small>
+                          <span className="sup-inboxSide">
+                            <small>{fmtTime(item.messages?.[0]?.createdAt ?? item.updatedAt ?? item.createdAt)}</small>
+                            <Badge tone={statusTone(item.status)}>{s(`st.${item.status}`)}</Badge>
+                          </span>
                         </span>
                         <span className="sup-inboxSub">
                           {item.user?.name ?? item.user?.email ?? '—'}
                           {last ? ` · ${last.isInternal ? s('tk.internal') : last.message}` : ''}
                         </span>
-                        <Badge tone={statusTone(item.status)}>{s(`st.${item.status}`)}</Badge>
                       </span>
                     </button>
                   </li>

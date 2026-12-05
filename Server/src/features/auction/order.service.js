@@ -9,6 +9,7 @@ import {
 } from "./wallet.ledger.service.js";
 import { sameMoney } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
+import { purgeConversationForOrder } from "../chat/chat.service.js";
 
 const ORDER_MEMBER_ROLES = new Set(["BUYER", "SELLER", "ADMIN", "OWNER"]);
 
@@ -284,6 +285,8 @@ const resolveOrderDispute = async (tx, {
         },
     });
 
+    await purgeConversationForOrder(tx, dispute.orderId);
+
     await writeAdminAudit(tx, {
         actorId,
         action: "ORDER_DISPUTE_RESOLVED",
@@ -435,6 +438,8 @@ const confirmOrderDelivery = async ({
             ...(settlement && { status: "COMPLETED", escrowAmount: 0, completedAt: now }),
         },
     });
+
+    await purgeConversationForOrder(tx, order.id);
 
     await notifyCompanyMembers(tx, order.sellerCompanyId, {
         eventKey: `order-delivered:${order.id}`,

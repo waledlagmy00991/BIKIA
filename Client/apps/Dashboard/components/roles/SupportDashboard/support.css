@@ -404,6 +404,11 @@
   gap: 8px;
 }
 
+/* Single-pane order chat (buyer <-> seller) reusing the inbox look */
+.sup-orderchat {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Compact stat cards for the support overview */
 .sup-stat-grid {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

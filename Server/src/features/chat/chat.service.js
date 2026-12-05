@@ -139,6 +139,16 @@ const closeConversationIfNeeded = async (db, conversation, order) => {
     });
 };
 
+const purgeConversationForOrder = async (db, orderId) => {
+    const conversation = await db.conversation.findUnique({
+        where: { orderId },
+        select: { id: true },
+    });
+    if (!conversation) return;
+    await db.chatMessage.deleteMany({ where: { conversationId: conversation.id } });
+    await db.conversation.delete({ where: { id: conversation.id } });
+};
+
 const listConversations = async ({ userId, db = prisma }) => {
     const user = await requireChatMember(db, userId);
 
@@ -163,6 +173,7 @@ const listConversations = async ({ userId, db = prisma }) => {
     });
 
     return orders
+        .filter((order) => order.conversation)
         .map((order) => {
             const lastMessage = order.conversation?.messages?.[0] ?? null;
 
@@ -272,5 +283,6 @@ export {
     assertChatAccess,
     getConversation,
     listConversations,
+    purgeConversationForOrder,
     sendChatMessage,
 };

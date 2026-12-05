@@ -10,6 +10,7 @@ import {
 } from "./wallet.ledger.service.js";
 import { normalizeMoney, sameMoney, toDecimal } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
+import { purgeConversationForOrder } from "../chat/chat.service.js";
 
 const AUCTION_DURATION_MS = 48 * 60 * 60 * 1000;
 const INITIAL_SCHEDULE_DELAY_MS = 5 * 24 * 60 * 60 * 1000;
@@ -1063,6 +1064,8 @@ const releaseMatureEscrows = async ({ db = prisma, now = new Date(), batchSize =
                     completedAt: now,
                 },
             });
+
+            await purgeConversationForOrder(tx, order.id);
 
             await notifySiteAdmins(tx, {
                 eventKey: `order-escrow-released:${order.id}`,

@@ -13,6 +13,7 @@ import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
+import SupportChatWidget from '@/components/support/SupportChatWidget';
 import styles from './Navbar.module.css';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -240,6 +241,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 </FlairButton>
               )}
             </div>
+            <SupportChatWidget />
             <button ref={burgerRef} type="button" className={`${styles.bubble} ${styles.burger}`} aria-expanded={open} aria-controls="site-menu" aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')} onClick={() => setOpen((v) => !v)}>
               <span />
               <span />

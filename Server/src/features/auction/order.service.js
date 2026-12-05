@@ -92,6 +92,12 @@ const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 
                         createdById: true,
                         managerId: true,
                         company: { select: { name: true } },
+                        media: {
+                            where: { type: "IMAGE" },
+                            orderBy: { displayOrder: "asc" },
+                            take: 1,
+                            select: { url: true },
+                        },
                     },
                 },
                 buyerCompany: { select: { name: true } },

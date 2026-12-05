@@ -32,6 +32,8 @@ const serializePurchaseRequest = (req) => ({
     trackingUrl: req.order?.trackingUrl ?? null,
     shippedAt: req.order?.shippedAt ?? null,
     deliveredAt: req.order?.deliveredAt ?? null,
+    noteToSeller: req.buyerNote ?? null,
+    image: req.listing?.media?.[0]?.url ?? null,
 });
 
 const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
@@ -50,6 +52,12 @@ const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
                 companyId: true,
                 shippingResponsibility: true,
                 company: { select: { name: true } },
+                media: {
+                    where: { type: "IMAGE" },
+                    orderBy: { displayOrder: "asc" },
+                    take: 1,
+                    select: { url: true },
+                },
             },
         },
         buyerCompany: { select: { name: true } },

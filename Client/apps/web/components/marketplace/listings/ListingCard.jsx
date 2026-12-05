@@ -5,6 +5,7 @@ import Link from 'next/link';
 import FlairButton from '@bikia/ui/FlairButton';
 import { FAVORITES_EVENT, readFavorites, writeFavorites } from '@/lib/listings/favorites';
 import { useLoginGate } from '@/components/auth/LoginGate';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { logAction } from '@/lib/log';
 import styles from './listings.module.css';
 
@@ -44,13 +45,20 @@ function FavoriteButton({ listing, label, removeLabel }) {
 }
 
 export default function ListingCard({ listing, labels, footer = null }) {
+  const { t } = usePreferences();
+  const typeKey = String(listing.type ?? '').toLowerCase() === 'dynamic' ? 'dynamic' : 'fixed';
   return (
     <li className={styles.card}>
       <article className={styles.cardContent}>
-        <Link href={listing.href} className={styles.cardHit} aria-label={listing.title} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })} />
+        {listing.href && (
+          <Link href={listing.href} className={styles.cardHit} aria-label={listing.title} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })} />
+        )}
         <div className={styles.cardImage}>
           {listing.images?.[0] ? <img src={listing.images[0]} alt={listing.title} loading="lazy" /> : <div className={styles.cardImagePlaceholder}>{labels.noImage}</div>}
           <FavoriteButton listing={listing} label={labels.favorite} removeLabel={labels.removeFavorite} />
+          <span className={`${styles.cardType} ${styles[`cardType_${typeKey}`]}`}>
+            {t(`listings.type.${typeKey}`)}
+          </span>
         </div>
         <div className={styles.cardBody}>
           {listing.category && <span className={styles.cardCat}>{listing.category}</span>}
@@ -67,9 +75,11 @@ export default function ListingCard({ listing, labels, footer = null }) {
             <b>{listing.price} {labels.currency || 'BAME'}</b>
             <span>/ {listing.unit}</span>
           </div>
-          <Link href={listing.href} className={styles.detailsLink} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })}>
-            {labels.viewDetails} →
-          </Link>
+          {listing.href && (
+            <Link href={listing.href} className={styles.detailsLink} onClick={() => logAction('listings.viewDetails', { id: String(listing.id), title: listing.title })}>
+              {labels.viewDetails} →
+            </Link>
+          )}
         </div>
         {footer}
       </article>

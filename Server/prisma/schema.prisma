@@ -708,6 +708,7 @@ model PurchaseRequest {
   listing               Listing               @relation(fields: [listingId], references: [id])
   respondedBy           User?                 @relation("RequestResponder", fields: [respondedById], references: [id])
   listingSnapshot       Json?
+  buyerNote             String?               @db.VarChar(2000)
   order                 Order?
 
   @@index([listingId, status])

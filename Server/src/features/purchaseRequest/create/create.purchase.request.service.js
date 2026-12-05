@@ -2,15 +2,28 @@ import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 import { normalizeQuantity } from "../../auction/money.js";
 import { notifyCompanyMembers } from "../../notifications/user.notification.service.js";
+import { detectBlockedContent } from "../../chat/chat.moderation.js";
+
+const NOTE_MAX_LENGTH = 500;
 
 const createPurchaseRequestService = async ({
     listingId,
     requestedQuantity,
+    noteToSeller,
     userId,
     companyId,
     db = prisma,
 }) => db.$transaction(async (tx) => {
     const quantity = normalizeQuantity(requestedQuantity);
+    const buyerNote = typeof noteToSeller === "string" ? noteToSeller.trim().slice(0, NOTE_MAX_LENGTH) : "";
+    if (buyerNote && detectBlockedContent(buyerNote)) {
+        const error = generateError(
+            "Notes cannot contain emails, phone numbers, links or any contact outside Bikia",
+            422
+        );
+        error.code = "NOTE_BLOCKED";
+        throw error;
+    }
 
     await tx.$queryRaw`SELECT "id" FROM "Listing" WHERE "id" = ${listingId}::uuid FOR UPDATE`;
 
@@ -85,6 +98,7 @@ const createPurchaseRequestService = async ({
             listingId: listing.id,
             buyerCompanyId: company.id,
             buyerUserId: userId,
+            buyerNote: buyerNote || null,
         },
     });
 

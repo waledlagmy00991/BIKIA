@@ -50,6 +50,9 @@ router.get("/reports/own", listOwnReportsController);
 router.get("/reports/:reportId", getSupportReportController);
 router.post("/disputes/:disputeId/evidence", addDisputeEvidenceController);
 
+router.get("/tickets/:ticketId", getSupportTicketController);
+router.post("/tickets/:ticketId/messages", replySupportTicketController);
+
 const staffRouter = Router();
 staffRouter.use(allowedTo("SUPPORT_TEAM", "SITE_ADMIN"));
 
@@ -90,8 +93,5 @@ staffRouter.get("/users/:userId", getSupportUserController);
 staffRouter.get("/companies/:companyId", getSupportCompanyController);
 
 router.use(staffRouter);
-
-router.get("/tickets/:ticketId", getSupportTicketController);
-router.post("/tickets/:ticketId/messages", replySupportTicketController);
 
 export default router;

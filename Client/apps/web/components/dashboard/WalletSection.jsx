@@ -382,7 +382,12 @@ export default function WalletSection() {
   };
 
   if (state.status === 'loading') {
-    return <p className={s.rowSub}>...</p>;
+    return (
+      <div className={s.wskel} aria-hidden="true">
+        <div className={s.wskel} style={{ minHeight: 18, maxWidth: '55%', margin: '22px' }} />
+        <div className={s.wskel} style={{ minHeight: 14, maxWidth: '80%', margin: '0 22px 22px' }} />
+      </div>
+    );
   }
   if (state.status === 'error' || !state.data) {
     return <p className={s.noticeErr}>{c.loadErr}</p>;

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getConversation, sendChatMessage } from "@/api/chats";
+import { getChatSocket } from "@/lib/chat-socket";
 import { formatDateTime } from "@/components/orders/format";
 import FlairButton from "@bikia/ui/FlairButton";
 import styles from "./chat.module.css";
@@ -16,6 +17,20 @@ export default function OrderChatClient({ orderId }) {
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
   const [warning, setWarning] = useState("");
+  const [socketReady, setSocketReady] = useState(false);
+
+  const appendMessage = useCallback((message) => {
+    if (!message?.id) return;
+    setState((prev) => {
+      const conversation = prev.conversation;
+      if (!conversation) return prev;
+      if (conversation.messages.some((item) => item.id === message.id)) return prev;
+      return {
+        ...prev,
+        conversation: { ...conversation, messages: [...conversation.messages, message] },
+      };
+    });
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -36,6 +51,34 @@ export default function OrderChatClient({ orderId }) {
     return () => clearInterval(timer);
   }, [load]);
 
+  useEffect(() => {
+    let cancelled = false;
+    let activeSocket = null;
+
+    const onMessage = (payload) => {
+      if (payload?.orderId === orderId) appendMessage(payload.message);
+    };
+
+    getChatSocket()
+      .then(async (sock) => {
+        if (!sock || cancelled) return;
+        activeSocket = sock;
+        sock.on("chat:message", onMessage);
+        const result = await new Promise((resolve) => {
+          sock.emit("chat:join", { orderId }, (ack) => resolve(ack));
+        });
+        if (!cancelled && result?.ok) setSocketReady(true);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      setSocketReady(false);
+      activeSocket?.off("chat:message", onMessage);
+      activeSocket?.emit("chat:leave", { orderId });
+    };
+  }, [orderId, appendMessage]);
+
   const send = async (event) => {
     event.preventDefault();
     const trimmed = body.trim();
@@ -43,9 +86,22 @@ export default function OrderChatClient({ orderId }) {
     setSending(true);
     setWarning("");
     try {
-      await sendChatMessage(orderId, trimmed);
+      const sock = socketReady ? await getChatSocket() : null;
+      if (sock?.connected) {
+        const ack = await new Promise((resolve) => {
+          sock.emit("chat:send", { orderId, body: trimmed }, (res) => resolve(res));
+        });
+        if (!ack?.ok) {
+          const code = ack?.code;
+          setWarning(code === "CHAT_CONTACT_BLOCKED" ? t("chat.blocked") : ack?.error ?? "");
+          return;
+        }
+        appendMessage(ack.message);
+      } else {
+        const response = await sendChatMessage(orderId, trimmed);
+        appendMessage(response?.data?.message);
+      }
       setBody("");
-      await load();
     } catch (error) {
       const code = error?.data?.code;
       setWarning(code === "CHAT_CONTACT_BLOCKED" ? t("chat.blocked") : error?.data?.message ?? "");
@@ -78,16 +134,20 @@ export default function OrderChatClient({ orderId }) {
           </span>
         </div>
 
-        <div className={styles.messages}>
+        <div className={styles.waThread}>
           {conversation.messages.length === 0 && (
             <p className={styles.empty}>{t("chat.empty")}</p>
           )}
           {conversation.messages.map((message) => (
-            <div key={message.id} className={`${styles.message} ${message.mine ? styles.mine : ""}`}>
-              <span className={styles.author}>
-                {`${message.senderName} · ${formatDateTime(lang, message.createdAt)}`}
-              </span>
+            <div
+              key={message.id}
+              className={`${styles.waMsg} ${message.mine ? styles.waMsgMine : styles.waMsgTheirs}`}
+            >
               <p className={styles.body}>{message.body}</p>
+              <span className={styles.waMsgMeta}>
+                {message.mine && <span className={styles.waTicks}>✓✓</span>}
+                {formatDateTime(lang, message.createdAt)}
+              </span>
             </div>
           ))}
         </div>

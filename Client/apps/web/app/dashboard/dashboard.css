@@ -1825,3 +1825,291 @@ html:not([data-theme="light"]) .db-statLabel {
 .db-myListingBtns > * {
     flex: 1 1 110px;
 }
+
+.db-listingSection {
+    display: grid;
+    gap: 14px;
+    margin-top: 26px;
+}
+
+.db-listingSectionHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-block-end: 1px solid var(--line);
+}
+
+.db-listingSectionCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 28px;
+    block-size: 24px;
+    padding-inline: 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.db-listingTabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.db-listingTab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--mut);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s ease, color .2s ease, background-color .2s ease, transform .15s ease;
+}
+
+.db-listingTab:hover {
+    border-color: var(--neon);
+    color: var(--ink);
+}
+
+.db-listingTab:active {
+    transform: scale(.97);
+}
+
+.db-listingTab:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 2px;
+}
+
+.db-listingTab.isActive {
+    border-color: var(--neon);
+    background: color-mix(in srgb, var(--neon) 12%, var(--card));
+    color: var(--ink);
+}
+
+.db-listingTabCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 22px;
+    block-size: 20px;
+    padding-inline: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--neon) 14%, transparent);
+    color: var(--neon);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.db-favGridSwitch {
+    animation: dbGridIn .35s ease both;
+}
+
+.db-favGridSwitch > * {
+    animation: dbCardIn .4s cubic-bezier(.22, .8, .3, 1) both;
+}
+
+.db-favGridSwitch > *:nth-child(2) { animation-delay: .04s; }
+.db-favGridSwitch > *:nth-child(3) { animation-delay: .08s; }
+.db-favGridSwitch > *:nth-child(4) { animation-delay: .12s; }
+.db-favGridSwitch > *:nth-child(5) { animation-delay: .16s; }
+.db-favGridSwitch > *:nth-child(6) { animation-delay: .2s; }
+.db-favGridSwitch > *:nth-child(7) { animation-delay: .24s; }
+.db-favGridSwitch > *:nth-child(n+8) { animation-delay: .28s; }
+
+@keyframes dbGridIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dbCardIn {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .db-favGridSwitch,
+    .db-favGridSwitch > * {
+        animation: none;
+    }
+}
+
+.db-archiveRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    inline-size: 100%;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--dash-surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+
+.db-archiveRow:hover {
+    border-color: var(--neon);
+}
+
+.db-archiveRow:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 2px;
+}
+
+.db-archiveIcon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--neon) 12%, transparent);
+    color: var(--neon);
+}
+
+.db-archiveText {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+}
+
+.db-archiveText b {
+    color: var(--ink-strong);
+    font-size: 16px;
+}
+
+.db-archiveText small {
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.db-archiveCount {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 28px;
+    block-size: 28px;
+    padding-inline: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--neon) 14%, transparent);
+    color: var(--neon);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.db-archiveView {
+    display: grid;
+    gap: 18px;
+}
+
+.db-archiveHead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.db-archiveBack {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .2s ease;
+}
+
+.db-archiveBack:hover {
+    border-color: var(--neon);
+}
+
+.db-archiveBack:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 2px;
+}
+
+/* start skeletons */
+.db-skel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.db-skel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--card) 60%, transparent) 50%, transparent 75%);
+    background-size: 220% 100%;
+    animation: shimmer 1.4s linear infinite;
+}
+
+.db-skelGrid {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.db-skelCard {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.db-skelThumb {
+    inline-size: 72px;
+    block-size: 72px;
+    border-radius: 14px;
+}
+
+.db-skelLine {
+    display: block;
+    block-size: 12px;
+    border-radius: 8px;
+    margin-block: 7px;
+}
+
+.db-skelLineW70 { inline-size: 70%; }
+.db-skelLineW45 { inline-size: 45%; }
+.db-skelLineW90 { inline-size: 90%; }
+.db-skelLineW120 { inline-size: 120px; }
+.db-skelLineW64 { inline-size: 64px; block-size: 30px; border-radius: 10px; }
+
+.db-skelGridCols {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.db-skelMedia {
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+}
+/* end skeletons */

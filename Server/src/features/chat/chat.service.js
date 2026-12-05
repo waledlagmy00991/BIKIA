@@ -109,7 +109,6 @@ const serializeMessage = (message, userId) => ({
     id: message.id,
     body: message.body,
     senderId: message.senderId,
-    senderName: message.sender?.name ?? "",
     mine: message.senderId === userId,
     createdAt: message.createdAt,
 });
@@ -155,7 +154,6 @@ const listConversations = async ({ userId, db = prisma }) => {
                     messages: {
                         orderBy: { createdAt: "desc" },
                         take: 1,
-                        include: { sender: { select: { id: true, name: true } } },
                     },
                 },
             },
@@ -164,22 +162,28 @@ const listConversations = async ({ userId, db = prisma }) => {
         take: CONVERSATION_LIMIT,
     });
 
-    return orders.map((order) => {
-        const lastMessage = order.conversation?.messages?.[0] ?? null;
+    return orders
+        .map((order) => {
+            const lastMessage = order.conversation?.messages?.[0] ?? null;
 
-        return {
-            ...serializeConversation(order, user, order.conversation),
-            lastMessage: lastMessage
-                ? {
-                    id: lastMessage.id,
-                    body: lastMessage.body,
-                    senderId: lastMessage.senderId,
-                    senderName: lastMessage.sender?.name ?? "",
-                    createdAt: lastMessage.createdAt,
-                }
-                : null,
-        };
-    });
+            return {
+                ...serializeConversation(order, user, order.conversation),
+                lastMessage: lastMessage
+                    ? {
+                        id: lastMessage.id,
+                        body: lastMessage.body,
+                        senderId: lastMessage.senderId,
+                        mine: lastMessage.senderId === user.id,
+                        createdAt: lastMessage.createdAt,
+                    }
+                    : null,
+            };
+        })
+        .sort((a, b) => {
+            const aTime = Date.parse(a.lastMessage?.createdAt ?? a.updatedAt ?? a.createdAt ?? 0);
+            const bTime = Date.parse(b.lastMessage?.createdAt ?? b.updatedAt ?? b.createdAt ?? 0);
+            return bTime - aTime;
+        });
 };
 
 const getConversation = async ({ orderId, userId, db = prisma }) => {
@@ -198,7 +202,6 @@ const getConversation = async ({ orderId, userId, db = prisma }) => {
             where: { conversationId: stored.id },
             orderBy: { createdAt: "asc" },
             take: MESSAGE_LIMIT,
-            include: { sender: { select: { id: true, name: true } } },
         })
         : [];
 
@@ -208,6 +211,13 @@ const getConversation = async ({ orderId, userId, db = prisma }) => {
             messages: messages.map((message) => serializeMessage(message, user.id)),
         },
     };
+};
+
+const assertChatAccess = async ({ orderId, userId, db = prisma }) => {
+    const user = await requireChatMember(db, userId);
+    const order = await loadOrderForChat(db, orderId);
+    requireOrderParticipant(order, user);
+    return { user, order };
 };
 
 const sendChatMessage = async ({ orderId, userId, body, db = prisma }) => {
@@ -233,7 +243,6 @@ const sendChatMessage = async ({ orderId, userId, body, db = prisma }) => {
                 senderId: user.id,
                 body,
             },
-            include: { sender: { select: { id: true, name: true } } },
         });
 
         await tx.conversation.update({
@@ -260,6 +269,7 @@ const sendChatMessage = async ({ orderId, userId, body, db = prisma }) => {
 };
 
 export {
+    assertChatAccess,
     getConversation,
     listConversations,
     sendChatMessage,

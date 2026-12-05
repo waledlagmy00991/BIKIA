@@ -40,7 +40,20 @@ function normalizeRequest(request) {
     respondedAt: request.respondedAt ?? null,
     deadline: Number.isFinite(deadline) ? deadline : null,
     paidAt: request.paidAt ?? null,
+    orderId: request.orderId ?? null,
     orderStatus: request.orderStatus ?? null,
+    shippingStatus: request.shippingStatus ?? null,
+    shippingResponsibility: request.shippingResponsibility ?? null,
+    shippingCarrier: request.shippingCarrier ?? null,
+    trackingNumber: request.trackingNumber ?? null,
+    trackingUrl: request.trackingUrl ?? null,
+    shippedAt: request.shippedAt ?? null,
+    deliveredAt: request.deliveredAt ?? null,
+    escrowReleaseAt: request.escrowReleaseAt ?? null,
+    noteToSeller: request.noteToSeller ?? null,
+    image: request.image ?? null,
+    buyerName: request.buyerName ?? null,
+    sellerName: request.sellerName ?? null,
   };
 }
 
@@ -97,14 +110,14 @@ export async function POST(request) {
       const backendRes = await callBackend('/purchase-requests', {
         method: 'POST',
         headers: { Authorization: auth },
-        json: { listingId, requestedQuantity: quantity },
+        json: { listingId, requestedQuantity: quantity, noteToSeller: body.noteToSeller },
       });
       if (backendRes) {
         if (backendRes.status >= 200 && backendRes.status < 300) {
           return NextResponse.json({ data: backendRes.data?.data ?? backendRes.data }, { status: backendRes.status });
         }
         return NextResponse.json(
-          { error: backendMessage(backendRes.data, 'Request failed.') },
+          { error: backendMessage(backendRes.data, 'Request failed.'), code: backendRes.data?.code },
           { status: backendRes.status },
         );
       }

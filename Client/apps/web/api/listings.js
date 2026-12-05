@@ -20,6 +20,22 @@ export function deleteListing(listingId) {
   return del(`/listings/${encodeURIComponent(listingId)}`);
 }
 
+export function createDraftListing(formData) {
+  return post('/listings/draft', formData);
+}
+
+export function saveDraftListing(listingId, data = {}) {
+  return patch(`/listings/${encodeURIComponent(listingId)}/draft`, data);
+}
+
+export function unarchiveListing(listingId) {
+  return post(`/listings/${encodeURIComponent(listingId)}/unarchive`);
+}
+
+export function getArchivedListings() {
+  return get('/listings/archived');
+}
+
 const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
 
 export function uploadSearchImage(file) {

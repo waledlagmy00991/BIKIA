@@ -254,7 +254,16 @@ export default function AdminAddresses({ lang = 'en', hideTitle = false }) {
       />
 
       {loading ? (
-        <div className="so-empty"><span>{s('loading')}</span></div>
+        <ul className="adr-grid" aria-hidden="true">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <li key={index} className="adr-card">
+              <span className="adr-skel adr-skelLine" style={{ inlineSize: '45%', blockSize: '16px' }} />
+              <span className="adr-skel adr-skelLine adr-skelLineW85" />
+              <span className="adr-skel adr-skelLine adr-skelLineW60" />
+              <span className="adr-skel adr-skelLine adr-skelLineW40" />
+            </li>
+          ))}
+        </ul>
       ) : sorted.length === 0 ? (
         <div className="so-empty"><strong>{s('emptyTitle')}</strong></div>
       ) : (

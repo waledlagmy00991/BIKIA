@@ -630,7 +630,8 @@ export const PurchaseRequestScalarFieldEnum = {
   buyerCompanyId: 'buyerCompanyId',
   buyerUserId: 'buyerUserId',
   respondedById: 'respondedById',
-  listingSnapshot: 'listingSnapshot'
+  listingSnapshot: 'listingSnapshot',
+  buyerNote: 'buyerNote'
 } as const
 
 export type PurchaseRequestScalarFieldEnum = (typeof PurchaseRequestScalarFieldEnum)[keyof typeof PurchaseRequestScalarFieldEnum]

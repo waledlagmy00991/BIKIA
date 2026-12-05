@@ -10,6 +10,7 @@ import { getHomeStats } from '@/lib/home/stats';
 import BuyerSeller from './BuyerSeller';
 import CountUp from './CountUp';
 import HomeIcon from './HomeIcons';
+import StatChart from './StatChart';
 import Reveal from './Reveal';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './HomeSections.module.css';
@@ -66,8 +67,9 @@ export async function StatsSection() {
                 <span className={styles.statIcon}>
                   <HomeIcon name={s.icon} />
                 </span>
-                <CountUp value={s.value} unit={s.unit ? ` ${t(`h.stats.unit.${s.unit}`)}` : undefined} />
+                <CountUp value={s.value} />
                 <span className={styles.statLabel}>{t(`h.stats.${s.id}`)}</span>
+                <StatChart series={s.series} trend={s.trend} t={t} />
               </Reveal>
             ))}
           </ul>

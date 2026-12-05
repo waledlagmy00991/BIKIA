@@ -336,6 +336,7 @@ function normalizeBackendOrder(order) {
     paidAt: order.paidAt ?? null,
     createdAt: order.createdAt ?? null,
     deadline: null,
+    image: order.image ?? order.listing?.media?.[0]?.url ?? null,
     ...orderShippingFields(order),
   };
 }
@@ -370,6 +371,8 @@ function normalizeBackendPurchaseRequest(pr) {
     paidAt: pr.paidAt ?? null,
     createdAt: pr.createdAt ?? null,
     deadline: pr.paymentDeadline ?? pr.responseDeadline ?? null,
+    noteToSeller: pr.noteToSeller ?? null,
+    image: pr.image ?? pr.listing?.media?.[0]?.url ?? null,
     ...orderShippingFields(pr),
     orderStatus: pr.orderStatus ?? null,
     shippingResponsibility: pr.shippingResponsibility ?? null,

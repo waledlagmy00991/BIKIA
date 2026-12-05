@@ -529,15 +529,17 @@
   color: var(--mut);
   font-size: 11px;
 }
-.sup-bubbleInternal {
-  border-style: dashed;
-  border-color: var(--warn, #f5c451);
-  margin-inline-start: auto;
-}
 .sup-bubbleMine {
   align-self: flex-end;
   background: color-mix(in srgb, var(--neon, #98e442) 14%, transparent);
   border-color: color-mix(in srgb, var(--neon, #98e442) 45%, transparent);
+}
+.sup-bubbleInternal {
+  align-self: flex-end;
+  border-style: dashed;
+  border-color: var(--mut);
+  background: color-mix(in srgb, var(--mut) 10%, transparent);
+  color: var(--mut);
 }
 
 @media (max-width: 640px) {

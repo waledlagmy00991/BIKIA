@@ -301,7 +301,7 @@ export default function SupportInbox({ t, language = 'en' }) {
                         </span>
                         <span className="sup-inboxSub">
                           {item.user?.name ?? item.user?.email ?? '—'}
-                          {last ? ` · ${last.isInternal ? s('tk.internal') : last.message}` : ''}
+                          {last ? ` · ${last.isInternal ? s('tk.note') : last.message}` : ''}
                         </span>
                       </span>
                     </button>
@@ -362,7 +362,7 @@ export default function SupportInbox({ t, language = 'en' }) {
                     className={`sup-bubble ${message.isInternal ? 'sup-bubbleInternal' : ''} ${message.mine ? 'sup-bubbleMine' : ''}`}
                   >
                     <div className="sup-bubbleMeta">
-                      <strong>{message.isInternal ? s('tk.internal') : message.sender?.name ?? '—'}</strong>
+                      <strong>{message.isInternal ? s('tk.note') : message.sender?.name ?? '—'}</strong>
                       <small>{fmtDate(message.createdAt)}</small>
                     </div>
                     <p>{message.message}</p>
@@ -387,7 +387,7 @@ export default function SupportInbox({ t, language = 'en' }) {
                       onChange={(e) => setInternalReply(e.target.checked)}
                       disabled={sending}
                     />
-                    {s('tk.internal')}
+                    {s('tk.note')}
                   </label>
                 </div>
                 <div className="ch-inputRow">

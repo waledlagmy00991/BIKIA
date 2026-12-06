@@ -204,9 +204,7 @@ test("admin notifications filter deleted rows, count unread per owner, and suppo
                 matching.forEach((row) => Object.assign(row, data));
                 return { count: matching.length };
             },
-            async findFirst({ where }) {
-                return rows.find((row) => matches(row, where)) ?? null;
-            },
+
         },
     };
 

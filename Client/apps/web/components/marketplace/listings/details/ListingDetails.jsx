@@ -33,7 +33,6 @@ function buildDetails(t, listing) {
     [t('listings.new.f.quantityMode'), quantityModeLabel],
     [t('listings.quantity'), listing.quantity],
     [t('listings.new.f.minQty'), listing.minimumOrder ? `${listing.minimumOrder} ${listing.unit ?? ''}` : ''],
-    [t('listings.new.f.negotiable'), yesNoLabel(t, listing.negotiable)],
     [t('listings.new.f.shippingIncluded'), yesNoLabel(t, listing.shippingIncluded)],
     [t('listings.new.f.shippingResponsibility'), shippingLabel],
     [t('listings.new.f.country'), listing.country],

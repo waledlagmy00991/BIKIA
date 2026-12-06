@@ -471,6 +471,8 @@ model Conversation {
   buyerCompanyId  String    @db.Uuid
   sellerCompanyId String    @db.Uuid
   closedAt        DateTime?
+  buyerLastReadAt DateTime?
+  sellerLastReadAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 

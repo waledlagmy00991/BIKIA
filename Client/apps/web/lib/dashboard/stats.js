@@ -96,13 +96,17 @@ function weekBuckets(now) {
   });
 }
 
-function series(buckets, { sales, purchases, orders }) {
+function series(buckets, { sales, purchases, orders, deals = [], listings = [], auctions = [], requests = [] }) {
   return buckets.map(({ from, to }) => ({
     at: iso(from),
     end: iso(to - 1),
     sales: sum(sales.filter((deal) => within(deal.at, from, to))),
     purchases: sum(purchases.filter((deal) => within(deal.at, from, to))),
     orders: orders.filter((order) => within(order.at, from, to)).length,
+    deals: deals.filter((deal) => within(deal.at, from, to)).length,
+    listings: listings.filter((item) => within(time(item.createdAt), from, to)).length,
+    auctions: auctions.filter((item) => within(time(item.createdAt) ?? time(item.startAt), from, to)).length,
+    requests: requests.filter((item) => within(time(item.createdAt), from, to)).length,
   }));
 }
 
@@ -268,7 +272,15 @@ function buildDashboardStats({
     .slice(0, ACTIVITY_LIMIT)
     .map((item) => ({ ...item, at: iso(item.at) }));
 
-  const buckets = { sales: sellerDeals, purchases: buyerDeals, orders: orderEvents };
+  const buckets = {
+    sales: sellerDeals,
+    purchases: buyerDeals,
+    orders: orderEvents,
+    deals,
+    listings: myListings,
+    auctions: myAuctions,
+    requests: sellerRequests,
+  };
 
   return {
     availability: {
@@ -338,7 +350,6 @@ function orderShippingFields(source) {
 function normalizeBackendOrder(order) {
   return {
     id: String(order.id),
-    orderId: String(order.id),
     orderKind: order.auctionId ? 'auction' : 'listing',
     auctionId: order.auctionId ? String(order.auctionId) : null,
     listingId: String(order.listingId ?? ''),
@@ -360,6 +371,7 @@ function normalizeBackendOrder(order) {
     deadline: null,
     image: order.image ?? order.listing?.media?.[0]?.url ?? null,
     ...orderShippingFields(order),
+    orderId: String(order.id),
   };
 }
 
@@ -433,7 +445,11 @@ async function fetchBackendOrdersAndRequests(authHeader, companyId, subject) {
     const withOrder = (pr) => {
       const normalized = normalizeBackendPurchaseRequest(pr);
       const order = orderByRequest.get(String(pr.id));
-      if (order) Object.assign(normalized, orderShippingFields(order));
+      if (order) {
+        const merged = orderShippingFields(order);
+        merged.orderId = String(order.id);
+        Object.assign(normalized, merged);
+      }
       return normalized;
     };
     for (const pr of Array.isArray(data.buyer) ? data.buyer : []) buyer.push(withOrder(pr));

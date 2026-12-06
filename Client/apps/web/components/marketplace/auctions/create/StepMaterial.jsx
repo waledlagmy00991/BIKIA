@@ -1,14 +1,15 @@
 'use client';
 
 import { Choice, Field, Select, TextArea, TextInput } from '../../listings/create/CreateFields';
-import { MATERIAL_CATEGORIES, MATERIAL_CONDITIONS, OTHER_CATEGORY, errorText } from '@/lib/listings/create';
+import { MATERIAL_CONDITIONS, errorText, isOtherCategory } from '@/lib/listings/create';
 import { LIMITS } from '@/lib/auctions/create';
 import s from '../../listings/create/CreateListing.module.css';
 import AuctionPhotos from './AuctionPhotos';
 import AuctionVideos from './AuctionVideos';
 
-export default function StepMaterial({ form, set, errors, t }) {
+export default function StepMaterial({ form, set, errors, t, categories = [] }) {
   const e = (key) => errorText(t, errors[key]);
+  const other = isOtherCategory(form.category, categories);
 
   return (
     <div className={s.grid2}>
@@ -17,16 +18,16 @@ export default function StepMaterial({ form, set, errors, t }) {
       </Field>
 
       <Field id="auc-category" label={t('listings.new.f.category')} error={e('category')} full>
-        <Select id="auc-category" value={form.category} onChange={(value) => set({ category: value, customCategory: value === OTHER_CATEGORY ? form.customCategory : '', }) } error={e('category')} placeholder={t('listings.new.select')}>
-          {MATERIAL_CATEGORIES.map((item) => (
-            <option key={item} value={item}>
-              {item === OTHER_CATEGORY ? t('listings.new.cat.other') : t(`listings.cat.${item}`)}
+        <Select id="auc-category" value={form.category} onChange={(value) => set({ category: value, customCategory: isOtherCategory(value, categories) ? form.customCategory : '', }) } error={e('category')} placeholder={t('listings.new.select')}>
+          {categories.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
             </option>
           ))}
         </Select>
       </Field>
 
-      {form.category === OTHER_CATEGORY && (
+      {other && (
         <Field id="auc-customCategory" label={t('listings.new.f.customCategory')} error={e('customCategory')} full>
           <TextInput id="auc-customCategory" value={form.customCategory} onChange={(value) => set({ customCategory: value })} error={e('customCategory')} placeholder={t('listings.new.ph.customCategory')} maxLength={60} />
         </Field>

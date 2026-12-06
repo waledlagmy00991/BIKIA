@@ -13,6 +13,31 @@
     flex: none;
 }
 
+.navBtnLabel {
+    --btn-radius: 999px;
+    --btn-padding: 0 16px;
+    --btn-font: 13.5px;
+    --btn-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--field-line, #2a352c);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink, #eef3ea);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.navBtnLabel:hover {
+    filter: brightness(1.15);
+}
+
 .panel {
     position: fixed;
     inset-inline-start: 20px;

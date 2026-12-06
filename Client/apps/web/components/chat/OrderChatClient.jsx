@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getConversation, sendChatMessage } from "@/api/chats";
 import { getSocket } from "@/lib/socket";
+import { getSessionUser } from "@/lib/auth/client";
 import { formatDateTime } from "@/components/orders/format";
+import { playMessageSound } from "./chat-sound";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
 import "../../../Dashboard/components/roles/SupportDashboard/support.css";
@@ -13,7 +15,7 @@ import styles from "./chat.module.css";
 
 const REFRESH_MS = 15000;
 
-export default function OrderChatClient({ orderId, onBack }) {
+export default function OrderChatClient({ orderId, onBack, fillViewport = false }) {
   const { t, lang } = usePreferences();
   const [state, setState] = useState({ loading: true, conversation: null, error: "" });
   const [body, setBody] = useState("");
@@ -23,15 +25,21 @@ export default function OrderChatClient({ orderId, onBack }) {
   const messagesRef = useRef(null);
   const dir = lang === "ar" ? "rtl" : "ltr";
 
+  const myIdRef = useRef(getSessionUser()?.userId ?? null);
+
   const appendMessage = useCallback((message) => {
     if (!message?.id) return;
+    const myId = myIdRef.current;
+    const mine = message.senderId && myId ? message.senderId === myId : Boolean(message.mine);
+    const normalized = mine === Boolean(message.mine) ? message : { ...message, mine };
     setState((prev) => {
       const conversation = prev.conversation;
       if (!conversation) return prev;
       if (conversation.messages.some((item) => item.id === message.id)) return prev;
+      if (!normalized.mine) playMessageSound();
       return {
         ...prev,
-        conversation: { ...conversation, messages: [...conversation.messages, message] },
+        conversation: { ...conversation, messages: [...conversation.messages, normalized] },
       };
     });
   }, []);
@@ -116,18 +124,55 @@ export default function OrderChatClient({ orderId, onBack }) {
 
   const conversation = state.conversation;
   const messages = conversation?.messages ?? [];
+  const peerReadMs = conversation?.peerLastReadAt ? new Date(conversation.peerLastReadAt).getTime() : 0;
+  const isMessageRead = (message) => {
+    if (typeof message.read === "boolean") return message.read;
+    if (!peerReadMs || !message.createdAt) return false;
+    return new Date(message.createdAt).getTime() <= peerReadMs;
+  };
 
   useEffect(() => {
     const el = messagesRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length, orderId]);
 
-  if (state.loading) return <p className={styles.info}>{t("common.loading")}</p>;
+  if (state.loading) {
+    return (
+      <div className={`${styles.chatPage} ${fillViewport ? styles.chatPageFill : ""}`}>
+        <div className="ch-root sup-orderchat" aria-busy="true">
+          <section className="ch-window">
+            <header className="ch-winHead">
+              <span className={`${styles.waSkeletonAvatar} ${styles.chatSkeletonAvatar}`} />
+              <div className={styles.chatSkeletonHead}>
+                <span className={styles.waSkeletonLine} style={{ width: "40%" }} />
+                <span className={styles.waSkeletonLine} style={{ width: "60%" }} />
+              </div>
+            </header>
+            <div className="ch-messages sup-inboxMessages">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <span
+                  key={i}
+                  className={`${styles.waSkeletonLine} ${styles.chatSkeletonBubble} ${i % 2 ? styles.chatSkeletonBubbleMine : ""}`}
+                  style={{ width: `${45 + ((i * 17) % 35)}%` }}
+                />
+              ))}
+            </div>
+            <div className="ch-composer">
+              <div className="ch-inputRow">
+                <span className={`${styles.waSkeletonLine} ${styles.chatSkeletonInput}`} />
+                <span className={`${styles.waSkeletonAvatar} ${styles.chatSkeletonSend}`} />
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
   if (state.error) return <p className={styles.error}>{state.error || t("chat.loadError")}</p>;
   if (!conversation) return <p className={styles.empty}>{t("chat.empty")}</p>;
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.chatPage} ${fillViewport ? styles.chatPageFill : ""}`}>
       {onBack ? (
         <button type="button" className={styles.backLink} onClick={onBack}>
           {t("chat.title")}
@@ -164,7 +209,12 @@ export default function OrderChatClient({ orderId, onBack }) {
               >
                 <div className="sup-bubbleMeta">
                   <strong>{message.mine ? t("chat.you") : conversation.counterpartyCompany}</strong>
-                  <small>{formatDateTime(lang, message.createdAt)}</small>
+                  <small>
+                    {formatDateTime(lang, message.createdAt)}
+                    {message.mine && (
+                      <span className={`${styles.waTicks} ${isMessageRead(message) ? "" : styles.waTicksPending}`}> ✓✓</span>
+                    )}
+                  </small>
                 </div>
                 <p>{message.body}</p>
               </div>

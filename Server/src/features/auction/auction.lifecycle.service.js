@@ -21,7 +21,7 @@ const ANTI_SNIPE_WINDOW_MS = 10 * 60 * 1000;
 const ANTI_SNIPE_EXTENSION_MS = 30 * 60 * 1000;
 const WINNER_PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 const SECOND_BIDDER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
-const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
+const ESCROW_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
 const INSPECTION_FEE_BAME = 200;
 const BID_ROLES = new Set(["BUYER", "ADMIN", "OWNER"]);
 const PUBLIC_AUCTION_PRIVATE_FIELDS = [
@@ -1530,7 +1530,8 @@ const expireApprovedPurchaseRequests = async ({
 const runAuctionLifecycle = async ({ db = prisma, now = new Date() } = {}) => {
     const auctionsProcessed = await processAuctionDeadlines({ db, now });
     const purchaseRequestsExpired = await expireApprovedPurchaseRequests({ db, now });
-    return { auctionsProcessed, purchaseRequestsExpired };
+    const escrowsReleased = await releaseMatureEscrows({ db, now });
+    return { auctionsProcessed, purchaseRequestsExpired, escrowsReleased };
 };
 
 export {

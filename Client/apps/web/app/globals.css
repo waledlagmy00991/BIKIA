@@ -897,6 +897,19 @@ html[lang="ar"] .brand-run-ar { display: block }
     color: var(--mut)
 }
 
+.dash-chat {
+    padding: calc(72px + env(safe-area-inset-top, 0px) + 12px) clamp(16px, 4vw, 48px) 16px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.dash-chat > * {
+    flex: 1;
+    min-height: 0;
+}
+
 .dash-links {
     display: flex;
     flex-wrap: wrap;

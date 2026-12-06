@@ -439,6 +439,8 @@ export const ConversationScalarFieldEnum = {
   buyerCompanyId: 'buyerCompanyId',
   sellerCompanyId: 'sellerCompanyId',
   closedAt: 'closedAt',
+  buyerLastReadAt: 'buyerLastReadAt',
+  sellerLastReadAt: 'sellerLastReadAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

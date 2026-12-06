@@ -94,7 +94,7 @@ export default function AuctionWizard() {
   const focusFirstError = () => setTimeout(() => bodyRef.current?.querySelector('[aria-invalid="true"]')?.focus?.(), 0);
 
   const next = () => {
-    const found = validateStep(step, form);
+    const found = validateStep(step, form, categories);
     if (Object.keys(found).length) {
       setErrors(found);
       setBanner('listings.new.err.fix');
@@ -113,7 +113,7 @@ export default function AuctionWizard() {
 
   const submit = async () => {
     if (sending) return;
-    const problem = validateAll(form);
+    const problem = validateAll(form, categories);
     if (problem) {
       setFromReview(true);
       goto(problem.step);
@@ -282,7 +282,7 @@ export default function AuctionWizard() {
             )}
 
             <div ref={bodyRef} key={step} className={s.stepBody}>
-              <Body form={form} set={set} errors={errors} t={t} lang={lang} onEdit={edit} />
+              <Body form={form} set={set} errors={errors} t={t} lang={lang} categories={categories} onEdit={edit} />
             </div>
 
             {step === STEP_COUNT && <p className={s.hint}>{t('auc.new.publishNote')}</p>}

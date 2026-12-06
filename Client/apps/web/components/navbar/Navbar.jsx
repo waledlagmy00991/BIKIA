@@ -14,6 +14,7 @@ import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, Profi
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
 import SupportChatWidget from '@/components/support/SupportChatWidget';
+import { useChatUnread } from '@/components/chat/useChatUnread';
 import styles from './Navbar.module.css';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -100,6 +101,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const [notifOpen, setNotifOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const burgerRef = useRef(null);
+  const chatUnread = useChatUnread(authenticated);
 
   const clearOnTop = CLEAR_ON_TOP_ROUTES.includes(pathname);
 
@@ -306,6 +308,10 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 <div className={styles.wideOnly}>
                   <NotificationsMenu {...notificationsMenuProps} />
                 </div>
+                <Link href="/dashboard/chats" className={styles.bubble} aria-label={t('chat.title')}>
+                  <Icon name="chat" size={22} />
+                  {chatUnread > 0 && <span className={styles.chatDot}>{chatUnread > 9 ? '9+' : chatUnread}</span>}
+                </Link>
                 <SupportChatWidget />
                 <div className={styles.wideOnly} data-tour="nav-account">
                   {authenticated ? (

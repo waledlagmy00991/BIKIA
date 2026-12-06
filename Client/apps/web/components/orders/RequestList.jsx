@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { ensureAccessToken } from "@/api/client";
 import { confirmOrderDelivery, reportOrderNotReceived } from "@/api/orders";
+import OrderSupportButton from "./OrderSupportButton";
 import FlairButton from "@bikia/ui/FlairButton";
 import { countdownText, formatDateTime, money } from "./format";
 import styles from "./orders.module.css";
@@ -245,11 +246,12 @@ export default function RequestList({ requests, view }) {
               </div>
             )}
 
-            {request.orderId && (
+            {view === "buyer" && request.orderId && (
               <div className={styles.actions}>
                 <Link href={`/dashboard/chats/${request.orderId}`} className={styles.chatLink}>
                   {t("orders.openChat")}
                 </Link>
+                <OrderSupportButton orderId={request.orderId} />
               </div>
             )}
 

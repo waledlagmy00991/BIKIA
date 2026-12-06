@@ -1,7 +1,7 @@
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { assertMessageAllowed } from "./chat.moderation.js";
-import { notifyCompanyMembers } from "../notifications/user.notification.service.js";
+import { writeNotifications } from "../notifications/user.notification.service.js";
 
 const CHAT_ROLES = new Set(["BUYER", "SELLER", "ADMIN", "OWNER"]);
 const MESSAGE_LIMIT = 100;
@@ -42,6 +42,8 @@ const orderInclude = {
             title: true,
             unit: true,
             shippingResponsibility: true,
+            createdById: true,
+            managerId: true,
             media: { select: { url: true }, orderBy: { displayOrder: "asc" }, take: 1 },
         },
     },
@@ -62,13 +64,23 @@ const loadOrderForChat = async (db, orderId) => {
     return order;
 };
 
+const sellerParticipantIds = (order) =>
+    [order.listing?.createdById, order.listing?.managerId].filter(Boolean);
+
 const requireOrderParticipant = (order, user) => {
-    if (![order.buyerCompanyId, order.sellerCompanyId].includes(user.companyId)) {
+    const isBuyer = order.buyerUserId === user.id && order.buyerCompanyId === user.companyId;
+    const isSeller =
+        order.sellerCompanyId === user.companyId &&
+        sellerParticipantIds(order).includes(user.id);
+    if (!isBuyer && !isSeller) {
         throw generateError("Order not found", 404);
     }
 };
 
 const chatAvailability = (order) => {
+    if (!order.paidAt) {
+        return { isOpen: false, closedReason: "PAYMENT_PENDING" };
+    }
     if (order.listing?.shippingResponsibility === "PLATFORM") {
         return { isOpen: false, closedReason: "PLATFORM_SHIPPING" };
     }
@@ -82,7 +94,7 @@ const chatAvailability = (order) => {
 };
 
 const serializeConversation = (order, user, conversation) => {
-    const isBuyer = order.buyerCompanyId === user.companyId;
+    const isBuyer = order.buyerUserId === user.id;
     const counterparty = isBuyer ? order.sellerCompany : order.buyerCompany;
 
     return {
@@ -154,7 +166,15 @@ const listConversations = async ({ userId, db = prisma }) => {
 
     const orders = await db.order.findMany({
         where: {
-            OR: [{ buyerCompanyId: user.companyId }, { sellerCompanyId: user.companyId }],
+            OR: [
+                { buyerUserId: user.id },
+                {
+                    sellerCompanyId: user.companyId,
+                    listing: {
+                        OR: [{ createdById: user.id }, { managerId: user.id }],
+                    },
+                },
+            ],
             listing: { shippingResponsibility: { not: "PLATFORM" } },
         },
         include: {
@@ -172,29 +192,64 @@ const listConversations = async ({ userId, db = prisma }) => {
         take: CONVERSATION_LIMIT,
     });
 
-    return orders
+    const items = orders
         .filter((order) => order.conversation)
         .map((order) => {
             const lastMessage = order.conversation?.messages?.[0] ?? null;
+            const isBuyer = order.buyerUserId === user.id;
+            const lastReadAt = isBuyer
+                ? order.conversation.buyerLastReadAt
+                : order.conversation.sellerLastReadAt;
 
             return {
-                ...serializeConversation(order, user, order.conversation),
-                lastMessage: lastMessage
-                    ? {
-                        id: lastMessage.id,
-                        body: lastMessage.body,
-                        senderId: lastMessage.senderId,
-                        mine: lastMessage.senderId === user.id,
-                        createdAt: lastMessage.createdAt,
-                    }
-                    : null,
+                conversationId: order.conversation.id,
+                lastReadMs: lastReadAt ? new Date(lastReadAt).getTime() : 0,
+                payload: {
+                    ...serializeConversation(order, user, order.conversation),
+                    lastMessage: lastMessage
+                        ? {
+                            id: lastMessage.id,
+                            body: lastMessage.body,
+                            senderId: lastMessage.senderId,
+                            mine: lastMessage.senderId === user.id,
+                            createdAt: lastMessage.createdAt,
+                        }
+                        : null,
+                },
             };
         })
         .sort((a, b) => {
-            const aTime = Date.parse(a.lastMessage?.createdAt ?? a.updatedAt ?? a.createdAt ?? 0);
-            const bTime = Date.parse(b.lastMessage?.createdAt ?? b.updatedAt ?? b.createdAt ?? 0);
+            const aTime = Date.parse(a.payload.lastMessage?.createdAt ?? a.payload.updatedAt ?? a.payload.createdAt ?? 0);
+            const bTime = Date.parse(b.payload.lastMessage?.createdAt ?? b.payload.updatedAt ?? b.payload.createdAt ?? 0);
             return bTime - aTime;
         });
+
+    const conversationIds = items.map((item) => item.conversationId);
+    const readByConversation = new Map(items.map((item) => [item.conversationId, item.lastReadMs]));
+    const unreadCounts = new Map(conversationIds.map((id) => [id, 0]));
+
+    if (conversationIds.length) {
+        const earliestRead = Math.min(...items.map((item) => item.lastReadMs || 0));
+        const unreadMessages = await db.chatMessage.findMany({
+            where: {
+                conversationId: { in: conversationIds },
+                senderId: { not: user.id },
+                createdAt: { gt: new Date(earliestRead) },
+            },
+            select: { conversationId: true, createdAt: true },
+        });
+        for (const message of unreadMessages) {
+            const readMs = readByConversation.get(message.conversationId) ?? 0;
+            if (new Date(message.createdAt).getTime() > readMs) {
+                unreadCounts.set(message.conversationId, (unreadCounts.get(message.conversationId) ?? 0) + 1);
+            }
+        }
+    }
+
+    return items.map((item) => ({
+        ...item.payload,
+        unreadCount: unreadCounts.get(item.conversationId) ?? 0,
+    }));
 };
 
 const getConversation = async ({ orderId, userId, db = prisma }) => {
@@ -208,6 +263,17 @@ const getConversation = async ({ orderId, userId, db = prisma }) => {
         : await db.conversation.findUnique({ where: { orderId: order.id } });
 
     const stored = conversation ? await closeConversationIfNeeded(db, conversation, order) : null;
+    const isBuyer = order.buyerUserId === user.id;
+    const peerLastReadAt = stored
+        ? (isBuyer ? stored.sellerLastReadAt : stored.buyerLastReadAt)
+        : null;
+    if (stored) {
+        const readField = isBuyer ? "buyerLastReadAt" : "sellerLastReadAt";
+        await db.conversation.update({
+            where: { id: stored.id },
+            data: { [readField]: new Date() },
+        });
+    }
     const messages = stored
         ? await db.chatMessage.findMany({
             where: { conversationId: stored.id },
@@ -216,10 +282,19 @@ const getConversation = async ({ orderId, userId, db = prisma }) => {
         })
         : [];
 
+    const peerReadMs = peerLastReadAt ? new Date(peerLastReadAt).getTime() : 0;
+
     return {
         conversation: {
             ...serializeConversation(order, user, stored),
-            messages: messages.map((message) => serializeMessage(message, user.id)),
+            peerLastReadAt: peerLastReadAt ?? null,
+            unreadCount: 0,
+            messages: messages.map((message) => ({
+                ...serializeMessage(message, user.id),
+                read: message.senderId !== user.id
+                    ? true
+                    : peerReadMs > 0 && new Date(message.createdAt).getTime() <= peerReadMs,
+            })),
         },
     };
 };
@@ -261,11 +336,11 @@ const sendChatMessage = async ({ orderId, userId, body, db = prisma }) => {
             data: { updatedAt: new Date() },
         });
 
-        const recipientCompanyId = order.buyerCompanyId === user.companyId
-            ? order.sellerCompanyId
-            : order.buyerCompanyId;
+        const recipientIds = order.buyerUserId === user.id
+            ? sellerParticipantIds(order)
+            : [order.buyerUserId];
 
-        await notifyCompanyMembers(tx, recipientCompanyId, {
+        await writeNotifications(tx, recipientIds, {
             eventKey: `chat-message:${created.id}`,
             type: "CHAT_MESSAGE_RECEIVED",
             message: "You have a new message about an order.",

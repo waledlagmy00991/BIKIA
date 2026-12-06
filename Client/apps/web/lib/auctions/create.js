@@ -1,10 +1,10 @@
 import { MIN_STARTING_PRICE } from '@bikia/catalog/auctions';
 import {
   LIMITS as LISTING_LIMITS,
-  MATERIAL_CATEGORIES,
   MATERIAL_CONDITIONS,
   OTHER_CATEGORY,
   UNIT_SYMBOLS,
+  isOtherCategory,
 } from '@/lib/listings/create';
 
 export const STEPS = ['material', 'quantity', 'pricing', 'schedule', 'review'];
@@ -94,7 +94,7 @@ function place(value) {
 }
 
 const validators = {
-  material(form) {
+  material(form, categories = []) {
     const errors = {};
     const title = asText(form.title);
     const words = countWords(title);
@@ -102,8 +102,8 @@ const validators = {
     else if (words < LIMITS.titleMin || words > LIMITS.titleMax) {
       errors.title = { key: 'listings.new.err.title', vars: { min: LIMITS.titleMin, max: LIMITS.titleMax } };
     }
-    if (!oneOf(form.category, MATERIAL_CATEGORIES)) errors.category = REQUIRED;
-    else if (form.category === OTHER_CATEGORY) {
+    if (!asText(form.category)) errors.category = REQUIRED;
+    else if (isOtherCategory(form.category, categories)) {
       if (!asText(form.customCategory)) errors.customCategory = REQUIRED;
       else if (asText(form.customCategory).length > 60) errors.customCategory = 'listings.new.err.long';
     }
@@ -175,11 +175,12 @@ const validators = {
   },
 };
 
-export const validateStep = (step, form) => (validators[STEPS[step - 1]] ?? (() => ({})))(form);
+export const validateStep = (step, form, categories = []) =>
+  (validators[STEPS[step - 1]] ?? (() => ({})))(form, categories);
 
-export function validateAll(form) {
+export function validateAll(form, categories = []) {
   for (let step = 1; step < STEP_COUNT; step += 1) {
-    const errors = validateStep(step, form);
+    const errors = validateStep(step, form, categories);
     if (Object.keys(errors).length) return { step, errors };
   }
   return null;
@@ -208,7 +209,7 @@ export function buildAuctionPayload(form) {
   return {
     title: asText(form.title),
     category: form.category,
-    customCategory: form.category === OTHER_CATEGORY ? asText(form.customCategory) : '',
+    customCategory: asText(form.customCategory),
     description: asText(form.description),
     condition: form.condition,
     images: form.images.map((image) => image.file.name),
@@ -230,6 +231,10 @@ export function buildAuctionFormData(form, categories = []) {
   const city = asText(form.city);
   const fullAddress = [city, country].filter(Boolean).join(', ') || city || country;
   const description = asText(form.description);
+  const specifications =
+    isOtherCategory(form.category, categories) && asText(form.customCategory)
+      ? { customCategory: asText(form.customCategory) }
+      : {};
   const listingData = {
     title: asText(form.title),
     description,
@@ -243,7 +248,8 @@ export function buildAuctionFormData(form, categories = []) {
     city,
     fullAddress,
     shippingResponsibility: 'ANY',
-    categoryId: resolveCategoryId(form.category, categories),
+    categoryId: asText(form.category) || resolveCategoryId(OTHER_CATEGORY, categories),
+    specifications,
   };
   const auctionData = {
     startingPrice: Number(form.startPrice),

@@ -30,6 +30,8 @@ export type ConversationMinAggregateOutputType = {
   buyerCompanyId: string | null
   sellerCompanyId: string | null
   closedAt: Date | null
+  buyerLastReadAt: Date | null
+  sellerLastReadAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +42,8 @@ export type ConversationMaxAggregateOutputType = {
   buyerCompanyId: string | null
   sellerCompanyId: string | null
   closedAt: Date | null
+  buyerLastReadAt: Date | null
+  sellerLastReadAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +54,8 @@ export type ConversationCountAggregateOutputType = {
   buyerCompanyId: number
   sellerCompanyId: number
   closedAt: number
+  buyerLastReadAt: number
+  sellerLastReadAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,6 +68,8 @@ export type ConversationMinAggregateInputType = {
   buyerCompanyId?: true
   sellerCompanyId?: true
   closedAt?: true
+  buyerLastReadAt?: true
+  sellerLastReadAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +80,8 @@ export type ConversationMaxAggregateInputType = {
   buyerCompanyId?: true
   sellerCompanyId?: true
   closedAt?: true
+  buyerLastReadAt?: true
+  sellerLastReadAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +92,8 @@ export type ConversationCountAggregateInputType = {
   buyerCompanyId?: true
   sellerCompanyId?: true
   closedAt?: true
+  buyerLastReadAt?: true
+  sellerLastReadAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -165,6 +177,8 @@ export type ConversationGroupByOutputType = {
   buyerCompanyId: string
   sellerCompanyId: string
   closedAt: Date | null
+  buyerLastReadAt: Date | null
+  sellerLastReadAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ConversationCountAggregateOutputType | null
@@ -196,6 +210,8 @@ export type ConversationWhereInput = {
   buyerCompanyId?: Prisma.UuidFilter<"Conversation"> | string
   sellerCompanyId?: Prisma.UuidFilter<"Conversation"> | string
   closedAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  buyerLastReadAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  sellerLastReadAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
@@ -210,6 +226,8 @@ export type ConversationOrderByWithRelationInput = {
   buyerCompanyId?: Prisma.SortOrder
   sellerCompanyId?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  buyerLastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerLastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
@@ -227,6 +245,8 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   buyerCompanyId?: Prisma.UuidFilter<"Conversation"> | string
   sellerCompanyId?: Prisma.UuidFilter<"Conversation"> | string
   closedAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  buyerLastReadAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  sellerLastReadAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
@@ -241,6 +261,8 @@ export type ConversationOrderByWithAggregationInput = {
   buyerCompanyId?: Prisma.SortOrder
   sellerCompanyId?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  buyerLastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerLastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ConversationCountOrderByAggregateInput
@@ -257,6 +279,8 @@ export type ConversationScalarWhereWithAggregatesInput = {
   buyerCompanyId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   sellerCompanyId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Conversation"> | Date | string | null
+  buyerLastReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Conversation"> | Date | string | null
+  sellerLastReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Conversation"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
 }
@@ -264,6 +288,8 @@ export type ConversationScalarWhereWithAggregatesInput = {
 export type ConversationCreateInput = {
   id?: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutConversationInput
@@ -278,6 +304,8 @@ export type ConversationUncheckedCreateInput = {
   buyerCompanyId: string
   sellerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutConversationInput
@@ -286,6 +314,8 @@ export type ConversationUncheckedCreateInput = {
 export type ConversationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConversationNestedInput
@@ -300,6 +330,8 @@ export type ConversationUncheckedUpdateInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.ChatMessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -311,6 +343,8 @@ export type ConversationCreateManyInput = {
   buyerCompanyId: string
   sellerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -318,6 +352,8 @@ export type ConversationCreateManyInput = {
 export type ConversationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -328,6 +364,8 @@ export type ConversationUncheckedUpdateManyInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -353,6 +391,8 @@ export type ConversationCountOrderByAggregateInput = {
   buyerCompanyId?: Prisma.SortOrder
   sellerCompanyId?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  buyerLastReadAt?: Prisma.SortOrder
+  sellerLastReadAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -363,6 +403,8 @@ export type ConversationMaxOrderByAggregateInput = {
   buyerCompanyId?: Prisma.SortOrder
   sellerCompanyId?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  buyerLastReadAt?: Prisma.SortOrder
+  sellerLastReadAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -373,6 +415,8 @@ export type ConversationMinOrderByAggregateInput = {
   buyerCompanyId?: Prisma.SortOrder
   sellerCompanyId?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  buyerLastReadAt?: Prisma.SortOrder
+  sellerLastReadAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -515,6 +559,8 @@ export type ConversationUpdateOneRequiredWithoutMessagesNestedInput = {
 export type ConversationCreateWithoutBuyerCompanyInput = {
   id?: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutConversationInput
@@ -527,6 +573,8 @@ export type ConversationUncheckedCreateWithoutBuyerCompanyInput = {
   orderId: string
   sellerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutConversationInput
@@ -545,6 +593,8 @@ export type ConversationCreateManyBuyerCompanyInputEnvelope = {
 export type ConversationCreateWithoutSellerCompanyInput = {
   id?: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutConversationInput
@@ -557,6 +607,8 @@ export type ConversationUncheckedCreateWithoutSellerCompanyInput = {
   orderId: string
   buyerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutConversationInput
@@ -597,6 +649,8 @@ export type ConversationScalarWhereInput = {
   buyerCompanyId?: Prisma.UuidFilter<"Conversation"> | string
   sellerCompanyId?: Prisma.UuidFilter<"Conversation"> | string
   closedAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  buyerLastReadAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
+  sellerLastReadAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
 }
@@ -620,6 +674,8 @@ export type ConversationUpdateManyWithWhereWithoutSellerCompanyInput = {
 export type ConversationCreateWithoutOrderInput = {
   id?: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutBuyerConversationsInput
@@ -632,6 +688,8 @@ export type ConversationUncheckedCreateWithoutOrderInput = {
   buyerCompanyId: string
   sellerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutConversationInput
@@ -656,6 +714,8 @@ export type ConversationUpdateToOneWithWhereWithoutOrderInput = {
 export type ConversationUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutBuyerConversationsNestedInput
@@ -668,6 +728,8 @@ export type ConversationUncheckedUpdateWithoutOrderInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.ChatMessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -676,6 +738,8 @@ export type ConversationUncheckedUpdateWithoutOrderInput = {
 export type ConversationCreateWithoutMessagesInput = {
   id?: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutConversationInput
@@ -689,6 +753,8 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   buyerCompanyId: string
   sellerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -712,6 +778,8 @@ export type ConversationUpdateToOneWithWhereWithoutMessagesInput = {
 export type ConversationUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConversationNestedInput
@@ -725,6 +793,8 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -734,6 +804,8 @@ export type ConversationCreateManyBuyerCompanyInput = {
   orderId: string
   sellerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -743,6 +815,8 @@ export type ConversationCreateManySellerCompanyInput = {
   orderId: string
   buyerCompanyId: string
   closedAt?: Date | string | null
+  buyerLastReadAt?: Date | string | null
+  sellerLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -750,6 +824,8 @@ export type ConversationCreateManySellerCompanyInput = {
 export type ConversationUpdateWithoutBuyerCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConversationNestedInput
@@ -762,6 +838,8 @@ export type ConversationUncheckedUpdateWithoutBuyerCompanyInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.ChatMessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -772,6 +850,8 @@ export type ConversationUncheckedUpdateManyWithoutBuyerCompanyInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -779,6 +859,8 @@ export type ConversationUncheckedUpdateManyWithoutBuyerCompanyInput = {
 export type ConversationUpdateWithoutSellerCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutConversationNestedInput
@@ -791,6 +873,8 @@ export type ConversationUncheckedUpdateWithoutSellerCompanyInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.ChatMessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -801,6 +885,8 @@ export type ConversationUncheckedUpdateManyWithoutSellerCompanyInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  buyerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellerLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -842,6 +928,8 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   buyerCompanyId?: boolean
   sellerCompanyId?: boolean
   closedAt?: boolean
+  buyerLastReadAt?: boolean
+  sellerLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -857,6 +945,8 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   buyerCompanyId?: boolean
   sellerCompanyId?: boolean
   closedAt?: boolean
+  buyerLastReadAt?: boolean
+  sellerLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -870,6 +960,8 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   buyerCompanyId?: boolean
   sellerCompanyId?: boolean
   closedAt?: boolean
+  buyerLastReadAt?: boolean
+  sellerLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -883,11 +975,13 @@ export type ConversationSelectScalar = {
   buyerCompanyId?: boolean
   sellerCompanyId?: boolean
   closedAt?: boolean
+  buyerLastReadAt?: boolean
+  sellerLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "buyerCompanyId" | "sellerCompanyId" | "closedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "buyerCompanyId" | "sellerCompanyId" | "closedAt" | "buyerLastReadAt" | "sellerLastReadAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   buyerCompany?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
@@ -920,6 +1014,8 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     buyerCompanyId: string
     sellerCompanyId: string
     closedAt: Date | null
+    buyerLastReadAt: Date | null
+    sellerLastReadAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["conversation"]>
@@ -1354,6 +1450,8 @@ export interface ConversationFieldRefs {
   readonly buyerCompanyId: Prisma.FieldRef<"Conversation", 'String'>
   readonly sellerCompanyId: Prisma.FieldRef<"Conversation", 'String'>
   readonly closedAt: Prisma.FieldRef<"Conversation", 'DateTime'>
+  readonly buyerLastReadAt: Prisma.FieldRef<"Conversation", 'DateTime'>
+  readonly sellerLastReadAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Conversation", 'DateTime'>
 }

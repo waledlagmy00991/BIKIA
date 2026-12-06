@@ -1,6 +1,10 @@
 'use client';
 
-import { Choice, Field, TextInput, describe } from '../../listings/create/CreateFields';
+import { useEffect, useState } from 'react';
+import { governoratesFor } from '@bikia/i18n/dictionaries';
+import { getAccessToken } from '@/api/client';
+import { getAddresses } from '@/api/auth';
+import { Choice, Field, Select, TextInput, describe } from '../../listings/create/CreateFields';
 import { errorText } from '@/lib/listings/create';
 import { DURATIONS, MAX_DURATION_DAYS, MIN_DURATION_DAYS } from '@/lib/auctions/create';
 import styles from '../auctions.module.css';
@@ -15,9 +19,32 @@ function DurationField({ id, label, hint, error, value, onChange }) {
   );
 }
 
-export default function StepSchedule({ form, set, errors, t }) {
+export default function StepSchedule({ form, set, errors, t, lang }) {
   const e = (key) => errorText(t, errors[key]);
   const custom = form.duration === 'custom';
+  const [addresses, setAddresses] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const govNames = governoratesFor(lang);
+
+  useEffect(() => {
+    if (!getAccessToken()) return undefined;
+    let alive = true;
+    getAddresses()
+      .then((res) => {
+        if (alive) setAddresses(Array.isArray(res?.data?.addresses) ? res.data.addresses : []);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const pickAddress = (id) => {
+    setSelectedId(id);
+    const chosen = addresses.find((item) => item.id === id);
+    if (!chosen) return;
+    set({ country: form.country || 'Egypt', city: chosen.city || form.city });
+  };
 
   return (
     <div className={s.grid2}>
@@ -32,6 +59,18 @@ export default function StepSchedule({ form, set, errors, t }) {
       )}
 
       <h3 className={`${s.full} ${a.group}`}>{t('auc.new.group.location')}</h3>
+
+      {addresses.length > 0 && (
+        <Field id="auc-saved-address" label={t('addr.title')} full>
+          <Select id="auc-saved-address" value={selectedId} onChange={pickAddress} placeholder={t('addr.select')}>
+            {addresses.map((addr) => (
+              <option key={addr.id} value={addr.id}>
+                {`${govNames[addr.gov] ?? ''} · ${addr.city} — ${addr.street}`}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
 
       <Field id="auc-country" label={t('listings.new.f.country')} error={e('country')}>
         <TextInput id="auc-country" value={form.country} onChange={(value) => set({ country: value })} error={e('country')} placeholder={t('listings.new.ph.country')} maxLength={60} />

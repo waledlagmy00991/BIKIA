@@ -1,6 +1,6 @@
 'use client';
 
-import { OTHER_CATEGORY, unitLabel, unitShort } from '@/lib/listings/create';
+import { isOtherCategory, unitLabel, unitShort } from '@/lib/listings/create';
 import { reserveValue, selectedDurationDays } from '@/lib/auctions/create';
 import s from '../../listings/create/CreateListing.module.css';
 import a from './AuctionWizard.module.css';
@@ -26,7 +26,7 @@ const Row = ({ label, children, full }) => (
   </div>
 );
 
-export default function StepReview({ form, t, lang, onEdit }) {
+export default function StepReview({ form, t, lang, onEdit, categories = [] }) {
   const edit = t('listings.new.edit');
   const num = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 3 });
   const money = (value) => `${num(value)} ${t('auc.unit.egp')}`;
@@ -40,7 +40,7 @@ export default function StepReview({ form, t, lang, onEdit }) {
           <Row label={t('auc.new.f.title')} full>
             {form.title.trim()}
           </Row>
-          <Row label={t('listings.new.f.category')}>{form.category === OTHER_CATEGORY ? `${t('listings.new.cat.other')} – ${form.customCategory.trim()}` : t(`listings.cat.${form.category}`)}</Row>
+          <Row label={t('listings.new.f.category')}>{isOtherCategory(form.category, categories) ? `${categories.find((c) => c.id === form.category)?.name ?? ''} – ${form.customCategory.trim()}` : (categories.find((c) => c.id === form.category)?.name ?? form.category)}</Row>
           <Row label={t('listings.new.f.condition')}>{form.condition === 'used' ? t('listings.new.cond.used') : t(`listings.cond.${form.condition}`)}</Row>
           <Row label={t('auc.new.f.description')} full>
             <span className={s.pre}>{form.description.trim()}</span>

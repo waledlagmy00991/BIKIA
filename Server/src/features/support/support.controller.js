@@ -10,6 +10,7 @@ import {
     addSupportTicketInternalNote,
     assignSupportTicket,
     createSupportReport,
+    closeOwnSupportTicket,
     createSupportTicket,
     escalateDispute,
     escalateAuction,
@@ -30,9 +31,12 @@ import {
     listSupportDisputes,
     listSupportOrders,
     listSupportReports,
+    listSupportConversations,
+    listSupportTeam,
     listSupportTickets,
     replySupportTicket,
     reviewAuctionForSupport,
+    updateOwnSupportTicketStatus,
     reviewListingForSupport,
     reviewSupportReport,
     updateSupportTicketStatus,
@@ -59,8 +63,28 @@ const createSupportTicketController = asyncWrapper(async (req, res) => {
         userId: req.userData.userId,
         subject: textField(req.body.subject, "subject", 200),
         description: textField(req.body.description, "description", 5000),
+        orderId: req.body.orderId === undefined || req.body.orderId === null || req.body.orderId === ""
+            ? undefined
+            : requireUuid(req.body.orderId, "orderId"),
     });
     res.status(201).json({ success: true, data });
+});
+
+const closeOwnSupportTicketController = asyncWrapper(async (req, res) => {
+    const data = await closeOwnSupportTicket({
+        ticketId: req.params.ticketId,
+        userId: req.userData.userId,
+    });
+    return res.status(200).json({ data });
+});
+
+const resolveOwnSupportTicketController = asyncWrapper(async (req, res) => {
+    const data = await updateOwnSupportTicketStatus({
+        ticketId: req.params.ticketId,
+        userId: req.userData.userId,
+        status: "RESOLVED",
+    });
+    return res.status(200).json({ data });
 });
 
 const listOwnSupportTicketsController = asyncWrapper(async (req, res) => {
@@ -81,6 +105,19 @@ const listSupportTicketsController = asyncWrapper(async (req, res) => {
         limit: req.query.limit,
     });
     res.status(200).json({ success: true, data });
+});
+
+const listSupportTeamController = asyncWrapper(async (req, res) => {
+    const data = await listSupportTeam();
+    res.status(200).json({ success: true, data });
+});
+
+const listSupportConversationsController = asyncWrapper(async (req, res) => {
+    const data = await listSupportConversations({
+        status: req.query.status,
+        limit: req.query.limit,
+    });
+    return res.status(200).json({ data });
 });
 
 const getSupportTicketController = asyncWrapper(async (req, res) => {
@@ -372,6 +409,7 @@ export {
     addSupportTicketInternalNoteController,
     assignSupportTicketController,
     createSupportReportController,
+    closeOwnSupportTicketController,
     createSupportTicketController,
     escalateDisputeController,
     escalateAuctionController,
@@ -391,11 +429,14 @@ export {
     listSupportDisputesController,
     listSupportOrdersController,
     listSupportReportsController,
+    listSupportConversationsController,
     listSupportTicketsController,
     listOwnSupportTicketsController,
+    listSupportTeamController,
     replySupportTicketController,
     reviewAuctionForSupportController,
     reviewListingForSupportController,
     reviewSupportReportController,
+    resolveOwnSupportTicketController,
     updateSupportTicketStatusController,
 };

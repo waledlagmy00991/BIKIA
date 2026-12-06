@@ -14,6 +14,7 @@ const createPurchaseRequestController = asyncWrapper(async (req, res) => {
     const purchaseRequest = await createPurchaseRequestService({
         listingId,
         requestedQuantity,
+        noteToSeller: req.body.noteToSeller,
         userId,
         companyId,
         roles,

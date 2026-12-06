@@ -1,0 +1,380 @@
+.page {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+    max-width: 880px;
+    margin: 24px auto 0;
+}
+
+.card {
+    display: grid;
+    gap: 12px;
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--dash-line);
+    border-radius: 20px;
+    background: var(--dash-card);
+}
+
+.head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.title {
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.title:hover {
+    color: var(--neon);
+}
+
+.meta {
+    margin: 4px 0 0;
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.status {
+    flex: none;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.messages {
+    display: grid;
+    gap: 10px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.message {
+    display: grid;
+    gap: 4px;
+    max-width: 78%;
+    padding: 10px 14px;
+    border: 1px solid var(--dash-line);
+    border-radius: 16px;
+    background: transparent;
+}
+
+.mine {
+    justify-self: end;
+    border-color: var(--neon);
+}
+
+.author {
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.body {
+    margin: 0;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.form {
+    display: grid;
+    gap: 10px;
+}
+
+.textarea {
+    width: 100%;
+    min-height: 84px;
+    padding: 12px 14px;
+    border: 1px solid var(--dash-line);
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    resize: vertical;
+}
+
+.input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--dash-line);
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+}
+
+.label {
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn {
+    --btn-radius: 999px;
+    --btn-padding: 0 22px;
+    --btn-font: 15px;
+    --btn-weight: 800;
+    --btn-line: var(--neon);
+    --btn-ink: var(--ink);
+    --btn-bg: transparent;
+    height: 46px;
+}
+
+.empty,
+.info {
+    margin: 0;
+    color: var(--mut);
+    line-height: 1.6;
+}
+
+.error {
+    margin: 0;
+    color: #ff6b6b;
+    font-size: 14px;
+}
+
+.warning {
+    margin: 0;
+    color: #f5c451;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.closed {
+    margin: 0;
+    color: var(--mut);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.backLink {
+    display: inline-block;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: var(--mut);
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.backLink:hover {
+    color: var(--ink);
+}
+
+/* WhatsApp-style chat list */
+.waPage {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    max-width: 760px;
+    margin: 16px auto 40px;
+}
+
+.waRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.waRowBtn {
+    width: 100%;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.waRow:hover {
+    background: color-mix(in srgb, var(--neon, #98e442) 7%, transparent);
+    border-color: var(--dash-line, rgba(255,255,255,.08));
+}
+
+.waAvatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon, #98e442), color-mix(in srgb, var(--neon, #98e442) 55%, #000));
+    color: #0c2417;
+    font-weight: 800;
+    font-size: 17px;
+}
+
+.waAvatarClosed {
+    filter: grayscale(.7);
+    opacity: .65;
+}
+
+.waMain {
+    display: grid;
+    gap: 3px;
+    min-inline-size: 0;
+    flex: 1;
+}
+
+.waTop {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.waName {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 15.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.waTime {
+    flex: none;
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.waBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.waPreview {
+    color: var(--mut);
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.waTicks {
+    color: #53bdeb;
+    font-weight: 800;
+    margin-inline-end: 4px;
+}
+
+.waClosed {
+    flex: none;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--dash-line, rgba(255,255,255,.12));
+    color: var(--mut);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* skeleton rows */
+.waSkeleton {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 16px;
+}
+
+.waSkeletonAvatar,
+.waSkeletonLine {
+    display: block;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--dash-card) 25%, color-mix(in srgb, var(--neon, #98e442) 8%, var(--dash-card)) 50%, var(--dash-card) 75%);
+    background-size: 200% 100%;
+    animation: waShimmer 1.4s infinite;
+}
+
+.waSkeletonAvatar {
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 50%;
+}
+
+.waSkeletonBody {
+    display: grid;
+    gap: 8px;
+    flex: 1;
+}
+
+.waSkeletonLine {
+    block-size: 12px;
+}
+
+@keyframes waShimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+/* WhatsApp-style thread bubbles */
+.waThread {
+    display: grid;
+    gap: 6px;
+    max-height: 62vh;
+    overflow-y: auto;
+    padding: 14px 10px;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--neon, #98e442) 5%, transparent) 0 2px, transparent 2px),
+        radial-gradient(circle at 75% 65%, color-mix(in srgb, var(--neon, #98e442) 4%, transparent) 0 2px, transparent 2px),
+        color-mix(in srgb, var(--ink, #fff) 3%, var(--dash-card));
+}
+
+.waMsg {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    max-width: 78%;
+    padding: 8px 12px 6px;
+    border-radius: 12px;
+    background: var(--dash-card);
+    border: 1px solid var(--dash-line, rgba(255,255,255,.08));
+    justify-self: start;
+    animation: waMsgIn .22s ease both;
+}
+
+.waMsgMine {
+    justify-self: end;
+    background: color-mix(in srgb, var(--neon, #98e442) 20%, var(--dash-card));
+    border-color: color-mix(in srgb, var(--neon, #98e442) 35%, transparent);
+    border-start-end-radius: 4px;
+}
+
+.waMsgTheirs {
+    border-start-start-radius: 4px;
+}
+
+@keyframes waMsgIn {
+    from { opacity: 0; transform: translateY(6px) scale(.98); }
+    to { opacity: 1; transform: none; }
+}
+
+.waMsgMeta {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    color: var(--mut);
+    font-size: 11px;
+}

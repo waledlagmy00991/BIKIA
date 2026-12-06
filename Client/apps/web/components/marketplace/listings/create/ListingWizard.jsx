@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import FlairButton from '@bikia/ui/FlairButton';
-import { createListing, getCategories } from '@/api/listings';
+import { createDraftListing, createListing, getCategories } from '@/api/listings';
 import { ensureAccessToken } from '@/api/client';
 import { useCreateEligibility } from '@/lib/auth/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
@@ -59,6 +59,7 @@ export default function ListingWizard() {
   const [fromReview, setFromReview] = useState(false);
   const [submitted, setSubmitted] = useState(null);
   const [sending, setSending] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
   const [categories, setCategories] = useState([]);
   const [categoriesError, setCategoriesError] = useState('');
   const topRef = useRef(null);
@@ -168,6 +169,29 @@ export default function ListingWizard() {
     }
   };
 
+  const saveDraft = async () => {
+    if (savingDraft || sending) return;
+    if (!categories.some((category) => category.id === form.category)) {
+      setBanner('listings.new.err.draftCategory');
+      return;
+    }
+    setSavingDraft(true);
+    setBanner('');
+    try {
+      const body = await createDraftListing(buildListingFormData(form, categories));
+      if (!body?.data?.id) {
+        setBanner('listings.new.err.submit');
+        return;
+      }
+      router.push('/dashboard?section=listings');
+    } catch (err) {
+      const detail = err?.data?.errors?.[0]?.message || err?.data?.details?.[0]?.message || err?.message;
+      setBanner(detail || 'listings.new.err.submit');
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
   const percent = Math.round(done * STEP_PERCENT);
   const Body = BODY[step - 1];
   const name = (n) => t(`listings.new.step.${STEPS[n - 1]}`);
@@ -272,6 +296,9 @@ export default function ListingWizard() {
                   {t('listings.new.success.back')}
                 </Link>
               )}
+              <button type="button" className={s.draft} onClick={saveDraft} disabled={savingDraft || sending}>
+                {savingDraft ? t('listings.new.savingDraft') : t('listings.new.saveDraft')}
+              </button>
               {step < STEP_COUNT ? (
                 <FlairButton type="button" className={s.primary} onClick={next}>
                   {fromReview ? t('listings.new.backToReview') : t('listings.new.next')}

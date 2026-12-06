@@ -67,6 +67,8 @@ export const ModelName = {
   WalletTransfer: 'WalletTransfer',
   InspectionRequest: 'InspectionRequest',
   Order: 'Order',
+  Conversation: 'Conversation',
+  ChatMessage: 'ChatMessage',
   OrderDispute: 'OrderDispute',
   SupportTicket: 'SupportTicket',
   SupportTicketMessage: 'SupportTicketMessage',
@@ -172,6 +174,8 @@ export const AddressScalarFieldEnum = {
   details: 'details',
   landmark: 'landmark',
   phone: 'phone',
+  latitude: 'latitude',
+  longitude: 'longitude',
   isDefault: 'isDefault',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -365,6 +369,7 @@ export const WalletTransferScalarFieldEnum = {
   fromUserEmail: 'fromUserEmail',
   toUserEmail: 'toUserEmail',
   amount: 'amount',
+  feeAmount: 'feeAmount',
   status: 'status',
   createdAt: 'createdAt'
 } as const
@@ -428,6 +433,30 @@ export const OrderScalarFieldEnum = {
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
 
 
+export const ConversationScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  buyerCompanyId: 'buyerCompanyId',
+  sellerCompanyId: 'sellerCompanyId',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
+
+
+export const ChatMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  senderId: 'senderId',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
+
+
 export const OrderDisputeScalarFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -449,6 +478,7 @@ export type OrderDisputeScalarFieldEnum = (typeof OrderDisputeScalarFieldEnum)[k
 export const SupportTicketScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  orderId: 'orderId',
   subject: 'subject',
   description: 'description',
   status: 'status',
@@ -536,6 +566,7 @@ export const AdminNotificationScalarFieldEnum = {
   resourceId: 'resourceId',
   payload: 'payload',
   readAt: 'readAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -552,6 +583,7 @@ export const UserNotificationScalarFieldEnum = {
   resourceId: 'resourceId',
   payload: 'payload',
   readAt: 'readAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -603,7 +635,8 @@ export const PurchaseRequestScalarFieldEnum = {
   buyerCompanyId: 'buyerCompanyId',
   buyerUserId: 'buyerUserId',
   respondedById: 'respondedById',
-  listingSnapshot: 'listingSnapshot'
+  listingSnapshot: 'listingSnapshot',
+  buyerNote: 'buyerNote'
 } as const
 
 export type PurchaseRequestScalarFieldEnum = (typeof PurchaseRequestScalarFieldEnum)[keyof typeof PurchaseRequestScalarFieldEnum]

@@ -19,7 +19,7 @@ const calculateBidIncrement = (price) => {
 const calculateDeposit = (startingPrice) => {
     const value = normalizeMoney(startingPrice, "Starting price");
     const deposit = value.mul("0.075").div(10).ceil().mul(10);
-    return deposit.lessThan(100) ? new Prisma.Decimal("100") : deposit;
+    return deposit.lessThan(10) ? new Prisma.Decimal("10") : deposit;
 };
 
 const createAuctionService = async ({

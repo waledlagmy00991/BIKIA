@@ -157,7 +157,6 @@ export default function SellerSettings({ onThemeChange, onLanguageChange }) {
               </div>
               <h3 className={styles.sub}>{s('accountInfo')}</h3>
               <dl className={styles.info}>
-                <div><dt>{s('accId')}</dt><dd dir="ltr">SLR-20418</dd></div>
                 <div><dt>{s('accRole')}</dt><dd>{s('accRoleVal')}</dd></div>
                 <div><dt>{s('accSince')}</dt><dd>2025</dd></div>
                 <div><dt>{s('accStatus')}</dt><dd className={styles.ok}>{s('accStatusVal')}</dd></div>

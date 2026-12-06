@@ -55,6 +55,7 @@ export type PurchaseRequestMinAggregateOutputType = {
   buyerCompanyId: string | null
   buyerUserId: string | null
   respondedById: string | null
+  buyerNote: string | null
 }
 
 export type PurchaseRequestMaxAggregateOutputType = {
@@ -74,6 +75,7 @@ export type PurchaseRequestMaxAggregateOutputType = {
   buyerCompanyId: string | null
   buyerUserId: string | null
   respondedById: string | null
+  buyerNote: string | null
 }
 
 export type PurchaseRequestCountAggregateOutputType = {
@@ -94,6 +96,7 @@ export type PurchaseRequestCountAggregateOutputType = {
   buyerUserId: number
   respondedById: number
   listingSnapshot: number
+  buyerNote: number
   _all: number
 }
 
@@ -127,6 +130,7 @@ export type PurchaseRequestMinAggregateInputType = {
   buyerCompanyId?: true
   buyerUserId?: true
   respondedById?: true
+  buyerNote?: true
 }
 
 export type PurchaseRequestMaxAggregateInputType = {
@@ -146,6 +150,7 @@ export type PurchaseRequestMaxAggregateInputType = {
   buyerCompanyId?: true
   buyerUserId?: true
   respondedById?: true
+  buyerNote?: true
 }
 
 export type PurchaseRequestCountAggregateInputType = {
@@ -166,6 +171,7 @@ export type PurchaseRequestCountAggregateInputType = {
   buyerUserId?: true
   respondedById?: true
   listingSnapshot?: true
+  buyerNote?: true
   _all?: true
 }
 
@@ -273,6 +279,7 @@ export type PurchaseRequestGroupByOutputType = {
   buyerUserId: string
   respondedById: string | null
   listingSnapshot: runtime.JsonValue | null
+  buyerNote: string | null
   _count: PurchaseRequestCountAggregateOutputType | null
   _avg: PurchaseRequestAvgAggregateOutputType | null
   _sum: PurchaseRequestSumAggregateOutputType | null
@@ -316,6 +323,7 @@ export type PurchaseRequestWhereInput = {
   buyerUserId?: Prisma.UuidFilter<"PurchaseRequest"> | string
   respondedById?: Prisma.UuidNullableFilter<"PurchaseRequest"> | string | null
   listingSnapshot?: Prisma.JsonNullableFilter<"PurchaseRequest">
+  buyerNote?: Prisma.StringNullableFilter<"PurchaseRequest"> | string | null
   buyerCompany?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   buyerUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
@@ -341,6 +349,7 @@ export type PurchaseRequestOrderByWithRelationInput = {
   buyerUserId?: Prisma.SortOrder
   respondedById?: Prisma.SortOrderInput | Prisma.SortOrder
   listingSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  buyerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   buyerCompany?: Prisma.CompanyOrderByWithRelationInput
   buyerUser?: Prisma.UserOrderByWithRelationInput
   listing?: Prisma.ListingOrderByWithRelationInput
@@ -369,6 +378,7 @@ export type PurchaseRequestWhereUniqueInput = Prisma.AtLeast<{
   buyerUserId?: Prisma.UuidFilter<"PurchaseRequest"> | string
   respondedById?: Prisma.UuidNullableFilter<"PurchaseRequest"> | string | null
   listingSnapshot?: Prisma.JsonNullableFilter<"PurchaseRequest">
+  buyerNote?: Prisma.StringNullableFilter<"PurchaseRequest"> | string | null
   buyerCompany?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   buyerUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
@@ -394,6 +404,7 @@ export type PurchaseRequestOrderByWithAggregationInput = {
   buyerUserId?: Prisma.SortOrder
   respondedById?: Prisma.SortOrderInput | Prisma.SortOrder
   listingSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  buyerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PurchaseRequestCountOrderByAggregateInput
   _avg?: Prisma.PurchaseRequestAvgOrderByAggregateInput
   _max?: Prisma.PurchaseRequestMaxOrderByAggregateInput
@@ -422,6 +433,7 @@ export type PurchaseRequestScalarWhereWithAggregatesInput = {
   buyerUserId?: Prisma.UuidWithAggregatesFilter<"PurchaseRequest"> | string
   respondedById?: Prisma.UuidNullableWithAggregatesFilter<"PurchaseRequest"> | string | null
   listingSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"PurchaseRequest">
+  buyerNote?: Prisma.StringNullableWithAggregatesFilter<"PurchaseRequest"> | string | null
 }
 
 export type PurchaseRequestCreateInput = {
@@ -438,6 +450,7 @@ export type PurchaseRequestCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
@@ -463,6 +476,7 @@ export type PurchaseRequestUncheckedCreateInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
@@ -480,6 +494,7 @@ export type PurchaseRequestUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
@@ -505,6 +520,7 @@ export type PurchaseRequestUncheckedUpdateInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
@@ -526,6 +542,7 @@ export type PurchaseRequestCreateManyInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
 }
 
 export type PurchaseRequestUpdateManyMutationInput = {
@@ -542,6 +559,7 @@ export type PurchaseRequestUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseRequestUncheckedUpdateManyInput = {
@@ -562,6 +580,7 @@ export type PurchaseRequestUncheckedUpdateManyInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseRequestListRelationFilter = {
@@ -597,6 +616,7 @@ export type PurchaseRequestCountOrderByAggregateInput = {
   buyerUserId?: Prisma.SortOrder
   respondedById?: Prisma.SortOrder
   listingSnapshot?: Prisma.SortOrder
+  buyerNote?: Prisma.SortOrder
 }
 
 export type PurchaseRequestAvgOrderByAggregateInput = {
@@ -622,6 +642,7 @@ export type PurchaseRequestMaxOrderByAggregateInput = {
   buyerCompanyId?: Prisma.SortOrder
   buyerUserId?: Prisma.SortOrder
   respondedById?: Prisma.SortOrder
+  buyerNote?: Prisma.SortOrder
 }
 
 export type PurchaseRequestMinOrderByAggregateInput = {
@@ -641,6 +662,7 @@ export type PurchaseRequestMinOrderByAggregateInput = {
   buyerCompanyId?: Prisma.SortOrder
   buyerUserId?: Prisma.SortOrder
   respondedById?: Prisma.SortOrder
+  buyerNote?: Prisma.SortOrder
 }
 
 export type PurchaseRequestSumOrderByAggregateInput = {
@@ -851,6 +873,7 @@ export type PurchaseRequestCreateWithoutBuyerCompanyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
   respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
@@ -874,6 +897,7 @@ export type PurchaseRequestUncheckedCreateWithoutBuyerCompanyInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
@@ -924,6 +948,7 @@ export type PurchaseRequestScalarWhereInput = {
   buyerUserId?: Prisma.UuidFilter<"PurchaseRequest"> | string
   respondedById?: Prisma.UuidNullableFilter<"PurchaseRequest"> | string | null
   listingSnapshot?: Prisma.JsonNullableFilter<"PurchaseRequest">
+  buyerNote?: Prisma.StringNullableFilter<"PurchaseRequest"> | string | null
 }
 
 export type PurchaseRequestCreateWithoutBuyerUserInput = {
@@ -940,6 +965,7 @@ export type PurchaseRequestCreateWithoutBuyerUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
   respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
@@ -963,6 +989,7 @@ export type PurchaseRequestUncheckedCreateWithoutBuyerUserInput = {
   buyerCompanyId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
@@ -990,6 +1017,7 @@ export type PurchaseRequestCreateWithoutRespondedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
@@ -1013,6 +1041,7 @@ export type PurchaseRequestUncheckedCreateWithoutRespondedByInput = {
   buyerCompanyId: string
   buyerUserId: string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
@@ -1072,6 +1101,7 @@ export type PurchaseRequestCreateWithoutListingInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   respondedBy?: Prisma.UserCreateNestedOneWithoutRespondedPurchaseRequestsInput
@@ -1095,6 +1125,7 @@ export type PurchaseRequestUncheckedCreateWithoutListingInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   order?: Prisma.OrderUncheckedCreateNestedOneWithoutPurchaseRequestInput
 }
 
@@ -1138,6 +1169,7 @@ export type PurchaseRequestCreateWithoutOrderInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
   buyerCompany: Prisma.CompanyCreateNestedOneWithoutPurchaseRequestsInput
   buyerUser: Prisma.UserCreateNestedOneWithoutPurchaseRequestsInput
   listing: Prisma.ListingCreateNestedOneWithoutPurchaseRequestsInput
@@ -1162,6 +1194,7 @@ export type PurchaseRequestUncheckedCreateWithoutOrderInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
 }
 
 export type PurchaseRequestCreateOrConnectWithoutOrderInput = {
@@ -1194,6 +1227,7 @@ export type PurchaseRequestUpdateWithoutOrderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
@@ -1218,6 +1252,7 @@ export type PurchaseRequestUncheckedUpdateWithoutOrderInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseRequestCreateManyBuyerCompanyInput = {
@@ -1237,6 +1272,7 @@ export type PurchaseRequestCreateManyBuyerCompanyInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
 }
 
 export type PurchaseRequestUpdateWithoutBuyerCompanyInput = {
@@ -1253,6 +1289,7 @@ export type PurchaseRequestUpdateWithoutBuyerCompanyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
@@ -1276,6 +1313,7 @@ export type PurchaseRequestUncheckedUpdateWithoutBuyerCompanyInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
@@ -1296,6 +1334,7 @@ export type PurchaseRequestUncheckedUpdateManyWithoutBuyerCompanyInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseRequestCreateManyBuyerUserInput = {
@@ -1315,6 +1354,7 @@ export type PurchaseRequestCreateManyBuyerUserInput = {
   buyerCompanyId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
 }
 
 export type PurchaseRequestCreateManyRespondedByInput = {
@@ -1334,6 +1374,7 @@ export type PurchaseRequestCreateManyRespondedByInput = {
   buyerCompanyId: string
   buyerUserId: string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
 }
 
 export type PurchaseRequestUpdateWithoutBuyerUserInput = {
@@ -1350,6 +1391,7 @@ export type PurchaseRequestUpdateWithoutBuyerUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
@@ -1373,6 +1415,7 @@ export type PurchaseRequestUncheckedUpdateWithoutBuyerUserInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
@@ -1393,6 +1436,7 @@ export type PurchaseRequestUncheckedUpdateManyWithoutBuyerUserInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseRequestUpdateWithoutRespondedByInput = {
@@ -1409,6 +1453,7 @@ export type PurchaseRequestUpdateWithoutRespondedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   listing?: Prisma.ListingUpdateOneRequiredWithoutPurchaseRequestsNestedInput
@@ -1432,6 +1477,7 @@ export type PurchaseRequestUncheckedUpdateWithoutRespondedByInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
@@ -1452,6 +1498,7 @@ export type PurchaseRequestUncheckedUpdateManyWithoutRespondedByInput = {
   buyerCompanyId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PurchaseRequestCreateManyListingInput = {
@@ -1471,6 +1518,7 @@ export type PurchaseRequestCreateManyListingInput = {
   buyerUserId: string
   respondedById?: string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: string | null
 }
 
 export type PurchaseRequestUpdateWithoutListingInput = {
@@ -1487,6 +1535,7 @@ export type PurchaseRequestUpdateWithoutListingInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   buyerCompany?: Prisma.CompanyUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   buyerUser?: Prisma.UserUpdateOneRequiredWithoutPurchaseRequestsNestedInput
   respondedBy?: Prisma.UserUpdateOneWithoutRespondedPurchaseRequestsNestedInput
@@ -1510,6 +1559,7 @@ export type PurchaseRequestUncheckedUpdateWithoutListingInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.OrderUncheckedUpdateOneWithoutPurchaseRequestNestedInput
 }
 
@@ -1530,6 +1580,7 @@ export type PurchaseRequestUncheckedUpdateManyWithoutListingInput = {
   buyerUserId?: Prisma.StringFieldUpdateOperationsInput | string
   respondedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  buyerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1552,6 +1603,7 @@ export type PurchaseRequestSelect<ExtArgs extends runtime.Types.Extensions.Inter
   buyerUserId?: boolean
   respondedById?: boolean
   listingSnapshot?: boolean
+  buyerNote?: boolean
   buyerCompany?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   buyerUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
@@ -1577,6 +1629,7 @@ export type PurchaseRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   buyerUserId?: boolean
   respondedById?: boolean
   listingSnapshot?: boolean
+  buyerNote?: boolean
   buyerCompany?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   buyerUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
@@ -1601,6 +1654,7 @@ export type PurchaseRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   buyerUserId?: boolean
   respondedById?: boolean
   listingSnapshot?: boolean
+  buyerNote?: boolean
   buyerCompany?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   buyerUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
@@ -1625,9 +1679,10 @@ export type PurchaseRequestSelectScalar = {
   buyerUserId?: boolean
   respondedById?: boolean
   listingSnapshot?: boolean
+  buyerNote?: boolean
 }
 
-export type PurchaseRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestedQuantity" | "listingPriceAtRequest" | "agreedUnitPrice" | "status" | "responseDeadline" | "paymentDeadline" | "respondedAt" | "responseReason" | "inventoryReserved" | "createdAt" | "updatedAt" | "listingId" | "buyerCompanyId" | "buyerUserId" | "respondedById" | "listingSnapshot", ExtArgs["result"]["purchaseRequest"]>
+export type PurchaseRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestedQuantity" | "listingPriceAtRequest" | "agreedUnitPrice" | "status" | "responseDeadline" | "paymentDeadline" | "respondedAt" | "responseReason" | "inventoryReserved" | "createdAt" | "updatedAt" | "listingId" | "buyerCompanyId" | "buyerUserId" | "respondedById" | "listingSnapshot" | "buyerNote", ExtArgs["result"]["purchaseRequest"]>
 export type PurchaseRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyerCompany?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   buyerUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1675,6 +1730,7 @@ export type $PurchaseRequestPayload<ExtArgs extends runtime.Types.Extensions.Int
     buyerUserId: string
     respondedById: string | null
     listingSnapshot: runtime.JsonValue | null
+    buyerNote: string | null
   }, ExtArgs["result"]["purchaseRequest"]>
   composites: {}
 }
@@ -2120,6 +2176,7 @@ export interface PurchaseRequestFieldRefs {
   readonly buyerUserId: Prisma.FieldRef<"PurchaseRequest", 'String'>
   readonly respondedById: Prisma.FieldRef<"PurchaseRequest", 'String'>
   readonly listingSnapshot: Prisma.FieldRef<"PurchaseRequest", 'Json'>
+  readonly buyerNote: Prisma.FieldRef<"PurchaseRequest", 'String'>
 }
     
 

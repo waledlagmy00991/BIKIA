@@ -179,7 +179,7 @@ export default function InvitationAcceptClient() {
 
   const companyName = invitation?.company?.name ?? '—';
   const companyInitial = String(companyName).trim().charAt(0).toUpperCase() || 'B';
-  const ticketSeed = String(invitation?.id ?? token ?? 'bikia');
+  const ticketSeed = String(companyName);
   const ticketBars = Array.from({ length: 30 }, (_, i) => {
     const code = ticketSeed.charCodeAt(i % ticketSeed.length) || 0;
     return ((code * 7 + i * 13) % 3 === 0 ? 3 : 1) + ((code + i) % 3);
@@ -366,7 +366,7 @@ export default function InvitationAcceptClient() {
             <div className={styles.bars} aria-hidden="true">
               {ticketBars.map((w, i) => <i key={i} style={{ width: w }} />)}
             </div>
-            <p className={styles.ticketMeta}>BIKIA · VIP · {String(invitation.id ?? '').slice(0, 8).toUpperCase()}</p>
+            <p className={styles.ticketMeta}>BIKIA · VIP</p>
           </div>
         </section>
       )}

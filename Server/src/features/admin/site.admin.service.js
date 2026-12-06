@@ -1,6 +1,7 @@
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { resolveOrderDispute } from "../auction/order.service.js";
+import { getPlatformWallet } from "../auction/platform.company.service.js";
 import {
     cancelAuctionInTransaction,
     INITIAL_SCHEDULE_DELAY_MS,
@@ -77,6 +78,64 @@ const getAdminDashboard = async (db = prisma) => {
         },
         totalSpxPurchased: purchasedSpx._sum.spxAmount || "0",
         recentActivity,
+    };
+};
+
+const getAdminFinance = async (db = prisma) => {
+    const { company: platformCompany, wallet: platformWallet } = await getPlatformWallet(db);
+
+    const [orderCommission, transferFees, escrowOrders, recentFees] = await Promise.all([
+        db.walletTransaction.aggregate({
+            where: { walletId: platformWallet.id, type: "PLATFORM_FEE" },
+            _sum: { amount: true },
+            _count: { _all: true },
+        }),
+        db.walletTransaction.aggregate({
+            where: { walletId: platformWallet.id, type: "TRANSFER_FEE" },
+            _sum: { amount: true },
+            _count: { _all: true },
+        }),
+        db.order.aggregate({
+            where: { status: { in: ["ESCROW", "DISPUTED"] } },
+            _sum: { escrowAmount: true },
+            _count: { _all: true },
+        }),
+        db.walletTransaction.findMany({
+            where: {
+                walletId: platformWallet.id,
+                type: { in: ["PLATFORM_FEE", "TRANSFER_FEE"] },
+            },
+            include: {
+                order: { select: { id: true, listing: { select: { id: true, title: true } } } },
+                actor: { select: { id: true, name: true } },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 20,
+        }),
+    ]);
+
+    const commission = orderCommission._sum.amount || 0;
+    const fees = transferFees._sum.amount || 0;
+
+    return {
+        platformCompany: { id: platformCompany.id, name: platformCompany.name },
+        earnings: {
+            orderCommission: commission,
+            orderCommissionCount: orderCommission._count._all,
+            transferFees: fees,
+            transferFeesCount: transferFees._count._all,
+            total: Number(commission) + Number(fees),
+        },
+        escrow: {
+            lockedBalance: platformWallet.lockedBalance,
+            ordersCount: escrowOrders._count._all,
+            ordersAmount: escrowOrders._sum.escrowAmount || 0,
+        },
+        wallet: {
+            balance: platformWallet.balance,
+            lockedBalance: platformWallet.lockedBalance,
+        },
+        recentFees,
     };
 };
 
@@ -797,9 +856,10 @@ const listAdminNotifications = async ({ userId, unreadOnly, page, limit, db = pr
     const pagination = pageArgs(page, limit);
     const where = {
         userId,
+        deletedAt: null,
         ...(unreadOnly && { readAt: null }),
     };
-    const [items, total, unreadCount] = await Promise.all([
+    const [items, totalCount, unreadCount, readCount] = await Promise.all([
         db.adminNotification.findMany({
             where,
             orderBy: { createdAt: "desc" },
@@ -807,26 +867,58 @@ const listAdminNotifications = async ({ userId, unreadOnly, page, limit, db = pr
             take: pagination.limit,
         }),
         db.adminNotification.count({ where }),
-        db.adminNotification.count({ where: { userId, readAt: null } }),
+        db.adminNotification.count({ where: { userId, deletedAt: null, readAt: null } }),
+        db.adminNotification.count({ where: { userId, deletedAt: null, readAt: { not: null } } }),
     ]);
-    return { ...paginated(items, total, pagination.page, pagination.limit), unreadCount };
+    return {
+        ...paginated(items, totalCount, pagination.page, pagination.limit),
+        totalCount,
+        unreadCount,
+        readCount,
+    };
 };
 
 const markAdminNotificationRead = async ({ notificationId, userId, db = prisma }) => {
     const updated = await db.adminNotification.updateMany({
-        where: { id: notificationId, userId, readAt: null },
+        where: { id: notificationId, userId, deletedAt: null, readAt: null },
         data: { readAt: new Date() },
     });
     if (updated.count === 0) {
         const notification = await db.adminNotification.findFirst({
-            where: { id: notificationId, userId },
+            where: { id: notificationId, userId, deletedAt: null },
         });
         if (!notification) {
             throw generateError("Notification not found", 404);
         }
         return notification;
     }
-    return db.adminNotification.findUnique({ where: { id: notificationId } });
+    return db.adminNotification.findFirst({
+        where: { id: notificationId, userId, deletedAt: null },
+    });
+};
+
+const markAllAdminNotificationsRead = async ({ userId, db = prisma }) => {
+    const result = await db.adminNotification.updateMany({
+        where: { userId, deletedAt: null, readAt: null },
+        data: { readAt: new Date() },
+    });
+    return { updatedCount: result.count };
+};
+
+const deleteAdminNotification = async ({ notificationId, userId, db = prisma }) => {
+    const result = await db.adminNotification.updateMany({
+        where: { id: notificationId, userId, deletedAt: null },
+        data: { deletedAt: new Date() },
+    });
+    if (result.count === 0) {
+        const notification = await db.adminNotification.findFirst({
+            where: { id: notificationId, userId, deletedAt: null },
+        });
+        if (!notification) {
+            throw generateError("Notification not found", 404);
+        }
+    }
+    return { id: notificationId, deleted: true };
 };
 
 const listInspectionRequests = async ({ status, page, limit, db = prisma }) => {
@@ -936,8 +1028,10 @@ const updateInspectionReport = async ({
 export {
     assignInspection,
     cancelAdminAuction,
+    deleteAdminNotification,
     getAdminCompany,
     getAdminDashboard,
+    getAdminFinance,
     getAdminListing,
     getAdminOrder,
     getAdminUser,
@@ -953,6 +1047,7 @@ export {
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
+    markAllAdminNotificationsRead,
     resolveAdminDispute,
     reviewCompanyVerification,
     reviewListing,

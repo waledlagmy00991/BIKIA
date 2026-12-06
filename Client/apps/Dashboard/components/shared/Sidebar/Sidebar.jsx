@@ -21,6 +21,8 @@ const ICON_PATHS = {
   profile: "M20 21a8 8 0 0 0-16 0 M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",
   settings:
     "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M19 13.5l2 1.5-2 3.5-2.4-1a8 8 0 0 1-2 1.2L14 21h-4l-.6-2.3a8 8 0 0 1-2-1.2L5 18.5 3 15l2-1.5a8 8 0 0 1 0-2L3 10l2-3.5 2.4 1a8 8 0 0 1 2-1.2L10 4h4l.6 2.3a8 8 0 0 1 2 1.2l2.4-1L21 10l-2 1.5a8 8 0 0 1 0 2z",
+  tickets:
+    "M4 14v3a2 2 0 0 0 2 2h1v-5H6a2 2 0 0 0-2 0 M20 14v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 0 M4 14a8 8 0 0 1 16 0 M12 6a3 3 0 0 0-3 3",
   logout: "M10 17l5-5-5-5 M15 12H3 M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7",
   left: "m15 18-6-6 6-6",
   right: "m9 18 6-6-6-6",
@@ -61,6 +63,7 @@ const ICONS = {
   messages: "messages",
   notifications: "notifications",
   permissions: "permissions",
+  tickets: "tickets",
   wallet: "wallet",
   profile: "profile",
   settings: "settings",

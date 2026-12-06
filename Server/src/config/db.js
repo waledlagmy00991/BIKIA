@@ -4,15 +4,14 @@ import { PrismaClient } from "../generated/prisma/client.ts";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
-  max: 1,
-  idleTimeoutMillis: 10_000,
+  max: Number(process.env.DB_POOL_MAX ?? 5),
+  idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 10_000,
 }, {
   onPoolError: (error) => {
     console.error("PostgreSQL connection pool error:", error.message);
   },
 });
-
 const prisma = new PrismaClient({
   adapter,
   log:

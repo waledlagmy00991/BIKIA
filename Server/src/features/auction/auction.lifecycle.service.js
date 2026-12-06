@@ -12,6 +12,7 @@ import {
 import { normalizeMoney, sameMoney, toDecimal } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
 import { AUCTION_DAY_MS, isValidAuctionDurationDays } from "./auction.duration.js";
+import { purgeConversationForOrder } from "../chat/chat.service.js";
 
 const INITIAL_SCHEDULE_DELAY_MS = 5 * 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -575,6 +576,13 @@ const getAuctionDetails = async ({ auctionId, companyId, roles = [], db = prisma
                     condition: true,
                     city: true,
                     governorate: true,
+                    fullAddress: true,
+                    shippingResponsibility: true,
+                    storageRequirements: true,
+                    defects: true,
+                    specifications: true,
+                    minimumOrderQuantity: true,
+                    availableQuantity: true,
                     companyId: true,
                     createdById: true,
                     category: { select: { id: true, name: true } },
@@ -1396,6 +1404,8 @@ const releaseMatureEscrows = async ({ db = prisma, now = new Date(), batchSize =
                 },
             });
 
+            await purgeConversationForOrder(tx, order.id);
+
             await notifySiteAdmins(tx, {
                 eventKey: `order-escrow-released:${order.id}`,
                 type: "ESCROW_RELEASED",
@@ -1519,9 +1529,8 @@ const expireApprovedPurchaseRequests = async ({
 
 const runAuctionLifecycle = async ({ db = prisma, now = new Date() } = {}) => {
     const auctionsProcessed = await processAuctionDeadlines({ db, now });
-    const escrowsReleased = await releaseMatureEscrows({ db, now });
     const purchaseRequestsExpired = await expireApprovedPurchaseRequests({ db, now });
-    return { auctionsProcessed, escrowsReleased, purchaseRequestsExpired };
+    return { auctionsProcessed, purchaseRequestsExpired };
 };
 
 export {

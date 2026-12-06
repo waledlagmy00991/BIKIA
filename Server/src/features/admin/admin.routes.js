@@ -6,6 +6,7 @@ import {
     assignInspectionController,
     cancelAuctionController,
     dashboardController,
+    financeController,
     getCompanyController,
     getListingController,
     getOrderController,
@@ -21,7 +22,9 @@ import {
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
+    deleteNotificationController,
     markNotificationReadController,
+    markAllNotificationsReadController,
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,
@@ -34,6 +37,7 @@ const router = Router();
 router.use(verifyAccessToken, allowedTo("SITE_ADMIN"));
 
 router.get("/dashboard", dashboardController);
+router.get("/finance", financeController);
 
 router.get("/users", listUsersController);
 router.get("/users/:userId", getUserController);
@@ -59,7 +63,9 @@ router.get("/wallets", listWalletsController);
 router.get("/wallet-transactions", listWalletTransactionsController);
 router.get("/audit-logs", listAuditLogsController);
 router.get("/notifications", listNotificationsController);
+router.patch("/notifications/read-all", markAllNotificationsReadController);
 router.patch("/notifications/:notificationId/read", markNotificationReadController);
+router.delete("/notifications/:notificationId", deleteNotificationController);
 
 router.get("/inspections", listInspectionsController);
 router.patch("/inspections/:inspectionId/assign", assignInspectionController);

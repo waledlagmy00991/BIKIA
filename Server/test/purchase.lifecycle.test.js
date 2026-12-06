@@ -290,14 +290,24 @@ const makePurchaseDb = () => {
                 ) ?? null;
             },
             async updateMany({ where, data }) {
-                const wallet = [...state.buyerWallets.values()].find((item) => item.id === where.id);
-                if (
-                    !wallet ||
-                    !wallet.balance.greaterThanOrEqualTo(where.balance.gte)
-                ) {
+                const wallet = where.id === state.platformWallet.id
+                    ? state.platformWallet
+                    : [...state.buyerWallets.values()].find((item) => item.id === where.id);
+                if (!wallet) {
                     return { count: 0 };
                 }
-                wallet.balance = wallet.balance.minus(data.balance.decrement);
+                if (where.balance?.gte && !wallet.balance.greaterThanOrEqualTo(where.balance.gte)) {
+                    return { count: 0 };
+                }
+                if (where.lockedBalance?.gte && !wallet.lockedBalance.greaterThanOrEqualTo(where.lockedBalance.gte)) {
+                    return { count: 0 };
+                }
+                if (data.balance?.decrement) {
+                    wallet.balance = wallet.balance.minus(data.balance.decrement);
+                }
+                if (data.lockedBalance?.decrement) {
+                    wallet.lockedBalance = wallet.lockedBalance.minus(data.lockedBalance.decrement);
+                }
                 return { count: 1 };
             },
             async update({ where, data }) {
@@ -337,6 +347,16 @@ const makePurchaseDb = () => {
                 assert.equal(skipDuplicates, true);
                 state.notifications.push(...data);
                 return { count: data.length };
+            },
+        },
+        conversation: {
+            async findUnique() {
+                return null;
+            },
+        },
+        chatMessage: {
+            async deleteMany() {
+                return { count: 0 };
             },
         },
     };
@@ -570,6 +590,7 @@ test("buyer delivery confirmation releases escrow to the seller net of the platf
         else process.env.PLATFORM_COMPANY_ID = previousPlatformId;
     });
     const { db, state, now } = makePurchaseDb();
+    state.platformWallet.lockedBalance = decimal("25.00");
     state.order = {
         id: "00000000-0000-4000-8000-000000000104",
         buyerCompanyId: "buyer-company",

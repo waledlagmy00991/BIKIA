@@ -78,9 +78,6 @@ export default function DeliveryPickup({ lang = 'en' }) {
             <Field label={s('address')} htmlFor="dp-address" wide>
               <textarea id="dp-address" rows={3} placeholder={s('addressPh')} />
             </Field>
-            <Field label={s('landmark')} optional={s('optional')} htmlFor="dp-landmark">
-              <input id="dp-landmark" type="text" placeholder={s('landmarkPh')} />
-            </Field>
             <Field label={s('phone')} hint={s('phoneHint')} htmlFor="dp-phone">
               <input id="dp-phone" type="tel" dir="ltr" inputMode="tel" placeholder="+20" autoComplete="tel" />
             </Field>
@@ -118,7 +115,6 @@ export default function DeliveryPickup({ lang = 'en' }) {
               <div><dt><Icon name={mode === 'delivery' ? 'truck' : 'store'} size={16} />{s('sumMethod')}</dt><dd>{s(mode)}</dd></div>
               <div><dt><Icon name="pin" size={16} />{s('sumLocation')}</dt><dd className="dp-muted">{s('notSet')}</dd></div>
               <div><dt><Icon name="phone" size={16} />{s('sumContact')}</dt><dd className="dp-muted">{s('notSet')}</dd></div>
-              <div><dt><Icon name="flag" size={16} />{s('sumLandmark')}</dt><dd className="dp-muted">{s('notSet')}</dd></div>
             </dl>
             <h3 className="dp-legendTitle">{s('legendTitle')}</h3>
             <ul className="dp-legend">

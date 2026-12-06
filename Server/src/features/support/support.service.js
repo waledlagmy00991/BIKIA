@@ -2,6 +2,7 @@ import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins, writeAdminAudit } from "../admin/admin.audit.service.js";
 import { reviewListing } from "../admin/site.admin.service.js";
+import { openOrderDispute } from "../auction/order.service.js";
 import { notifyRoleUsers, notifyUser } from "../notifications/user.notification.service.js";
 
 const TICKET_STATUSES = new Set([
@@ -43,10 +44,32 @@ const requireSupportStaff = (roles) => {
     }
 };
 
-const createSupportTicket = async ({ userId, subject, description, db = prisma }) => {
+const createSupportTicket = async ({ userId, subject, description, orderId, db = prisma }) => {
     return db.$transaction(async (tx) => {
+        if (orderId) {
+            const [order, user] = await Promise.all([
+                tx.order.findUnique({
+                    where: { id: orderId },
+                    select: { id: true, buyerCompanyId: true, sellerCompanyId: true },
+                }),
+                tx.user.findUnique({
+                    where: { id: userId },
+                    select: { id: true, companyId: true, roles: { select: { name: true } } },
+                }),
+            ]);
+            const isStaff = user?.roles?.some((role) => SUPPORT_ROLES.has(role.name));
+            const isParty = order && user?.companyId &&
+                [order.buyerCompanyId, order.sellerCompanyId].includes(user.companyId);
+            if (!order || (!isStaff && !isParty)) {
+                throw generateError("Order not found", 404);
+            }
+        }
+
         const ticket = await tx.supportTicket.create({
-            data: { userId, subject, description },
+            data: { userId, subject, description, ...(orderId && { orderId }) },
+        });
+        await tx.supportTicketMessage.create({
+            data: { ticketId: ticket.id, senderId: userId, message: description },
         });
         await notifyRoleUsers(tx, ["SUPPORT_TEAM"], {
             eventKey: `support-ticket-created:${ticket.id}`,
@@ -59,6 +82,44 @@ const createSupportTicket = async ({ userId, subject, description, db = prisma }
     });
 };
 
+const reportOrderNotReceived = async ({ orderId, userId, companyId, reason, db = prisma }) => {
+    const dispute = await openOrderDispute({ orderId, userId, companyId, reason, db });
+    const ticket = await createSupportTicket({
+        userId,
+        subject: "Order not received",
+        description: reason,
+        orderId,
+        db,
+    });
+
+    return { dispute, ticket };
+};
+
+const updateOwnSupportTicketStatus = async ({ ticketId, userId, status, db = prisma }) => {
+    return db.$transaction(async (tx) => {
+        const ticket = await tx.supportTicket.findUnique({ where: { id: ticketId } });
+        if (!ticket || ticket.userId !== userId) {
+            throw generateError("Support ticket not found", 404);
+        }
+        if (!["CLOSED", "RESOLVED"].includes(status)) {
+            throw generateError("Invalid ticket status", 400);
+        }
+        if (ticket.status === status) {
+            throw generateError("Ticket already has this status", 409);
+        }
+        if (ticket.status === "CLOSED") {
+            throw generateError("Ticket is already closed", 409);
+        }
+        return tx.supportTicket.update({
+            where: { id: ticketId },
+            data: { status },
+        });
+    });
+};
+
+const closeOwnSupportTicket = async ({ ticketId, userId, db = prisma }) =>
+    updateOwnSupportTicketStatus({ ticketId, userId, status: "CLOSED", db });
+
 const listOwnSupportTickets = async ({ userId, status, page, limit, db = prisma }) => {
     if (status && !TICKET_STATUSES.has(status)) {
         throw generateError("Invalid ticket status", 400);
@@ -68,7 +129,17 @@ const listOwnSupportTickets = async ({ userId, status, page, limit, db = prisma 
     const [items, total] = await Promise.all([
         db.supportTicket.findMany({
             where,
-            include: { assignedTo: { select: { id: true, name: true } } },
+            include: {
+                assignedTo: { select: { id: true, name: true } },
+                order: {
+                    select: {
+                        id: true,
+                        status: true,
+                        shippingStatus: true,
+                        listing: { select: { id: true, title: true } },
+                    },
+                },
+            },
             orderBy: { createdAt: "desc" },
             skip: pagination.skip,
             take: pagination.limit,
@@ -103,11 +174,69 @@ const listSupportTickets = async ({ status, assigneeId, page, limit, db = prisma
     return paginated(items, total, pagination.page, pagination.limit);
 };
 
+const listSupportTeam = async ({ db = prisma }) => {
+    return db.user.findMany({
+        where: {
+            status: "ACTIVE",
+            roles: { some: { name: "SUPPORT_TEAM" } },
+        },
+        select: { id: true, name: true, email: true },
+        orderBy: { name: "asc" },
+    });
+};
+
+const listSupportConversations = async ({ status, limit = 100, db = prisma }) => {
+    if (status && !TICKET_STATUSES.has(status)) {
+        throw generateError("Invalid ticket status", 400);
+    }
+    const take = Math.min(Math.max(Number(limit) || 100, 1), 200);
+    const tickets = await db.supportTicket.findMany({
+        where: status ? { status } : {},
+        orderBy: { createdAt: "desc" },
+        take,
+        include: {
+            user: { select: { id: true, name: true, email: true, phone: true } },
+            messages: {
+                orderBy: { createdAt: "desc" },
+                take: 1,
+                include: { sender: { select: { id: true, name: true, email: true } } },
+            },
+        },
+    });
+
+    const bucket = (ticketStatus) => {
+        if (ticketStatus === "OPEN") return 0;
+        if (ticketStatus === "RESOLVED" || ticketStatus === "CLOSED") return 2;
+        return 1;
+    };
+
+    const activityAt = (ticket) =>
+        ticket.messages[0]?.createdAt ?? ticket.updatedAt ?? ticket.createdAt;
+
+    tickets.sort((a, b) => {
+        const bucketDiff = bucket(a.status) - bucket(b.status);
+        if (bucketDiff !== 0) return bucketDiff;
+        return new Date(activityAt(b)) - new Date(activityAt(a));
+    });
+
+    return tickets;
+};
+
 const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
     const ticket = await db.supportTicket.findUnique({
         where: { id: ticketId },
         include: {
+            user: { select: { id: true, name: true, email: true } },
             assignedTo: { select: { id: true, name: true } },
+            order: {
+                select: {
+                    id: true,
+                    status: true,
+                    shippingStatus: true,
+                    amount: true,
+                    listing: { select: { id: true, title: true } },
+                },
+            },
             messages: {
                 orderBy: { createdAt: "asc" },
                 include: { sender: { select: { id: true, name: true } } },
@@ -121,13 +250,25 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
     if (!isStaff && ticket.userId !== userId) {
         throw generateError("Support ticket not found", 404);
     }
-    if (!isStaff) {
-        return {
-            ...ticket,
-            messages: ticket.messages.filter((message) => !message.isInternal),
-        };
+    const visibleMessages = (isStaff
+        ? ticket.messages
+        : ticket.messages.filter((message) => !message.isInternal)
+    ).map((message) => ({ ...message, mine: message.senderId === userId }));
+
+    if (visibleMessages.length === 0 && ticket.description) {
+        visibleMessages.push({
+            id: `${ticket.id}:description`,
+            ticketId: ticket.id,
+            senderId: ticket.userId,
+            message: ticket.description,
+            isInternal: false,
+            createdAt: ticket.createdAt,
+            sender: ticket.user,
+            mine: ticket.userId === userId,
+        });
     }
-    return ticket;
+
+    return { ...ticket, messages: visibleMessages };
 };
 
 const replySupportTicket = async ({ ticketId, userId, roles, message, db = prisma }) => {
@@ -140,7 +281,7 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
         if (!isStaff && ticket.userId !== userId) {
             throw generateError("Support ticket not found", 404);
         }
-        if (!isStaff && ["RESOLVED", "CLOSED"].includes(ticket.status)) {
+        if (!isStaff && ["OPEN", "RESOLVED", "CLOSED"].includes(ticket.status)) {
             throw generateError("Replies are not allowed on this ticket", 409);
         }
         const created = await tx.supportTicketMessage.create({
@@ -154,7 +295,14 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
         await tx.supportTicket.update({
             where: { id: ticketId },
             data: isStaff
-                ? { status: ticket.status === "CLOSED" ? "CLOSED" : "WAITING_FOR_USER" }
+                ? {
+                      status:
+                          ticket.status === "CLOSED"
+                              ? "CLOSED"
+                              : ticket.status === "OPEN"
+                                ? "IN_PROGRESS"
+                                : "WAITING_FOR_USER",
+                  }
                 : { status: ticket.status === "CLOSED" ? "CLOSED" : "IN_PROGRESS" },
         });
         if (isStaff) {
@@ -1002,6 +1150,7 @@ export {
     addSupportTicketInternalNote,
     assignSupportTicket,
     createSupportReport,
+    closeOwnSupportTicket,
     createSupportTicket,
     escalateDispute,
     escalateAuction,
@@ -1023,7 +1172,11 @@ export {
     listSupportReports,
     listSupportTickets,
     listOwnSupportTickets,
+    listSupportConversations,
+    listSupportTeam,
     replySupportTicket,
+    reportOrderNotReceived,
+    updateOwnSupportTicketStatus,
     reviewAuctionForSupport,
     reviewListingForSupport,
     reviewSupportReport,

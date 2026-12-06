@@ -34,6 +34,8 @@ model Company {
   buyerOrders        Order[]             @relation("OrderBuyerCompany")
   sellerOrders       Order[]             @relation("OrderSellerCompany")
   openedDisputes     OrderDispute[]      @relation("DisputeOpeningCompany")
+  buyerConversations Conversation[]      @relation("ConversationBuyerCompany")
+  sellerConversations Conversation[]     @relation("ConversationSellerCompany")
 }
 
 model CompanyDocument {
@@ -107,6 +109,7 @@ model User {
   resolvedReports            SupportReport[]        @relation("SupportReportResolver")
   disputeEvidence            DisputeEvidence[]      @relation("DisputeEvidenceSubmitter")
   supportNotes               SupportNote[]          @relation("SupportNoteActor")
+  chatMessages               ChatMessage[]          @relation("ChatMessageSender")
   supportListingReviews      ListingReview[]        @relation("ListingSupportReviewer")
   addresses                  Address[]
 }
@@ -121,6 +124,8 @@ model Address {
   details   String
   landmark  String?
   phone     String
+  latitude  Float?
+  longitude Float?
   isDefault Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -371,6 +376,7 @@ model WalletTransfer {
   fromUserEmail   String   @default("")
   toUserEmail     String
   amount          Decimal  @db.Decimal(18, 2)
+  feeAmount       Decimal  @default(0) @db.Decimal(18, 2)
   status          String   @default("COMPLETED")
   createdAt       DateTime @default(now())
 
@@ -449,12 +455,45 @@ model Order {
   sellerCompany      Company             @relation("OrderSellerCompany", fields: [sellerCompanyId], references: [id], onDelete: Restrict)
   buyer              User                @relation("OrderBuyerUser", fields: [buyerUserId], references: [id], onDelete: Restrict)
   dispute            OrderDispute?
+  conversation       Conversation?
+  supportTickets     SupportTicket[]
   walletTransactions WalletTransaction[]
 
   @@index([buyerCompanyId, status, createdAt])
   @@index([sellerCompanyId, status, createdAt])
   @@index([status, escrowReleaseAt])
   @@index([status, shippingStatus])
+}
+
+model Conversation {
+  id              String    @id @default(uuid()) @db.Uuid
+  orderId         String    @unique @db.Uuid
+  buyerCompanyId  String    @db.Uuid
+  sellerCompanyId String    @db.Uuid
+  closedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  buyerCompany  Company       @relation("ConversationBuyerCompany", fields: [buyerCompanyId], references: [id], onDelete: Cascade)
+  sellerCompany Company       @relation("ConversationSellerCompany", fields: [sellerCompanyId], references: [id], onDelete: Cascade)
+  messages      ChatMessage[]
+
+  @@index([buyerCompanyId, updatedAt])
+  @@index([sellerCompanyId, updatedAt])
+}
+
+model ChatMessage {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @db.Uuid
+  senderId       String   @db.Uuid
+  body           String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }
 
 model OrderDispute {
@@ -484,6 +523,7 @@ model OrderDispute {
 model SupportTicket {
   id           String              @id @default(uuid()) @db.Uuid
   userId       String              @db.Uuid
+  orderId      String?             @db.Uuid
   subject      String
   description  String
   status       SupportTicketStatus @default(OPEN)
@@ -493,11 +533,13 @@ model SupportTicket {
 
   user       User                   @relation("SupportTicketOwner", fields: [userId], references: [id], onDelete: Cascade)
   assignedTo User?                  @relation("SupportTicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  order      Order?                 @relation(fields: [orderId], references: [id], onDelete: SetNull)
   messages   SupportTicketMessage[]
 
   @@index([userId, status, createdAt])
   @@index([assignedToId, status])
   @@index([status, createdAt])
+  @@index([orderId])
 }
 
 model SupportTicketMessage {
@@ -589,12 +631,14 @@ model AdminNotification {
   resourceId   String
   payload      Json?
   readAt       DateTime?
+  deletedAt    DateTime?
   createdAt    DateTime  @default(now())
 
   user User @relation("AdminNotificationUser", fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventKey])
   @@index([userId, readAt, createdAt])
+  @@index([userId, deletedAt, createdAt])
   @@index([resourceType, resourceId])
 }
 
@@ -608,12 +652,14 @@ model UserNotification {
   resourceId   String?
   payload      Json?
   readAt       DateTime?
+  deletedAt    DateTime?
   createdAt    DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventKey])
   @@index([userId, readAt, createdAt])
+  @@index([userId, deletedAt, createdAt])
   @@index([resourceType, resourceId])
 }
 
@@ -669,6 +715,7 @@ model PurchaseRequest {
   listing               Listing               @relation(fields: [listingId], references: [id])
   respondedBy           User?                 @relation("RequestResponder", fields: [respondedById], references: [id])
   listingSnapshot       Json?
+  buyerNote             String?               @db.VarChar(2000)
   order                 Order?
 
   @@index([listingId, status])
@@ -800,6 +847,7 @@ enum WalletTransactionType {
   TRANSFER_SENT
   TRANSFER_RECEIVED
   PLATFORM_FEE
+  TRANSFER_FEE
 }
 
 enum OrderStatus {
@@ -863,6 +911,7 @@ enum ShippingResponsibility {
   SELLER
   BUYER
   ANY
+  PLATFORM
 }
 
 enum MediaType {

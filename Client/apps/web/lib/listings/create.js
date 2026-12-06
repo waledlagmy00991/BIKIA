@@ -314,7 +314,7 @@ export function buildPendingListing(form) {
 export const LISTINGS_ENDPOINT = '/api/listings';
 
 const LISTING_TYPES = { fixed: 'FIXED', dynamic: 'DYNAMIC' };
-const SHIPPING_RESPONSIBILITY_MAP = { buyer: 'BUYER', seller: 'SELLER', platform: 'ANY' };
+const SHIPPING_RESPONSIBILITY_MAP = { buyer: 'BUYER', seller: 'SELLER', platform: 'PLATFORM' };
 
 export function buildListingFormData(form, categories = []) {
   const formData = new FormData();

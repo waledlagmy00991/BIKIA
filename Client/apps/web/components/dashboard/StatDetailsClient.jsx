@@ -72,7 +72,7 @@ function buildView(metric, stats, format) {
 
   const buyerOrders = (stats.buyerRequests ?? []).map((item) => ({
     id: `b-${item.id}`,
-    title: item.listingTitle || item.id,
+    title: item.listingTitle || t('bd.untitled'),
     meta: [item.sellerName, item.status].filter(Boolean).join(' · '),
     value: money(itemAmount(item)),
     href: item.listingId ? `/listings/${encodeURIComponent(item.listingId)}` : '',
@@ -80,7 +80,7 @@ function buildView(metric, stats, format) {
 
   const sellerOrders = (stats.sellerRequests ?? []).map((item) => ({
     id: `s-${item.id}`,
-    title: item.listingTitle || item.id,
+    title: item.listingTitle || t('bd.untitled'),
     meta: [item.buyerName, item.status].filter(Boolean).join(' · '),
     value: money(itemAmount(item)),
     href: item.listingId ? `/listings/${encodeURIComponent(item.listingId)}` : '',
@@ -88,7 +88,7 @@ function buildView(metric, stats, format) {
 
   const auctionOrders = (stats.buyerAuctionOrders ?? []).map((item) => ({
     id: `a-${item.id}`,
-    title: item.title || item.sourceId || item.id,
+    title: item.title || t('bd.untitled'),
     meta: item.status ?? '',
     value: money(item.amount ?? 0),
     href: item.sourceId ? `/auctions/${encodeURIComponent(item.sourceId)}` : '',
@@ -242,7 +242,7 @@ function buildView(metric, stats, format) {
       ],
       rows: (stats.incoming ?? []).map((req) => ({
         id: req.id,
-        title: req.title || req.id,
+        title: req.title || t('bd.untitled'),
         meta: req.buyerName || '',
         value: `${number(req.quantity ?? 0)} ${req.unit ?? ''}`.trim(),
       })),
@@ -265,7 +265,7 @@ function buildView(metric, stats, format) {
       ],
       rows: (stats.myListings ?? []).map((item) => ({
         id: item.id,
-        title: item.title || item.id,
+        title: item.title || t('bd.untitled'),
         meta: item.status ?? '',
         value: item.priceValue != null
           ? `${number(item.priceValue)} ${t('auc.unit.egp')} ${item.unit ?? ''}`.trim()
@@ -293,7 +293,7 @@ function buildView(metric, stats, format) {
       ],
       rows: (stats.myAuctions ?? []).map((item) => ({
         id: item.id,
-        title: item.title || item.id,
+        title: item.title || t('bd.untitled'),
         meta: item.endAt ? date(item.endAt, { day: 'numeric', month: 'short' }) : '',
         value: [item.status, item.currentBid != null ? money(item.currentBid) : ''].filter(Boolean).join(' · '),
         href: item.id ? `/auctions/${encodeURIComponent(item.id)}` : '',

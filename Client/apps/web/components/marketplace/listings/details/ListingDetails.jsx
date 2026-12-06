@@ -38,6 +38,7 @@ function buildDetails(t, listing) {
     [t('listings.new.f.shippingResponsibility'), shippingLabel],
     [t('listings.new.f.country'), listing.country],
     [t('listings.new.f.city'), listing.city],
+    [t('listings.new.f.unit'), listing.unit],
   ];
   return rows.filter(([, value]) => value);
 }
@@ -125,6 +126,18 @@ export default function ListingDetails({ listing }) {
               <div className={styles.detailSection}>
                 <h2>{t('listings.notes')}</h2>
                 <p>{listing.quantityNotes}</p>
+              </div>
+            )}
+            {listing.storageRequirements && (
+              <div className={styles.detailSection}>
+                <h2>{t('listings.edit.storageRequirements')}</h2>
+                <p>{listing.storageRequirements}</p>
+              </div>
+            )}
+            {listing.defects && (
+              <div className={styles.detailSection}>
+                <h2>{t('listings.edit.defects')}</h2>
+                <p>{listing.defects}</p>
               </div>
             )}
             {details.length > 0 && (

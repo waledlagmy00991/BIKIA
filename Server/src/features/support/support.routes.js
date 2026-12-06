@@ -11,6 +11,7 @@ import {
     assignSupportTicketController,
     escalateAuctionController,
     createSupportReportController,
+    closeOwnSupportTicketController,
     createSupportTicketController,
     escalateDisputeController,
     escalateListingController,
@@ -29,9 +30,12 @@ import {
     listSupportDisputesController,
     listSupportOrdersController,
     listSupportReportsController,
+    listSupportConversationsController,
     listSupportTicketsController,
     listOwnSupportTicketsController,
+    listSupportTeamController,
     replySupportTicketController,
+    resolveOwnSupportTicketController,
     reviewAuctionForSupportController,
     reviewListingForSupportController,
     reviewSupportReportController,
@@ -52,6 +56,8 @@ router.post("/disputes/:disputeId/evidence", addDisputeEvidenceController);
 const staffRouter = Router();
 staffRouter.use(allowedTo("SUPPORT_TEAM", "SITE_ADMIN"));
 
+staffRouter.get("/team", listSupportTeamController);
+staffRouter.get("/tickets/conversations", listSupportConversationsController);
 staffRouter.get("/tickets/manage", listSupportTicketsController);
 staffRouter.patch("/tickets/:ticketId/status", updateSupportTicketStatusController);
 staffRouter.patch("/tickets/:ticketId/assign", assignSupportTicketController);
@@ -91,5 +97,7 @@ router.use(staffRouter);
 
 router.get("/tickets/:ticketId", getSupportTicketController);
 router.post("/tickets/:ticketId/messages", replySupportTicketController);
+router.post("/tickets/:ticketId/close", closeOwnSupportTicketController);
+router.post("/tickets/:ticketId/resolve", resolveOwnSupportTicketController);
 
 export default router;

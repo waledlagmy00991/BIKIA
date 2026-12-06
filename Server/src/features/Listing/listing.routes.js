@@ -24,10 +24,20 @@ import validateListingFiles from "../../middlewares/validate.listing.files.js";
 import allowedTo from "../../middlewares/allowed.to.js";
 
 import { deleteListingController } from "./delete/delete.listing.controller.js";
+import {
+    createDraftListingController,
+    saveDraftListingController,
+} from "./draft/draft.listing.controller.js";
+import {
+    createDraftListingSchema,
+    saveDraftListingSchema,
+} from "./draft/draft.listing.validator.js";
+import { unarchiveListingController } from "./archive/unarchive.listing.controller.js";
 import generateError from "../../utils/generate.error.js";
 import asyncWrapper from "../../middlewares/async.wrapper.js";
 import { getAllCategoriesService } from "../admin/category/material.category.service.js";
 import {
+    getArchivedCompanyListingsService,
     getCompanyListingByIdService,
     getCompanyListingsService,
     getListingByIdService,
@@ -165,6 +175,20 @@ router.get(
 );
 
 router.get(
+    "/archived",
+    verifyAccessToken,
+    allowedTo("OWNER", "ADMIN", "SELLER"),
+    asyncWrapper(async (req, res) => {
+        const listings = await getArchivedCompanyListingsService(req.userData.companyId);
+        return res.status(200).json({
+            success: true,
+            message: "Archived listings fetched successfully",
+            data: listings,
+        });
+    })
+);
+
+router.get(
     "/",
     asyncWrapper(async (req, res) => {
         const listings = await getMarketplaceListingsService(req.query);
@@ -215,6 +239,30 @@ router.patch(
     ]),
     validateSchema(updateListingSchema),
     updateListingController
+);
+
+// CREATE DRAFT LISTING
+router.post(
+    "/draft",
+    upload.fields([
+        { name: "images", maxCount: 10 },
+        { name: "videos", maxCount: 2 },
+    ]),
+    validateSchema(createDraftListingSchema),
+    createDraftListingController
+);
+
+// SAVE DRAFT LISTING
+router.patch(
+    "/:listingId/draft",
+    validateSchema(saveDraftListingSchema),
+    saveDraftListingController
+);
+
+// UNARCHIVE LISTING
+router.post(
+    "/:listingId/unarchive",
+    unarchiveListingController
 );
 
 // DELETE LISTING

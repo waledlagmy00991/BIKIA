@@ -52,6 +52,8 @@
 
 .end { gap: 8px; }
 
+.end { gap: 16px; }
+
 .logo {
     display: inline-flex;
     align-items: center;
@@ -85,7 +87,7 @@
 .nav ul {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -205,6 +207,29 @@
     transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), background-color .2s ease, box-shadow .25s ease;
 }
 /* end login */
+
+.supportHeadset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--dock-accent);
+    color: var(--dock-accent-ink);
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.supportHeadset:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(22, 163, 74, .35);
+}
+
+.supportHeadset:focus-visible {
+    outline: 2px solid var(--neon, #2f6fed);
+    outline-offset: 2px;
+}
 
 /* start tablet login */
 @media (max-width: 859px) {

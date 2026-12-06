@@ -10,6 +10,13 @@ import s from './WalletSection.module.css';
 
 const PRESETS = ['100', '250', '500', '1000', '5000'];
 const TRANSFER_PRESETS = ['50', '100', '250', '500'];
+const TRANSFER_FEE_RATE = 0.01;
+
+function transferFeeFor(amount) {
+  const value = Number(amount);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Math.round(value * TRANSFER_FEE_RATE * 100) / 100;
+}
 
 const COPY = {
   en: {
@@ -54,6 +61,8 @@ const COPY = {
     finding: 'Searching…',
     toLabel: 'Sending to',
     amountLabel: 'Amount (BAME)',
+    feeLabel: 'Platform fee (1%)',
+    totalLabel: 'Total deducted',
     confirmSend: 'Confirm transfer',
     sending: 'Sending…',
     transferDone: 'Transfer completed successfully!',
@@ -109,6 +118,8 @@ const COPY = {
     finding: 'جاري البحث…',
     toLabel: 'التحويل إلى',
     amountLabel: 'المبلغ (BAME)',
+    feeLabel: 'رسوم المنصة (1%)',
+    totalLabel: 'إجمالي الخصم',
     confirmSend: 'تأكيد التحويل',
     sending: 'جاري الإرسال…',
     transferDone: 'تم التحويل بنجاح!',
@@ -258,7 +269,6 @@ export default function WalletSection() {
       if (resultStatus === 'PAID') {
         setReceipt({
           data: {
-            transactionId: mockPending.id,
             title: c.topUpTitle,
             partyLabel: c.companyLabel,
             partyName: me?.company?.name ?? me?.user?.name ?? '—',
@@ -333,14 +343,14 @@ export default function WalletSection() {
       setTError(c.amountInvalid);
       return;
     }
-    if (amountNum > available) {
+    if (amountNum + transferFeeFor(amountNum) > available) {
       setTError(c.insufficient);
       return;
     }
     setTSending(true);
     setTError('');
     try {
-      const transferRes = await createWalletTransfer({
+      await createWalletTransfer({
         email: tRecipient.email,
         amount: String(amountNum),
         idempotencyKey: transferKeyRef.current,
@@ -348,7 +358,6 @@ export default function WalletSection() {
       setTransferOpen(false);
       setReceipt({
         data: {
-          transactionId: transferRes?.data?.id,
           title: c.transferTitle,
           partyLabel: c.toLabel,
           partyName: `${tRecipient.name ?? ''}${tRecipient.companyName ? ` — ${tRecipient.companyName}` : ''}`.replace(/^ — /, '') || '—',
@@ -373,7 +382,12 @@ export default function WalletSection() {
   };
 
   if (state.status === 'loading') {
-    return <p className={s.rowSub}>...</p>;
+    return (
+      <div className={s.wskel} aria-hidden="true">
+        <div className={s.wskel} style={{ minHeight: 18, maxWidth: '55%', margin: '22px' }} />
+        <div className={s.wskel} style={{ minHeight: 14, maxWidth: '80%', margin: '0 22px 22px' }} />
+      </div>
+    );
   }
   if (state.status === 'error' || !state.data) {
     return <p className={s.noticeErr}>{c.loadErr}</p>;
@@ -603,6 +617,16 @@ export default function WalletSection() {
                     required
                   />
                 </label>
+              </div>
+
+              <div className={s.recipientConfirm}>
+                <span className={s.recipientConfirmLabel}>{c.feeLabel}</span>
+                <strong className={s.recipientConfirmName}>
+                  {`${fmt(transferFeeFor(tAmount))} BAME`}
+                </strong>
+                <span className={s.rowSub}>
+                  {`${c.totalLabel}: ${fmt(Number(String(tAmount).trim() || 0) + transferFeeFor(tAmount))} BAME`}
+                </span>
               </div>
             </div>
 

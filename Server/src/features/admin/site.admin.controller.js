@@ -3,8 +3,10 @@ import generateError from "../../utils/generate.error.js";
 import {
     assignInspection,
     cancelAdminAuction,
+    deleteAdminNotification,
     getAdminCompany,
     getAdminDashboard,
+    getAdminFinance,
     getAdminListing,
     getAdminOrder,
     getAdminUser,
@@ -20,6 +22,7 @@ import {
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
+    markAllAdminNotificationsRead,
     resolveAdminDispute,
     reviewCompanyVerification,
     reviewListing,
@@ -45,6 +48,11 @@ const requireUuid = (value, label) => {
 
 const dashboardController = asyncWrapper(async (req, res) => {
     const data = await getAdminDashboard();
+    res.status(200).json({ success: true, data });
+});
+
+const financeController = asyncWrapper(async (req, res) => {
+    const data = await getAdminFinance();
     res.status(200).json({ success: true, data });
 });
 
@@ -230,6 +238,10 @@ const listWalletTransactionsController = asyncWrapper(async (req, res) => {
             "DEPOSIT_FORFEITURE",
             "INSPECTION_FEE_DEBIT",
             "INSPECTION_FEE_CREDIT",
+            "PLATFORM_FEE",
+            "TRANSFER_SENT",
+            "TRANSFER_RECEIVED",
+            "TRANSFER_FEE",
         ]),
         "wallet transaction type"
     );
@@ -267,6 +279,19 @@ const listNotificationsController = asyncWrapper(async (req, res) => {
 
 const markNotificationReadController = asyncWrapper(async (req, res) => {
     const data = await markAdminNotificationRead({
+        notificationId: requireUuid(req.params.notificationId, "notificationId"),
+        userId: req.userData.userId,
+    });
+    res.status(200).json({ success: true, data });
+});
+
+const markAllNotificationsReadController = asyncWrapper(async (req, res) => {
+    const data = await markAllAdminNotificationsRead({ userId: req.userData.userId });
+    res.status(200).json({ success: true, data });
+});
+
+const deleteNotificationController = asyncWrapper(async (req, res) => {
+    const data = await deleteAdminNotification({
         notificationId: requireUuid(req.params.notificationId, "notificationId"),
         userId: req.userData.userId,
     });
@@ -330,6 +355,8 @@ export {
     assignInspectionController,
     cancelAuctionController,
     dashboardController,
+    deleteNotificationController,
+    financeController,
     getCompanyController,
     getListingController,
     getOrderController,
@@ -345,6 +372,7 @@ export {
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
+    markAllNotificationsReadController,
     markNotificationReadController,
     resolveDisputeController,
     reviewCompanyController,

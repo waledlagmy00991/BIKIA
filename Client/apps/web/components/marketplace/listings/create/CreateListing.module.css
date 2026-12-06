@@ -517,6 +517,49 @@
     outline-offset: 3px;
 }
 
+.draft {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 18px;
+    border: 1px dashed var(--field-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .2s ease, color .2s ease;
+}
+
+.draft:hover:not(:disabled) {
+    border-color: var(--neon);
+    color: var(--ink-strong);
+}
+
+.draft:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 2px;
+}
+
+.draft:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.draftNote {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    border: 1px dashed var(--field-line);
+    border-radius: 12px;
+    background: var(--field-bg-soft);
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 600;
+}
+
 /* the arrow points the way the page reads: Previous looks back */
 .prev .arrow {
     transform: scaleX(-1);

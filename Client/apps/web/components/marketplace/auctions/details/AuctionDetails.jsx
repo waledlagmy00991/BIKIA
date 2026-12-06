@@ -118,6 +118,20 @@ export default function AuctionDetails({ auction }) {
     close: t('listings.close'),
     noImage: t('listings.noImage'),
   };
+  const listing = auction.listing ?? auction;
+  const shipValue = String(listing.shippingResponsibility ?? '').toLowerCase();
+  const shipLabel = ['seller', 'buyer', 'platform'].includes(shipValue) ? t(`listings.new.ship.${shipValue}`) : '';
+  const rawSpecs = listing.specification ?? listing.specifications;
+  const specText = typeof rawSpecs === 'string'
+    ? rawSpecs
+    : rawSpecs && typeof rawSpecs === 'object' && !Array.isArray(rawSpecs)
+      ? (rawSpecs.text?.trim() || Object.entries(rawSpecs).filter(([, v]) => v != null && String(v).trim() !== '').map(([k, v]) => `${k}: ${v}`).join(' · '))
+      : '';
+  const extraFacts = [
+    [t('listings.new.f.shippingResponsibility'), shipLabel],
+    [t('listings.new.f.unit'), listing.unit],
+    [t('listings.new.f.specification'), specText],
+  ].filter(([, value]) => value);
   const facts = [
     [t('auc.details.listingStatus'), auction.listingStatus ? t(`listings.manage.status.${auction.listingStatus}`) : '—'],
     [t('auc.details.type'), t('auc.details.typeValue')],
@@ -129,6 +143,7 @@ export default function AuctionDetails({ auction }) {
     [t('auc.details.endsAt'), auction.endAt ? endsOn : t('auc.details.endPending')],
     [t('auc.startingPrice'), `${money(auction.startingPrice)} ${t('auc.unit.egp')}`],
     [t('auc.details.increment'), `${money(auction.minimumBidIncrement)} ${t('auc.unit.egp')}`],
+    ...extraFacts,
   ];
   const soldAmount = auction.settlement?.soldAmount ?? auction.currentBid;
   const soldLabel = auction.settlement?.status === 'second-offer-accepted' ? 'auc.outcome.soldFallback' : 'auc.outcome.sold';
@@ -204,6 +219,18 @@ export default function AuctionDetails({ auction }) {
             <section className={styles.detailSection}>
               <h2>{t('auc.details.notes')}</h2>
               <p>{auction.quantityNotes}</p>
+            </section>
+          )}
+          {listing.storageRequirements && (
+            <section className={styles.detailSection}>
+              <h2>{t('listings.edit.storageRequirements')}</h2>
+              <p>{listing.storageRequirements}</p>
+            </section>
+          )}
+          {listing.defects && (
+            <section className={styles.detailSection}>
+              <h2>{t('listings.edit.defects')}</h2>
+              <p>{listing.defects}</p>
             </section>
           )}
           {listingPublished && (state === 'upcoming' || active) && (

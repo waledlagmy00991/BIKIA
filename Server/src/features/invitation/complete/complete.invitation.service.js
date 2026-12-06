@@ -104,8 +104,8 @@ const completeInvitationService = async ({
             },
         });
 
-        if (existingUser?.roles.some((role) => role.name === "SITE_ADMIN")) {
-            throw generateError("SITE_ADMIN users cannot be assigned through company invitations", 403);
+        if (existingUser?.roles.some((role) => ["SITE_ADMIN", "SUPPORT_TEAM"].includes(role.name))) {
+            throw generateError("Platform role users cannot be assigned through company invitations", 403);
         }
 
         let user;

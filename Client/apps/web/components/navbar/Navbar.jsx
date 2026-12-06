@@ -13,6 +13,7 @@ import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
+import SupportChatWidget from '@/components/support/SupportChatWidget';
 import styles from './Navbar.module.css';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -89,6 +90,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
   const authenticated = initialAuthenticated || clientAuthed;
   const { t, lang } = usePreferences();
+  const isSupportOnly = resolvedRole === 'SUPPORT';
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get('section') || 'home';
@@ -278,7 +280,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
               {ITEMS.map((it) => (
                 <li key={it.id}>
                   <Link href={it.href} data-tour={`nav-${it.id}`} className={styles.navLink} data-active={isActive(it.id) || undefined} aria-current={isActive(it.id) ? 'page' : undefined}>
-                    <Icon name={it.icon} size={18} />
+                    <Icon name={it.icon} size={22} />
                     <span>{t(it.labelKey)}</span>
                   </Link>
                 </li>
@@ -287,18 +289,35 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
           </nav>
 
           <div className={styles.end}>
-            <div className={styles.wideOnly}>
-              <NotificationsMenu {...notificationsMenuProps} />
-            </div>
-            <div className={styles.wideOnly} data-tour="nav-account">
-              {authenticated ? (
-                <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={resolvedUserName} role={resolvedRole} avatarUrl={resolvedAvatar} />
-              ) : (
-                <FlairButton href="/login" className={styles.navLogin}>
-                  {t('nav.login') || 'Login'}
-                </FlairButton>
-              )}
-            </div>
+            {isSupportOnly && authenticated && (
+              <>
+                <div className={styles.wideOnly}>
+                  <NotificationsMenu {...notificationsMenuProps} />
+                </div>
+                <div className={styles.wideOnly} data-tour="nav-account">
+                  <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
+                    <Icon name="headset" size={22} />
+                  </Link>
+                </div>
+              </>
+            )}
+            {!isSupportOnly && (
+              <>
+                <div className={styles.wideOnly}>
+                  <NotificationsMenu {...notificationsMenuProps} />
+                </div>
+                <SupportChatWidget />
+                <div className={styles.wideOnly} data-tour="nav-account">
+                  {authenticated ? (
+                    <ProfileMenu open={menu === 'profile-menu'} onToggle={setMenu} activeHref={activeProfileHref} onNavigate={() => setMenu(null)} userName={resolvedUserName} role={resolvedRole} avatarUrl={resolvedAvatar} />
+                  ) : (
+                    <FlairButton href="/login" className={styles.navLogin}>
+                      {t('nav.login') || 'Login'}
+                    </FlairButton>
+                  )}
+                </div>
+              </>
+            )}
             <button ref={burgerRef} type="button" className={`${styles.bubble} ${styles.burger}`} aria-expanded={open} aria-controls="site-menu" aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')} onClick={() => setOpen((v) => !v)}>
               <span />
               <span />
@@ -323,6 +342,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             </ul>
           </nav>
 
+          {!isSupportOnly && (
           <div className={styles.sheetAccount}>
             <button type="button" className={styles.sheetLink} aria-expanded={notifOpen} aria-controls="sheet-notifications" onClick={() => setNotifOpen((v) => !v)}>
               <span className={styles.sheetIcon}>
@@ -365,6 +385,18 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
               </Link>
             )}
           </div>
+          )}
+
+          {isSupportOnly && (
+            <div className={styles.sheetAccount}>
+              <form action="/api/auth/logout" method="post" className={styles.formReset} onSubmit={submitLogout}>
+                <button type="submit" className={styles.ghostPill}>
+                  <Icon name="logout" size={18} className={styles.flip} />
+                  {t('nav.signOut')}
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       </header>
       <div className={styles.scrim} data-open={open || undefined} onClick={close} aria-hidden />

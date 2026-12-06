@@ -9,6 +9,7 @@ import {
 } from "./wallet.ledger.service.js";
 import { sameMoney } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
+import { purgeConversationForOrder } from "../chat/chat.service.js";
 
 const ORDER_MEMBER_ROLES = new Set(["BUYER", "SELLER", "ADMIN", "OWNER"]);
 
@@ -84,7 +85,24 @@ const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 
         db.order.findMany({
             where,
             include: {
-                listing: { select: { id: true, title: true, unit: true, createdById: true, managerId: true } },
+                listing: {
+                    select: {
+                        id: true,
+                        title: true,
+                        unit: true,
+                        createdById: true,
+                        managerId: true,
+                        company: { select: { name: true } },
+                        media: {
+                            where: { type: "IMAGE" },
+                            orderBy: { displayOrder: "asc" },
+                            take: 1,
+                            select: { url: true },
+                        },
+                    },
+                },
+                buyerCompany: { select: { name: true } },
+                sellerCompany: { select: { name: true } },
                 dispute: true,
             },
             orderBy: { createdAt: "desc" },
@@ -135,12 +153,7 @@ const openOrderDispute = async ({
         throw generateError("Order not found", 404);
     }
 
-    if (
-        order.status !== "ESCROW" ||
-        order.escrowAmount.lessThanOrEqualTo(0) ||
-        !order.escrowReleaseAt ||
-        order.escrowReleaseAt <= now
-    ) {
+    if (order.status !== "ESCROW" || order.escrowAmount.lessThanOrEqualTo(0)) {
         throw generateError("This order is no longer eligible for a dispute", 409);
     }
 
@@ -272,6 +285,8 @@ const resolveOrderDispute = async (tx, {
         },
     });
 
+    await purgeConversationForOrder(tx, dispute.orderId);
+
     await writeAdminAudit(tx, {
         actorId,
         action: "ORDER_DISPUTE_RESOLVED",
@@ -317,18 +332,36 @@ const updateOrderShipping = async ({
     now = new Date(),
 }) => db.$transaction(async (tx) => {
     await lockOrder(tx, orderId);
-    const user = await requireOrderMember(tx, { userId, companyId });
     const order = await tx.order.findUnique({
         where: { id: orderId },
         include: { listing: { select: { shippingResponsibility: true } } },
     });
 
-    if (!order || order.sellerCompanyId !== companyId) {
+    if (!order) {
         throw generateError("Order not found", 404);
     }
-    if (!user.roles.some(({ name }) => ["SELLER", "ADMIN", "OWNER"].includes(name))) {
-        throw generateError("Seller company permissions are required", 403);
+
+    const platformShips = order.listing?.shippingResponsibility === "PLATFORM";
+    let user;
+
+    if (platformShips) {
+        user = await tx.user.findUnique({
+            where: { id: userId },
+            include: { roles: { select: { name: true } } },
+        });
+        if (!user || user.status !== "ACTIVE" || !user.roles.some(({ name }) => name === "SITE_ADMIN")) {
+            throw generateError("Only site administrators can update platform shipping", 403);
+        }
+    } else {
+        user = await requireOrderMember(tx, { userId, companyId });
+        if (order.sellerCompanyId !== companyId) {
+            throw generateError("Order not found", 404);
+        }
+        if (!user.roles.some(({ name }) => ["SELLER", "ADMIN", "OWNER"].includes(name))) {
+            throw generateError("Seller company permissions are required", 403);
+        }
     }
+
     if (order.status !== "ESCROW" || order.shippingStatus === "DELIVERED") {
         throw generateError("This order cannot be updated for shipping", 409);
     }
@@ -405,6 +438,8 @@ const confirmOrderDelivery = async ({
             ...(settlement && { status: "COMPLETED", escrowAmount: 0, completedAt: now }),
         },
     });
+
+    await purgeConversationForOrder(tx, order.id);
 
     await notifyCompanyMembers(tx, order.sellerCompanyId, {
         eventKey: `order-delivered:${order.id}`,

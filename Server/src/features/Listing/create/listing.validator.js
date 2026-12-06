@@ -78,6 +78,7 @@ const createListingSchema = z
       "SELLER",
       "BUYER",
       "ANY",
+      "PLATFORM",
     ]),
 
     categoryId: z.string().uuid("Invalid category ID"),

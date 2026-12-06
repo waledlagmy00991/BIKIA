@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import FlairButton from '@bikia/ui/FlairButton';
 import './permissions.css';
 
@@ -69,6 +69,14 @@ export default function PermissionsSection({
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('SELLER');
   const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  const cooling = cooldown > 0;
+  useEffect(() => {
+    if (!cooling) return undefined;
+    const timer = setInterval(() => setCooldown((c) => (c > 0 ? c - 1 : 0)), 1000);
+    return () => clearInterval(timer);
+  }, [cooling]);
   const members = data?.permissions?.members ?? data?.company?.members ?? data?.company?.employees ?? data?.employees ?? [];
   const canRemove = Boolean(onRemoveMember);
   const canInvite = Boolean(onInviteMember);
@@ -90,7 +98,10 @@ export default function PermissionsSection({
     setBusy(true);
     try {
       const result = await onInviteMember({ email, role: inviteRole });
-      if (result !== false) setInviteEmail('');
+      if (result !== false) {
+        setInviteEmail('');
+        setCooldown(30);
+      }
     } finally {
       setBusy(false);
     }
@@ -174,8 +185,8 @@ export default function PermissionsSection({
             onChange={(event) => setInviteRole(event.target.value)}
           />
         </label>
-        <FlairButton type="submit" className="permissions-inviteButton" disabled={!canInvite || busy || !inviteEmail.trim()}>
-          {t('dash.permissions.invite')}
+        <FlairButton type="submit" className="permissions-inviteButton" disabled={!canInvite || busy || cooldown > 0 || !inviteEmail.trim()}>
+          {cooldown > 0 ? `${t('dash.permissions.inviteWait')} ${cooldown}s` : t('dash.permissions.invite')}
         </FlairButton>
       </form>
 

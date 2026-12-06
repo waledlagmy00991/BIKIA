@@ -8,6 +8,7 @@ import {
     confirmOrderDelivery,
 } from "./order.service.js";
 import { payPurchaseOrder } from "../purchaseRequest/pay/pay.purchase.request.service.js";
+import { reportOrderNotReceived } from "../support/support.service.js";
 
 const ORDER_STATUSES = new Set([
     "AWAITING_PAYMENT",
@@ -128,11 +129,27 @@ const confirmOrderDeliveryController = asyncWrapper(async (req, res) => {
     res.status(200).json({ success: true, data });
 });
 
+const reportOrderNotReceivedController = asyncWrapper(async (req, res) => {
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+    if (!reason || reason.length > 2000) {
+        throw generateError("A reason between 1 and 2000 characters is required", 400);
+    }
+
+    const data = await reportOrderNotReceived({
+        orderId: requireOrderId(req.params.orderId),
+        userId: req.userData.userId,
+        companyId: req.userData.companyId,
+        reason,
+    });
+    res.status(201).json({ success: true, data });
+});
+
 export {
     confirmOrderDeliveryController,
     getOrderController,
     listOrdersController,
     openOrderDisputeController,
     payOrderController,
+    reportOrderNotReceivedController,
     updateOrderShippingController,
 };

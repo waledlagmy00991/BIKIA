@@ -1,4 +1,4 @@
-
+﻿
 .wrap {
   display: grid;
   gap: 10px;  
@@ -142,7 +142,7 @@
   place-items: start center;
   align-content: start;
   padding: 10px;
-  overflow: hidden;                 /* بدل overflow-y: auto */
+  overflow: hidden;                 /* ط¨ط¯ظ„ overflow-y: auto */
   overscroll-behavior: contain;
 }
 

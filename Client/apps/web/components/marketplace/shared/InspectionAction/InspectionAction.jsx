@@ -5,7 +5,10 @@ import { createPortal } from 'react-dom';
 import { inspectionFee } from '@bikia/catalog/inspections';
 import FlairButton from '@bikia/ui/FlairButton';
 import { useLoginGate } from '@/components/auth/LoginGate';
+import { useVerificationGate } from '@/components/auth/VerificationGate';
+import { useCompanyVerified } from '@/lib/auth/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { previewRequestToInspection } from '@/api/previews';
 import styles from './InspectionAction.module.css';
 
 function inspectionLabel(t, inspection) {
@@ -17,6 +20,8 @@ function inspectionLabel(t, inspection) {
 export default function InspectionAction({ title, inspection, onRequest, targetType = 'listing' }) {
   const { t } = usePreferences();
   const gate = useLoginGate();
+  const vgate = useVerificationGate();
+  const verification = useCompanyVerified();
   const [currentInspection, setCurrentInspection] = useState(inspection);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -39,6 +44,10 @@ export default function InspectionAction({ title, inspection, onRequest, targetT
 
   const openInspection = () => {
     if (!gate || !gate.requireLogin('inspect')) return;
+    if (verification.status === 'done' && !verification.verified) {
+      vgate?.requireVerification();
+      return;
+    }
     setError('');
     setOpen(true);
   };
@@ -50,10 +59,15 @@ export default function InspectionAction({ title, inspection, onRequest, targetT
     try {
       const result = await onRequest();
       if (!result?.ok) {
+        if (result?.code === 'auth') {
+          setOpen(false);
+          gate?.requireLogin?.('inspect');
+          return;
+        }
         setError(result?.code ?? 'unavailableService');
         return;
       }
-      setCurrentInspection(result.inspection);
+      setCurrentInspection(previewRequestToInspection(result.inspection) ?? result.inspection);
     } catch {
       setError('unavailableService');
     } finally {

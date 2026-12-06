@@ -1,10 +1,11 @@
-.cver-card {
+﻿.cver-card {
   display: grid;
-  gap: 12px;
-  padding: 20px;
+  gap: 14px;
+  padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--dash-card-strong, var(--card));
+  background: var(--dash-card, var(--card));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
 }
 .cver-statusRow {
   display: flex;
@@ -26,12 +27,19 @@
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
+  border: 1px solid transparent;
 }
-.cver-desc,
+.cver-desc {
+  margin: 0;
+  color: var(--ink-strong, var(--ink));
+  font-size: 14px;
+  line-height: 1.6;
+}
 .cver-hint {
   margin: 0;
   color: var(--mut);
   font-size: 14px;
+  line-height: 1.6;
 }
 .cver-reason {
   display: grid;
@@ -59,7 +67,7 @@
 }
 .cver-docs {
   display: grid;
-  gap: 10px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -67,8 +75,11 @@
 .cver-doc {
   display: grid;
   gap: 6px;
-  padding-block-end: 10px;
+  padding: 12px 0;
   border-block-end: 1px solid var(--line);
+}
+.cver-doc:first-child {
+  padding-block-start: 0;
 }
 .cver-doc:last-child {
   padding-block-end: 0;
@@ -91,12 +102,100 @@
   color: var(--neon-soft, var(--neon));
   font-weight: 600;
 }
+.cver-view {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cver-view:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--neon) 45%, var(--line));
+  color: var(--neon-soft, var(--neon));
+}
+.cver-view:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 .cver-form {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 16px;
+  gap: 16px;
 }
 .cver-wide {
   grid-column: 1 / -1;
+}
+.cver-file {
+  display: grid;
+  gap: 7px;
+}
+.cver-fileLabel {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.cver-fileBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 8px 8px 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  background: var(--field-bg-soft, transparent);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.cver-fileBox:hover {
+  border-color: color-mix(in srgb, var(--neon) 45%, var(--line));
+}
+.cver-fileBox:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--neon) 55%, transparent);
+  outline-offset: 1px;
+}
+.cver-fileBox.is-error {
+  border-color: var(--bad);
+}
+.cver-fileBox input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.cver-fileBox input[type="file"]:disabled {
+  cursor: default;
+}
+.cver-fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cver-fileBox.has-file .cver-fileName {
+  color: var(--ink);
+  font-weight: 500;
+}
+.cver-fileBtn {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--neon) 14%, transparent);
+  color: var(--neon-soft, var(--neon));
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.cver-fileError {
+  color: var(--bad);
+  font-size: 12.5px;
+  font-style: normal;
 }
 @media (max-width: 640px) {
   .cver-form {

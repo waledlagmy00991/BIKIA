@@ -1,4 +1,4 @@
-/* start reveal */
+﻿/* start reveal */
 .reveal[data-armed] {
     opacity: 0;
     transform: translateY(28px);

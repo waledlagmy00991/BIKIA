@@ -4,6 +4,7 @@ import { notifySiteAdmins, writeAdminAudit } from "../admin/admin.audit.service.
 import { reviewListing } from "../admin/site.admin.service.js";
 import { openOrderDispute } from "../auction/order.service.js";
 import { notifyRoleUsers, notifyUser } from "../notifications/user.notification.service.js";
+import { emitTicketList, emitTicketMessage, emitTicketStatus } from "../../socket/io.registry.js";
 
 const TICKET_STATUSES = new Set([
     "OPEN",
@@ -45,7 +46,7 @@ const requireSupportStaff = (roles) => {
 };
 
 const createSupportTicket = async ({ userId, subject, description, orderId, db = prisma }) => {
-    return db.$transaction(async (tx) => {
+    const ticket = await db.$transaction(async (tx) => {
         if (orderId) {
             const [order, user] = await Promise.all([
                 tx.order.findUnique({
@@ -80,6 +81,8 @@ const createSupportTicket = async ({ userId, subject, description, orderId, db =
         });
         return ticket;
     });
+    emitTicketList(ticket.id);
+    return ticket;
 };
 
 const reportOrderNotReceived = async ({ orderId, userId, companyId, reason, db = prisma }) => {
@@ -96,7 +99,7 @@ const reportOrderNotReceived = async ({ orderId, userId, companyId, reason, db =
 };
 
 const updateOwnSupportTicketStatus = async ({ ticketId, userId, status, db = prisma }) => {
-    return db.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
         const ticket = await tx.supportTicket.findUnique({ where: { id: ticketId } });
         if (!ticket || ticket.userId !== userId) {
             throw generateError("Support ticket not found", 404);
@@ -115,6 +118,8 @@ const updateOwnSupportTicketStatus = async ({ ticketId, userId, status, db = pri
             data: { status },
         });
     });
+    emitTicketStatus({ ticketId, status: updated.status });
+    return updated;
 };
 
 const closeOwnSupportTicket = async ({ ticketId, userId, db = prisma }) =>
@@ -272,7 +277,7 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
 };
 
 const replySupportTicket = async ({ ticketId, userId, roles, message, db = prisma }) => {
-    return db.$transaction(async (tx) => {
+    const { message: created, ticketStatus } = await db.$transaction(async (tx) => {
         const ticket = await tx.supportTicket.findUnique({ where: { id: ticketId } });
         if (!ticket) {
             throw generateError("Support ticket not found", 404);
@@ -292,7 +297,7 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
                 isInternal: false,
             },
         });
-        await tx.supportTicket.update({
+        const updatedTicket = await tx.supportTicket.update({
             where: { id: ticketId },
             data: isStaff
                 ? {
@@ -330,8 +335,15 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
                 resourceId: ticketId,
             });
         }
-        return created;
+        return { message: created, ticketStatus: updatedTicket.status };
     });
+
+    const full = await prisma.supportTicketMessage.findUnique({
+        where: { id: created.id },
+        include: { sender: { select: { id: true, name: true, email: true, avatarUrl: true } } },
+    });
+    emitTicketMessage({ ticketId, message: full ?? created, ticketStatus });
+    return created;
 };
 
 const addSupportTicketInternalNote = async ({ ticketId, userId, roles, message, db = prisma }) => {
@@ -359,7 +371,7 @@ const updateSupportTicketStatus = async ({ ticketId, userId, status, db = prisma
     if (!TICKET_STATUSES.has(status)) {
         throw generateError("Invalid ticket status", 400);
     }
-    return db.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
         const ticket = await tx.supportTicket.findUnique({ where: { id: ticketId } });
         if (!ticket) {
             throw generateError("Support ticket not found", 404);
@@ -385,6 +397,8 @@ const updateSupportTicketStatus = async ({ ticketId, userId, status, db = prisma
         });
         return updated;
     });
+    emitTicketStatus({ ticketId, status: updated.status });
+    return updated;
 };
 
 const assignSupportTicket = async ({ ticketId, assigneeId, actorId, db = prisma }) => {

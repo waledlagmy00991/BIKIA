@@ -7,6 +7,7 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getSessionUser } from "@/lib/auth/client";
 import { ensureAccessToken } from "@/api/client";
 import { createTicket, getTicket, listMyTickets, replyToTicket } from "@/api/support";
+import LinkifiedText from "./LinkifiedText";
 import { formatDateTime } from "@/components/orders/format";
 import { getSocket } from "@/lib/socket";
 import FlairButton from "@bikia/ui/FlairButton";
@@ -269,7 +270,7 @@ export default function SupportChatWidget({ className = "" }) {
                 )}
                 {bubbles.map((message) => (
                   <div key={message.id} className={`${styles.bubble} ${message.mine ? styles.bubbleMine : ""}`}>
-                    <p>{message.body}</p>
+                    <p><LinkifiedText text={message.body} watchLabel={t("support.videoLink")} /></p>
                     <span className={styles.bubbleMeta}>
                       {!message.mine && <span className={styles.agentTag}>{t("support.widget.agent")}</span>}
                       {message.mine && <span className={styles.ticks}>✓✓</span>}

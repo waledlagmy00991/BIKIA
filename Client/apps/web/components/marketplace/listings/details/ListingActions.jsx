@@ -10,6 +10,7 @@ import { createPurchaseRequest } from '@/api/purchaseRequests';
 import { requestInspection as requestInspectionApi } from '@/api/inspections';
 import { getSessionUser, useCompanyVerified } from '@/lib/auth/client';
 import { useLoginGate } from '@/components/auth/LoginGate';
+import { useVerificationGate } from '@/components/auth/VerificationGate';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import InspectionAction from '@/components/marketplace/shared/InspectionAction/InspectionAction';
 import { logAction } from '@/lib/log';
@@ -43,6 +44,7 @@ function canViewerManageListing(viewer, listing) {
 export default function ListingActions({ listing, viewerInspection }) {
   const { t } = usePreferences();
   const gate = useLoginGate();
+  const vgate = useVerificationGate();
   const verification = useCompanyVerified();
   const router = useRouter();
   const [viewer, setViewer] = useState(null);
@@ -69,7 +71,10 @@ export default function ListingActions({ listing, viewerInspection }) {
 
   const openBuy = () => {
     if (!gate || !gate.requireLogin('buy')) return;
-    if (unverified) return;
+    if (unverified) {
+      vgate?.requireVerification();
+      return;
+    }
     setQuantity(String(minimumOrder));
     setNote('');
     setBuyError('');
@@ -106,6 +111,11 @@ export default function ListingActions({ listing, viewerInspection }) {
       logAction('listings.purchaseRequest', { id: String(listing.id), quantity: requestedQuantity });
       setBuyState('sent');
     } catch (err) {
+      if (err?.data?.code === 'auth' || err?.status === 401) {
+        setBuyOpen(false);
+        gate?.requireLogin?.('buy');
+        return;
+      }
       setBuyError(err?.data?.code ? t(`orders.err.${err.data.code}`) : err?.message || t('orders.err.unavailableService'));
       setBuyState('idle');
     }

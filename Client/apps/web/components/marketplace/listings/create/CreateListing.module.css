@@ -1,4 +1,4 @@
-/* Listing creation wizard. Fields reuse the Listings styles (listings.module.css);
+﻿/* Listing creation wizard. Fields reuse the Listings styles (listings.module.css);
    everything here uses the site's theme tokens and works in LTR and RTL. */
 
 .wizard {
@@ -393,7 +393,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--accent-text);
+    color: var(--neon);
     font: inherit;
     font-size: 14px;
     font-weight: 700;
@@ -761,7 +761,7 @@
 }
 
 .sel[data-open="true"] > svg {
-    color: var(--neon);
+    color: var(--accent-text);
     transform: translateY(-50%) rotate(180deg);
 }
 

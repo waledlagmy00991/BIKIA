@@ -1,5 +1,20 @@
 import { get, post } from './client';
 
+export function previewRequestToInspection(request) {
+  if (!request || typeof request !== 'object') return null;
+  const delivered = Boolean(request.previewDeliveredAt) || String(request.status ?? '').toUpperCase() === 'COMPLETED';
+  return {
+    id: request.id,
+    ...(request.listingId ? { listingId: request.listingId } : {}),
+    ...(request.auctionId ? { auctionId: request.auctionId } : {}),
+    fee: request.serviceFee,
+    status: delivered ? 'completed' : 'in-progress',
+    requestedAt: request.createdAt,
+    paidAt: request.paidAt,
+    completedAt: request.previewDeliveredAt ?? request.completedAt ?? null,
+  };
+}
+
 export function requestPreview(body) {
   return post('/previews/requests', body);
 }

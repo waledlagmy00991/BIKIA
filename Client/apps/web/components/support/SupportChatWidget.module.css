@@ -1,4 +1,4 @@
-.navBtn {
+﻿.navBtn {
     --btn-radius: 999px;
     --btn-padding: 0;
     --btn-font: 13px;
@@ -146,6 +146,7 @@
     margin: 0;
     white-space: pre-wrap;
     word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 .bubbleMine {

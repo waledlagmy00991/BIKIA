@@ -9,6 +9,7 @@ import {
     updateSupportTicketStatus,
 } from '../features/support/support.service.js';
 import generateError from '../utils/generate.error.js';
+import { registerIo } from './io.registry.js';
 
 const STAFF_ROLES = ['SUPPORT_TEAM', 'SITE_ADMIN'];
 const TICKET_STATUSES = ['OPEN', 'IN_PROGRESS', 'WAITING_FOR_USER', 'RESOLVED', 'CLOSED'];
@@ -58,6 +59,7 @@ export function initSocket(httpServer) {
             credentials: true,
         },
     });
+    registerIo(io);
 
     io.use(async (socket, next) => {
         try {
@@ -127,13 +129,7 @@ export function initSocket(httpServer) {
                     where: { id: ticketId },
                     select: { status: true },
                 });
-                io.to(ticketRoom(ticketId)).emit('ticket:message', {
-                    ticketId,
-                    message: full,
-                    ticketStatus: ticketRow?.status,
-                });
-                io.to(STAFF_ROOM).emit('ticket:list', { ticketId });
-                ack?.({ ok: true, message: full });
+                ack?.({ ok: true, message: full, ticketStatus: ticketRow?.status });
             } catch (error) {
                 ack?.({ ok: false, message: error.message });
             }
@@ -150,8 +146,6 @@ export function initSocket(httpServer) {
                     status,
                     userId: user.userId,
                 });
-                io.to(ticketRoom(ticketId)).emit('ticket:status', { ticketId, status: updated.status });
-                io.to(STAFF_ROOM).emit('ticket:list', { ticketId });
                 ack?.({ ok: true, status: updated.status });
             } catch (error) {
                 ack?.({ ok: false, message: error.message });

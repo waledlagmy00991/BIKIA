@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { getSessionUser } from '@/lib/auth/client';
-import { getInspections } from '@/api/inspections';
+import { getMyPreviews, previewRequestToInspection } from '@/api/previews';
 import ListingActions from './ListingActions';
 import ListingGallery from './ListingGallery';
 import SpotCard from '@/components/marketplace/shared/SpotCard';
@@ -43,22 +43,6 @@ function buildDetails(t, listing) {
   return rows.filter(([, value]) => value);
 }
 
-function inspectionFrom(payload) {
-  const data = payload?.data ?? payload;
-  const raw = Array.isArray(data) ? data[0] : (data?.inspection ?? data);
-  if (!raw || typeof raw !== 'object') return null;
-  return {
-    id: raw.id,
-    ...(raw.listingId ? { listingId: raw.listingId } : {}),
-    ...(raw.auctionId ? { auctionId: raw.auctionId } : {}),
-    fee: raw.fee,
-    status: raw.status,
-    requestedAt: raw.requestedAt,
-    paidAt: raw.paidAt,
-    completedAt: raw.completedAt,
-  };
-}
-
 export default function ListingDetails({ listing }) {
   const { t } = usePreferences();
   const [viewerInspection, setViewerInspection] = useState(null);
@@ -66,9 +50,12 @@ export default function ListingDetails({ listing }) {
   useEffect(() => {
     if (!getSessionUser()) return undefined;
     let alive = true;
-    getInspections({ listingId: listing.id })
+    getMyPreviews()
       .then((payload) => {
-        if (alive) setViewerInspection(inspectionFrom(payload));
+        if (!alive) return;
+        const items = Array.isArray(payload?.data) ? payload.data : [];
+        const match = items.find((item) => String(item?.listingId ?? '') === String(listing.id));
+        setViewerInspection(previewRequestToInspection(match));
       })
       .catch(() => {});
     return () => {

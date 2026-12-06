@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useLoginGate } from '@/components/auth/LoginGate';
+import { useVerificationGate } from '@/components/auth/VerificationGate';
 import { useCompanyVerified } from '@/lib/auth/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { calculateAuctionDeposit, nextBid } from '@bikia/catalog/auctions';
@@ -14,6 +15,7 @@ import styles from './AuctionBidAction.module.css';
 export default function AuctionBidAction({ auction, viewerDeposit, canBid = true }) {
   const { t: translate, lang } = usePreferences();
   const gate = useLoginGate();
+  const vgate = useVerificationGate();
   const verification = useCompanyVerified();
   const router = useRouter();
   const depositAmount = calculateAuctionDeposit(auction);
@@ -61,7 +63,10 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
 
   const openDeposit = () => {
     if (!gate || !gate.requireLogin('bid')) return;
-    if (unverified) return;
+    if (unverified) {
+      vgate?.requireVerification();
+      return;
+    }
     if (viewerDeposit?.status === 'forfeited') {
       setError('depositForfeited');
       return;
@@ -85,6 +90,15 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
   };
 
   const handleApiError = (err) => {
+    if (err?.data?.code === 'auth' || err?.status === 401) {
+      setDepositOpen(false);
+      gate?.requireLogin?.('bid');
+      return;
+    }
+    if (err?.data?.code === 'insufficientBalance' || /BAME|enough/i.test(err?.message ?? '')) {
+      setError('insufficientBalance');
+      return;
+    }
     if (err?.data?.code) setError(err.data.code);
     else if (err?.message && err.message !== 'Request failed') setError(`raw:${err.message}`);
     else setError('unavailable');

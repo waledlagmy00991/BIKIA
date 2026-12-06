@@ -1,4 +1,4 @@
-/* start intro */
+﻿/* start intro */
 .wrap {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);

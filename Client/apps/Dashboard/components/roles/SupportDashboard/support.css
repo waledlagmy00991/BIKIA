@@ -1,4 +1,4 @@
-.sup-overview,
+﻿.sup-overview,
 .sup-tickets {
   display: grid;
   gap: 20px;
@@ -621,6 +621,7 @@
   margin: 0;
   font-size: 14px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .sup-bubbleMeta {
   display: flex;

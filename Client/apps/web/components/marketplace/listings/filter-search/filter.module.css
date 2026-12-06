@@ -1,4 +1,4 @@
-/* start search */
+﻿/* start search */
 .searchRow {
     display: flex;
     align-items: center;
@@ -424,7 +424,7 @@
 }
 
 .reset {
-    color: var(--accent-text);
+    color: var(--neon);
     font-size: 14px;
     font-weight: 700;
     text-align: center;
@@ -743,5 +743,5 @@
 
 .camMenuItem:hover {
     background: color-mix(in srgb, var(--neon) 12%, transparent);
-    color: var(--neon);
+    color: var(--accent-text);
 }

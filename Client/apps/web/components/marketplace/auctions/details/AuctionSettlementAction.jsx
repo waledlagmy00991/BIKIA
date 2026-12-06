@@ -50,7 +50,13 @@ export default function AuctionSettlementAction({ auction, viewer }) {
       await auctionAction(auction.id, { action });
       router.refresh();
     } catch (err) {
-      setError(err?.data?.code ?? 'unavailable');
+      if (err?.data?.code === 'auth' || err?.status === 401) {
+        setError('auth');
+      } else if (err?.data?.code === 'insufficientBalance' || /BAME|enough/i.test(err?.message ?? '')) {
+        setError('insufficientBalance');
+      } else {
+        setError(err?.data?.code ?? 'unavailable');
+      }
     } finally {
       setBusy(false);
     }

@@ -1,4 +1,4 @@
-.dashboard-layout {
+﻿.dashboard-layout {
   --dashboard-overlay: rgba(0, 0, 0, 0.42);
   position: relative;
   isolation: isolate;

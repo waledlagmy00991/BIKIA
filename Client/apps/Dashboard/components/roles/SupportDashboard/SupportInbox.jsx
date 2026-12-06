@@ -13,6 +13,7 @@ import {
 } from '../../../../web/api/support';
 import { getSocket } from '../../../../web/lib/socket';
 import MessageAvatar from '../../../../web/components/chat/MessageAvatar';
+import LinkifiedText from '../../../../web/components/support/LinkifiedText';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import { Toast } from '../../shared/sections/Orders/components/Feedback';
 import './support.css';
@@ -392,7 +393,7 @@ export default function SupportInbox({ t, language = 'en' }) {
                         <strong>{message.isInternal ? s('tk.note') : message.sender?.name ?? '—'}</strong>
                         <small>{fmtDate(message.createdAt)}</small>
                       </div>
-                      <p>{message.message}</p>
+                      <p><LinkifiedText text={message.message} watchLabel={s('videoLink')} /></p>
                     </div>
                   </div>
                 ))

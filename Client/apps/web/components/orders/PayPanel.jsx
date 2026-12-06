@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
@@ -23,6 +24,7 @@ export default function PayPanel({ request, onChanged }) {
   const reload = useMemo(() => onChanged ?? (() => router.refresh()), [onChanged, router]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [insufficient, setInsufficient] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const lastRefresh = useRef(0);
@@ -45,6 +47,7 @@ export default function PayPanel({ request, onChanged }) {
     setTermsOpen(false);
     setBusy(true);
     setError('');
+    setInsufficient(false);
     try {
       await purchaseRequestAction({
         action: 'pay',
@@ -52,7 +55,11 @@ export default function PayPanel({ request, onChanged }) {
       });
       reload();
     } catch (err) {
-      setError(err?.data?.code ? t(`orders.err.${err.data.code}`) : err?.message || t('orders.err.unavailableService'));
+      if (err?.data?.code === 'insufficientBalance' || /BAME|enough/i.test(err?.message ?? '')) {
+        setInsufficient(true);
+      } else {
+        setError(err?.data?.code ? t(`orders.err.${err.data.code}`) : err?.message || t('orders.err.unavailableService'));
+      }
     } finally {
       setBusy(false);
     }
@@ -102,6 +109,14 @@ export default function PayPanel({ request, onChanged }) {
       )}
       {!accepted && MESSAGES[request.status] && <p className={styles.info}>{t(MESSAGES[request.status])}</p>}
       {error && <p className={styles.error}>{error}</p>}
+      {insufficient && (
+        <p className={styles.error} role="alert">
+          {t('orders.err.insufficientBalance')}{' '}
+          <Link href="/dashboard?section=wallet" className={styles.walletLink}>
+            {t('orders.err.topUp')}
+          </Link>
+        </p>
+      )}
       <DeliveryTermsGate
         open={termsOpen}
         busy={busy}

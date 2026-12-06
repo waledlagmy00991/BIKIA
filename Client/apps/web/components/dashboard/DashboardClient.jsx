@@ -1443,7 +1443,9 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
         body: JSON.stringify(body),
       });
       if (!response.ok) {
-        setNotice(t('bd.req.failed'));
+        const payload = await response.json().catch(() => ({}));
+        const message = payload?.error || payload?.message || '';
+        setNotice(/BAME|enough/i.test(message) ? t('orders.err.insufficientBalance') : t('bd.req.failed'));
         return;
       }
       router.refresh();

@@ -1,4 +1,4 @@
-/* start hero */
+﻿/* start hero */
 .page {
     --accent: var(--neon-fill);
     --accent-ink: var(--neon-fill-ink);
@@ -200,7 +200,7 @@
     margin-top: auto;
     padding-top: 10px;
     align-self: flex-end;
-    color: var(--accent-text);
+    color: var(--neon-soft);
     font-weight: 700;
     text-decoration: none;
 }
@@ -227,7 +227,7 @@
     padding: 3px 9px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--neon) 14%, transparent);
-    color: var(--neon-soft);
+    color: var(--neon);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .02em;
@@ -254,7 +254,7 @@
 }
 
 .cardMeta span+span::before {
-    content: "·";
+    content: "آ·";
     margin-right: 10px;
 }
 
@@ -394,7 +394,7 @@
 }
 
 .selectWrap:focus-within .caret {
-    color: var(--neon);
+    color: var(--neon-soft);
 }
 
 /* end form fields */
@@ -500,7 +500,7 @@
 .cardType_fixed {
     background: color-mix(in srgb, var(--card) 82%, transparent);
     border: 1px solid color-mix(in srgb, var(--neon) 45%, var(--line));
-    color: var(--neon-soft);
+    color: var(--accent-text);
 }
 
 .cardType_dynamic {

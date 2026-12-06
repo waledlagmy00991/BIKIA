@@ -6,6 +6,7 @@ import { debitAvailableWallet, creditAvailableWallet } from "../auction/wallet.l
 import { INSPECTION_FEE_BAME } from "../auction/auction.lifecycle.service.js";
 import { notifyRoleUsers, notifyUser } from "../notifications/user.notification.service.js";
 import { notifySiteAdmins } from "../admin/admin.audit.service.js";
+import { emitTicketMessage } from "../../socket/io.registry.js";
 
 const PREVIEW_VIDEO_MESSAGE = (title, url) =>
     `Preview video for "${title}" is ready.\n\n${url}`;
@@ -85,17 +86,15 @@ const requestPreview = async ({ listingId, auctionId, userId, companyId, db = pr
             throw generateError("This auction is not accepting preview requests", 409);
         }
 
-        const pending = await tx.inspectionRequest.findFirst({
+        const existing = await tx.inspectionRequest.findFirst({
             where: {
                 listingId: listing.id,
                 requestedById: user.id,
-                paymentStatus: "PAID",
-                previewDeliveredAt: null,
             },
             select: { id: true },
         });
-        if (pending) {
-            throw generateError("You already have a pending preview request for this listing", 409);
+        if (existing) {
+            throw generateError("You already requested a preview for this listing", 409);
         }
 
         const { company: platformCompany } = await getPlatformWallet(tx);
@@ -350,7 +349,7 @@ const uploadPreviewVideo = async ({ listingId, requestId, file, actorUserId, db 
                 ticketId = ticket.id;
             }
 
-            await tx.supportTicketMessage.create({
+            const chatMessage = await tx.supportTicketMessage.create({
                 data: {
                     ticketId,
                     senderId: actorUserId,
@@ -376,10 +375,14 @@ const uploadPreviewVideo = async ({ listingId, requestId, file, actorUserId, db 
                 resourceType: "SupportTicket",
                 resourceId: ticketId,
             });
-            results.push({ requestId: request.id, ticketId });
+            results.push({ requestId: request.id, ticketId, message: chatMessage });
         }
         return results;
     });
+
+    for (const delivery of delivered) {
+        emitTicketMessage({ ticketId: delivery.ticketId, message: delivery.message });
+    }
 
     return { delivered: delivered.length, videoUrl, deliveries: delivered };
 };

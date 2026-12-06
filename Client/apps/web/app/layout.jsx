@@ -4,6 +4,7 @@ import { getLang, getTheme } from '@/lib/i18n/server';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
 import { UserNotificationsProvider } from '@/components/providers/UserNotificationsProvider';
 import { LoginGateProvider } from '@/components/auth/LoginGate';
+import { VerificationGateProvider } from '@/components/auth/VerificationGate';
 import DashboardNavbar from '@/components/navbar/DashboardNavbar/DashboardNavbar';
 import { Suspense } from 'react';
 import BootSplash from '@/components/loading/BootSplash';
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }) {
         <PreferencesProvider initialLang={lang} initialTheme={theme}>
           <UserNotificationsProvider>
           <LoginGateProvider authenticated={false}>
+            <VerificationGateProvider>
             <DashboardNavbar authenticated={false} />
             {children}
             <SiteTour />
@@ -44,6 +46,7 @@ export default async function RootLayout({ children }) {
               <RefreshButton />
             </Suspense>
             <FlairHover />
+            </VerificationGateProvider>
           </LoginGateProvider>
           </UserNotificationsProvider>
         </PreferencesProvider>

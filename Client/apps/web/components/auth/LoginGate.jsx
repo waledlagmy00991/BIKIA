@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { getAccessToken } from '@/api/client';
+import { getSessionUser } from '@/lib/auth/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import FlairButton from '@bikia/ui/FlairButton';
 import s from './LoginGate.module.css';
@@ -28,7 +28,7 @@ export function LoginGateProvider({ authenticated = false, children }) {
 
   const requireLogin = useCallback(
     (next = 'generic') => {
-      if (authenticated || Boolean(getAccessToken())) return true;
+      if (authenticated || Boolean(getSessionUser())) return true;
       setKind(next);
       setLeaving(false);
       setOpen(true);
@@ -109,14 +109,14 @@ export function LoginGateProvider({ authenticated = false, children }) {
             <h2 id="login-gate-title">{t('auth.gate.title')}</h2>
             <p id="login-gate-body">{t(BODY_KEY[kind] ?? BODY_KEY.generic)}</p>
             <div className={s.actions}>
-              <FlairButton href={`/login?next=${encodeURIComponent(next)}`} className={s.signIn}>
+              <FlairButton href={`/login?next=${encodeURIComponent(next)}`} className={s.signIn} onClick={close}>
                 {t('login.submit')}
               </FlairButton>
               <FlairButton type="button" className={s.later} onClick={close}>
                 {t('auth.gate.later')}
               </FlairButton>
             </div>
-            <Link href="/register" className={s.register}>
+            <Link href="/register" className={s.register} onClick={close}>
               {t('auth.gate.register')}
             </Link>
           </div>

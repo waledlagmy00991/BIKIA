@@ -1,4 +1,4 @@
-.dashboard-sidebar {
+﻿.dashboard-sidebar {
   --sidebar-surface: var(--dash-card-strong, var(--dash-card, #121614));
   --sidebar-text: var(--neon-soft, #8fe05e);
   --sidebar-muted: var(--neon-soft, #8fe05e);

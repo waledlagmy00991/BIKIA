@@ -16,7 +16,7 @@ import {
 } from '@bikia/catalog/auctions';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { getSessionUser } from '@/lib/auth/client';
-import { getInspections } from '@/api/inspections';
+import { getMyPreviews, previewRequestToInspection } from '@/api/previews';
 import AuctionBidAction from './AuctionBidAction';
 import AuctionInspectionAction from './AuctionInspectionAction';
 import AuctionSellerChoices from './AuctionSellerChoices';
@@ -31,22 +31,6 @@ function formatDateTime(lang, value) {
   const parsed = Date.parse(value ?? '');
   if (!Number.isFinite(parsed)) return '—';
   return new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(parsed));
-}
-
-function inspectionFrom(payload) {
-  const data = payload?.data ?? payload;
-  const raw = Array.isArray(data) ? data[0] : (data?.inspection ?? data);
-  if (!raw || typeof raw !== 'object') return null;
-  return {
-    id: raw.id,
-    ...(raw.listingId ? { listingId: raw.listingId } : {}),
-    ...(raw.auctionId ? { auctionId: raw.auctionId } : {}),
-    fee: raw.fee,
-    status: raw.status,
-    requestedAt: raw.requestedAt,
-    paidAt: raw.paidAt,
-    completedAt: raw.completedAt,
-  };
 }
 
 export default function AuctionDetails({ auction }) {
@@ -68,9 +52,17 @@ export default function AuctionDetails({ auction }) {
       sellerDecision: auctionSellerDecision(auction, viewerId),
       canChooseSellerAction: auctionSellerChoices(auction, viewerId),
     });
-    getInspections({ auctionId: auction.id })
+    getMyPreviews()
       .then((payload) => {
-        if (alive) setViewer((current) => (current ? { ...current, inspection: inspectionFrom(payload) } : current));
+        if (!alive) return;
+        const items = Array.isArray(payload?.data) ? payload.data : [];
+        const listingId = auction.listingId ?? auction.listing?.id;
+        const match = items.find((item) =>
+          String(item?.auctionId ?? '') === String(auction.id) ||
+          (listingId != null && String(item?.listingId ?? '') === String(listingId)),
+        );
+        const inspection = previewRequestToInspection(match);
+        setViewer((current) => (current ? { ...current, inspection } : current));
       })
       .catch(() => {});
     return () => {

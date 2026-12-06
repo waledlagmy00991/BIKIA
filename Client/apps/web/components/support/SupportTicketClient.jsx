@@ -6,6 +6,7 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getTicket, replyToTicket } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
 import MessageAvatar from "@/components/chat/MessageAvatar";
+import LinkifiedText from "./LinkifiedText";
 import { ChatSkeleton } from "@/components/shared/Skeletons";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
@@ -110,7 +111,7 @@ export default function SupportTicketClient({ ticketId }) {
                     <strong>{item.sender?.name ?? (item.mine ? t("chat.you") : "—")}</strong>
                     <small>{formatDateTime(lang, item.createdAt)}</small>
                   </div>
-                  <p>{item.message}</p>
+                  <p><LinkifiedText text={item.message} watchLabel={t("support.videoLink")} /></p>
                 </div>
               </div>
             ))}

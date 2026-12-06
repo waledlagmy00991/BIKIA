@@ -1,4 +1,4 @@
-/* start page */
+﻿/* start page */
 .page {
     --accent: var(--neon-fill);
     --accent-ink: var(--neon-fill-ink);
@@ -48,7 +48,7 @@
 .back {
     display: inline-block;
     margin-bottom: 10px;
-    color: var(--accent-text);
+    color: var(--neon-soft);
     font-weight: 700;
     text-decoration: none;
 }
@@ -105,7 +105,7 @@
 
 .clear,
 .cancel {
-    color: var(--accent-text);
+    color: var(--neon-soft);
     font-weight: 700;
     text-decoration: none;
 }
@@ -211,7 +211,7 @@
     padding: 2px 9px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--neon) 14%, transparent);
-    color: var(--neon-soft);
+    color: var(--neon);
     font-size: 13px;
     font-weight: 700;
 }
@@ -350,7 +350,7 @@
 }
 
 .price {
-    color: var(--neon);
+    color: var(--accent-text);
 }
 
 .currency {
@@ -372,7 +372,7 @@
     padding: 8px 10px;
     border-radius: 10px;
     background: var(--field-bg-soft);
-    color: var(--neon-soft);
+    color: var(--accent-text);
     font-size: 16px;
     font-weight: 700;
     text-align: center;

@@ -1,4 +1,4 @@
-/* start requests */
+﻿/* start requests */
 .list {
     display: grid;
     gap: 16px;
@@ -163,6 +163,17 @@
     margin: 0;
     color: #ff6b6b;
     font-size: 14px;
+}
+
+.walletLink {
+    color: var(--neon);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.walletLink:hover {
+    color: var(--ink-strong);
 }
 
 .notice {

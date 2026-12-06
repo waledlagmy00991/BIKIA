@@ -185,16 +185,20 @@ export default function CompanyVerification({ lang, hideTitle = false }) {
               <h3 className="cver-heading cver-wide">{status === 'REJECTED' ? s('formTitleAgain') : s('formTitle')}</h3>
               <p className="cver-hint cver-wide">{s('formHint')}</p>
               {REQUIRED_DOCUMENTS.map(({ type }) => (
-                <label key={type} className="ux-field">
-                  <span>{s(`doc.${type}`)}</span>
-                  <input
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-                    aria-invalid={Boolean(errors[type])}
-                    disabled={busy}
-                    onChange={(event) => pickFile(type, event.target.files?.[0])}
-                  />
-                  {errors[type] && <em>{errors[type]}</em>}
+                <label key={type} className="cver-file">
+                  <span className="cver-fileLabel">{s(`doc.${type}`)}</span>
+                  <span className={`cver-fileBox${errors[type] ? ' is-error' : ''}${files[type] ? ' has-file' : ''}`}>
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                      aria-invalid={Boolean(errors[type])}
+                      disabled={busy}
+                      onChange={(event) => pickFile(type, event.target.files?.[0])}
+                    />
+                    <span className="cver-fileName">{files[type]?.name ?? s('noFile')}</span>
+                    <span className="cver-fileBtn">{s('choose')}</span>
+                  </span>
+                  {errors[type] && <em className="cver-fileError">{errors[type]}</em>}
                 </label>
               ))}
               {formError && <p className="db-notice db-notice_error cver-wide" role="alert">{formError}</p>}

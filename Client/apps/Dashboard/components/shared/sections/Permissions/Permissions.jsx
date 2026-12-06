@@ -192,7 +192,20 @@ export default function PermissionsSection({
 
       <div>
         <h2>{t('dash.permissions.members')}</h2>
-        {loading ? <p className="dashboard-empty-state">{t('auth.loading')}</p> : members.length ? renderTable(members) : <p className="dashboard-empty-state">{t('dash.common.noData')}</p>}
+        {loading ? (
+          <table className="perm-skelTable" aria-hidden="true">
+            <tbody>
+              {Array.from({ length: 5 }).map((_, row) => (
+                <tr key={row}>
+                  <td><span className="perm-skel perm-skelLine" style={{ width: '70%' }} /></td>
+                  <td><span className="perm-skel perm-skelLine" style={{ width: '80%' }} /></td>
+                  <td><span className="perm-skel perm-skelLine" style={{ width: '45%' }} /></td>
+                  <td><span className="perm-skel perm-skelBtn" /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : members.length ? renderTable(members) : <p className="dashboard-empty-state">{t('dash.common.noData')}</p>}
       </div>
     </section>
   );

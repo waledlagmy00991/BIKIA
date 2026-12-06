@@ -6,20 +6,6 @@
 
 import { useId } from 'react';
 
-const TONE_ACCENTS = {
-  green: '#8fe05e',
-  teal: '#3fd4b4',
-  gold: '#e3b341',
-  indigo: '#7c8cf8',
-  rose: '#e57ca8',
-  red: '#f06e6e',
-  violet: '#a688fa',
-  orange: '#ef8b42',
-  amber: '#d9a84e',
-  cyan: '#48cae4',
-  blue: '#6ba7e8',
-};
-
 const DEFAULT_ICON = (
   <svg
     viewBox="0 0 24 24"
@@ -90,7 +76,6 @@ export default function StatCard({
   subtitle,
   scope,
   icon,
-  tone,
   value,
   primaryLabel,
   primaryValue,
@@ -108,8 +93,6 @@ export default function StatCard({
   ariaLabel,
 }) {
   const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const accentColor = TONE_ACCENTS[tone];
-  const styleVars = accentColor ? { '--stat-accent': accentColor } : undefined;
   const heading = title ?? label ?? '';
   const sub = subtitle ?? scope ?? '';
   const mainLabel = primaryLabel ?? label ?? '';
@@ -121,7 +104,6 @@ export default function StatCard({
     <button
       type="button"
       className={`bikia-stat-card${active ? ' bikia-stat-card-active' : ''}`}
-      style={styleVars}
       onClick={onClick}
       aria-expanded={onClick ? active : undefined}
       aria-label={ariaLabel ?? (heading ? String(heading) : undefined)}

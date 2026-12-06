@@ -299,16 +299,7 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
         });
         const updatedTicket = await tx.supportTicket.update({
             where: { id: ticketId },
-            data: isStaff
-                ? {
-                      status:
-                          ticket.status === "CLOSED"
-                              ? "CLOSED"
-                              : ticket.status === "OPEN"
-                                ? "IN_PROGRESS"
-                                : "WAITING_FOR_USER",
-                  }
-                : { status: ticket.status === "CLOSED" ? "CLOSED" : "IN_PROGRESS" },
+            data: { status: ticket.status === "CLOSED" ? "CLOSED" : "IN_PROGRESS" },
         });
         if (isStaff) {
             await notifyUser(tx, ticket.userId, {

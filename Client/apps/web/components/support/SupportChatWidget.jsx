@@ -128,7 +128,9 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
     getSocket().then((instance) => {
       if (disposed || !instance) return;
       sock = instance;
-      instance.emit('ticket:join', { ticketId });
+      const join = () => instance.emit('ticket:join', { ticketId });
+      join();
+      instance.on('connect', join);
 
       const onMessage = (payload) => {
         if (payload?.ticketId !== ticketId) return;
@@ -149,6 +151,7 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
       instance.on('ticket:status', onStatus);
 
       return () => {
+        instance.off('connect', join);
         instance.off('ticket:message', onMessage);
         instance.off('ticket:status', onStatus);
         instance.emit('ticket:leave', { ticketId });

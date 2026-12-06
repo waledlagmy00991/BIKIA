@@ -12,10 +12,12 @@ import {
   updateTicketStatus,
 } from '../../../../web/api/support';
 import { getSocket } from '../../../../web/lib/socket';
+import { getSessionUser } from '../../../../web/lib/auth/client';
 import MessageAvatar from '../../../../web/components/chat/MessageAvatar';
 import LinkifiedText from '../../../../web/components/support/LinkifiedText';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import { Toast } from '../../shared/sections/Orders/components/Feedback';
+import { SupBubblesSkeleton, SupInboxSkeleton } from './SupportSkeletons';
 import './support.css';
 
 const POLL_MS = 30000;
@@ -35,7 +37,7 @@ function statusTone(status) {
   return 'muted';
 }
 
-export default function SupportInbox({ t, language = 'en' }) {
+export default function SupportInbox({ language = 'en' }) {
   const { s, date, dir } = useMemo(() => createTranslator(language, 'sup'), [language]);
   const fmtDate = (ts) => {
     const value = ts ? new Date(ts) : null;
@@ -66,6 +68,8 @@ export default function SupportInbox({ t, language = 'en' }) {
   const [toast, setToast] = useState(null);
   const messagesRef = useRef(null);
   const socketRef = useRef(null);
+  const myIdRef = useRef(null);
+  myIdRef.current = getSessionUser()?.id ?? getSessionUser()?.userId ?? null;
 
   const say = useCallback((text, type) => setToast({ text, type, k: Date.now() }), []);
 
@@ -165,32 +169,55 @@ export default function SupportInbox({ t, language = 'en' }) {
   useEffect(() => {
     let disposed = false;
     let sock = null;
+    let handlers = null;
 
     getSocket().then((instance) => {
       if (disposed || !instance) return;
       sock = instance;
       socketRef.current = instance;
 
-      instance.on('ticket:message', (payload) => {
+      const onMessage = (payload) => {
+        if (!payload?.ticketId) return;
+        if (payload.ticketId === selectedId && payload.message) {
+          const incoming = { ...payload.message, mine: payload.message.senderId === myIdRef.current };
+          setDetail((prev) => {
+            if (!prev || (prev.messages ?? []).some((m) => m.id === incoming.id)) return prev;
+            return { ...prev, messages: [...(prev.messages ?? []), incoming] };
+          });
+          setSelectedMeta((prev) => {
+            if (!prev || (prev.messages ?? []).some((m) => m.id === incoming.id)) return prev;
+            return { ...prev, messages: [...(prev.messages ?? []), incoming] };
+          });
+        }
+        loadTickets(true);
+        if (payload.ticketId === selectedId) loadDetail(payload.ticketId, true);
+      };
+      const onList = () => loadTickets(true);
+      const onStatus = (payload) => {
         if (!payload?.ticketId) return;
         loadTickets(true);
         if (payload.ticketId === selectedId) loadDetail(payload.ticketId, true);
-      });
-      instance.on('ticket:list', () => loadTickets(true));
-      instance.on('ticket:status', (payload) => {
-        if (!payload?.ticketId) return;
-        loadTickets(true);
-        if (payload.ticketId === selectedId) loadDetail(payload.ticketId, true);
-      });
-
-      if (selectedId) {
-        instance.emit('ticket:join', { ticketId: selectedId });
-      }
+      };
+      const join = () => {
+        if (selectedId) instance.emit('ticket:join', { ticketId: selectedId });
+      };
+      handlers = { onMessage, onList, onStatus, join };
+      instance.on('ticket:message', onMessage);
+      instance.on('ticket:list', onList);
+      instance.on('ticket:status', onStatus);
+      instance.on('connect', join);
+      join();
     });
 
     return () => {
       disposed = true;
-      if (sock && selectedId) sock.emit('ticket:leave', { ticketId: selectedId });
+      if (sock && handlers) {
+        sock.off('ticket:message', handlers.onMessage);
+        sock.off('ticket:list', handlers.onList);
+        sock.off('ticket:status', handlers.onStatus);
+        sock.off('connect', handlers.join);
+        if (selectedId) sock.emit('ticket:leave', { ticketId: selectedId });
+      }
     };
   }, [selectedId, loadTickets, loadDetail]);
 
@@ -275,10 +302,7 @@ export default function SupportInbox({ t, language = 'en' }) {
         </div>
         <div className="ch-listBody sup-inboxList">
           {loading ? (
-            <div className="ch-empty ch-emptySm">
-              <span className="ch-emptyIcon"><Icon name="chat" size={26} /></span>
-              <strong>{t?.('common.loading') ?? '…'}</strong>
-            </div>
+            <SupInboxSkeleton count={7} />
           ) : error ? (
             <div className="ch-empty ch-emptySm">
               <span className="ch-emptyIcon"><Icon name="chat" size={26} /></span>
@@ -370,10 +394,7 @@ export default function SupportInbox({ t, language = 'en' }) {
 
             <div className="ch-messages sup-inboxMessages" role="log" aria-live="polite" ref={messagesRef}>
               {detailLoading && messages.length === 0 ? (
-                <div className="ch-empty ch-emptySm">
-                  <span className="ch-emptyIcon"><Icon name="chat" size={26} /></span>
-                  <strong>{s('tk.loading')}</strong>
-                </div>
+                <SupBubblesSkeleton count={4} />
               ) : messages.length === 0 ? (
                 <div className="ch-empty ch-emptySm">
                   <span className="ch-emptyIcon"><Icon name="chat" size={26} /></span>

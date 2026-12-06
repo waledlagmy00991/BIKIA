@@ -333,18 +333,18 @@ function MetricChart({ metric, stats, available, format, lang }) {
       { key, label: t(labelKey), money: false, color },
     ];
     if (metric === 'sales') return [{ key: 'sales', label: t('bd.sales'), money: true, color: '#d9a84e' }];
-    if (metric === 'purchases') return [{ key: 'purchases', label: t('bd.purchases'), money: true, color: '#6ba7e8' }];
+    if (metric === 'purchases') return [{ key: 'purchases', label: t('bd.purchases'), money: true, color: '#b06a3c' }];
     if (metric === 'month') {
       return [
         { key: 'sales', label: t('bd.sales'), money: true, color: '#d9a84e' },
-        { key: 'purchases', label: t('bd.purchases'), money: true, color: '#6ba7e8' },
+        { key: 'purchases', label: t('bd.purchases'), money: true, color: '#b06a3c' },
       ];
     }
     if (metric === 'deals') return countSeries('deals', 'bd.stat.deals', '#d9a84e');
     if (metric === 'requests') return countSeries('requests', 'bd.stat.requests', '#d9a84e');
-    if (metric === 'listings') return countSeries('listings', 'bd.stat.listings', '#6ba7e8');
-    if (metric === 'auctions') return countSeries('auctions', 'bd.stat.auctions', '#6ba7e8');
-    return [{ key: 'orders', label: t('bd.orders'), money: false, color: '#6ba7e8' }];
+    if (metric === 'listings') return countSeries('listings', 'bd.stat.listings', '#b06a3c');
+    if (metric === 'auctions') return countSeries('auctions', 'bd.stat.auctions', '#b06a3c');
+    return [{ key: 'orders', label: t('bd.orders'), money: false, color: '#b06a3c' }];
   }, [metric, t]);
 
   const width = 680;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { DashboardSection, EmptySection } from '../../shared/Header/Header';
 import { sectionEmptyMessage } from '../../../config/dashboardConfig';
+import { RoleOrdersSkeleton, RoleWalletSkeleton } from '../RoleSkeletons';
 import './BuyerDashboard.css';
 
 const ORDER_SECTIONS = [
@@ -330,7 +331,9 @@ export default function BuyerDashboard({
 
   let content;
   if (loading) {
-    content = <div className="buyer-panel buyer-status">{t('common.loading')}</div>;
+    content = activeSection === 'wallet'
+      ? <RoleWalletSkeleton />
+      : <RoleOrdersSkeleton sections={2} cardsPerSection={2} />;
   } else if (error) {
     content = <div className="buyer-panel buyer-status buyer-error">{error}</div>;
   } else if (activeSection === 'wallet') {

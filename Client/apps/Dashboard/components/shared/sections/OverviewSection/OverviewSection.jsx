@@ -129,11 +129,11 @@ function OverviewPerformanceChart({ stats, t, language }) {
 
   const seriesList = useMemo(() => {
     if (metric === 'orders') {
-      return [{ key: 'orders', label: t('bd.orders'), color: '#6ba7e8' }];
+      return [{ key: 'orders', label: t('bd.orders'), color: '#b06a3c' }];
     }
     return [
       { key: 'sales', label: t('bd.sales'), color: '#d9a84e' },
-      { key: 'purchases', label: t('bd.purchases'), color: '#6ba7e8' },
+      { key: 'purchases', label: t('bd.purchases'), color: '#b06a3c' },
     ];
   }, [metric, t]);
 

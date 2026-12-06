@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { DashboardSection, EmptySection } from '../../shared/Header/Header';
 import { sectionEmptyMessage, sectionHasItemActions } from '../../../config/dashboardConfig';
+import { RoleItemsSkeleton, RoleOrdersSkeleton } from '../RoleSkeletons';
 import './SellerDashboard.css';
 
 const ORDER_SECTIONS = [
@@ -431,7 +432,9 @@ export default function SellerDashboard({
 
   let content;
   if (loading) {
-    content = <div className="seller-panel seller-loading">{t('common.loading')}</div>;
+    content = activeSection === 'orders'
+      ? <RoleOrdersSkeleton sections={3} cardsPerSection={2} />
+      : <RoleItemsSkeleton count={5} />;
   } else if (error) {
     content = <div className="seller-panel seller-error">{error}</div>;
   } else if (activeSection === 'orders') {

@@ -15,7 +15,7 @@ const REQUIRED_DOCUMENTS = [
 const ALLOWED_MIME = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
 const STATUS_TONE = { NOT_SUBMITTED: 'info', PENDING: 'warn', VERIFIED: 'ok', REJECTED: 'bad' };
-const DOC_TONE = { PENDING: 'warn', APPROVED: 'ok', REJECTED: 'bad' };
+const DOC_TONE = { PENDING: 'warn', APPROVED: 'ok', REJECTED: 'bad', EXPIRED: 'warn' };
 const EMPTY_FILES = { COMMERCIAL_REGISTRATION: null, TAX_REGISTRATION: null };
 
 function fileProblem(file, s) {
@@ -150,7 +150,7 @@ export default function CompanyVerification({ lang, hideTitle = false }) {
             )}
           </section>
 
-          {documents.length > 0 && (
+          {(documents.length > 0 || status !== 'NOT_SUBMITTED') && (
             <section className="cver-card">
               <h3 className="cver-heading">{s('documents')}</h3>
               <ul className="cver-docs">

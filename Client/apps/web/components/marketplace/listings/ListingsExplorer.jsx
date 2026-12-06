@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_SORT,
   PRICE_MIN,
@@ -9,6 +9,7 @@ import {
   parseFilters,
 } from '@bikia/catalog/listings';
 import { backendBase } from '@/lib/backend/client';
+import { notifyDataRefreshEnd } from '@/lib/data-refresh';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { logAction } from '@/lib/log';
 import CreateListingButton from './CreateListingButton';
@@ -17,6 +18,7 @@ import FilterToggle from './filter-search/FilterToggle';
 import SearchForm from './filter-search/SearchForm';
 import ActiveFilters from './filter-search/ActiveFilters';
 import ListingsResults from './ListingsResults';
+import ListingSkeletons from './ListingSkeletons';
 import filterStyles from './filter-search/filter.module.css';
 import styles from './listings.module.css';
 
@@ -87,23 +89,15 @@ export default function ListingsExplorer({
   const [f, setF] = useState(initialFilters);
   const [results, setResults] = useState(initialResults);
   const [loading, setLoading] = useState(false);
+  const [panelEpoch, setPanelEpoch] = useState(0);
+  const requestSeq = useRef(0);
 
   const companyId = viewer?.companyId ?? null;
   const userId = viewer?.userId ?? null;
-  const visibleToViewer = (item) =>
-    !(companyId && item.companyId && String(item.companyId) === companyId) &&
-    !(userId && item.createdById && String(item.createdById) === userId);
 
-  const applyFilters = async (next, logName) => {
-    const bound = ceiling > 0 ? ceiling : Number.MAX_SAFE_INTEGER;
-    const safe = parseFilters(next, bound);
-    setF(safe);
-    setLoading(true);
-
-    const history = toHistoryParams(safe, ceiling);
-    const qs = history.toString();
-    window.history.replaceState(null, '', qs ? `/listings?${qs}` : '/listings');
-
+  const loadResults = useCallback(async (safe, { silent = false } = {}) => {
+    const seq = ++requestSeq.current;
+    if (!silent) setLoading(true);
     try {
       const base = backendBase();
       const api = toApiParams(safe, ceiling);
@@ -111,26 +105,69 @@ export default function ListingsExplorer({
       const body = response?.ok ? await response.json().catch(() => ({})) : {};
       const items = (Array.isArray(body?.data) ? body.data : [])
         .map(normalizeListing)
-        .filter(visibleToViewer);
-      setResults(items);
+        .filter((item) =>
+          !(companyId && item.companyId && String(item.companyId) === companyId) &&
+          !(userId && item.createdById && String(item.createdById) === userId)
+        );
+      if (seq === requestSeq.current) setResults(items);
     } catch {
-      setResults([]);
+      if (seq === requestSeq.current) setResults([]);
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) {
+        if (!silent) setLoading(false);
+        notifyDataRefreshEnd();
+      }
     }
+  }, [ceiling, companyId, userId]);
+
+  useEffect(() => {
+    const onRefresh = () => loadResults(f);
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [loadResults, f]);
+
+  const applyFilters = (next, { push = true, remountPanel = false, logName } = {}) => {
+    const bound = ceiling > 0 ? ceiling : Number.MAX_SAFE_INTEGER;
+    const safe = parseFilters(next, bound);
+    setF(safe);
+    if (remountPanel) setPanelEpoch((epoch) => epoch + 1);
+
+    const history = toHistoryParams(safe, ceiling);
+    const qs = history.toString();
+    const url = qs ? `/listings?${qs}` : '/listings';
+    if (push) {
+      window.history.pushState(null, '', url);
+    } else {
+      window.history.replaceState(null, '', url);
+    }
+
+    loadResults(safe);
     if (logName) logAction(logName, { params: Object.fromEntries(history) });
   };
 
+  useEffect(() => {
+    const onPopState = () => {
+      const params = Object.fromEntries(new URLSearchParams(window.location.search));
+      const bound = ceiling > 0 ? ceiling : Number.MAX_SAFE_INTEGER;
+      const safe = parseFilters(params, bound);
+      setF(safe);
+      setPanelEpoch((epoch) => epoch + 1);
+      loadResults(safe);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [loadResults, ceiling]);
+
   const onFormSubmit = (logName) => (event) => {
     event.preventDefault();
-    applyFilters(formToFilters(new FormData(event.currentTarget), ceiling), logName);
+    applyFilters(formToFilters(new FormData(event.currentTarget), ceiling), { logName });
   };
 
   const filtered = isFiltered(f, ceiling);
   const num = (n) => Number(n).toLocaleString(locale);
   const maxActive = ceiling > 0 && f.maxPrice < ceiling;
 
-  const clearPatch = (patch) => () => applyFilters({ ...f, ...patch });
+  const clearPatch = (patch) => () => applyFilters({ ...f, ...patch }, { remountPanel: true });
   const activeFilters = [];
   if (f.q) activeFilters.push({ label: `${t('listings.search')}: ${f.q}`, onClear: clearPatch({ q: '' }) });
   if (f.category) {
@@ -152,22 +189,37 @@ export default function ListingsExplorer({
   }
 
   return (
-    <>
-      <div className={filterStyles.searchRow}>
-        <SearchForm key={f.q} f={f} ceiling={ceiling} onSubmit={onFormSubmit('listings.search')} />
-        <CreateListingButton className={filterStyles.createBtn} />
-        <input type="checkbox" id="filters-toggle" className={filterStyles.toggleInput} defaultChecked={filtered} />
-        <FilterToggle label={t('listings.filters')} />
-      </div>
+    <div className={styles.layout}>
+      <header className={styles.head}>
+        <h1 className={styles.title}>
+          {t('listings.title')
+            .split(' ')
+            .map((word, index) =>
+              index === 0 ? (
+                word + ' '
+              ) : (
+                <span key={index} className={styles.highlight}>
+                  {word}
+                </span>
+              ),
+            )}
+        </h1>
+        <p className={styles.sub}>{t('listings.sub')}</p>
 
-      <FilterPanel key={JSON.stringify(f)} f={f} options={options} ceiling={ceiling} onApply={onFormSubmit('listings.filters')} onReset={() => applyFilters(parseFilters({}, ceiling))} />
+        <div className={filterStyles.searchRow}>
+          <SearchForm key={f.q} f={f} ceiling={ceiling} onSubmit={onFormSubmit('listings.search')} />
+          <CreateListingButton className={filterStyles.createBtn} />
+          <input type="checkbox" id="filters-toggle" className={filterStyles.toggleInput} />
+          <FilterToggle label={t('listings.filters')} />
+        </div>
+      </header>
+
+      <FilterPanel key={panelEpoch} f={f} options={options} ceiling={ceiling} onApply={onFormSubmit('listings.filters')} onReset={() => applyFilters(parseFilters({}, ceiling), { push: false, remountPanel: true })} />
 
       <div className={styles.results} aria-busy={loading}>
-        <div style={loading ? { opacity: 0.55, pointerEvents: 'none', transition: 'opacity .15s ease' } : undefined}>
-          {activeFilters.length > 0 && <ActiveFilters items={activeFilters} label={t('listings.filter.active')} />}
-          <ListingsResults results={results} filtered={filtered} />
-        </div>
+        {activeFilters.length > 0 && <ActiveFilters items={activeFilters} label={t('listings.filter.active')} />}
+        {loading ? <ListingSkeletons count={8} /> : <ListingsResults results={results} filtered={filtered} />}
       </div>
-    </>
+    </div>
   );
 }

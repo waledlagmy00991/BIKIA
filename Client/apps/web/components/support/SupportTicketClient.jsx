@@ -7,6 +7,8 @@ import { getTicket, replyToTicket } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
 import MessageAvatar from "@/components/chat/MessageAvatar";
 import LinkifiedText from "./LinkifiedText";
+import { getSocket } from "@/lib/socket";
+import { getSessionUser } from "@/lib/auth/client";
 import { ChatSkeleton } from "@/components/shared/Skeletons";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
@@ -14,6 +16,14 @@ import "../../../Dashboard/components/roles/SupportDashboard/support.css";
 import styles from "@/components/chat/chat.module.css";
 
 const REFRESH_MS = 15000;
+
+const withMine = (message) => {
+  if (!message || typeof message !== "object") return message;
+  const me = getSessionUser();
+  const meId = me?.id ?? me?.userId ?? null;
+  const senderId = message.sender?.id ?? message.senderId ?? null;
+  return { ...message, mine: meId != null && senderId != null ? String(senderId) === String(meId) : Boolean(message.mine) };
+};
 
 export default function SupportTicketClient({ ticketId }) {
   const { t, lang } = usePreferences();
@@ -45,6 +55,53 @@ export default function SupportTicketClient({ ticketId }) {
     return () => window.removeEventListener('bikia:data-refresh', onRefresh);
   }, [load]);
 
+  // Socket.io: join the ticket room for instant staff replies and status changes.
+  useEffect(() => {
+    let disposed = false;
+    let sock = null;
+
+    getSocket().then((instance) => {
+      if (disposed || !instance) return;
+      sock = instance;
+      const join = () => instance.emit('ticket:join', { ticketId });
+      join();
+      instance.on('connect', join);
+
+      const onMessage = (payload) => {
+        if (payload?.ticketId !== ticketId) return;
+        setState((prev) => {
+          if (!prev.ticket) return prev;
+          const nextTicket = { ...prev.ticket, status: payload.ticketStatus ?? prev.ticket.status };
+          const incoming = payload.message ? withMine(payload.message) : null;
+          const messages = incoming && !(prev.ticket.messages ?? []).some((m) => m.id === incoming.id)
+            ? [...(prev.ticket.messages ?? []), incoming]
+            : prev.ticket.messages;
+          return { ...prev, ticket: { ...nextTicket, messages } };
+        });
+      };
+      const onStatus = (payload) => {
+        if (payload?.ticketId !== ticketId || !payload?.status) return;
+        setState((prev) =>
+          prev.ticket ? { ...prev, ticket: { ...prev.ticket, status: payload.status } } : prev,
+        );
+      };
+      instance.on('ticket:message', onMessage);
+      instance.on('ticket:status', onStatus);
+
+      return () => {
+        instance.off('connect', join);
+        instance.off('ticket:message', onMessage);
+        instance.off('ticket:status', onStatus);
+        instance.emit('ticket:leave', { ticketId });
+      };
+    });
+
+    return () => {
+      disposed = true;
+      if (sock) sock.emit('ticket:leave', { ticketId });
+    };
+  }, [ticketId]);
+
   const ticket = state.ticket;
   const messages = ticket?.messages ?? [];
 
@@ -60,9 +117,34 @@ export default function SupportTicketClient({ ticketId }) {
     setSending(true);
     setFailure("");
     try {
-      await replyToTicket(ticketId, trimmed);
+      const sock = await getSocket();
+      if (sock?.connected) {
+        const ack = await new Promise((resolve) => {
+          sock.timeout(8000).emit('ticket:message', { ticketId, message: trimmed }, (err, res) => {
+            resolve(err ? { ok: false, message: err.message } : res);
+          });
+        });
+        if (ack?.ok === false) throw new Error(ack.message || t("support.sendError"));
+        if (ack?.ticketStatus) {
+          setState((prev) =>
+            prev.ticket ? { ...prev, ticket: { ...prev.ticket, status: ack.ticketStatus } } : prev,
+          );
+        }
+        if (ack?.message) {
+          const mineMessage = withMine(ack.message);
+          setState((prev) => {
+            if (!prev.ticket) return prev;
+            const messages = (prev.ticket.messages ?? []).some((m) => m.id === mineMessage.id)
+              ? prev.ticket.messages
+              : [...(prev.ticket.messages ?? []), mineMessage];
+            return { ...prev, ticket: { ...prev.ticket, messages } };
+          });
+        }
+      } else {
+        await replyToTicket(ticketId, trimmed);
+        await load();
+      }
       setMessage("");
-      await load();
     } catch (error) {
       setFailure(error?.data?.message ?? t("support.loadError"));
     } finally {

@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { getLang, getT } from '@/lib/i18n/server';
+import { getLang } from '@/lib/i18n/server';
 import { parseFilters } from '@bikia/catalog/listings';
 import { getFilterOptions, searchListings } from '@/lib/listings/backend';
 import ListingsExplorer from './ListingsExplorer';
@@ -22,7 +22,6 @@ async function getViewerIds() {
 }
 
 export default async function ListingsPage({ params }) {
-  const t = await getT();
   const lang = await getLang();
   const options = await getFilterOptions();
   const viewer = await getViewerIds();
@@ -51,33 +50,14 @@ export default async function ListingsPage({ params }) {
 
   return (
     <main className={`${styles.page} ${styles.pageFlush}`}>
-      <div className={styles.layout}>
-        <header className={styles.head}>
-          <h1 className={styles.title}>
-            {t('listings.title')
-              .split(' ')
-              .map((word, index) =>
-                index === 0 ? (
-                  word + ' '
-                ) : (
-                  <span key={index} className={styles.highlight}>
-                    {word}
-                  </span>
-                ),
-              )}
-          </h1>
-          <p className={styles.sub}>{t('listings.sub')}</p>
-        </header>
-
-        <ListingsExplorer
-          initialResults={results}
-          initialFilters={f}
-          ceiling={ceiling}
-          options={options}
-          viewer={viewer}
-          locale={lang}
-        />
-      </div>
+      <ListingsExplorer
+        initialResults={results}
+        initialFilters={f}
+        ceiling={ceiling}
+        options={options}
+        viewer={viewer}
+        locale={lang}
+      />
     </main>
   );
 }

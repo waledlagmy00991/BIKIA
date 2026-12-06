@@ -15,6 +15,7 @@ import {
 } from '../../../../web/api/support';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import { Modal, Toast } from '../../shared/sections/Orders/components/Feedback';
+import { SupDetailSkeleton, SupRowsSkeleton } from './SupportSkeletons';
 import './support.css';
 
 const PAGE_SIZE = 20;
@@ -88,7 +89,7 @@ function useReviewQueue({ language, fetchPage, emptyKey }) {
   };
 }
 
-function QueuePanel({ queue, t, children }) {
+function QueuePanel({ queue, children }) {
   const { s } = queue;
   return (
     <section className="seller-panel sup-tk-panel" aria-label={s('rv.title')}>
@@ -101,7 +102,7 @@ function QueuePanel({ queue, t, children }) {
         onChange={(event) => queue.setQuery(event.target.value)}
       />
       {queue.loading ? (
-        <p className="sup-muted">{t('common.loading')}</p>
+        <SupRowsSkeleton count={8} />
       ) : queue.error ? (
         <div className="sup-empty">
           <strong>{s('rv.error')}</strong>
@@ -321,7 +322,7 @@ export function SupportReviewListings({ t, language = 'en' }) {
       {selectedId && (
         <Modal title={listing?.title ?? s('rv.listing')} onClose={closeDetail} closeLabel={t('dash.common.close')} wide>
           {detailLoading && !listing ? (
-            <p className="sup-muted">{s('rv.loading')}</p>
+            <SupDetailSkeleton />
           ) : detailError && !listing ? (
             <div className="sup-empty">
               <strong>{s('rv.error')}</strong>
@@ -506,7 +507,7 @@ export function SupportReviewAuctions({ t, language = 'en' }) {
       {selectedId && (
         <Modal title={auctionListing?.title ?? s('rv.auction')} onClose={closeDetail} closeLabel={t('dash.common.close')} wide>
           {detailLoading && !auction ? (
-            <p className="sup-muted">{s('rv.loading')}</p>
+            <SupDetailSkeleton />
           ) : detailError && !auction ? (
             <div className="sup-empty">
               <strong>{s('rv.error')}</strong>

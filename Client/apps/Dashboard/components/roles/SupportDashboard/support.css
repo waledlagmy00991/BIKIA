@@ -726,3 +726,94 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Skeleton placeholders — each section gets a shape matching its real layout */
+@keyframes supShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.sup-skel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink, #1c1c1c) 7%, transparent);
+}
+.sup-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--card, #fff) 60%, transparent) 50%, transparent 75%);
+  background-size: 220% 100%;
+  animation: supShimmer 1.4s linear infinite;
+}
+
+.sup-skelStatGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1100px) {
+  .sup-skelStatGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .sup-skelStatGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sup-skelStat {
+  height: 86px;
+  border-radius: 14px;
+}
+
+.sup-skelRows {
+  display: grid;
+  gap: 8px;
+}
+.sup-skelRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.sup-skelAvatar {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.sup-skelBody {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sup-skelLine {
+  display: block;
+  height: 12px;
+  border-radius: 8px;
+}
+.sup-skelW90 { width: 90%; }
+.sup-skelW70 { width: 70%; }
+.sup-skelW50 { width: 50%; }
+.sup-skelW35 { width: 35%; }
+.sup-skelPill {
+  width: 72px;
+  height: 24px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.sup-skelBubble {
+  height: 44px;
+  border-radius: 14px;
+  max-width: 70%;
+}
+.sup-skelBubbleEnd {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sup-skel::after {
+    animation: none;
+  }
+}

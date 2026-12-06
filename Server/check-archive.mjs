@@ -1,0 +1,10 @@
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./src/generated/prisma/client.ts";
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const p = new PrismaClient({ adapter });
+const owner = await p.user.findUnique({ where: { email: "owner.test@example.com" }, select: { id: true, companyId: true, roles: { select: { name: true } } } });
+console.log("owner:", owner.id, owner.companyId, owner.roles.map(r=>r.name));
+const seller = await p.user.findUnique({ where: { email: "malakhanysaeed@gmail.com" }, select: { id: true, companyId: true, roles: { select: { name: true } } } });
+console.log("malak:", seller?.id, seller?.companyId, seller?.roles.map(r=>r.name));
+await p.$disconnect();

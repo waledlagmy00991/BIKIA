@@ -9,16 +9,21 @@ const SOCKET_URL = API_BASE_URL.replace(/\/api$/, '');
 let socket = null;
 let connecting = null;
 
+async function freshToken() {
+  let token = getAccessToken();
+  if (!token || isTokenExpired(token)) {
+    token = await refreshAccessToken();
+  }
+  return token;
+}
+
 export async function getSocket() {
   if (typeof window === 'undefined') return null;
-  if (socket?.connected) return socket;
+  if (socket) return socket;
   if (connecting) return connecting;
 
   connecting = (async () => {
-    let token = getAccessToken();
-    if (!token || isTokenExpired(token)) {
-      token = await refreshAccessToken();
-    }
+    const token = await freshToken();
     if (!token) return null;
 
     socket = io(SOCKET_URL, {
@@ -29,7 +34,10 @@ export async function getSocket() {
 
     socket.on('connect_error', async () => {
       const fresh = await refreshAccessToken();
-      if (fresh) socket.auth = { token: fresh };
+      if (fresh && socket) {
+        socket.auth = { token: fresh };
+        if (!socket.connected) socket.connect();
+      }
     });
 
     return socket;

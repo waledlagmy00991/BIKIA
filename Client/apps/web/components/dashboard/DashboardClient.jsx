@@ -124,22 +124,22 @@ function DashboardOverview({ stats, role, activeRole, loading = false }) {
 
   if (resolvedRole === 'SELLER_BUYER' || COMPANY_ROLES.includes(resolvedRole)) {
     return (
-      <BuyerSellerDashboard header={header} statsGrid={<StatisticsGrid stats={stats} role="SELLER_BUYER" />} performanceChart={<PerformanceChart chart={stats.chart} available={ordersAvailable} />} monthlyActivity={<MonthlyActivity stats={stats} role="SELLER_BUYER" />} recentActivity={<RecentActivity activity={stats.activity} available={ordersAvailable} role="SELLER_BUYER" />} incomingRequests={loading ? <SkeletonCards count={3} /> : <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />} buyerOrdersPreview={loading ? <SkeletonCards count={3} /> : <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />} />
+      <BuyerSellerDashboard header={header} statsGrid={loading ? <SkeletonStatGrid /> : <StatisticsGrid stats={stats} role="SELLER_BUYER" />} performanceChart={loading ? <SkeletonChartPanel /> : <PerformanceChart chart={stats.chart} available={ordersAvailable} />} monthlyActivity={loading ? <SkeletonTiles /> : <MonthlyActivity stats={stats} role="SELLER_BUYER" />} recentActivity={loading ? <SkeletonActivityList /> : <RecentActivity activity={stats.activity} available={ordersAvailable} role="SELLER_BUYER" />} incomingRequests={loading ? <SkeletonRequestCards /> : <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />} buyerOrdersPreview={loading ? <SkeletonRequestCards /> : <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />} />
     );
   }
 
   return (
     <div className={"db-root"}>
       {header}
-      <StatisticsGrid stats={stats} role={role} />
-      <PerformanceChart chart={stats.chart} available={ordersAvailable} />
-      <MonthlyActivity stats={stats} role={role} />
+      {loading ? <SkeletonStatGrid /> : <StatisticsGrid stats={stats} role={role} />}
+      {loading ? <SkeletonChartPanel /> : <PerformanceChart chart={stats.chart} available={ordersAvailable} />}
+      {loading ? <SkeletonTiles /> : <MonthlyActivity stats={stats} role={role} />}
       <div className={"db-twoCol"}>
-        <RecentActivity activity={stats.activity} available={ordersAvailable} role={role} />
+        {loading ? <SkeletonActivityList /> : <RecentActivity activity={stats.activity} available={ordersAvailable} role={role} />}
         {role === 'BUYER' ? (
-          loading ? <SkeletonCards count={3} /> : <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />
+          loading ? <SkeletonRequestCards /> : <BuyerOrdersPreview orders={buyerOrders} available={ordersAvailable} />
         ) : (
-          loading ? <SkeletonCards count={3} /> : <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
+          loading ? <SkeletonRequestCards /> : <IncomingRequests requests={stats.incoming} total={stats.pendingRequests} available={stats.availability.orders} />
         )}
       </div>
     </div>
@@ -578,6 +578,7 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
       && status !== 'SOLD'
       && status !== 'ARCHIVED'
       && (canManageCompany || !currentUserId || !creatorId || creatorId === String(currentUserId));
+    const canRestore = canManageCompany || !currentUserId || !creatorId || creatorId === String(currentUserId);
     const tone = LISTING_STATUS_TONE[status] ?? 'pending';
     const cardListing = archivedView
       ? normalizeArchivedCard(listing)
@@ -593,11 +594,13 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
           </span>
         </div>
         {archivedView ? (
-          <div className="db-myListingBtns">
-            <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm" disabled={restoringId === listing.id} onClick={() => restoreListing(listing.id)}>
-              {restoringId === listing.id ? t('listings.manage.archive.restoring') : t('listings.manage.archive.restore')}
-            </FlairButton>
-          </div>
+          canRestore && (
+            <div className="db-myListingBtns">
+              <FlairButton type="button" className="ux-btnFlair ux-btnFlairSm" disabled={restoringId === listing.id} onClick={() => restoreListing(listing.id)}>
+                {restoringId === listing.id ? t('listings.manage.archive.restoring') : t('listings.manage.archive.restore')}
+              </FlairButton>
+            </div>
+          )
         ) : canEdit && (
           <div className="db-myListingBtns">
             <FlairButton href={`/listings/${encodeURIComponent(listing.id)}/edit`} className="ux-btnFlair ux-btnFlairSm">
@@ -621,6 +624,12 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
   );
   const visibleGroup = tabs.some((tab) => tab.key === activeGroup) ? activeGroup : 'ALL';
   const visibleItems = tabs.find((tab) => tab.key === visibleGroup)?.items ?? [];
+  const visibleArchived = canManageCompany || !currentUserId
+    ? archived
+    : archived.filter((item) => {
+        const cid = String(item.createdById ?? item.ownerId ?? item.sellerId ?? '');
+        return !cid || cid === String(currentUserId);
+      });
 
   if (loading) {
     return <SkeletonCards count={6} grid />;
@@ -640,10 +649,10 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
             <h3 className="db-sectionTitle">{t('listings.manage.archive.title')}</h3>
           </div>
           {archiveLoading ? (
-            <p className="db-sectionSub">{t('listings.manage.archive.loading')}</p>
-          ) : archived.length ? (
+            <SkeletonCards count={4} grid />
+          ) : visibleArchived.length ? (
             <ul className="db-favGrid">
-              {archived.map((listing) => renderCard(listing, true))}
+              {visibleArchived.map((listing) => renderCard(listing, true))}
             </ul>
           ) : (
             <EmptySection title={t('listings.manage.archive.title')} message={t('listings.manage.archive.empty')} t={t} />
@@ -661,7 +670,7 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
               <b>{t('listings.manage.archive.title')}</b>
               <small>{t('listings.manage.archive.hint')}</small>
             </span>
-            <span className="db-archiveCount">{archived.length}</span>
+            <span className="db-archiveCount">{visibleArchived.length}</span>
           </button>
           {tabs.length > 1 && (
             <div className="db-listingTabs" role="tablist">
@@ -1049,7 +1058,6 @@ function OrderShippingControls({ order, mode, busy, onShip, onConfirm, onReport,
 
   return (
     <div className="so-ship">
-      <span className="so-shipLabel">{t('ord.shippingStatus')}</span>
       <OrderShippingBadge status={order.shippingStatus} t={t} />
       {mode === 'seller' && order.shippingStatus !== 'DELIVERED' && (
         shipped ? (
@@ -1184,6 +1192,139 @@ function SkeletonCards({ count = 4, grid = false }) {
   );
 }
 
+function SkeletonStatGrid({ count = 8 }) {
+  return (
+    <section className="db-statGrid" aria-hidden="true">
+      {Array.from({ length: count }).map((_, index) => (
+        <div key={index} className="db-skel db-skelStatCard">
+          <span className="db-skel db-skelStatHead">
+            <span className="db-skel db-skelStatIcon" />
+            <span className="db-skel db-skelLine db-skelLineW90" />
+          </span>
+          <span className="db-skel db-skelLine db-skelStatValue" />
+          <span className="db-skel db-skelSpark" />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function SkeletonTiles({ count = 6 }) {
+  return (
+    <section className="db-section" aria-hidden="true">
+      <div className="db-sectionHead">
+        <span className="db-skel db-skelLine db-skelSkelTitle" />
+        <span className="db-skel db-skelLine db-skelLineW45" />
+      </div>
+      <ul className="db-tiles">
+        {Array.from({ length: count }).map((_, index) => (
+          <li key={index} className="db-tile">
+            <span className="db-skel db-skelTileIcon" />
+            <span className="db-skel db-skelLine db-skelLineW45" />
+            <span className="db-skel db-skelLine db-skelTileValue" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SkeletonChartPanel() {
+  return (
+    <section className="db-section" aria-hidden="true">
+      <div className="db-sectionHead">
+        <span className="db-skel db-skelLine db-skelSkelTitle" />
+        <span className="db-skel db-skelLine db-skelLineW45" />
+      </div>
+      <div className="db-skel db-skelChart" />
+    </section>
+  );
+}
+
+function SkeletonActivityList({ count = 5 }) {
+  return (
+    <section className="db-section db-fill" aria-hidden="true">
+      <div className="db-sectionHead">
+        <span className="db-skel db-skelLine db-skelSkelTitle" />
+        <span className="db-skel db-skelLine db-skelLineW45" />
+      </div>
+      <ul className="db-activityList">
+        {Array.from({ length: count }).map((_, index) => (
+          <li key={index} className="db-activity">
+            <span className="db-skel db-skelActivityDot" />
+            <span className="db-activityBody">
+              <span className="db-skel db-skelLine db-skelLineW70" />
+              <span className="db-skel db-skelLine db-skelLineW45" />
+            </span>
+            <span className="db-skel db-skelLine db-skelActivityTime" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SkeletonRequestCards({ count = 3 }) {
+  return (
+    <section className="db-section db-fill" aria-hidden="true">
+      <div className="db-sectionHead">
+        <span className="db-skel db-skelLine db-skelSkelTitle" />
+        <span className="db-skel db-skelLine db-skelLineW45" />
+      </div>
+      <ul className="db-requestList">
+        {Array.from({ length: count }).map((_, index) => (
+          <li key={index} className="db-request">
+            <div className="db-requestTop">
+              <span className="db-skel db-skelLine db-skelLineW90" />
+              <span className="db-skel db-skelPill" />
+            </div>
+            <div className="db-requestFacts">
+              <span className="db-skel db-skelLine db-skelLineW70" />
+              <span className="db-skel db-skelLine db-skelLineW45" />
+            </div>
+            <div className="db-requestActions">
+              <span className="db-skel db-skelBtn" />
+              <span className="db-skel db-skelBtn" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SkeletonOrdersBoard() {
+  return (
+    <div className="so-root" aria-hidden="true">
+      <div className="so-tabs">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <span key={index} className="db-skel db-skelTab" />
+        ))}
+      </div>
+      <div className="so-toolbar">
+        <span className="db-skel db-skelInput" />
+        <span className="db-skel db-skelSelect" />
+        <span className="db-skel db-skelSelect" />
+      </div>
+      <ul className="so-list">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <li key={index} className="so-card">
+            <span className="db-skel db-skelOrderThumb" />
+            <div className="so-main">
+              <div className="so-titleRow">
+                <span className="db-skel db-skelLine db-skelLineW70" />
+                <span className="db-skel db-skelPill" />
+              </div>
+              <span className="db-skel db-skelLine db-skelLineW90" />
+              <span className="db-skel db-skelLine db-skelLineW45" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function OrdersBoardView({ orders, mode, available, loading = false, notice, busyId, now = 0, onPay, onRespond, onShip, onConfirm, onReport }) {
   const { t, money, number, date } = useFormat();
   const [tab, setTab] = useState('requests');
@@ -1224,7 +1365,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
   const activeTabMeta = ORDER_TABS.find((item) => item.key === tab) ?? ORDER_TABS[0];
 
   if (loading) {
-    return <SkeletonCards count={5} />;
+    return <SkeletonOrdersBoard />;
   }
 
   if (!available) {
@@ -2729,16 +2870,20 @@ export default function DashboardClient({
       syncAddresses();
     };
     init();
+    const onDataRefresh = () => {
+      setStatsReady(false);
+      init();
+    };
     window.addEventListener('bikia-auth-change', init);
     window.addEventListener('storage', init);
     window.addEventListener('bikia:addresses-updated', syncAddresses);
-    window.addEventListener('bikia:data-refresh', init);
+    window.addEventListener('bikia:data-refresh', onDataRefresh);
     return () => {
       live = false;
       window.removeEventListener('bikia-auth-change', init);
       window.removeEventListener('storage', init);
       window.removeEventListener('bikia:addresses-updated', syncAddresses);
-      window.removeEventListener('bikia:data-refresh', init);
+      window.removeEventListener('bikia:data-refresh', onDataRefresh);
     };
   }, [profile, router]);
 

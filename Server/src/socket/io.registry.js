@@ -16,6 +16,11 @@ export const emitTicketMessage = ({ ticketId, message, ticketStatus }) => {
         message,
         ticketStatus,
     });
+    io.to(STAFF_ROOM).emit("ticket:message", {
+        ticketId,
+        message,
+        ticketStatus,
+    });
     io.to(STAFF_ROOM).emit("ticket:list", { ticketId });
 };
 

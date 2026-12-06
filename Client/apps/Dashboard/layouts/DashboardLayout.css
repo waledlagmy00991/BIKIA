@@ -1,5 +1,8 @@
 ﻿.dashboard-layout {
   --dashboard-overlay: rgba(0, 0, 0, 0.42);
+  --c-sales: #e0a94d;
+  --c-purchases: #b06a3c;
+  --c-orders: #e0a94d;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -14,6 +17,9 @@
 
 .dashboard-layout[data-theme='light'] {
   --dashboard-overlay: rgba(255, 255, 255, 0.48);
+  --c-sales: #b87e1b;
+  --c-purchases: #8a4f26;
+  --c-orders: #b87e1b;
 }
 
 .dashboard-layout[data-theme='dark'] {
@@ -535,4 +541,58 @@
   width: 10px;
   height: 10px;
   border-radius: 999px;
+}
+
+/* role dashboard skeletons */
+@keyframes roleShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.role-skel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink, #1c1c1c) 7%, transparent);
+}
+.role-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--card, #fff) 60%, transparent) 50%, transparent 75%);
+  background-size: 220% 100%;
+  animation: roleShimmer 1.4s linear infinite;
+}
+.role-skelLine { display: block; height: 12px; border-radius: 8px; margin-block: 6px; }
+.role-skelW35 { width: 35%; }
+.role-skelW45 { width: 45%; }
+.role-skelW70 { width: 70%; }
+.role-skelW90 { width: 90%; }
+.role-skelPill { width: 84px; height: 26px; border-radius: 999px; flex-shrink: 0; }
+.role-skelBtn { width: 92px; height: 34px; border-radius: 10px; flex-shrink: 0; }
+.role-skelBtnGhost { opacity: 0.6; }
+.role-skelThumb { width: 72px; height: 72px; border-radius: 14px; flex-shrink: 0; }
+.role-skelAvatar { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; }
+.role-skelBody { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.role-skelSide { display: grid; gap: 8px; justify-items: end; flex-shrink: 0; }
+.role-skelCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 16px;
+}
+.role-skelOrders { display: grid; gap: 18px; }
+.role-skelToolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+.role-skelInput { flex: 1; min-width: 160px; height: 42px; border-radius: 10px; }
+.role-skelSelect { width: 150px; height: 42px; border-radius: 10px; }
+.role-skelSection { display: grid; gap: 10px; }
+.role-skelSectionHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.role-skelList { display: grid; gap: 10px; }
+.role-skelRow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; }
+.role-skelWallet { display: grid; gap: 16px; }
+.role-skelMetrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.role-skelMetric { height: 110px; border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .role-skel::after { animation: none; }
 }

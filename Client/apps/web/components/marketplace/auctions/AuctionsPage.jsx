@@ -9,6 +9,7 @@ import NavForm from '../shared/NavForm';
 import CreateAuctionButton from './CreateAuctionButton';
 import AuctionResults from './AuctionResults';
 import AuctionSkeletons from './AuctionSkeletons';
+import RefreshGate from '@/components/shared/RefreshGate';
 import styles from './auctions.module.css';
 
 const FILTER_STATES = ['live', 'upcoming', 'ended'];
@@ -130,7 +131,9 @@ export default async function AuctionsPage({ filters }) {
       </NavForm>
 
       <Suspense fallback={<AuctionSkeletons count={6} />}>
-        <AuctionResults filters={filters} t={t} lang={lang} filtered={filtered} viewer={viewer} />
+        <RefreshGate fallback={<AuctionSkeletons count={6} />}>
+          <AuctionResults filters={filters} t={t} lang={lang} filtered={filtered} viewer={viewer} />
+        </RefreshGate>
       </Suspense>
     </main>
   );

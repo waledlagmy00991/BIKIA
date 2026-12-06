@@ -8,6 +8,7 @@ export default function ListingsPageSkeleton() {
   return (
     <main className={`${styles.page} ${styles.pageFlush}`} aria-hidden="true">
       <div className={styles.layout}>
+        <input type="checkbox" id="filters-toggle" className={filterStyles.toggleInput} />
         <header className={styles.head}>
           <Placeholder className={sk.uPageTitle} />
           <Placeholder className={sk.uPageSub} />

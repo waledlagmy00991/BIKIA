@@ -13,6 +13,7 @@ import {
 } from '../../../../web/api/support';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import { Modal, Toast } from '../../shared/sections/Orders/components/Feedback';
+import { SupDetailSkeleton, SupRowsSkeleton } from './SupportSkeletons';
 import './support.css';
 
 const STATUSES = ['OPEN', 'IN_PROGRESS', 'WAITING_FOR_USER', 'RESOLVED', 'CLOSED'];
@@ -225,7 +226,7 @@ export default function SupportTickets({ t, language = 'en', focusTicket, onFocu
         />
 
         {loading ? (
-          <p className="sup-muted">{t('common.loading')}</p>
+          <SupRowsSkeleton count={8} />
         ) : error ? (
           <p className="sup-muted">{error}</p>
         ) : visible.length === 0 ? (
@@ -279,7 +280,7 @@ export default function SupportTickets({ t, language = 'en', focusTicket, onFocu
           wide
         >
           {detailLoading && !ticket ? (
-            <p className="sup-muted">{s('tk.loading')}</p>
+            <SupDetailSkeleton />
           ) : detailError && !ticket ? (
             <div className="sup-empty">
               <strong>{s('tk.error')}</strong>

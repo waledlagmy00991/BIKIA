@@ -10,6 +10,7 @@ import {
   listSupportDisputes,
   listSupportTickets,
 } from '../../../../web/api/support';
+import { SupRowsSkeleton, SupStatGridSkeleton } from './SupportSkeletons';
 
 const TICKET_STATUSES = ['OPEN', 'IN_PROGRESS'];
 
@@ -100,23 +101,29 @@ export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
 
   return (
     <div className="sup-overview">
-      <section className="bikia-stat-grid sup-stat-grid" aria-label={s('nav.tickets')}>
-        {cards.map((card) => (
-          <StatCard
-            key={card.key}
-            title={card.label}
-            primaryLabel={card.label}
-            primaryValue={card.value}
-            available={available}
-          />
-        ))}
-      </section>
+      {counts === null ? (
+        <SupStatGridSkeleton count={cards.length} />
+      ) : (
+        <section className="bikia-stat-grid sup-stat-grid" aria-label={s('nav.tickets')}>
+          {cards.map((card) => (
+            <StatCard
+              key={card.key}
+              title={card.label}
+              primaryLabel={card.label}
+              primaryValue={card.value}
+              available={available}
+            />
+          ))}
+        </section>
+      )}
 
       <section className="seller-panel sup-recent">
         <div className="sup-recentHead">
           <h2>{s('ov.recent')}</h2>
         </div>
-        {recent.length === 0 ? (
+        {counts === null ? (
+          <SupRowsSkeleton count={5} />
+        ) : recent.length === 0 ? (
           <p className="sup-muted">{t('dash.common.noData')}</p>
         ) : (
           <ul className="sup-ticketList">

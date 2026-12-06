@@ -11,27 +11,48 @@ import { auctionAction } from '@/api/auctions';
 import FlairButton from '@bikia/ui/FlairButton';
 import styles from './AuctionBidAction.module.css';
 
-export default function AuctionBidAction({ auction, viewerDeposit, canBid = true }) {
+export default function AuctionBidAction({
+  auction,
+  viewerDeposit,
+  canBid = true,
+  viewerMustWaitForOtherCompany = false,
+}) {
   const { t: translate, lang } = usePreferences();
   const gate = useLoginGate();
   const verification = useCompanyVerified();
   const router = useRouter();
   const depositAmount = calculateAuctionDeposit(auction);
   const minimumBid = nextBid(auction);
-  const incrementStep = Math.max(1, Number(auction.increment) || 1);
-  const money = (value) => Number(value).toLocaleString(lang);
+  const incrementStep = Number(auction.minimumBidIncrement);
+  const bidRulesAvailable = Number.isFinite(minimumBid) && Number.isFinite(incrementStep) && incrementStep > 0;
+  const money = (value) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString(lang);
   const [depositOpen, setDepositOpen] = useState(false);
   const [depositPaid, setDepositPaid] = useState(viewerDeposit?.status === 'held');
-  const [amount, setAmount] = useState(String(minimumBid));
+  const [amount, setAmount] = useState(bidRulesAvailable ? String(minimumBid) : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [turnBlocked, setTurnBlocked] = useState(viewerMustWaitForOtherCompany);
   const panelRef = useRef(null);
+  const canSubmitBid = canBid && !turnBlocked;
 
   useEffect(() => {
     if (viewerDeposit?.status === 'held') setDepositPaid(true);
-    setAmount(String(minimumBid));
-  }, [minimumBid, viewerDeposit?.status]);
+    setAmount(bidRulesAvailable ? String(minimumBid) : '');
+  }, [bidRulesAvailable, incrementStep, minimumBid, viewerDeposit?.status]);
+
+  useEffect(() => {
+    setTurnBlocked(viewerMustWaitForOtherCompany);
+  }, [viewerMustWaitForOtherCompany]);
+
+  useEffect(() => {
+    if (!turnBlocked) return undefined;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') router.refresh();
+    };
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => document.removeEventListener('visibilitychange', refreshWhenVisible);
+  }, [router, turnBlocked]);
 
   useEffect(() => {
     if (!depositOpen) return undefined;
@@ -62,6 +83,7 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
   const openDeposit = () => {
     if (!gate || !gate.requireLogin('bid')) return;
     if (unverified) return;
+    if (depositPaid && turnBlocked) return;
     if (viewerDeposit?.status === 'forfeited') {
       setError('depositForfeited');
       return;
@@ -69,7 +91,7 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
     setError('');
     setMessage('');
     setDepositPaid(viewerDeposit?.status === 'held');
-    setAmount(String(minimumBid));
+    setAmount(bidRulesAvailable ? String(minimumBid) : '');
     setDepositOpen(true);
   };
 
@@ -105,6 +127,7 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
   };
 
   const stepBid = (direction) => {
+    if (!bidRulesAvailable) return;
     setError('');
     const current = Number(amount);
     if (!Number.isFinite(current) || current < minimumBid) {
@@ -117,6 +140,14 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
   };
 
   const submitBid = async () => {
+    if (turnBlocked) {
+      setError('turnRequired');
+      return;
+    }
+    if (!bidRulesAvailable) {
+      setError('incrementUnavailable');
+      return;
+    }
     const numericAmount = Number(amount);
     if (!Number.isFinite(numericAmount)) {
       setError('invalidAmount');
@@ -137,11 +168,13 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
         action: 'bid',
         amount: numericAmount,
       });
+      setTurnBlocked(true);
       setMessage(body?.data?.extended ? 'extended' : 'placed');
       setDepositOpen(false);
       router.refresh();
     } catch (err) {
       handleApiError(err);
+      if (err?.status === 400 || err?.status === 409) router.refresh();
     } finally {
       setBusy(false);
     }
@@ -152,8 +185,17 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
   return (
     <>
       <span title={unverified ? translate('auc.lockedVerification') : undefined} className={styles.bidTriggerWrap}>
-        <FlairButton type="button" className={styles.bidButton} onClick={openDeposit} disabled={unverified || (!canBid && depositPaid)}>
-          {translate(canBid ? 'auc.bidNow' : (depositPaid ? 'auc.deposit.paid' : 'auc.deposit.pay'))}
+        <FlairButton
+          type="button"
+          className={`${styles.bidButton} ${turnBlocked && depositPaid ? styles.waitingBidButton : ''}`}
+          onClick={openDeposit}
+          disabled={unverified || (depositPaid && (!canBid || turnBlocked))}
+        >
+          {canSubmitBid
+            ? translate('auc.bidNow')
+            : turnBlocked && depositPaid
+              ? <span className={styles.waitingLabel}>{translate('auc.bid.waitingForOtherCompany')}</span>
+              : translate(depositPaid ? 'auc.deposit.paid' : 'auc.deposit.pay')}
         </FlairButton>
       </span>
       {depositPaid && (
@@ -164,6 +206,11 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
       {message && (
         <p className={styles.notice} role="status">
           {translate(`auc.bid.${message}`)}
+        </p>
+      )}
+      {depositPaid && canBid && turnBlocked && (
+        <p className={styles.depositNote} role="status">
+          {translate('auc.bid.err.turnRequired')}
         </p>
       )}
       {error && !depositOpen && (
@@ -180,7 +227,7 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
                 <path d="M3 10h18M7 15h3" />
               </svg>
             </span>
-            <h2 id="auction-deposit-title">{translate(depositPaid && canBid ? 'auc.bid.title' : 'auc.deposit.title')}</h2>
+            <h2 id="auction-deposit-title">{translate(depositPaid && canSubmitBid ? 'auc.bid.title' : 'auc.deposit.title')}</h2>
             <p className={styles.depositItem}>{auction.title}</p>
             {!depositPaid && (
               <div className={styles.depositAmount}>
@@ -190,16 +237,16 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
                 </strong>
               </div>
             )}
-            {depositPaid && canBid ? (
+            {depositPaid && canSubmitBid ? (
               <>
                 <label className={styles.bidField} htmlFor="auction-bid-amount">
                   <span>{translate('auc.bid.amount')}</span>
                   <div className={styles.bidStepper}>
-                    <button type="button" className={styles.stepButton} aria-label={`-${money(incrementStep)}`} disabled={busy || !canDecrease} onClick={() => stepBid(-1)}>
+                    <button type="button" className={styles.stepButton} aria-label={`-${money(incrementStep)}`} disabled={busy || !bidRulesAvailable || !canDecrease} onClick={() => stepBid(-1)}>
                       -
                     </button>
-                    <input id="auction-bid-amount" type="number" inputMode="numeric" min={minimumBid} step={incrementStep} value={amount} onChange={(event) => { setError(''); setAmount(event.target.value); }} disabled={busy} />
-                    <button type="button" className={`${styles.stepButton} ${styles.stepPlus}`} aria-label={`+${money(incrementStep)}`} disabled={busy} onClick={() => stepBid(1)}>
+                    <input id="auction-bid-amount" type="number" inputMode="numeric" min={minimumBid ?? undefined} step={bidRulesAvailable ? incrementStep : undefined} value={amount} onChange={(event) => { setError(''); setAmount(event.target.value); }} disabled={busy || !bidRulesAvailable} />
+                    <button type="button" className={`${styles.stepButton} ${styles.stepPlus}`} aria-label={`+${money(incrementStep)}`} disabled={busy || !bidRulesAvailable} onClick={() => stepBid(1)}>
                       +{money(incrementStep)}
                     </button>
                   </div>
@@ -209,6 +256,11 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
                   {' · '}
                   {translate('auc.bid.step')}: +{money(incrementStep)} {translate('auc.unit.egp')}
                 </p>
+                {!bidRulesAvailable && (
+                  <p className={styles.error} role="alert">
+                    {translate('auc.bid.err.incrementUnavailable')}
+                  </p>
+                )}
                 <p className={styles.depositNote}>{translate('auc.bid.extensionNote')}</p>
               </>
             ) : depositPaid ? (
@@ -225,8 +277,8 @@ export default function AuctionBidAction({ auction, viewerDeposit, canBid = true
               </p>
             )}
             <div className={styles.depositActions}>
-              {depositPaid && canBid ? (
-                <FlairButton type="button" className={styles.dialogButton} disabled={busy} onClick={submitBid}>
+              {depositPaid && canSubmitBid ? (
+                <FlairButton type="button" className={styles.dialogButton} disabled={busy || !bidRulesAvailable} onClick={submitBid}>
                   {translate('auc.bid.submit')}
                 </FlairButton>
               ) : !depositPaid ? (

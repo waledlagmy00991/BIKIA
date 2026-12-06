@@ -349,6 +349,16 @@ const makePurchaseDb = () => {
                 return { count: data.length };
             },
         },
+        conversation: {
+            async findUnique() {
+                return null;
+            },
+        },
+        chatMessage: {
+            async deleteMany() {
+                return { count: 0 };
+            },
+        },
     };
     return { db, state, now };
 };

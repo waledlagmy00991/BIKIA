@@ -30,6 +30,7 @@ export type AuctionAvgAggregateOutputType = {
   startingPrice: runtime.Decimal | null
   reservePrice: runtime.Decimal | null
   minimumBidIncrement: runtime.Decimal | null
+  durationDays: number | null
   depositPercentage: runtime.Decimal | null
   depositAmount: runtime.Decimal | null
 }
@@ -38,6 +39,7 @@ export type AuctionSumAggregateOutputType = {
   startingPrice: runtime.Decimal | null
   reservePrice: runtime.Decimal | null
   minimumBidIncrement: runtime.Decimal | null
+  durationDays: number | null
   depositPercentage: runtime.Decimal | null
   depositAmount: runtime.Decimal | null
 }
@@ -48,9 +50,11 @@ export type AuctionMinAggregateOutputType = {
   startingPrice: runtime.Decimal | null
   reservePrice: runtime.Decimal | null
   minimumBidIncrement: runtime.Decimal | null
+  durationDays: number | null
   depositPercentage: runtime.Decimal | null
   depositAmount: runtime.Decimal | null
   startsAt: Date | null
+  startedAt: Date | null
   endsAt: Date | null
   originalEndsAt: Date | null
   status: $Enums.AuctionStatus | null
@@ -69,9 +73,11 @@ export type AuctionMaxAggregateOutputType = {
   startingPrice: runtime.Decimal | null
   reservePrice: runtime.Decimal | null
   minimumBidIncrement: runtime.Decimal | null
+  durationDays: number | null
   depositPercentage: runtime.Decimal | null
   depositAmount: runtime.Decimal | null
   startsAt: Date | null
+  startedAt: Date | null
   endsAt: Date | null
   originalEndsAt: Date | null
   status: $Enums.AuctionStatus | null
@@ -90,13 +96,16 @@ export type AuctionCountAggregateOutputType = {
   startingPrice: number
   reservePrice: number
   minimumBidIncrement: number
+  durationDays: number
   depositPercentage: number
   depositAmount: number
   startsAt: number
+  startedAt: number
   endsAt: number
   originalEndsAt: number
   status: number
   cancellationReason: number
+  sellerDecision: number
   winnerBidId: number
   offeredToBidId: number
   winnerPaymentDeadline: number
@@ -111,6 +120,7 @@ export type AuctionAvgAggregateInputType = {
   startingPrice?: true
   reservePrice?: true
   minimumBidIncrement?: true
+  durationDays?: true
   depositPercentage?: true
   depositAmount?: true
 }
@@ -119,6 +129,7 @@ export type AuctionSumAggregateInputType = {
   startingPrice?: true
   reservePrice?: true
   minimumBidIncrement?: true
+  durationDays?: true
   depositPercentage?: true
   depositAmount?: true
 }
@@ -129,9 +140,11 @@ export type AuctionMinAggregateInputType = {
   startingPrice?: true
   reservePrice?: true
   minimumBidIncrement?: true
+  durationDays?: true
   depositPercentage?: true
   depositAmount?: true
   startsAt?: true
+  startedAt?: true
   endsAt?: true
   originalEndsAt?: true
   status?: true
@@ -150,9 +163,11 @@ export type AuctionMaxAggregateInputType = {
   startingPrice?: true
   reservePrice?: true
   minimumBidIncrement?: true
+  durationDays?: true
   depositPercentage?: true
   depositAmount?: true
   startsAt?: true
+  startedAt?: true
   endsAt?: true
   originalEndsAt?: true
   status?: true
@@ -171,13 +186,16 @@ export type AuctionCountAggregateInputType = {
   startingPrice?: true
   reservePrice?: true
   minimumBidIncrement?: true
+  durationDays?: true
   depositPercentage?: true
   depositAmount?: true
   startsAt?: true
+  startedAt?: true
   endsAt?: true
   originalEndsAt?: true
   status?: true
   cancellationReason?: true
+  sellerDecision?: true
   winnerBidId?: true
   offeredToBidId?: true
   winnerPaymentDeadline?: true
@@ -279,13 +297,16 @@ export type AuctionGroupByOutputType = {
   startingPrice: runtime.Decimal
   reservePrice: runtime.Decimal | null
   minimumBidIncrement: runtime.Decimal
+  durationDays: number
   depositPercentage: runtime.Decimal
   depositAmount: runtime.Decimal
   startsAt: Date | null
+  startedAt: Date | null
   endsAt: Date | null
   originalEndsAt: Date | null
   status: $Enums.AuctionStatus
   cancellationReason: string | null
+  sellerDecision: runtime.JsonValue | null
   winnerBidId: string | null
   offeredToBidId: string | null
   winnerPaymentDeadline: Date | null
@@ -323,13 +344,16 @@ export type AuctionWhereInput = {
   startingPrice?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.DecimalNullableFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFilter<"Auction"> | number
   depositPercentage?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  startedAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   originalEndsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   status?: Prisma.EnumAuctionStatusFilter<"Auction"> | $Enums.AuctionStatus
   cancellationReason?: Prisma.StringNullableFilter<"Auction"> | string | null
+  sellerDecision?: Prisma.JsonNullableFilter<"Auction">
   winnerBidId?: Prisma.UuidNullableFilter<"Auction"> | string | null
   offeredToBidId?: Prisma.UuidNullableFilter<"Auction"> | string | null
   winnerPaymentDeadline?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
@@ -351,13 +375,16 @@ export type AuctionOrderByWithRelationInput = {
   startingPrice?: Prisma.SortOrder
   reservePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   minimumBidIncrement?: Prisma.SortOrder
+  durationDays?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
   startsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerDecision?: Prisma.SortOrderInput | Prisma.SortOrder
   winnerBidId?: Prisma.SortOrderInput | Prisma.SortOrder
   offeredToBidId?: Prisma.SortOrderInput | Prisma.SortOrder
   winnerPaymentDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -384,13 +411,16 @@ export type AuctionWhereUniqueInput = Prisma.AtLeast<{
   startingPrice?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.DecimalNullableFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFilter<"Auction"> | number
   depositPercentage?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
+  startedAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   originalEndsAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   status?: Prisma.EnumAuctionStatusFilter<"Auction"> | $Enums.AuctionStatus
   cancellationReason?: Prisma.StringNullableFilter<"Auction"> | string | null
+  sellerDecision?: Prisma.JsonNullableFilter<"Auction">
   winnerPaymentDeadline?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   secondBidderPaymentDeadline?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Auction"> | Date | string
@@ -410,13 +440,16 @@ export type AuctionOrderByWithAggregationInput = {
   startingPrice?: Prisma.SortOrder
   reservePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   minimumBidIncrement?: Prisma.SortOrder
+  durationDays?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
   startsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerDecision?: Prisma.SortOrderInput | Prisma.SortOrder
   winnerBidId?: Prisma.SortOrderInput | Prisma.SortOrder
   offeredToBidId?: Prisma.SortOrderInput | Prisma.SortOrder
   winnerPaymentDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -439,13 +472,16 @@ export type AuctionScalarWhereWithAggregatesInput = {
   startingPrice?: Prisma.DecimalWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.DecimalNullableWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntWithAggregatesFilter<"Auction"> | number
   depositPercentage?: Prisma.DecimalWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalWithAggregatesFilter<"Auction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
+  startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
   endsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
   originalEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
   status?: Prisma.EnumAuctionStatusWithAggregatesFilter<"Auction"> | $Enums.AuctionStatus
   cancellationReason?: Prisma.StringNullableWithAggregatesFilter<"Auction"> | string | null
+  sellerDecision?: Prisma.JsonNullableWithAggregatesFilter<"Auction">
   winnerBidId?: Prisma.UuidNullableWithAggregatesFilter<"Auction"> | string | null
   offeredToBidId?: Prisma.UuidNullableWithAggregatesFilter<"Auction"> | string | null
   winnerPaymentDeadline?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
@@ -459,13 +495,16 @@ export type AuctionCreateInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -485,13 +524,16 @@ export type AuctionUncheckedCreateInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
@@ -509,13 +551,16 @@ export type AuctionUpdateInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -535,13 +580,16 @@ export type AuctionUncheckedUpdateInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -560,13 +608,16 @@ export type AuctionCreateManyInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
@@ -580,13 +631,16 @@ export type AuctionUpdateManyMutationInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -599,13 +653,16 @@ export type AuctionUncheckedUpdateManyInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -625,13 +682,16 @@ export type AuctionCountOrderByAggregateInput = {
   startingPrice?: Prisma.SortOrder
   reservePrice?: Prisma.SortOrder
   minimumBidIncrement?: Prisma.SortOrder
+  durationDays?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
+  sellerDecision?: Prisma.SortOrder
   winnerBidId?: Prisma.SortOrder
   offeredToBidId?: Prisma.SortOrder
   winnerPaymentDeadline?: Prisma.SortOrder
@@ -644,6 +704,7 @@ export type AuctionAvgOrderByAggregateInput = {
   startingPrice?: Prisma.SortOrder
   reservePrice?: Prisma.SortOrder
   minimumBidIncrement?: Prisma.SortOrder
+  durationDays?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
 }
@@ -654,9 +715,11 @@ export type AuctionMaxOrderByAggregateInput = {
   startingPrice?: Prisma.SortOrder
   reservePrice?: Prisma.SortOrder
   minimumBidIncrement?: Prisma.SortOrder
+  durationDays?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -675,9 +738,11 @@ export type AuctionMinOrderByAggregateInput = {
   startingPrice?: Prisma.SortOrder
   reservePrice?: Prisma.SortOrder
   minimumBidIncrement?: Prisma.SortOrder
+  durationDays?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
   startsAt?: Prisma.SortOrder
+  startedAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   originalEndsAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -694,6 +759,7 @@ export type AuctionSumOrderByAggregateInput = {
   startingPrice?: Prisma.SortOrder
   reservePrice?: Prisma.SortOrder
   minimumBidIncrement?: Prisma.SortOrder
+  durationDays?: Prisma.SortOrder
   depositPercentage?: Prisma.SortOrder
   depositAmount?: Prisma.SortOrder
 }
@@ -866,13 +932,16 @@ export type AuctionCreateWithoutListingInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -890,13 +959,16 @@ export type AuctionUncheckedCreateWithoutListingInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
@@ -930,13 +1002,16 @@ export type AuctionUpdateWithoutListingInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -954,13 +1029,16 @@ export type AuctionUncheckedUpdateWithoutListingInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -978,13 +1056,16 @@ export type AuctionCreateWithoutBidsInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -1003,13 +1084,16 @@ export type AuctionUncheckedCreateWithoutBidsInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
@@ -1031,13 +1115,16 @@ export type AuctionCreateWithoutWinnerBidInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -1056,13 +1143,16 @@ export type AuctionUncheckedCreateWithoutWinnerBidInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
@@ -1084,13 +1174,16 @@ export type AuctionCreateWithoutOfferedToBidInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -1109,13 +1202,16 @@ export type AuctionUncheckedCreateWithoutOfferedToBidInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
@@ -1148,13 +1244,16 @@ export type AuctionUpdateWithoutBidsInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1173,13 +1272,16 @@ export type AuctionUncheckedUpdateWithoutBidsInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1207,13 +1309,16 @@ export type AuctionUpdateWithoutWinnerBidInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1232,13 +1337,16 @@ export type AuctionUncheckedUpdateWithoutWinnerBidInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1266,13 +1374,16 @@ export type AuctionUpdateWithoutOfferedToBidInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1291,13 +1402,16 @@ export type AuctionUncheckedUpdateWithoutOfferedToBidInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1314,13 +1428,16 @@ export type AuctionCreateWithoutDepositsInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -1339,13 +1456,16 @@ export type AuctionUncheckedCreateWithoutDepositsInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
@@ -1378,13 +1498,16 @@ export type AuctionUpdateWithoutDepositsInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1403,13 +1526,16 @@ export type AuctionUncheckedUpdateWithoutDepositsInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1426,13 +1552,16 @@ export type AuctionCreateWithoutInspectionRequestsInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -1451,13 +1580,16 @@ export type AuctionUncheckedCreateWithoutInspectionRequestsInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
@@ -1490,13 +1622,16 @@ export type AuctionUpdateWithoutInspectionRequestsInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1515,13 +1650,16 @@ export type AuctionUncheckedUpdateWithoutInspectionRequestsInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1538,13 +1676,16 @@ export type AuctionCreateWithoutOrderInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Date | string | null
   secondBidderPaymentDeadline?: Date | string | null
   createdAt?: Date | string
@@ -1563,13 +1704,16 @@ export type AuctionUncheckedCreateWithoutOrderInput = {
   startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: number
   depositPercentage?: runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Date | string | null
+  startedAt?: Date | string | null
   endsAt?: Date | string | null
   originalEndsAt?: Date | string | null
   status?: $Enums.AuctionStatus
   cancellationReason?: string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: string | null
   offeredToBidId?: string | null
   winnerPaymentDeadline?: Date | string | null
@@ -1602,13 +1746,16 @@ export type AuctionUpdateWithoutOrderInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   secondBidderPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1627,13 +1774,16 @@ export type AuctionUncheckedUpdateWithoutOrderInput = {
   startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   reservePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   minimumBidIncrement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationDays?: Prisma.IntFieldUpdateOperationsInput | number
   depositPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   startsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAuctionStatusFieldUpdateOperationsInput | $Enums.AuctionStatus
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerDecision?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   winnerBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   offeredToBidId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   winnerPaymentDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1700,13 +1850,16 @@ export type AuctionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   startingPrice?: boolean
   reservePrice?: boolean
   minimumBidIncrement?: boolean
+  durationDays?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
   startsAt?: boolean
+  startedAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
   status?: boolean
   cancellationReason?: boolean
+  sellerDecision?: boolean
   winnerBidId?: boolean
   offeredToBidId?: boolean
   winnerPaymentDeadline?: boolean
@@ -1729,13 +1882,16 @@ export type AuctionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   startingPrice?: boolean
   reservePrice?: boolean
   minimumBidIncrement?: boolean
+  durationDays?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
   startsAt?: boolean
+  startedAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
   status?: boolean
   cancellationReason?: boolean
+  sellerDecision?: boolean
   winnerBidId?: boolean
   offeredToBidId?: boolean
   winnerPaymentDeadline?: boolean
@@ -1753,13 +1909,16 @@ export type AuctionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   startingPrice?: boolean
   reservePrice?: boolean
   minimumBidIncrement?: boolean
+  durationDays?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
   startsAt?: boolean
+  startedAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
   status?: boolean
   cancellationReason?: boolean
+  sellerDecision?: boolean
   winnerBidId?: boolean
   offeredToBidId?: boolean
   winnerPaymentDeadline?: boolean
@@ -1777,13 +1936,16 @@ export type AuctionSelectScalar = {
   startingPrice?: boolean
   reservePrice?: boolean
   minimumBidIncrement?: boolean
+  durationDays?: boolean
   depositPercentage?: boolean
   depositAmount?: boolean
   startsAt?: boolean
+  startedAt?: boolean
   endsAt?: boolean
   originalEndsAt?: boolean
   status?: boolean
   cancellationReason?: boolean
+  sellerDecision?: boolean
   winnerBidId?: boolean
   offeredToBidId?: boolean
   winnerPaymentDeadline?: boolean
@@ -1792,7 +1954,7 @@ export type AuctionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "startingPrice" | "reservePrice" | "minimumBidIncrement" | "depositPercentage" | "depositAmount" | "startsAt" | "endsAt" | "originalEndsAt" | "status" | "cancellationReason" | "winnerBidId" | "offeredToBidId" | "winnerPaymentDeadline" | "secondBidderPaymentDeadline" | "createdAt" | "updatedAt", ExtArgs["result"]["auction"]>
+export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "startingPrice" | "reservePrice" | "minimumBidIncrement" | "durationDays" | "depositPercentage" | "depositAmount" | "startsAt" | "startedAt" | "endsAt" | "originalEndsAt" | "status" | "cancellationReason" | "sellerDecision" | "winnerBidId" | "offeredToBidId" | "winnerPaymentDeadline" | "secondBidderPaymentDeadline" | "createdAt" | "updatedAt", ExtArgs["result"]["auction"]>
 export type AuctionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   bids?: boolean | Prisma.Auction$bidsArgs<ExtArgs>
@@ -1831,13 +1993,16 @@ export type $AuctionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     startingPrice: runtime.Decimal
     reservePrice: runtime.Decimal | null
     minimumBidIncrement: runtime.Decimal
+    durationDays: number
     depositPercentage: runtime.Decimal
     depositAmount: runtime.Decimal
     startsAt: Date | null
+    startedAt: Date | null
     endsAt: Date | null
     originalEndsAt: Date | null
     status: $Enums.AuctionStatus
     cancellationReason: string | null
+    sellerDecision: runtime.JsonValue | null
     winnerBidId: string | null
     offeredToBidId: string | null
     winnerPaymentDeadline: Date | null
@@ -2279,13 +2444,16 @@ export interface AuctionFieldRefs {
   readonly startingPrice: Prisma.FieldRef<"Auction", 'Decimal'>
   readonly reservePrice: Prisma.FieldRef<"Auction", 'Decimal'>
   readonly minimumBidIncrement: Prisma.FieldRef<"Auction", 'Decimal'>
+  readonly durationDays: Prisma.FieldRef<"Auction", 'Int'>
   readonly depositPercentage: Prisma.FieldRef<"Auction", 'Decimal'>
   readonly depositAmount: Prisma.FieldRef<"Auction", 'Decimal'>
   readonly startsAt: Prisma.FieldRef<"Auction", 'DateTime'>
+  readonly startedAt: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly endsAt: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly originalEndsAt: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly status: Prisma.FieldRef<"Auction", 'AuctionStatus'>
   readonly cancellationReason: Prisma.FieldRef<"Auction", 'String'>
+  readonly sellerDecision: Prisma.FieldRef<"Auction", 'Json'>
   readonly winnerBidId: Prisma.FieldRef<"Auction", 'String'>
   readonly offeredToBidId: Prisma.FieldRef<"Auction", 'String'>
   readonly winnerPaymentDeadline: Prisma.FieldRef<"Auction", 'DateTime'>

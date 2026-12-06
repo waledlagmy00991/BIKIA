@@ -3,8 +3,10 @@ import generateError from "../../utils/generate.error.js";
 import {
     getAuctionBids,
     getAuctionDetails,
+    decideAuctionWinnerOffer,
     joinAuction,
     listAuctions,
+    listCompanyAuctions,
     payAuctionWinner,
     placeBid,
     requestInspection,
@@ -28,10 +30,22 @@ const listAuctionsController = asyncWrapper(async (req, res) => {
     res.status(200).json({ success: true, data: result });
 });
 
+const listMyAuctionsController = asyncWrapper(async (req, res) => {
+    const result = await listCompanyAuctions({
+        companyId: req.userData.companyId,
+        status: req.query.status,
+        page: req.query.page,
+        limit: req.query.limit,
+    });
+
+    res.status(200).json({ success: true, data: result });
+});
+
 const getAuctionController = asyncWrapper(async (req, res) => {
     const result = await getAuctionDetails({
         auctionId: requireAuctionId(req.params.auctionId),
         companyId: req.userData?.companyId ?? null,
+        roles: req.userData?.roles ?? [],
     });
 
     res.status(200).json({ success: true, data: result });
@@ -88,10 +102,21 @@ const payAuctionWinnerController = asyncWrapper(async (req, res) => {
     res.status(201).json({ success: true, data: order });
 });
 
+const decideAuctionWinnerOfferController = asyncWrapper(async (req, res) => {
+    const result = await decideAuctionWinnerOffer({
+        auctionId: requireAuctionId(req.params.auctionId),
+        decision: req.body?.decision,
+        userId: req.userData.userId,
+        companyId: req.userData.companyId,
+    });
+    res.status(200).json({ success: true, data: result });
+});
+
 const validateAuctionStatus = (req, res, next) => {
     const allowed = new Set([
         "SCHEDULED",
         "ACTIVE",
+        "ENDED",
         "AWAITING_WINNER_PAYMENT",
         "OFFERED_TO_SECOND_BIDDER",
         "SOLD",
@@ -108,8 +133,10 @@ const validateAuctionStatus = (req, res, next) => {
 export {
     getAuctionBidsController,
     getAuctionController,
+    decideAuctionWinnerOfferController,
     joinAuctionController,
     listAuctionsController,
+    listMyAuctionsController,
     payAuctionWinnerController,
     placeBidController,
     requestInspectionController,

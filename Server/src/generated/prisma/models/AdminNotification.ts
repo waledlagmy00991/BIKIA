@@ -33,6 +33,7 @@ export type AdminNotificationMinAggregateOutputType = {
   resourceType: string | null
   resourceId: string | null
   readAt: Date | null
+  deletedAt: Date | null
   createdAt: Date | null
 }
 
@@ -45,6 +46,7 @@ export type AdminNotificationMaxAggregateOutputType = {
   resourceType: string | null
   resourceId: string | null
   readAt: Date | null
+  deletedAt: Date | null
   createdAt: Date | null
 }
 
@@ -58,6 +60,7 @@ export type AdminNotificationCountAggregateOutputType = {
   resourceId: number
   payload: number
   readAt: number
+  deletedAt: number
   createdAt: number
   _all: number
 }
@@ -72,6 +75,7 @@ export type AdminNotificationMinAggregateInputType = {
   resourceType?: true
   resourceId?: true
   readAt?: true
+  deletedAt?: true
   createdAt?: true
 }
 
@@ -84,6 +88,7 @@ export type AdminNotificationMaxAggregateInputType = {
   resourceType?: true
   resourceId?: true
   readAt?: true
+  deletedAt?: true
   createdAt?: true
 }
 
@@ -97,6 +102,7 @@ export type AdminNotificationCountAggregateInputType = {
   resourceId?: true
   payload?: true
   readAt?: true
+  deletedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -183,6 +189,7 @@ export type AdminNotificationGroupByOutputType = {
   resourceId: string
   payload: runtime.JsonValue | null
   readAt: Date | null
+  deletedAt: Date | null
   createdAt: Date
   _count: AdminNotificationCountAggregateOutputType | null
   _min: AdminNotificationMinAggregateOutputType | null
@@ -217,6 +224,7 @@ export type AdminNotificationWhereInput = {
   resourceId?: Prisma.StringFilter<"AdminNotification"> | string
   payload?: Prisma.JsonNullableFilter<"AdminNotification">
   readAt?: Prisma.DateTimeNullableFilter<"AdminNotification"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"AdminNotification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminNotification"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -231,6 +239,7 @@ export type AdminNotificationOrderByWithRelationInput = {
   resourceId?: Prisma.SortOrder
   payload?: Prisma.SortOrderInput | Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -249,6 +258,7 @@ export type AdminNotificationWhereUniqueInput = Prisma.AtLeast<{
   resourceId?: Prisma.StringFilter<"AdminNotification"> | string
   payload?: Prisma.JsonNullableFilter<"AdminNotification">
   readAt?: Prisma.DateTimeNullableFilter<"AdminNotification"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"AdminNotification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminNotification"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "userId_eventKey">
@@ -263,6 +273,7 @@ export type AdminNotificationOrderByWithAggregationInput = {
   resourceId?: Prisma.SortOrder
   payload?: Prisma.SortOrderInput | Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AdminNotificationCountOrderByAggregateInput
   _max?: Prisma.AdminNotificationMaxOrderByAggregateInput
@@ -282,6 +293,7 @@ export type AdminNotificationScalarWhereWithAggregatesInput = {
   resourceId?: Prisma.StringWithAggregatesFilter<"AdminNotification"> | string
   payload?: Prisma.JsonNullableWithAggregatesFilter<"AdminNotification">
   readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdminNotification"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdminNotification"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdminNotification"> | Date | string
 }
 
@@ -294,6 +306,7 @@ export type AdminNotificationCreateInput = {
   resourceId: string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminNotificationsInput
 }
@@ -308,6 +321,7 @@ export type AdminNotificationUncheckedCreateInput = {
   resourceId: string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -320,6 +334,7 @@ export type AdminNotificationUpdateInput = {
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminNotificationsNestedInput
 }
@@ -334,6 +349,7 @@ export type AdminNotificationUncheckedUpdateInput = {
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -347,6 +363,7 @@ export type AdminNotificationCreateManyInput = {
   resourceId: string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -359,6 +376,7 @@ export type AdminNotificationUpdateManyMutationInput = {
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -372,6 +390,7 @@ export type AdminNotificationUncheckedUpdateManyInput = {
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -400,6 +419,7 @@ export type AdminNotificationCountOrderByAggregateInput = {
   resourceId?: Prisma.SortOrder
   payload?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -412,6 +432,7 @@ export type AdminNotificationMaxOrderByAggregateInput = {
   resourceType?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -424,6 +445,7 @@ export type AdminNotificationMinOrderByAggregateInput = {
   resourceType?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -478,6 +500,7 @@ export type AdminNotificationCreateWithoutUserInput = {
   resourceId: string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -490,6 +513,7 @@ export type AdminNotificationUncheckedCreateWithoutUserInput = {
   resourceId: string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -532,6 +556,7 @@ export type AdminNotificationScalarWhereInput = {
   resourceId?: Prisma.StringFilter<"AdminNotification"> | string
   payload?: Prisma.JsonNullableFilter<"AdminNotification">
   readAt?: Prisma.DateTimeNullableFilter<"AdminNotification"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"AdminNotification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminNotification"> | Date | string
 }
 
@@ -544,6 +569,7 @@ export type AdminNotificationCreateManyUserInput = {
   resourceId: string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Date | string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -556,6 +582,7 @@ export type AdminNotificationUpdateWithoutUserInput = {
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -568,6 +595,7 @@ export type AdminNotificationUncheckedUpdateWithoutUserInput = {
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -580,6 +608,7 @@ export type AdminNotificationUncheckedUpdateManyWithoutUserInput = {
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   payload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -595,6 +624,7 @@ export type AdminNotificationSelect<ExtArgs extends runtime.Types.Extensions.Int
   resourceId?: boolean
   payload?: boolean
   readAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminNotification"]>
@@ -609,6 +639,7 @@ export type AdminNotificationSelectCreateManyAndReturn<ExtArgs extends runtime.T
   resourceId?: boolean
   payload?: boolean
   readAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminNotification"]>
@@ -623,6 +654,7 @@ export type AdminNotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   resourceId?: boolean
   payload?: boolean
   readAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminNotification"]>
@@ -637,10 +669,11 @@ export type AdminNotificationSelectScalar = {
   resourceId?: boolean
   payload?: boolean
   readAt?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
 }
 
-export type AdminNotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "eventKey" | "type" | "message" | "resourceType" | "resourceId" | "payload" | "readAt" | "createdAt", ExtArgs["result"]["adminNotification"]>
+export type AdminNotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "eventKey" | "type" | "message" | "resourceType" | "resourceId" | "payload" | "readAt" | "deletedAt" | "createdAt", ExtArgs["result"]["adminNotification"]>
 export type AdminNotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -666,6 +699,7 @@ export type $AdminNotificationPayload<ExtArgs extends runtime.Types.Extensions.I
     resourceId: string
     payload: runtime.JsonValue | null
     readAt: Date | null
+    deletedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["adminNotification"]>
   composites: {}
@@ -1100,6 +1134,7 @@ export interface AdminNotificationFieldRefs {
   readonly resourceId: Prisma.FieldRef<"AdminNotification", 'String'>
   readonly payload: Prisma.FieldRef<"AdminNotification", 'Json'>
   readonly readAt: Prisma.FieldRef<"AdminNotification", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"AdminNotification", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AdminNotification", 'DateTime'>
 }
     

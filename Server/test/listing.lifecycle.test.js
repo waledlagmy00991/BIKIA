@@ -51,10 +51,9 @@ function makeStoredListing(overrides = {}) {
     };
 }
 
-test("editing a published listing resets status to PENDING_AI_REVIEW, clears publishedAt, and notifies admins", async (t) => {
+test("published listings are view-only", async (t) => {
     const origTransaction = prisma.$transaction;
-    let updatedPayload = null;
-    let adminNotifications = 0;
+    let updateCalled = false;
 
     prisma.$transaction = async (fn) => {
         const stored = makeStoredListing();
@@ -63,7 +62,7 @@ test("editing a published listing resets status to PENDING_AI_REVIEW, clears pub
             listing: {
                 findFirst: async () => stored,
                 update: async ({ data }) => {
-                    updatedPayload = data;
+                    updateCalled = true;
                     return { ...stored, ...data };
                 },
             },
@@ -83,19 +82,17 @@ test("editing a published listing resets status to PENDING_AI_REVIEW, clears pub
         prisma.$transaction = origTransaction;
     });
 
-    const updated = await updateListingService(
-        LISTING_ID,
-        { title: "Updated Aluminum Sheets", price: 145 },
-        COMPANY_ID,
-        CREATOR_ID,
-        ["SELLER"]
+    await assert.rejects(
+        updateListingService(
+            LISTING_ID,
+            { title: "Updated Aluminum Sheets", price: 145 },
+            COMPANY_ID,
+            CREATOR_ID,
+            ["SELLER"]
+        ),
+        { status: 409 }
     );
-
-    assert.equal(updatedPayload.title, "Updated Aluminum Sheets");
-    assert.equal(updatedPayload.status, "PENDING_AI_REVIEW");
-    assert.equal(updatedPayload.publishedAt, null);
-    assert.equal(updated.status, "PENDING_AI_REVIEW");
-    assert.equal(adminNotifications, 1);
+    assert.equal(updateCalled, false);
 });
 
 test("editing a listing is blocked for another non-admin seller and for archived listings", async (t) => {

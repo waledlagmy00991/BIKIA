@@ -4,8 +4,16 @@ const writeNotifications = async (tx, recipientIds, notification) => {
         return 0;
     }
 
+    const activeUsers = await tx.user.findMany({
+        where: { id: { in: userIds }, status: "ACTIVE" },
+        select: { id: true },
+    });
+    if (activeUsers.length === 0) {
+        return 0;
+    }
+
     const result = await tx.userNotification.createMany({
-        data: userIds.map((userId) => ({
+        data: activeUsers.map(({ id: userId }) => ({
             userId,
             eventKey: notification.eventKey,
             type: notification.type,

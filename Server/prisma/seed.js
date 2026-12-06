@@ -1,9 +1,10 @@
 import { prisma } from "../src/config/db.js";
 import bcryptjs from "bcryptjs";
+import { calculateBidIncrement } from "../src/features/auction/auction.service.js";
 
 /**
  * Full-project test seed (idempotent: every row has a deterministic id, so you can re-run it safely).
- * Run:  node prisma/seed.full.js
+ * Run:  node prisma/seed.js
  * Password for all @bikia.test accounts: BikiaLocalTest!2026   (owner.test@example.com: OwnerTest123!)
  */
 
@@ -358,9 +359,9 @@ const main = async () => {
     // ───────────────────────── Auctions ─────────────────────────
     const ended = (d) => ({ startsAt: ago((d + 5) * DAY), endsAt: ago(d * DAY) });
     const auctionDefs = [
-        { n: 1, seller: "delta", cat: "Metals", img: "metal", title: "Copper & Brass Turnings Lot (Auction)", total: 6000, start: 120000, reserve: 150000, inc: 2000, status: "SCHEDULED", startsAt: ahead(3 * DAY), endsAt: ahead(8 * DAY), bids: [], deposits: [] },
+        { n: 1, seller: "delta", cat: "Metals", img: "metal", title: "Copper & Brass Turnings Lot (Auction)", total: 6000, start: 120000, reserve: 150000, inc: 2000, status: "SCHEDULED", startsAt: ahead(3 * DAY), bids: [], deposits: [] },
         { n: 2, seller: "nile", cat: "Plastics", img: "plastic", title: "Mixed LDPE Film Bales (Auction)", total: 5000, start: 30000, reserve: null, inc: 500, status: "ACTIVE", startsAt: ago(2 * HOUR), endsAt: ahead(4 * DAY), bids: [], deposits: [] },
-        { n: 3, seller: "delta", cat: "Metals", img: "metal", title: "Stainless Steel 304 Offcuts (Auction - Ending Soon)", total: 3000, start: 90000, reserve: 110000, inc: 2000, status: "ACTIVE", startsAt: ago(2 * DAY), endsAt: ahead(90 * MIN), originalEndsAt: ahead(60 * MIN),
+        { n: 3, seller: "delta", cat: "Metals", img: "metal", title: "Stainless Steel 304 Offcuts (Auction - Ends in 10 Minutes)", total: 3000, start: 90000, reserve: 110000, inc: 2000, status: "ACTIVE", startsAt: ago(2 * DAY), endsAt: ahead(10 * MIN), originalEndsAt: ahead(10 * MIN),
             bids: [["buyerA", 92000, 30 * HOUR], ["buyerB", 96000, 20 * HOUR], ["buyerC", 100000, 6 * HOUR], ["buyerA", 104000, HOUR]],
             deposits: [["buyerA", "PAID"], ["buyerB", "PAID"], ["buyerC", "PAID"]],
             inspections: [{ buyer: "buyerA", status: "PENDING", pay: "PENDING" }] },
@@ -401,6 +402,11 @@ const main = async () => {
             order: { status: "REFUNDED", shipping: "DELIVERED", carrier: "Aramex", tracking: "ARX-SEED-0013" },
             dispute: { status: "RESOLVED", openedBy: "buyerA", reason: "Delivered weight was 20% lower than ordered.", resolution: "BUYER_REFUND", resolutionReason: "Weight shortage confirmed by weighbridge slip.",
                 evidence: [["buyerA", "Weighbridge slip", "https://example.invalid/seed/weighbridge.pdf"]] } },
+        { n: 14, seller: "main", cat: "Metals", img: "metal", title: "Copper Scrap (Awaiting Listing Review)", total: 1200, start: 50000, reserve: null, status: "SCHEDULED", listingStatus: "PENDING_AI_REVIEW", startsAt: null, bids: [], deposits: [] },
+        { n: 15, seller: "main", cat: "Plastics", img: "plastic", title: "Newly Scheduled PET Flakes Auction", total: 1800, start: 30000, reserve: null, status: "SCHEDULED", startsAt: ahead(2 * DAY), bids: [], deposits: [] },
+        { n: 16, seller: "main", cat: "Wood", img: "wood", title: "Live Pallet Wood Auction", total: 900, start: 30000, reserve: 32000, status: "ACTIVE", startsAt: ago(HOUR), endsAt: ahead(47 * HOUR),
+            bids: [["buyerA", 31000, 30 * MIN], ["buyerB", 33000, 10 * MIN]], deposits: [["buyerA", "PAID"], ["buyerB", "PAID"]] },
+        { n: 17, seller: "main", cat: "Glass", img: "glass", title: "Ended Glass Cullet Auction (No Sale)", total: 2200, start: 9000, reserve: 12000, status: "NO_SALE", ...ended(2), bids: [], deposits: [] },
     ];
 
     for (const a of auctionDefs) {
@@ -413,9 +419,13 @@ const main = async () => {
         const deposit = Math.round(a.start * 0.075);
         const auctionId = uid(G.auction, a.n);
         await put("auction", auctionId, {
-            listingId, startingPrice: a.start, reservePrice: a.reserve ?? null, minimumBidIncrement: a.inc,
-            depositPercentage: 7.5, depositAmount: deposit, startsAt: a.startsAt, endsAt: a.endsAt,
-            originalEndsAt: a.originalEndsAt ?? a.endsAt, status: a.status, cancellationReason: a.cancel ?? null,
+            listingId, startingPrice: a.start, reservePrice: a.reserve ?? null,
+            minimumBidIncrement: calculateBidIncrement(a.start),
+            durationDays: a.durationDays ?? 2,
+            depositPercentage: 7.5, depositAmount: deposit, startsAt: a.startsAt ?? null,
+            startedAt: a.startedAt ?? (a.status === "SCHEDULED" ? null : a.startsAt ?? null),
+            endsAt: a.endsAt ?? null,
+            originalEndsAt: a.originalEndsAt ?? a.endsAt ?? null, status: a.status, cancellationReason: a.cancel ?? null,
             winnerPaymentDeadline: a.winnerDeadline ?? null, secondBidderPaymentDeadline: a.secondDeadline ?? null,
         });
 

@@ -338,9 +338,14 @@
 .detailVideo {
     display: block;
     width: 100%;
+    max-width: 720px;
+    max-height: 420px;
+    height: auto;
     margin-top: 16px;
+    margin-inline: auto;
     border-radius: 16px;
     background: var(--field-bg-soft);
+    object-fit: contain;
 }
 /* end details */
 

@@ -22,7 +22,9 @@ import {
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
+    deleteNotificationController,
     markNotificationReadController,
+    markAllNotificationsReadController,
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,
@@ -61,7 +63,9 @@ router.get("/wallets", listWalletsController);
 router.get("/wallet-transactions", listWalletTransactionsController);
 router.get("/audit-logs", listAuditLogsController);
 router.get("/notifications", listNotificationsController);
+router.patch("/notifications/read-all", markAllNotificationsReadController);
 router.patch("/notifications/:notificationId/read", markNotificationReadController);
+router.delete("/notifications/:notificationId", deleteNotificationController);
 
 router.get("/inspections", listInspectionsController);
 router.patch("/inspections/:inspectionId/assign", assignInspectionController);

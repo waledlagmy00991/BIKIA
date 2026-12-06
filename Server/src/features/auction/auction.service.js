@@ -2,7 +2,8 @@ import generateError from "../../utils/generate.error.js";
 import { rejectPlatformCompany } from "./platform.company.service.js";
 import { normalizeMoney } from "./money.js";
 import { Prisma } from "../../generated/prisma/client.ts";
-import { AUCTION_DURATION_MS, INITIAL_SCHEDULE_DELAY_MS } from "./auction.lifecycle.service.js";
+import { INITIAL_SCHEDULE_DELAY_MS } from "./auction.lifecycle.service.js";
+import { isValidAuctionDurationDays } from "./auction.duration.js";
 
 const calculateBidIncrement = (price) => {
     const value = normalizeMoney(price, "Auction price");
@@ -18,7 +19,7 @@ const calculateBidIncrement = (price) => {
 const calculateDeposit = (startingPrice) => {
     const value = normalizeMoney(startingPrice, "Starting price");
     const deposit = value.mul("0.075").div(10).ceil().mul(10);
-    return deposit.lessThan(100) ? new Prisma.Decimal("100") : deposit;
+    return deposit.lessThan(10) ? new Prisma.Decimal("10") : deposit;
 };
 
 const createAuctionService = async ({
@@ -33,20 +34,15 @@ const createAuctionService = async ({
         throw generateError("Auction creation requires a database transaction", 500);
     }
 
-    const { startingPrice, reservePrice, minimumBidIncrement, startsAt, endsAt } = auctionData;
+    const { startingPrice, reservePrice, durationDays } = auctionData;
     const price = normalizeMoney(startingPrice, "Starting price");
-    const increment = minimumBidIncrement !== undefined
-        ? normalizeMoney(minimumBidIncrement, "Bid increment")
-        : calculateBidIncrement(price);
-    const requestedStart = startsAt ? new Date(startsAt) : null;
-    const requestedEnd = endsAt ? new Date(endsAt) : null;
-    const requestedDuration = requestedStart && requestedEnd && requestedEnd > requestedStart
-        ? requestedEnd.getTime() - requestedStart.getTime()
-        : AUCTION_DURATION_MS;
-    const now = new Date();
+    const increment = calculateBidIncrement(price);
 
     if (!listingId || price.greaterThan("9999999999.99")) {
         throw generateError("A valid listing and starting price are required", 400);
+    }
+    if (!isValidAuctionDurationDays(durationDays)) {
+        throw generateError("Auction duration must be between 1 and 14 days", 400);
     }
 
     let validatedReservePrice = null;
@@ -92,21 +88,23 @@ const createAuctionService = async ({
         throw generateError("An auction already exists for this listing", 409);
     }
 
-    const publishedAt = listing.publishedAt ?? listing.createdAt ?? now;
-    const scheduledStart = new Date(publishedAt.getTime() + INITIAL_SCHEDULE_DELAY_MS);
-    const scheduledEnd = new Date(scheduledStart.getTime() + requestedDuration);
+    const scheduledStart = listing.status === "PUBLISHED" && listing.publishedAt
+        ? new Date(listing.publishedAt.getTime() + INITIAL_SCHEDULE_DELAY_MS)
+        : null;
 
     return tx.auction.create({
         data: {
             listingId,
             startingPrice: price,
+            durationDays,
             reservePrice: validatedReservePrice,
             minimumBidIncrement: increment,
             depositPercentage: 7.5,
             depositAmount: calculateDeposit(price),
             startsAt: scheduledStart,
-            endsAt: scheduledEnd,
-            originalEndsAt: scheduledEnd,
+            startedAt: null,
+            endsAt: null,
+            originalEndsAt: null,
             status: "SCHEDULED",
         },
         include: { listing: true },

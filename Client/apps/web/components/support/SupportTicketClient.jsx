@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getTicket, replyToTicket } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
-import FlairButton from "@bikia/ui/FlairButton";
+import Icon from "../../../Dashboard/components/shared/sections/icons";
+import "../../../Dashboard/components/shared/sections/Messages/chat.css";
+import "../../../Dashboard/components/roles/SupportDashboard/support.css";
 import styles from "@/components/chat/chat.module.css";
 
 const REFRESH_MS = 15000;
@@ -16,6 +18,8 @@ export default function SupportTicketClient({ ticketId }) {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState("");
+  const messagesRef = useRef(null);
+  const dir = lang === "ar" ? "rtl" : "ltr";
 
   const load = useCallback(async () => {
     try {
@@ -31,6 +35,14 @@ export default function SupportTicketClient({ ticketId }) {
     const timer = setInterval(load, REFRESH_MS);
     return () => clearInterval(timer);
   }, [load]);
+
+  const ticket = state.ticket;
+  const messages = ticket?.messages ?? [];
+
+  useEffect(() => {
+    const el = messagesRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length, ticketId]);
 
   const send = async (event) => {
     event.preventDefault();
@@ -51,8 +63,6 @@ export default function SupportTicketClient({ ticketId }) {
 
   if (state.loading) return <p className={styles.info}>{t("common.loading")}</p>;
   if (state.error) return <p className={styles.error}>{state.error || t("support.loadError")}</p>;
-
-  const ticket = state.ticket;
   if (!ticket) return <p className={styles.empty}>{t("support.empty")}</p>;
 
   const closed = ["RESOLVED", "CLOSED"].includes(ticket.status);
@@ -63,46 +73,72 @@ export default function SupportTicketClient({ ticketId }) {
       <Link href="/dashboard/support" className={styles.backLink}>
         {t("support.back")}
       </Link>
-      <article className={styles.card}>
-        <div className={styles.head}>
-          <div>
-            <h2 className={styles.title}>{ticket.subject}</h2>
-            <p className={styles.meta}>{formatDateTime(lang, ticket.createdAt)}</p>
-            {ticket.order?.listing?.title && (
-              <p className={styles.meta}>
-                {`${t("support.order")}: ${ticket.order.listing.title}`}
-              </p>
-            )}
+      <div className="ch-root sup-orderchat" dir={dir}>
+        <section className="ch-window" aria-label={ticket.subject}>
+          <header className="ch-winHead">
+            <span className="ch-avatar" aria-hidden="true">
+              <Icon name="chat" size={22} />
+            </span>
+            <div className="ch-winTitle">
+              <strong>{ticket.subject}</strong>
+              <small>
+                {formatDateTime(lang, ticket.createdAt)}
+                {ticket.order?.listing?.title ? ` · ${t("support.order")}: ${ticket.order.listing.title}` : ""}
+              </small>
+            </div>
+            <span className={styles.status}>{t(`support.status.${ticket.status}`)}</span>
+          </header>
+
+          <div className="ch-messages sup-inboxMessages" role="log" aria-live="polite" ref={messagesRef}>
+            {messages.length === 0 && <p className={styles.empty}>{t("support.empty")}</p>}
+            {messages.map((item) => (
+              <div
+                key={item.id}
+                className={`sup-bubble ${item.mine ? "sup-bubbleMine" : ""}`}
+              >
+                <div className="sup-bubbleMeta">
+                  <strong>{item.sender?.name ?? (item.mine ? t("chat.you") : "—")}</strong>
+                  <small>{formatDateTime(lang, item.createdAt)}</small>
+                </div>
+                <p>{item.message}</p>
+              </div>
+            ))}
           </div>
-          <span className={styles.status}>{t(`support.status.${ticket.status}`)}</span>
-        </div>
 
-        <div className={styles.messages}>
-          {(ticket.messages ?? []).map((item) => (
-            <div key={item.id} className={`${styles.message} ${item.mine ? styles.mine : ""}`}>
-              <span className={styles.author}>
-                {`${item.sender?.name ?? ""} · ${formatDateTime(lang, item.createdAt)}`}
-              </span>
-              <p className={styles.body}>{item.message}</p>
-            </div>
-          ))}
-        </div>
+          {closed && <p className="sup-muted sup-inboxClosed">{t("support.closedNote")}</p>}
+          {waiting && <p className="sup-muted sup-inboxClosed">{t("support.openNote")}</p>}
 
-        {closed && <p className={styles.closed}>{t("support.closedNote")}</p>}
-        {waiting && <p className={styles.closed}>{t("support.openNote")}</p>}
-
-        {!closed && !waiting && (
-          <form className={styles.form} onSubmit={send}>
-            <textarea className={styles.textarea} value={message} maxLength={5000} placeholder={t("support.placeholder")} onChange={(event) => setMessage(event.target.value)} />
-            {failure && <p className={styles.error}>{failure}</p>}
-            <div className={styles.actions}>
-              <FlairButton type="submit" className={styles.btn} disabled={sending || !message.trim()}>
-                {sending ? t("support.sending") : t("support.send")}
-              </FlairButton>
-            </div>
-          </form>
-        )}
-      </article>
+          {!closed && !waiting && (
+            <form
+              className="ch-composer"
+              onSubmit={(event) => {
+                event.preventDefault();
+                send(event);
+              }}
+            >
+              <div className="ch-inputRow">
+                <textarea
+                  rows={1}
+                  value={message}
+                  maxLength={5000}
+                  placeholder={t("support.placeholder")}
+                  aria-label={t("support.placeholder")}
+                  onChange={(event) => setMessage(event.target.value)}
+                />
+                <button
+                  type="submit"
+                  className="ch-send"
+                  aria-label={t("support.send")}
+                  disabled={sending || !message.trim()}
+                >
+                  <Icon name="send" size={20} className="ch-flip" />
+                </button>
+              </div>
+              {failure && <p className={styles.error}>{failure}</p>}
+            </form>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

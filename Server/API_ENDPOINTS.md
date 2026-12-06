@@ -155,11 +155,12 @@ All auction endpoints require an Access Token. The listing's company cannot part
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/participants` | Join and pay the participation deposit from wallet |
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/bids` | Place a bid; JSON `{ "amount": 1100 }` |
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/inspections` | Request an inspection; optional JSON `{ "scheduledAt": "<ISO date>" }` |
+| `POST` | `http://localhost:3000/api/auctions/:auctionId/seller-decision` | Listing-company `OWNER` or `ADMIN` approves/rejects the winning offer; JSON `{ "decision": "approve"|"reject" }` |
 | `POST` | `http://localhost:3000/api/auctions/:auctionId/pay` | Pay the selected winning bid from wallet |
 
-Auction creation uses `multipart/form-data`: send `listingData` and `auctionData` as JSON strings, plus 3–10 `images` and 1–2 `videos`. Set `listingData.salesMethod` to `AUCTION`; the listing type is fixed and its quantity is sold as one lot. `auctionData` includes `startingPrice` and optional `reservePrice`.
+Auction creation uses `multipart/form-data`: send `listingData` and `auctionData` as JSON strings, plus 3–10 `images` and 1–2 `videos`. Set `listingData.salesMethod` to `AUCTION`; the listing type is fixed and its quantity is sold as one lot. `auctionData` requires `startingPrice` and `durationDays` (an integer from 1 through 14), and accepts an optional `reservePrice`. The server rejects client-supplied `startsAt`, `endsAt`, or `minimumBidIncrement`; it sets the participation schedule and calculates the bid increment itself.
 
-The first two participating companies schedule the auction. The auction runs for 48 hours after it starts; a bid during the last five minutes extends the end by five minutes. The selected bidder has 24 hours to pay the full winning bid in SPX. Payment creates an order and locks the amount in platform escrow for 14 days. Inspection requests cost 200 SPX. Participation deposits are calculated by the server and cannot be supplied by the caller.
+The initial participation period is 5 days after publication. At its end, at least two distinct participating companies are required or the auction is cancelled; if the second company joins in the final 24 hours, the start is extended once by 24 hours. The selected duration countdown starts only when the auction transitions to `ACTIVE`; the server then stores `startedAt` and calculates `endsAt = startedAt + durationDays`. Bid activity in the final ten minutes extends `endsAt` by 30 minutes. Once a qualifying auction ends, the seller must approve or reject the winning offer. Approval gives the winner 72 hours to pay the full winning bid from their BAME wallet. Rejection offers the auction to the next eligible bidder for 24 hours; if none is eligible, the auction closes without sale and participation deposits are returned. Existing non-payment settlement rules remain in effect. Payment creates an order and locks the amount in platform escrow for 14 days. Inspection requests cost 200 BAME. Participation deposits are calculated by the server and cannot be supplied by the caller.
 
 ## Orders and disputes
 
@@ -288,6 +289,7 @@ GET    http://localhost:3000/api/auctions/:auctionId/bids
 POST   http://localhost:3000/api/auctions/:auctionId/participants
 POST   http://localhost:3000/api/auctions/:auctionId/bids
 POST   http://localhost:3000/api/auctions/:auctionId/inspections
+POST   http://localhost:3000/api/auctions/:auctionId/seller-decision
 POST   http://localhost:3000/api/auctions/:auctionId/pay
 GET    http://localhost:3000/api/orders
 GET    http://localhost:3000/api/orders/:orderId

@@ -1,17 +1,22 @@
 import { z } from "zod";
 import { createListingSchema } from "../Listing/create/listing.validator.js";
 import generateError from "../../utils/generate.error.js";
+import {
+    MAX_AUCTION_DURATION_DAYS,
+    MIN_AUCTION_DURATION_DAYS,
+} from "./auction.duration.js";
 
 const auctionDataSchema = z.object({
     startingPrice: z.coerce.number().positive().max(9_999_999_999.99),
+    durationDays: z.coerce.number()
+        .int()
+        .min(MIN_AUCTION_DURATION_DAYS)
+        .max(MAX_AUCTION_DURATION_DAYS),
     reservePrice: z.union([
         z.coerce.number().positive().max(9_999_999_999.99),
         z.null(),
     ]).optional(),
-    minimumBidIncrement: z.coerce.number().positive().max(9_999_999_999.99).optional(),
-    startsAt: z.string().datetime().optional(),
-    endsAt: z.string().datetime().optional(),
-}).superRefine((auction, context) => {
+}).strict().superRefine((auction, context) => {
     if (
         auction.reservePrice !== undefined &&
         auction.reservePrice !== null &&
@@ -21,13 +26,6 @@ const auctionDataSchema = z.object({
             code: "custom",
             path: ["reservePrice"],
             message: "Reserve price must be at least the starting price",
-        });
-    }
-    if (auction.startsAt && auction.endsAt && Date.parse(auction.endsAt) <= Date.parse(auction.startsAt)) {
-        context.addIssue({
-            code: "custom",
-            path: ["endsAt"],
-            message: "Auction end time must be after start time",
         });
     }
 });

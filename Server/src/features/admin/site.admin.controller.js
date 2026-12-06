@@ -3,6 +3,7 @@ import generateError from "../../utils/generate.error.js";
 import {
     assignInspection,
     cancelAdminAuction,
+    deleteAdminNotification,
     getAdminCompany,
     getAdminDashboard,
     getAdminFinance,
@@ -21,6 +22,7 @@ import {
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
+    markAllAdminNotificationsRead,
     resolveAdminDispute,
     reviewCompanyVerification,
     reviewListing,
@@ -283,6 +285,19 @@ const markNotificationReadController = asyncWrapper(async (req, res) => {
     res.status(200).json({ success: true, data });
 });
 
+const markAllNotificationsReadController = asyncWrapper(async (req, res) => {
+    const data = await markAllAdminNotificationsRead({ userId: req.userData.userId });
+    res.status(200).json({ success: true, data });
+});
+
+const deleteNotificationController = asyncWrapper(async (req, res) => {
+    const data = await deleteAdminNotification({
+        notificationId: requireUuid(req.params.notificationId, "notificationId"),
+        userId: req.userData.userId,
+    });
+    res.status(200).json({ success: true, data });
+});
+
 const listInspectionsController = asyncWrapper(async (req, res) => {
     const status = enumValue(
         req.query.status,
@@ -340,6 +355,7 @@ export {
     assignInspectionController,
     cancelAuctionController,
     dashboardController,
+    deleteNotificationController,
     financeController,
     getCompanyController,
     getListingController,
@@ -356,6 +372,7 @@ export {
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
+    markAllNotificationsReadController,
     markNotificationReadController,
     resolveDisputeController,
     reviewCompanyController,

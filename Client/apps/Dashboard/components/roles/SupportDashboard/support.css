@@ -254,7 +254,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 .sup-msgMeta strong {
   font-size: 12.5px;
@@ -562,7 +562,7 @@
 .sup-inboxMessages {
   align-items: stretch;
   gap: 8px;
-  padding: 8px;
+  padding: 4px 8px 8px;
 }
 .sup-bubble {
   align-self: flex-start;
@@ -626,7 +626,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 3px;
+  margin-bottom: 0;
 }
 .sup-bubbleMeta strong {
   font-size: 12px;
@@ -676,7 +676,7 @@
 .sup-tk-filter {
   border: 1px solid var(--line, #d8dee9);
   background: var(--card, #fff);
-  color: var(--mut, #5b6472);
+  color: var(--ink-strong, #fff);
   border-radius: 999px;
   padding: 7px 18px;
   font-size: 13px;

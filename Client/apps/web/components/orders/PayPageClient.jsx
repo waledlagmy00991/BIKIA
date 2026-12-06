@@ -7,6 +7,7 @@ import RequireAuth from '@/components/auth/RequireAuth';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { getPurchaseRequest } from '@/api/purchaseRequests';
 import PayPanel from './PayPanel';
+import PayCardSkeleton from './PayCardSkeleton';
 import styles from './orders.module.css';
 
 function PayBody({ id }) {
@@ -23,7 +24,7 @@ function PayBody({ id }) {
     load();
   }, [load]);
 
-  if (state.status === 'loading') return <p className="dash-sub">{t('auth.loading')}</p>;
+  if (state.status === 'loading') return <PayCardSkeleton />;
   if (state.status === 'error' || !state.request) return <p>{t('orders.loadError')}</p>;
 
   return (

@@ -7,6 +7,7 @@ import { getConversation, sendChatMessage } from "@/api/chats";
 import { getSocket } from "@/lib/socket";
 import { formatDateTime } from "@/components/orders/format";
 import MessageAvatar from "./MessageAvatar";
+import { ChatSkeleton } from "@/components/shared/Skeletons";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
 import "../../../Dashboard/components/roles/SupportDashboard/support.css";
@@ -54,6 +55,12 @@ export default function OrderChatClient({ orderId, onBack }) {
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => clearInterval(timer);
+  }, [load]);
+
+  useEffect(() => {
+    const onRefresh = () => load();
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
   }, [load]);
 
   useEffect(() => {
@@ -123,7 +130,7 @@ export default function OrderChatClient({ orderId, onBack }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length, orderId]);
 
-  if (state.loading) return <p className={styles.info}>{t("common.loading")}</p>;
+  if (state.loading) return <ChatSkeleton />;
   if (state.error) return <p className={styles.error}>{state.error || t("chat.loadError")}</p>;
   if (!conversation) return <p className={styles.empty}>{t("chat.empty")}</p>;
 

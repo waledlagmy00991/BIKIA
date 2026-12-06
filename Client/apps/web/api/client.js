@@ -48,9 +48,7 @@ export function setAccessToken(token) {
     if (previous !== (token ?? null)) {
       window.dispatchEvent(new Event('bikia-auth-change'));
     }
-  } catch {
-
-  }
+  } catch {}
 }
 
 export function clearAccessToken() {
@@ -141,6 +139,34 @@ export async function apiRequest(path, options = {}) {
   }
 
   return data;
+}
+
+export async function getBlob(path, options = {}) {
+  const { auth = true, retried = false, signal } = options;
+  let token = auth ? getAccessToken() : null;
+  if (auth && (!token || isTokenExpired(token))) {
+    token = await refreshAccessToken();
+  }
+  const sameOrigin = typeof path === 'string' && path.startsWith('/api/');
+  const response = await fetch(sameOrigin ? path : `${API_BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: 'include',
+    signal: signal ?? null,
+  });
+  if (response.status === 401 && auth && !retried) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) return getBlob(path, { ...options, retried: true });
+  }
+  if (!response.ok) {
+    const error = new Error('Request failed');
+    error.status = response.status;
+    throw error;
+  }
+  return {
+    blob: await response.blob(),
+    contentType: response.headers.get('content-type'),
+    contentDisposition: response.headers.get('content-disposition'),
+  };
 }
 
 export const get = (path, options) => apiRequest(path, { ...options, method: 'GET' });

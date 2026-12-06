@@ -377,6 +377,7 @@ export type WalletTransferScalarFieldEnum = (typeof WalletTransferScalarFieldEnu
 export const InspectionRequestScalarFieldEnum = {
   id: 'id',
   auctionId: 'auctionId',
+  listingId: 'listingId',
   requestedById: 'requestedById',
   companyId: 'companyId',
   assignedToId: 'assignedToId',
@@ -391,6 +392,10 @@ export const InspectionRequestScalarFieldEnum = {
   completedAt: 'completedAt',
   result: 'result',
   internalNotes: 'internalNotes',
+  previewVideoUrl: 'previewVideoUrl',
+  previewVideoPublicId: 'previewVideoPublicId',
+  previewDeliveredAt: 'previewDeliveredAt',
+  previewTicketId: 'previewTicketId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

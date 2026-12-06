@@ -20,7 +20,9 @@ export default function AuctionCountdown({ auction, state, endsOn }) {
   const [left, setLeft] = useState(null);
 
   useEffect(() => {
-    const target = state === 'upcoming' ? Date.parse(auction.startAt ?? '') : Date.parse(auction.endAt ?? '');
+    const primary = state === 'upcoming' ? auction.startAt : auction.endAt;
+    const fallback = state === 'upcoming' ? auction.endAt : auction.startAt;
+    const target = Date.parse(primary ?? '') || Date.parse(fallback ?? '');
     if (!Number.isFinite(target)) {
       setLeft(null);
       return undefined;

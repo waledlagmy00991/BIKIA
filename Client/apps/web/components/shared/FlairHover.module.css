@@ -1,0 +1,20 @@
+.flair {
+  position: fixed;
+  z-index: 100000;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.35);
+  transition:
+    opacity 0.3s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    circle 150px at var(--flair-x, 50%) var(--flair-y, 50%),
+    color-mix(in srgb, var(--flair, #68A854) 48%, transparent) 0%,
+    transparent 72%
+  );
+}
+
+.flairVisible {
+  opacity: 1;
+  transform: scale(1);
+}

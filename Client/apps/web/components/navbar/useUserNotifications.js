@@ -166,6 +166,14 @@ export function useUserNotifications(lang) {
     return Promise.resolve();
   }, [load]);
 
+  useEffect(() => {
+    const onRefresh = () => {
+      void refresh();
+    };
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [refresh]);
+
   const loadMore = useCallback(() => {
     const userId = identityRef.current;
     if (!userId || state.status === 'loading-more' || state.items.length >= state.total) {

@@ -11,6 +11,7 @@ import generateError from "../../../utils/generate.error.js";
 import {
     uploadCompanyDocumentsController,
     getCompanyVerificationController,
+    getVerificationDocumentController,
 } from "./company.verification.controller.js";
 
 const router = Router();
@@ -43,6 +44,12 @@ router.post(
 router.get(
     "/me",
     getCompanyVerificationController
+);
+
+// Stream a verification document (owner of the company only)
+router.get(
+    "/documents/:documentId",
+    getVerificationDocumentController
 );
 
 export default router;

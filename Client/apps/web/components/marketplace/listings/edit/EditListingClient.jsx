@@ -19,6 +19,7 @@ import {
 import mk from '../listings.module.css';
 import { Field, Select, TextArea, TextInput } from '../create/CreateFields';
 import s from '../create/CreateListing.module.css';
+import { FormSkeleton } from '@/components/shared/Skeletons';
 
 const SHIPPING_MAP = {
   seller: 'SELLER',
@@ -420,7 +421,7 @@ export default function EditListingClient({ listingId }) {
       <main className={mk.page}>
         <div className={s.wizard} dir={DIRS[lang]} lang={lang}>
           <div className={s.card}>
-            <p className={s.hint}>{t('listings.edit.loading')}</p>
+            <FormSkeleton fields={6} />
           </div>
         </div>
       </main>

@@ -53,12 +53,19 @@ router.get("/reports/own", listOwnReportsController);
 router.get("/reports/:reportId", getSupportReportController);
 router.post("/disputes/:disputeId/evidence", addDisputeEvidenceController);
 
+const staffOnly = allowedTo("SUPPORT_TEAM", "SITE_ADMIN");
+router.get("/tickets/conversations", staffOnly, listSupportConversationsController);
+router.get("/tickets/manage", staffOnly, listSupportTicketsController);
+
+router.get("/tickets/:ticketId", getSupportTicketController);
+router.post("/tickets/:ticketId/messages", replySupportTicketController);
+router.post("/tickets/:ticketId/close", closeOwnSupportTicketController);
+router.post("/tickets/:ticketId/resolve", resolveOwnSupportTicketController);
+
 const staffRouter = Router();
 staffRouter.use(allowedTo("SUPPORT_TEAM", "SITE_ADMIN"));
 
 staffRouter.get("/team", listSupportTeamController);
-staffRouter.get("/tickets/conversations", listSupportConversationsController);
-staffRouter.get("/tickets/manage", listSupportTicketsController);
 staffRouter.patch("/tickets/:ticketId/status", updateSupportTicketStatusController);
 staffRouter.patch("/tickets/:ticketId/assign", assignSupportTicketController);
 staffRouter.post("/tickets/:ticketId/reply", replySupportTicketController);
@@ -94,10 +101,5 @@ staffRouter.get("/users/:userId", getSupportUserController);
 staffRouter.get("/companies/:companyId", getSupportCompanyController);
 
 router.use(staffRouter);
-
-router.get("/tickets/:ticketId", getSupportTicketController);
-router.post("/tickets/:ticketId/messages", replySupportTicketController);
-router.post("/tickets/:ticketId/close", closeOwnSupportTicketController);
-router.post("/tickets/:ticketId/resolve", resolveOwnSupportTicketController);
 
 export default router;

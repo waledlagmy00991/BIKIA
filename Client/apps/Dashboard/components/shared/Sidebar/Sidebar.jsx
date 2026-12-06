@@ -30,6 +30,14 @@ const ICON_PATHS = {
   close: "m18 6-12 12 M6 6l12 12",
   recycle:
     "m7 7 3-4 3 4 M10 3v5 M17 13h4l-2 5 M21 13l-4 3 M7 17l-2 4-3-5 M5 21v-5 M10 8 7 13 M14 8l3 5 M8 17h7",
+  users:
+    "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
+  companies:
+    "M3 21h18 M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16 M9 7h2 M13 7h2 M9 11h2 M13 11h2 M9 15h2 M13 15h2 M10 21v-3h4v3",
+  requests:
+    "M9 11l3 3 8-8 M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9",
+  verification:
+    "M12 3 4 6v6c0 4.6 3.4 8 8 9 4.6-1 8-4.4 8-9V6l-8-3z M9 12l2 2 4-4",
 };
 
 function SidebarIcon({ name, size = 20 }) {
@@ -64,6 +72,10 @@ const ICONS = {
   notifications: "notifications",
   permissions: "permissions",
   tickets: "tickets",
+  users: "users",
+  companies: "companies",
+  requests: "requests",
+  verification: "verification",
   wallet: "wallet",
   profile: "profile",
   settings: "settings",

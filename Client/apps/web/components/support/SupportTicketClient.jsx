@@ -6,6 +6,7 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getTicket, replyToTicket } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
 import MessageAvatar from "@/components/chat/MessageAvatar";
+import { ChatSkeleton } from "@/components/shared/Skeletons";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
 import "../../../Dashboard/components/roles/SupportDashboard/support.css";
@@ -37,6 +38,12 @@ export default function SupportTicketClient({ ticketId }) {
     return () => clearInterval(timer);
   }, [load]);
 
+  useEffect(() => {
+    const onRefresh = () => load();
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [load]);
+
   const ticket = state.ticket;
   const messages = ticket?.messages ?? [];
 
@@ -62,7 +69,7 @@ export default function SupportTicketClient({ ticketId }) {
     }
   };
 
-  if (state.loading) return <p className={styles.info}>{t("common.loading")}</p>;
+  if (state.loading) return <ChatSkeleton />;
   if (state.error) return <p className={styles.error}>{state.error || t("support.loadError")}</p>;
   if (!ticket) return <p className={styles.empty}>{t("support.empty")}</p>;
 

@@ -33,6 +33,8 @@ const getAdminDashboard = async (db = prisma) => {
         users,
         activeUsers,
         companies,
+        listings,
+        orders,
         pendingVerification,
         pendingListings,
         activeAuctions,
@@ -45,6 +47,8 @@ const getAdminDashboard = async (db = prisma) => {
         db.user.count(),
         db.user.count({ where: { status: "ACTIVE" } }),
         db.company.count(),
+        db.listing.count(),
+        db.order.count(),
         db.company.count({ where: { verificationStatus: "PENDING" } }),
         db.listing.count({ where: { status: { in: ["PENDING_AI_REVIEW", "PENDING_MANUAL_REVIEW"] } } }),
         db.auction.count({ where: { status: "ACTIVE" } }),
@@ -67,6 +71,8 @@ const getAdminDashboard = async (db = prisma) => {
             users,
             activeUsers,
             companies,
+            listings,
+            orders,
             pendingVerification,
             pendingListings,
             activeAuctions,
@@ -311,6 +317,22 @@ const listAdminCompanies = async ({ q, verificationStatus, page, limit, db = pri
         }),
         db.company.count({ where }),
     ]);
+
+    const companyIds = items.map((item) => item.id);
+    const auctionCounts = companyIds.length
+        ? await db.listing.groupBy({
+              by: ["companyId"],
+              where: { companyId: { in: companyIds }, auction: { isNot: null } },
+              _count: { _all: true },
+          })
+        : [];
+    const auctionsByCompany = new Map(
+        auctionCounts.map((row) => [row.companyId, row._count._all])
+    );
+    for (const item of items) {
+        item.auctionCount = auctionsByCompany.get(item.id) ?? 0;
+    }
+
     return paginated(items, total, pagination.page, pagination.limit);
 };
 
@@ -326,6 +348,20 @@ const getAdminCompany = async ({ companyId, db = prisma }) => {
                     email: true,
                     status: true,
                     roles: { select: { name: true } },
+                },
+                orderBy: { createdAt: "desc" },
+            },
+            listings: {
+                select: {
+                    id: true,
+                    title: true,
+                    status: true,
+                    salesMethod: true,
+                    price: true,
+                    availableQuantity: true,
+                    unit: true,
+                    createdAt: true,
+                    auction: { select: { id: true, status: true, endsAt: true } },
                 },
                 orderBy: { createdAt: "desc" },
             },
@@ -685,6 +721,117 @@ const cancelAdminAuction = async ({ auctionId, actorId, reason, db = prisma }) =
     });
 };
 
+const REQUEST_STATUS_VALUES = new Set([
+    "PENDING",
+    "APPROVED",
+    "PAID",
+    "REJECTED",
+    "CANCELLED",
+    "EXPIRED",
+    "PRICE_CHANGE_PENDING",
+]);
+
+const listAdminPurchaseRequests = async ({ status, q, page, limit, db = prisma }) => {
+    if (status && !REQUEST_STATUS_VALUES.has(status)) {
+        throw generateError("Invalid purchase request status", 400);
+    }
+    const pagination = pageArgs(page, limit);
+    const where = {
+        ...(status && { status }),
+        ...(q && {
+            OR: [
+                { listing: { title: { contains: q, mode: "insensitive" } } },
+                { buyerCompany: { name: { contains: q, mode: "insensitive" } } },
+                { buyerUser: { name: { contains: q, mode: "insensitive" } } },
+                { buyerUser: { email: { contains: q, mode: "insensitive" } } },
+            ],
+        }),
+    };
+    const [items, total] = await Promise.all([
+        db.purchaseRequest.findMany({
+            where,
+            include: {
+                listing: {
+                    select: {
+                        id: true,
+                        title: true,
+                        unit: true,
+                        price: true,
+                        company: { select: { id: true, name: true } },
+                    },
+                },
+                buyerCompany: { select: { id: true, name: true } },
+                buyerUser: { select: { id: true, name: true, email: true } },
+                order: { select: { id: true, status: true, amount: true, paidAt: true } },
+            },
+            orderBy: { createdAt: "desc" },
+            skip: pagination.skip,
+            take: pagination.limit,
+        }),
+        db.purchaseRequest.count({ where }),
+    ]);
+    return paginated(items, total, pagination.page, pagination.limit);
+};
+
+const ACTIVE_AUCTION_STATUSES = [
+    "SCHEDULED",
+    "ACTIVE",
+    "ENDED",
+    "AWAITING_WINNER_PAYMENT",
+    "OFFERED_TO_SECOND_BIDDER",
+];
+
+const removeAdminListing = async ({ listingId, actorId, reason, db = prisma }) => {
+    const trimmedReason = reason?.trim();
+    if (!trimmedReason) {
+        throw generateError("A removal reason is required", 400);
+    }
+
+    return db.$transaction(async (tx) => {
+        const listing = await tx.listing.findUnique({
+            where: { id: listingId },
+            include: { auction: { select: { id: true, status: true } } },
+        });
+        if (!listing) {
+            throw generateError("Listing not found", 404);
+        }
+        if (["SOLD", "ARCHIVED"].includes(listing.status)) {
+            throw generateError("Sold or archived listings cannot be removed", 409);
+        }
+
+        if (listing.auction && ACTIVE_AUCTION_STATUSES.includes(listing.auction.status)) {
+            await cancelAuctionInTransaction(tx, {
+                auctionId: listing.auction.id,
+                reason: trimmedReason,
+                actorUserId: actorId,
+            });
+        }
+
+        const updated = await tx.listing.update({
+            where: { id: listingId },
+            data: { status: "ARCHIVED" },
+        });
+
+        await writeAdminAudit(tx, {
+            actorId,
+            action: "LISTING_REMOVED",
+            resourceType: "Listing",
+            resourceId: listingId,
+            reason: trimmedReason,
+            details: { previousStatus: listing.status },
+        });
+        await notifyCompanyMembers(tx, listing.companyId, {
+            eventKey: `listing-removed:${listingId}:${Date.now()}`,
+            type: "LISTING_REVIEW_UPDATED",
+            message: "Your listing was removed by the platform team.",
+            resourceType: "Listing",
+            resourceId: listingId,
+            payload: { status: "ARCHIVED", reason: trimmedReason },
+        });
+        return updated;
+    });
+};
+
 const listAdminOrders = async ({ status, page, limit, db = prisma }) => {
     const pagination = pageArgs(page, limit);
     const where = status ? { status } : {};
@@ -1013,11 +1160,13 @@ export {
     listAdminListings,
     listAdminNotifications,
     listAdminOrders,
+    listAdminPurchaseRequests,
     listAdminUsers,
     listAdminWallets,
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
+    removeAdminListing,
     resolveAdminDispute,
     reviewCompanyVerification,
     reviewListing,

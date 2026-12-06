@@ -281,7 +281,7 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
         if (!isStaff && ticket.userId !== userId) {
             throw generateError("Support ticket not found", 404);
         }
-        if (!isStaff && ["OPEN", "RESOLVED", "CLOSED"].includes(ticket.status)) {
+        if (!isStaff && ["RESOLVED", "CLOSED"].includes(ticket.status)) {
             throw generateError("Replies are not allowed on this ticket", 409);
         }
         const created = await tx.supportTicketMessage.create({

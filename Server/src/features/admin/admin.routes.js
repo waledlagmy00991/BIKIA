@@ -7,6 +7,7 @@ import {
     cancelAuctionController,
     dashboardController,
     financeController,
+    getAdminCompanyDocumentController,
     getCompanyController,
     getListingController,
     getOrderController,
@@ -19,10 +20,12 @@ import {
     listListingsController,
     listNotificationsController,
     listOrdersController,
+    listPurchaseRequestsController,
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
     markNotificationReadController,
+    removeListingController,
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,
@@ -32,41 +35,51 @@ import {
 
 const router = Router();
 
-router.use(verifyAccessToken, allowedTo("SITE_ADMIN"));
+router.use(verifyAccessToken);
 
-router.get("/dashboard", dashboardController);
-router.get("/finance", financeController);
+const staff = allowedTo("SITE_ADMIN", "SUPPORT_TEAM");
+const adminOnly = allowedTo("SITE_ADMIN");
 
-router.get("/users", listUsersController);
-router.get("/users/:userId", getUserController);
-router.patch("/users/:userId/status", updateUserStatusController);
+// Management routes shared by site admins and the support team.
+router.get("/dashboard", staff, dashboardController);
 
-router.get("/companies", listCompaniesController);
-router.get("/companies/:companyId", getCompanyController);
-router.patch("/companies/:companyId/verification", reviewCompanyController);
+router.get("/users", staff, listUsersController);
+router.get("/users/:userId", staff, getUserController);
+router.patch("/users/:userId/status", staff, updateUserStatusController);
 
-router.get("/listings", listListingsController);
-router.get("/listings/:listingId", getListingController);
-router.patch("/listings/:listingId/review", reviewListingController);
+router.get("/companies", staff, listCompaniesController);
+router.get("/companies/:companyId", staff, getCompanyController);
+router.get("/companies/:companyId/documents/:documentId", staff, getAdminCompanyDocumentController);
+router.patch("/companies/:companyId/verification", staff, reviewCompanyController);
 
-router.get("/auctions", listAuctionsController);
-router.post("/auctions/:auctionId/cancel", cancelAuctionController);
+router.get("/listings", staff, listListingsController);
+router.get("/listings/:listingId", staff, getListingController);
+router.patch("/listings/:listingId/review", staff, reviewListingController);
+router.post("/listings/:listingId/remove", staff, removeListingController);
 
-router.get("/orders", listOrdersController);
-router.get("/orders/:orderId", getOrderController);
-router.get("/disputes", listDisputesController);
-router.post("/disputes/:disputeId/resolve", resolveDisputeController);
+router.get("/auctions", staff, listAuctionsController);
+router.post("/auctions/:auctionId/cancel", staff, cancelAuctionController);
 
-router.get("/wallets", listWalletsController);
-router.get("/wallet-transactions", listWalletTransactionsController);
-router.get("/audit-logs", listAuditLogsController);
-router.get("/notifications", listNotificationsController);
-router.patch("/notifications/:notificationId/read", markNotificationReadController);
+router.get("/orders", staff, listOrdersController);
+router.get("/orders/:orderId", staff, getOrderController);
+router.get("/purchase-requests", staff, listPurchaseRequestsController);
+router.get("/disputes", staff, listDisputesController);
 
-router.get("/inspections", listInspectionsController);
-router.patch("/inspections/:inspectionId/assign", assignInspectionController);
-router.patch("/inspections/:inspectionId/report", updateInspectionReportController);
+router.get("/notifications", staff, listNotificationsController);
+router.patch("/notifications/:notificationId/read", staff, markNotificationReadController);
 
-router.use("/categories", materialCategoryRoutes);
+// Sensitive routes stay limited to site admins.
+router.post("/disputes/:disputeId/resolve", adminOnly, resolveDisputeController);
+router.get("/finance", adminOnly, financeController);
+
+router.get("/wallets", adminOnly, listWalletsController);
+router.get("/wallet-transactions", adminOnly, listWalletTransactionsController);
+router.get("/audit-logs", adminOnly, listAuditLogsController);
+
+router.get("/inspections", staff, listInspectionsController);
+router.patch("/inspections/:inspectionId/assign", adminOnly, assignInspectionController);
+router.patch("/inspections/:inspectionId/report", adminOnly, updateInspectionReportController);
+
+router.use("/categories", adminOnly, materialCategoryRoutes);
 
 export default router;

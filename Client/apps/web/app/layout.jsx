@@ -5,9 +5,12 @@ import { PreferencesProvider } from '@/components/providers/PreferencesProvider'
 import { UserNotificationsProvider } from '@/components/providers/UserNotificationsProvider';
 import { LoginGateProvider } from '@/components/auth/LoginGate';
 import DashboardNavbar from '@/components/navbar/DashboardNavbar/DashboardNavbar';
+import { Suspense } from 'react';
 import BootSplash from '@/components/loading/BootSplash';
 import SiteTour from '@/components/onboarding/SiteTour';
 import BikiaChatBot from '@/components/chatbot/BikiaChatBot';
+import RefreshButton from '@/components/shared/RefreshButton';
+import FlairHover from '@/components/shared/FlairHover';
 
 export const metadata = { title: 'Bikia', description: 'Connect. Trade. Build a more sustainable future.' };
 export const viewport = { themeColor: '#0e1210', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
@@ -37,6 +40,10 @@ export default async function RootLayout({ children }) {
             {children}
             <SiteTour />
             <BikiaChatBot />
+            <Suspense fallback={null}>
+              <RefreshButton />
+            </Suspense>
+            <FlairHover />
           </LoginGateProvider>
           </UserNotificationsProvider>
         </PreferencesProvider>

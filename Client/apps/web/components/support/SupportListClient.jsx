@@ -8,6 +8,7 @@ import { createTicket, listMyTickets } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
 import FlairButton from "@bikia/ui/FlairButton";
 import styles from "@/components/chat/chat.module.css";
+import { ListSkeleton } from "@/components/shared/Skeletons";
 
 export default function SupportListClient() {
   const { t, lang } = usePreferences();
@@ -28,6 +29,12 @@ export default function SupportListClient() {
 
   useEffect(() => {
     load();
+  }, [load]);
+
+  useEffect(() => {
+    const onRefresh = () => load();
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
   }, [load]);
 
   const submit = async (event) => {
@@ -73,7 +80,7 @@ export default function SupportListClient() {
         </div>
       </form>
 
-      {state.loading && <p className={styles.info}>{t("common.loading")}</p>}
+      {state.loading && <ListSkeleton rows={4} />}
       {state.error && <p className={styles.error}>{state.error || t("support.loadError")}</p>}
       {!state.loading && !state.error && state.items.length === 0 && (
         <p className={styles.empty}>{t("support.empty")}</p>

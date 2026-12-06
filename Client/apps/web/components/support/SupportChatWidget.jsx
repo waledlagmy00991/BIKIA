@@ -6,19 +6,21 @@ import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getSessionUser } from "@/lib/auth/client";
 import { ensureAccessToken } from "@/api/client";
-import { closeTicket, createTicket, getTicket, listMyTickets, replyToTicket, resolveTicket } from "@/api/support";
+import { createTicket, getTicket, listMyTickets, replyToTicket } from "@/api/support";
 import { formatDateTime } from "@/components/orders/format";
+import { getSocket } from "@/lib/socket";
 import FlairButton from "@bikia/ui/FlairButton";
 import styles from "./SupportChatWidget.module.css";
+import { MiniChatSkeleton } from "@/components/shared/Skeletons";
 
-const POLL_MS = 8000;
+const POLL_MS = 30000;
 const WIDGET_SUBJECT = "Support chat";
 const OPEN_STATUSES = new Set(["OPEN", "IN_PROGRESS", "WAITING_FOR_USER"]);
 
-const toBubble = (message) => ({
+const toBubble = (message, meId) => ({
   id: message.id,
   body: message.message ?? message.body ?? "",
-  mine: Boolean(message.mine),
+  mine: message.mine ?? (meId ? message.sender?.id === meId || message.senderId === meId : Boolean(message.mine)),
   createdAt: message.createdAt,
 });
 
@@ -29,12 +31,12 @@ export default function SupportChatWidget({ className = "" }) {
   const [ticket, setTicket] = useState(null);
   const [messages, setMessages] = useState([]);
   const [body, setBody] = useState("");
-  const [composing, setComposing] = useState(false);
-  const [finishing, setFinishing] = useState(false);
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const scrollRef = useRef(null);
+  const meIdRef = useRef(null);
+  meIdRef.current = user?.id ?? user?.userId ?? null;
 
   const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => {
@@ -47,7 +49,7 @@ export default function SupportChatWidget({ className = "" }) {
     const res = await getTicket(ticketId);
     const data = res?.data ?? {};
     setTicket({ id: data.id, status: data.status, description: data.description ?? "" });
-    setMessages((data.messages ?? []).map(toBubble));
+    setMessages((data.messages ?? []).map((message) => toBubble(message, meIdRef.current)));
   }, []);
 
   const bootstrap = useCallback(async () => {
@@ -61,21 +63,25 @@ export default function SupportChatWidget({ className = "" }) {
       const listRes = await listMyTickets();
       const items = Array.isArray(listRes?.data?.items) ? listRes.data.items : Array.isArray(listRes?.data) ? listRes.data : [];
       const active = items.find(
-        (item) => item?.subject === WIDGET_SUBJECT && OPEN_STATUSES.has(String(item?.status ?? "").toUpperCase()),
+        (item) =>
+          OPEN_STATUSES.has(String(item?.status ?? "").toUpperCase()) &&
+          (item?.subject === WIDGET_SUBJECT || String(item?.subject ?? "").startsWith("Preview video")),
       );
       if (active?.id) {
         await loadTicket(active.id);
       } else {
         setTicket(null);
         setMessages([]);
-        setComposing(false);
       }
     } catch {
-      setError(t("support.loadError"));
+      // Don't surface load failures to the user — fall back to a fresh chat
+      // so they can still send a message (it will create a new ticket).
+      setTicket(null);
+      setMessages([]);
     } finally {
       setLoading(false);
     }
-  }, [loadTicket, t]);
+  }, [loadTicket]);
 
   useEffect(() => {
     if (open) bootstrap();
@@ -88,7 +94,7 @@ export default function SupportChatWidget({ className = "" }) {
         const res = await getTicket(ticket.id);
         const data = res?.data ?? {};
         const status = String(data.status ?? "").toUpperCase();
-        setMessages((data.messages ?? []).map(toBubble));
+        setMessages((data.messages ?? []).map((message) => toBubble(message, meIdRef.current)));
         setTicket((prev) => ({ ...prev, status: data.status ?? prev?.status }));
         if (!OPEN_STATUSES.has(status)) {
           // ticket closed -> chat is cleared for the user
@@ -106,11 +112,53 @@ export default function SupportChatWidget({ className = "" }) {
     scrollToBottom();
   }, [messages, open, scrollToBottom]);
 
+  // Socket.io: join the ticket room for instant staff replies and status changes.
+  useEffect(() => {
+    if (!open || !ticket?.id) return undefined;
+    const ticketId = ticket.id;
+    let disposed = false;
+    let sock = null;
+
+    getSocket().then((instance) => {
+      if (disposed || !instance) return;
+      sock = instance;
+      instance.emit('ticket:join', { ticketId });
+
+      const onMessage = (payload) => {
+        if (payload?.ticketId !== ticketId) return;
+        setTicket((prev) => ({ ...prev, status: payload.ticketStatus ?? prev?.status }));
+        if (payload.message) {
+          setMessages((prev) =>
+            prev.some((m) => m.id === payload.message.id)
+              ? prev
+              : [...prev, toBubble(payload.message, meIdRef.current)],
+          );
+        }
+      };
+      const onStatus = (payload) => {
+        if (payload?.ticketId !== ticketId || !payload?.status) return;
+        setTicket((prev) => ({ ...prev, status: payload.status }));
+      };
+      instance.on('ticket:message', onMessage);
+      instance.on('ticket:status', onStatus);
+
+      return () => {
+        instance.off('ticket:message', onMessage);
+        instance.off('ticket:status', onStatus);
+        instance.emit('ticket:leave', { ticketId });
+      };
+    });
+
+    return () => {
+      disposed = true;
+      if (sock) sock.emit('ticket:leave', { ticketId });
+    };
+  }, [open, ticket?.id]);
+
   const ended = Boolean(ticket) && !OPEN_STATUSES.has(String(ticket.status).toUpperCase());
   const hasConversation = Boolean(ticket?.id);
-  const waitingForStaff = String(ticket?.status ?? "").toUpperCase() === "OPEN";
-  const showForm = !hasConversation ? composing : !waitingForStaff;
-  const canFinish = hasConversation && !ended;
+
+  const showForm = Boolean(user) && !ended;
 
   const send = async (event) => {
     event.preventDefault();
@@ -123,49 +171,55 @@ export default function SupportChatWidget({ className = "" }) {
         const res = await createTicket({ subject: WIDGET_SUBJECT, description: text });
         const created = res?.data ?? {};
         setTicket({ id: created.id, status: created.status ?? "OPEN", description: text });
-        setComposing(false);
-      } else {
-        const res = await replyToTicket(ticket.id, text);
-        const created = res?.data ?? {};
         setMessages((prev) => {
-          if (created?.id && prev.some((m) => m.id === created.id)) return prev;
-          return [...prev, toBubble({ ...created, mine: true })];
+          const first = (created.messages ?? [])[0];
+          const id = first?.id ?? created.firstMessageId ?? `local-${Date.now()}`;
+          if (prev.some((m) => m.id === id)) return prev;
+          return [
+            ...prev,
+            toBubble(
+              first ?? { id, message: text, mine: true, createdAt: new Date().toISOString() },
+              meIdRef.current,
+            ),
+          ];
         });
+      } else {
+        const sock = await getSocket();
+        if (sock?.connected) {
+          const ack = await new Promise((resolve) => {
+            sock.timeout(8000).emit('ticket:message', { ticketId: ticket.id, message: text }, (err, res) => {
+              resolve(err ? { ok: false, message: err.message } : res);
+            });
+          });
+          if (ack?.ok === false) throw new Error(ack.message || t("support.sendError"));
+          if (ack?.message) {
+            setMessages((prev) =>
+              prev.some((m) => m.id === ack.message.id)
+                ? prev
+                : [...prev, toBubble(ack.message, meIdRef.current)],
+            );
+          }
+        } else {
+          const res = await replyToTicket(ticket.id, text);
+          const created = res?.data ?? {};
+          setMessages((prev) => {
+            if (created?.id && prev.some((m) => m.id === created.id)) return prev;
+            return [...prev, toBubble({ ...created, mine: true }, meIdRef.current)];
+          });
+        }
       }
       setBody("");
       scrollToBottom();
     } catch (err) {
-      setError(err?.data?.message || err?.message || t("support.loadError"));
+      setError(err?.data?.message || err?.message || t("support.sendError"));
     } finally {
       setSending(false);
-    }
-  };
-
-  const finish = async (action) => {
-    if (!ticket?.id || finishing) return;
-    setFinishing(true);
-    setError("");
-    try {
-      if (action === "close") {
-        await closeTicket(ticket.id);
-      } else {
-        await resolveTicket(ticket.id);
-      }
-      setTicket(null);
-      setMessages([]);
-      setBody("");
-      setComposing(false);
-    } catch (err) {
-      setError(err?.data?.message || err?.message || t("support.loadError"));
-    } finally {
-      setFinishing(false);
     }
   };
 
   const startNew = () => {
     setTicket(null);
     setMessages([]);
-    setComposing(false);
     setError("");
   };
 
@@ -193,7 +247,7 @@ export default function SupportChatWidget({ className = "" }) {
 
           <div className={styles.thread} ref={scrollRef}>
             {loading ? (
-              <p className={styles.note}>{t("common.loading")}</p>
+              <MiniChatSkeleton />
             ) : !user ? (
               <div className={styles.note}>
                 <p>{t("support.widget.login")}</p>
@@ -208,7 +262,7 @@ export default function SupportChatWidget({ className = "" }) {
               </div>
             ) : (
               <>
-                {!hasConversation && !composing && (
+                {!hasConversation && (
                   <div className={styles.agentBubble}>
                     <p>{t("support.widget.start")}</p>
                   </div>
@@ -223,33 +277,9 @@ export default function SupportChatWidget({ className = "" }) {
                     </span>
                   </div>
                 ))}
-                {waitingForStaff && (
-                  <div className={styles.agentBubble}>
-                    <p>{t("support.widget.sent")}</p>
-                  </div>
-                )}
               </>
             )}
           </div>
-
-          {user && !ended && !hasConversation && !composing && (
-            <div className={styles.form}>
-              <button type="button" className={styles.openTicket} onClick={() => setComposing(true)}>
-                {t("support.widget.openTicket")}
-              </button>
-            </div>
-          )}
-
-          {user && !ended && canFinish && (
-            <div className={styles.ticketActions}>
-              <button type="button" className={styles.ticketBtn} disabled={finishing} onClick={() => finish("close")}>
-                {t("support.widget.closeTicket")}
-              </button>
-              <button type="button" className={`${styles.ticketBtn} ${styles.ticketBtnPrimary}`} disabled={finishing} onClick={() => finish("resolve")}>
-                {t("support.widget.completeTicket")}
-              </button>
-            </div>
-          )}
 
           {user && !ended && showForm && (
             <form className={styles.form} onSubmit={send}>

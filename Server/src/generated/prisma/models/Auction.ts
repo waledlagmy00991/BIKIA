@@ -837,10 +837,12 @@ export type AuctionCreateNestedOneWithoutInspectionRequestsInput = {
   connect?: Prisma.AuctionWhereUniqueInput
 }
 
-export type AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput = {
+export type AuctionUpdateOneWithoutInspectionRequestsNestedInput = {
   create?: Prisma.XOR<Prisma.AuctionCreateWithoutInspectionRequestsInput, Prisma.AuctionUncheckedCreateWithoutInspectionRequestsInput>
   connectOrCreate?: Prisma.AuctionCreateOrConnectWithoutInspectionRequestsInput
   upsert?: Prisma.AuctionUpsertWithoutInspectionRequestsInput
+  disconnect?: Prisma.AuctionWhereInput | boolean
+  delete?: Prisma.AuctionWhereInput | boolean
   connect?: Prisma.AuctionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AuctionUpdateToOneWithWhereWithoutInspectionRequestsInput, Prisma.AuctionUpdateWithoutInspectionRequestsInput>, Prisma.AuctionUncheckedUpdateWithoutInspectionRequestsInput>
 }

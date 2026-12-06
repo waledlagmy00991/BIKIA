@@ -5,6 +5,7 @@ import RequireAuth from '@/components/auth/RequireAuth';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { listPurchaseRequests } from '@/api/purchaseRequests';
 import RequestList from './RequestList';
+import { ListSkeleton } from '@/components/shared/Skeletons';
 
 function RequestsBody({ view }) {
   const { t } = usePreferences();
@@ -20,7 +21,13 @@ function RequestsBody({ view }) {
     load();
   }, [load]);
 
-  if (state.status === 'loading') return <p className="dash-sub">{t('auth.loading')}</p>;
+  useEffect(() => {
+    const onRefresh = () => load();
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [load]);
+
+  if (state.status === 'loading') return <ListSkeleton rows={5} />;
   if (state.status === 'error') return <p>{t('orders.loadError')}</p>;
   return <RequestList requests={state.requests} view={view} onChanged={load} />;
 }

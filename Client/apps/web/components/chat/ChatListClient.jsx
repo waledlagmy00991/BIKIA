@@ -35,6 +35,12 @@ export default function ChatListClient({ onSelect }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    const onRefresh = () => load();
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [load]);
+
   if (state.loading) {
     return (
       <div className={styles.waPage}>

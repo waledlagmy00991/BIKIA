@@ -73,6 +73,34 @@ const getAuction = (tx, auctionId) => tx.auction.findUnique({
     },
 });
 
+const upsertPendingAuctionOrder = async (tx, { auction, bid }) => {
+    const data = {
+        listingId: auction.listingId,
+        winningBidId: bid.id,
+        buyerCompanyId: bid.companyId,
+        sellerCompanyId: auction.listing.companyId,
+        buyerUserId: bid.userId,
+        amount: bid.amount,
+        escrowAmount: 0,
+        quantity: auction.listing.totalQuantity,
+        status: "AWAITING_PAYMENT",
+        paidAt: null,
+        escrowReleaseAt: null,
+        shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
+    };
+    return tx.order.upsert({
+        where: { auctionId: auction.id },
+        create: { auctionId: auction.id, ...data },
+        update: data,
+    });
+};
+
+const cancelPendingAuctionOrder = (tx, auctionId) =>
+    tx.order.updateMany({
+        where: { auctionId, status: "AWAITING_PAYMENT" },
+        data: { status: "CANCELLED" },
+    });
+
 const refundOrForfeitDeposit = async (tx, {
     deposit,
     platformWallet,
@@ -710,23 +738,29 @@ const payAuctionWinner = async ({
     }
 
     const { wallet: platformWallet } = await getPlatformWallet(tx);
-    const order = await tx.order.create({
-        data: {
-            auctionId,
-            listingId: auction.listingId,
-            winningBidId: bid.id,
-            buyerCompanyId: companyId,
-            sellerCompanyId: auction.listing.companyId,
-            buyerUserId: user.id,
-            amount: bid.amount,
-            escrowAmount: bid.amount,
-            quantity: auction.listing.totalQuantity,
-            status: "ESCROW",
-            paidAt: now,
-            escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
-            shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
-        },
-    });
+    const pendingOrder = await tx.order.findUnique({ where: { auctionId } });
+    const orderData = {
+        winningBidId: bid.id,
+        buyerCompanyId: companyId,
+        sellerCompanyId: auction.listing.companyId,
+        buyerUserId: user.id,
+        amount: bid.amount,
+        escrowAmount: bid.amount,
+        quantity: auction.listing.totalQuantity,
+        status: "ESCROW",
+        paidAt: now,
+        escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
+        shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
+    };
+    const order = pendingOrder
+        ? await tx.order.update({ where: { id: pendingOrder.id }, data: orderData })
+        : await tx.order.create({
+            data: {
+                auctionId,
+                listingId: auction.listingId,
+                ...orderData,
+            },
+        });
 
     await debitAvailableWallet(tx, {
         companyId,
@@ -817,6 +851,7 @@ const cancelAuctionInTransaction = async (tx, {
     }
 
     await settleAuctionDeposits(tx, { auction, winnerCompanyId: null, actorUserId, now });
+    await cancelPendingAuctionOrder(tx, auctionId);
     const cancelled = await tx.auction.update({
         where: { id: auctionId },
         data: {
@@ -887,6 +922,7 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
             winnerPaymentDeadline: paymentDeadline,
         },
     });
+    await upsertPendingAuctionOrder(tx, { auction, bid: highestBid });
     await notifyUser(tx, highestBid.userId, {
         eventKey: `auction-winner-payment:${auctionId}:${highestBid.id}`,
         type: "AUCTION_WINNER_PAYMENT_REQUIRED",
@@ -958,6 +994,7 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
                     secondBidderPaymentDeadline: paymentDeadline,
                 },
             });
+            await upsertPendingAuctionOrder(tx, { auction, bid: secondBid });
             await notifyUser(tx, secondBid.userId, {
                 eventKey: `auction-second-bidder-payment:${auctionId}:${secondBid.id}`,
                 type: "AUCTION_WINNER_PAYMENT_REQUIRED",
@@ -982,6 +1019,7 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
         });
     }
 
+    await cancelPendingAuctionOrder(tx, auctionId);
     await tx.auction.update({
         where: { id: auctionId },
         data: {

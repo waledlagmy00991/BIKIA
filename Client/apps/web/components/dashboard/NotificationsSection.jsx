@@ -6,6 +6,7 @@ import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
 import { ConfirmDialog, Modal } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
 import { formatNotificationDate, getNotificationHref } from '../navbar/notification-view';
+import { ListSkeleton } from '@/components/shared/Skeletons';
 import styles from './NotificationsSection.module.css';
 
 const FILTERS = ['all', 'unread', 'read'];
@@ -97,7 +98,7 @@ export default function NotificationsSection() {
       )}
 
       {notifications.status === 'loading' && notifications.items.length === 0 ? (
-        <p className={styles.state} role="status">{t('ntf.loading')}</p>
+        <ListSkeleton rows={8} />
       ) : notifications.status === 'error' && notifications.items.length === 0 ? (
         <div className={styles.state} role="alert">
           <p>{t('ntf.errorDesc')}</p>

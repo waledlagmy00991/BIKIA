@@ -43,11 +43,7 @@ export async function signIn({ email, password }) {
       return { ok: false, status: 401, error: 'Incorrect email or password.' };
     }
     if (err.status === 403) {
-      return {
-        ok: false,
-        status: 403,
-        error: 'Your account is not active yet. Check your email for the verification link.',
-      };
+      return { ok: false, status: 403, error: friendlyError(err) };
     }
     return { ok: false, status: err.status, error: friendlyError(err) };
   }

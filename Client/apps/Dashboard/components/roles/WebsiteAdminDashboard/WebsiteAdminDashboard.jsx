@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { get, patch, post } from "../../../../web/api/client";
+import { get, getBlob, patch, post } from "../../../../web/api/client";
 import { submitLogout } from "../../../../web/lib/auth/client";
 import "../../../layouts/DashboardLayout.css";
 import "../../../layouts/admin-light.css";
@@ -699,8 +699,187 @@ function ListSection({
   );
 }
 
+const COMPANY_DETAIL_TITLES = {
+  users: "Users",
+  listings: "Listings",
+  auctions: "Auctions",
+};
+
+function countLink(count, onClick) {
+  if (!count) return <span>0</span>;
+  return (
+    <button type="button" className="wad-link" onClick={onClick}>
+      {count}
+    </button>
+  );
+}
+
+function CompanyDetailModal({ detail, onClose }) {
+  const { data, loading, error } = useApi(`/admin/companies/${detail.id}`);
+  const users = data?.users ?? [];
+  const listings = data?.listings ?? [];
+  const auctions = listings.filter((item) => item.auction);
+
+  return (
+    <div className="wad-modalOverlay" onClick={onClose} role="presentation">
+      <div
+        className="wad-modal seller-panel"
+        role="dialog"
+        aria-modal="true"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="wad-panelHead">
+          <h2>
+            {detail.name} — {COMPANY_DETAIL_TITLES[detail.kind]}
+          </h2>
+          <button type="button" className="wad-btn" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <Status loading={loading} error={error}>
+          {detail.kind === "users" && (
+            <div className="wad-tableWrap">
+              <table className="wad-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Roles</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((user) => (
+                    <tr key={user.id}>
+                      <td>{user.name}</td>
+                      <td>{user.email}</td>
+                      <td>
+                        <span className={`wad-badge wad-tone-${tone(user.status)}`}>
+                          {pretty(user.status)}
+                        </span>
+                      </td>
+                      <td>{names(user.roles)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {detail.kind === "listings" && (
+            <div className="wad-tableWrap">
+              <table className="wad-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Method</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listings.map((listing) => (
+                    <tr key={listing.id}>
+                      <td>{listing.title}</td>
+                      <td>
+                        <span className={`wad-badge wad-tone-${tone(listing.status)}`}>
+                          {pretty(listing.status)}
+                        </span>
+                      </td>
+                      <td>{pretty(listing.salesMethod)}</td>
+                      <td>{listing.price}</td>
+                      <td>{`${listing.availableQuantity} ${listing.unit}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {detail.kind === "auctions" && (
+            <div className="wad-tableWrap">
+              <table className="wad-table">
+                <thead>
+                  <tr>
+                    <th>Listing</th>
+                    <th>Auction status</th>
+                    <th>Ends at</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {auctions.map((listing) => (
+                    <tr key={listing.auction.id}>
+                      <td>{listing.title}</td>
+                      <td>
+                        <span className={`wad-badge wad-tone-${tone(listing.auction.status)}`}>
+                          {pretty(listing.auction.status)}
+                        </span>
+                      </td>
+                      <td>{date(listing.auction.endsAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Status>
+      </div>
+    </div>
+  );
+}
+
+function CompaniesSection() {
+  const [detail, setDetail] = useState(null);
+  const open = (row, kind) =>
+    setDetail({ id: row.id, name: row.name, kind });
+
+  return (
+    <>
+      <ListSection
+        title="Companies"
+        path="/admin/companies"
+        filters={[
+          { name: "q", label: "Search company" },
+          {
+            name: "verificationStatus",
+            label: "Verification",
+            options: ["NOT_SUBMITTED", "PENDING", "VERIFIED", "REJECTED"],
+          },
+        ]}
+        columns={[
+          ["name", "Company"],
+          ["email", "Email"],
+          [
+            "location",
+            "Location",
+            (r) => [r.city, r.country].filter(Boolean).join(", ") || "—",
+          ],
+          ["status", "Verification", (r) => r.verificationStatus],
+          [
+            "users",
+            "Users",
+            (r) => countLink(r._count?.users, () => open(r, "users")),
+          ],
+          [
+            "listings",
+            "Listings",
+            (r) => countLink(r._count?.listings, () => open(r, "listings")),
+          ],
+          [
+            "auctions",
+            "Auctions",
+            (r) => countLink(r.auctionCount, () => open(r, "auctions")),
+          ],
+        ]}
+      />
+      {detail && (
+        <CompanyDetailModal detail={detail} onClose={() => setDetail(null)} />
+      )}
+    </>
+  );
+}
+
 const actionTone = (label) =>
-  ["Suspend", "Reject", "Cancel", "Refund buyer"].includes(label)
+  ["Suspend", "Reject", "Cancel", "Remove", "Refund buyer"].includes(label)
     ? "danger"
     : "primary";
 
@@ -989,15 +1168,20 @@ const VERIFICATION_TABS = [
   ["REJECTED", "Rejected"],
 ];
 
-const isPdf = (url) => /\.pdf($|[?#])/i.test(url ?? "");
 
-const attachmentUrl = (doc) =>
-  doc.resourceType === "image" && doc.url.includes("/upload/")
-    ? doc.url.replace("/upload/", "/upload/fl_attachment/")
-    : doc.url;
-
-function DocumentCard({ label, doc }) {
+function DocumentCard({ label, doc, companyId }) {
   const [open, setOpen] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [docError, setDocError] = useState("");
+
+  const docPath = `/admin/companies/${companyId}/documents/${doc?.id}`;
+
+  useEffect(() => {
+    return () => {
+      if (preview?.url) URL.revokeObjectURL(preview.url);
+    };
+  }, [preview?.url]);
 
   if (!doc) {
     return (
@@ -1007,6 +1191,67 @@ function DocumentCard({ label, doc }) {
       </div>
     );
   }
+
+  const fetchDocument = async (disposition) => {
+    const { blob } = await getBlob(`${docPath}?disposition=${disposition}`);
+    return blob;
+  };
+
+  const togglePreview = async () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    setBusy("preview");
+    setDocError("");
+    try {
+      const blob = await fetchDocument("inline");
+      setPreview({
+        url: URL.createObjectURL(blob),
+        pdf: blob.type === "application/pdf",
+      });
+      setOpen(true);
+    } catch {
+      setDocError("Unable to load this document.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const openInNewTab = async () => {
+    setBusy("open");
+    setDocError("");
+    try {
+      const blob = await fetchDocument("inline");
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      setDocError("Unable to open this document.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const download = async () => {
+    setBusy("download");
+    setDocError("");
+    try {
+      const blob = await fetchDocument("attachment");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = doc.documentType
+        ? `${doc.documentType.toLowerCase()}`
+        : "document";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      setDocError("Unable to download this document.");
+    } finally {
+      setBusy("");
+    }
+  };
 
   return (
     <div className="wad-docCard">
@@ -1023,47 +1268,49 @@ function DocumentCard({ label, doc }) {
       {doc.reviewNotes && (
         <p className="wad-docNote">Reason: {doc.reviewNotes}</p>
       )}
+      {docError && <p className="wad-docNote">{docError}</p>}
       <div className="wad-docActions">
         <button
           type="button"
           className="wad-btn wad-btn-primary"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          disabled={Boolean(busy)}
+          onClick={togglePreview}
         >
-          {open ? "Hide preview" : "Preview"}
+          {busy === "preview" ? "Loading…" : open ? "Hide preview" : "Preview"}
         </button>
-        <a
+        <button
+          type="button"
           className="wad-btn"
-          href={doc.url}
-          target="_blank"
-          rel="noopener noreferrer"
+          disabled={Boolean(busy)}
+          onClick={openInNewTab}
         >
-          Open in new tab
-        </a>
-        <a
+          {busy === "open" ? "Opening…" : "Open in new tab"}
+        </button>
+        <button
+          type="button"
           className="wad-btn"
-          href={attachmentUrl(doc)}
-          target="_blank"
-          rel="noopener noreferrer"
-          download
+          disabled={Boolean(busy)}
+          onClick={download}
         >
-          Download
-        </a>
+          {busy === "download" ? "Downloading…" : "Download"}
+        </button>
       </div>
-      {open &&
-        (isPdf(doc.url) ? (
+      {open && preview && (
+        preview.pdf ? (
           <iframe
             className="wad-docFrame"
-            src={doc.url}
+            src={preview.url}
             title={`${label} preview`}
           />
         ) : (
           <img
             className="wad-docImage"
-            src={doc.url}
+            src={preview.url}
             alt={`${label} preview`}
           />
-        ))}
+        )
+      )}
     </div>
   );
 }
@@ -1165,7 +1412,7 @@ function VerificationDetail({ companyId, onBack }) {
 
             <div className="wad-docGrid">
               {REQUIRED_DOCUMENTS.map(([type, label]) => (
-                <DocumentCard key={type} label={label} doc={documentOf(type)} />
+                <DocumentCard key={type} label={label} doc={documentOf(type)} companyId={companyId} />
               ))}
             </div>
 
@@ -1332,22 +1579,23 @@ function VerificationReview() {
 
 const USER_STATUS = ["PENDING", "ACTIVE", "INACTIVE"];
 
-export default function WebsiteAdminDashboard({
-  theme = "dark",
-  language = "en",
-  roleLabel = "Website admin dashboard",
-  t,
-}) {
-  const [active, setActive] = useState("overview");
-  const title = NAV.find(([id]) => id === active)?.[1] ?? "Overview";
+const setUserStatus = (row, status) => ({
+  label: status === "INACTIVE" ? "Suspend" : "Activate",
+  run: () => patch(`/admin/users/${row.id}/status`, { status }),
+});
 
-  const setUserStatus = (row, status) => ({
-    label: status === "INACTIVE" ? "Suspend" : "Activate",
-    run: () => patch(`/admin/users/${row.id}/status`, { status }),
-  });
+const isRemovableListing = (status) => !["SOLD", "ARCHIVED"].includes(status);
 
-  const content = {
-    overview: <Overview onNavigate={setActive} />,
+const CANCELABLE_AUCTION_STATUSES = [
+  "SCHEDULED",
+  "ACTIVE",
+  "AWAITING_WINNER_PAYMENT",
+  "OFFERED_TO_SECOND_BIDDER",
+];
+
+function buildAdminContent({ onNavigate } = {}) {
+  return {
+    overview: <Overview onNavigate={onNavigate ?? (() => {})} />,
     users: (
       <ListSection
         title="Users"
@@ -1380,32 +1628,7 @@ export default function WebsiteAdminDashboard({
         ]}
       />
     ),
-    companies: (
-      <ListSection
-        title="Companies"
-        path="/admin/companies"
-        filters={[
-          { name: "q", label: "Search company" },
-          {
-            name: "verificationStatus",
-            label: "Verification",
-            options: ["NOT_SUBMITTED", "PENDING", "VERIFIED", "REJECTED"],
-          },
-        ]}
-        columns={[
-          ["name", "Company"],
-          ["email", "Email"],
-          [
-            "location",
-            "Location",
-            (r) => [r.city, r.country].filter(Boolean).join(", ") || "—",
-          ],
-          ["status", "Verification", (r) => r.verificationStatus],
-          ["users", "Users", (r) => r._count?.users],
-          ["listings", "Listings", (r) => r._count?.listings],
-        ]}
-      />
-    ),
+    companies: <CompaniesSection />,
     listings: (
       <ListSection
         title="Listings"
@@ -1439,6 +1662,19 @@ export default function WebsiteAdminDashboard({
           ["price", "Price"],
           ["status", "Status"],
         ]}
+        actions={(row) =>
+          isRemovableListing(row.status)
+            ? [
+                {
+                  label: "Remove",
+                  run: () =>
+                    post(`/admin/listings/${row.id}/remove`, {
+                      reason: askReason("Reason for removing this listing:"),
+                    }),
+                },
+              ]
+            : []
+        }
       />
     ),
     orders: (
@@ -1499,7 +1735,7 @@ export default function WebsiteAdminDashboard({
           ["status", "Status"],
         ]}
         actions={(row) =>
-          ["SCHEDULED", "ACTIVE"].includes(row.status)
+          CANCELABLE_AUCTION_STATUSES.includes(row.status)
             ? [
                 {
                   label: "Cancel",
@@ -1514,9 +1750,36 @@ export default function WebsiteAdminDashboard({
       />
     ),
     requests: (
-      <Unavailable
+      <ListSection
         title="Purchase Requests"
-        message="This feature is not available yet. The admin API has no purchase request endpoint."
+        path="/admin/purchase-requests"
+        filters={[
+          { name: "q", label: "Search listing, buyer or email" },
+          {
+            name: "status",
+            label: "Status",
+            options: [
+              "PENDING",
+              "APPROVED",
+              "PAID",
+              "REJECTED",
+              "CANCELLED",
+              "EXPIRED",
+              "PRICE_CHANGE_PENDING",
+            ],
+          },
+        ]}
+        columns={[
+          ["id", "Request ID", (r) => shortId(r.id)],
+          ["listing", "Listing", (r) => r.listing?.title],
+          ["buyer", "Buyer", (r) => r.buyerCompany?.name ?? r.buyerUser?.name],
+          ["quantity", "Quantity", (r) => `${r.requestedQuantity} ${r.listing?.unit ?? ""}`],
+          ["price", "Unit price", (r) => r.agreedUnitPrice ?? r.listingPriceAtRequest],
+          ["order", "Order", (r) => shortId(r.order?.id)],
+          ["status", "Status"],
+          ["createdAt", "Created", (r) => date(r.createdAt)],
+        ]}
+        emptyText="No purchase requests found."
       />
     ),
     verification: <VerificationReview />,
@@ -1598,6 +1861,21 @@ export default function WebsiteAdminDashboard({
       />
     ),
   };
+}
+
+export function ManagementPanel({ section }) {
+  return buildAdminContent({})[section] ?? null;
+}
+
+export default function WebsiteAdminDashboard({
+  theme = "dark",
+  language = "en",
+  roleLabel = "Website admin dashboard",
+  t,
+}) {
+  const [active, setActive] = useState("overview");
+  const title = NAV.find(([id]) => id === active)?.[1] ?? "Overview";
+  const content = buildAdminContent({ onNavigate: setActive });
 
   return (
     <AdminDockShell

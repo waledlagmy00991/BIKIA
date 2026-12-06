@@ -244,6 +244,10 @@ test('logout and account switching clear notifications and ignore stale response
 test('notification translations and navigation respect locale and valid resources', () => {
   assert.equal(translate('en', 'ntf.retry'), 'Retry');
   assert.equal(translate('ar', 'ntf.retry'), 'إعادة المحاولة');
+  assert.equal(translate('en', 'ntf.viewAll'), 'View all notifications');
+  assert.equal(translate('ar', 'ntf.viewAll'), 'عرض كل الإشعارات');
+  assert.equal(translate('en', 'ntf.unreadCountLabel'), 'unread');
+  assert.equal(translate('ar', 'ntf.unreadCountLabel'), 'غير مقروء');
   assert.equal(DIRS.en, 'ltr');
   assert.equal(DIRS.ar, 'rtl');
   assert.ok(formatNotificationDate('2026-12-04T12:00:00.000Z', 'ar'));

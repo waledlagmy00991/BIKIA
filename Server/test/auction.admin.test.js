@@ -18,6 +18,7 @@ import {
     payAuctionWinner,
     placeBid,
     processAuctionDeadlines,
+    handlePaymentDeadline,
     releaseMatureEscrows,
 } from "../src/features/auction/auction.lifecycle.service.js";
 import { getPlatformWallet } from "../src/features/auction/platform.company.service.js";
@@ -483,10 +484,25 @@ const makeSellerDecisionDb = ({
             async findUnique({ where }) {
                 return toPrismaWallet(walletRecord(where));
             },
+            async create({ data }) {
+                const wallet = {
+                    id: `wallet-${data.companyId}`,
+                    companyId: data.companyId,
+                    balanceMinor: minorUnits(data.balance),
+                    lockedBalanceMinor: 0n,
+                };
+                wallets.set(data.companyId, wallet);
+                return toPrismaWallet(wallet);
+            },
             async updateMany({ where, data }) {
                 const wallet = walletRecord(where);
-                if (!wallet || wallet.balanceMinor < minorUnits(where.balance.gte)) return { count: 0 };
-                wallet.balanceMinor -= minorUnits(data.balance.decrement);
+                if (where.balance?.gte !== undefined) {
+                    if (!wallet || wallet.balanceMinor < minorUnits(where.balance.gte)) return { count: 0 };
+                    wallet.balanceMinor -= minorUnits(data.balance.decrement);
+                } else if (where.lockedBalance?.gte !== undefined) {
+                    if (!wallet || wallet.lockedBalanceMinor < minorUnits(where.lockedBalance.gte)) return { count: 0 };
+                    wallet.lockedBalanceMinor -= minorUnits(data.lockedBalance.decrement);
+                }
                 return { count: 1 };
             },
             async update({ where, data }) {
@@ -1231,7 +1247,7 @@ test("ending a qualifying auction waits for the seller before starting the payme
     assert.equal(state.auction.sellerDecision.status, "PENDING");
     assert.equal(state.auction.winnerPaymentDeadline, null);
     assert.ok(state.notifications.some((item) => item.type === "AUCTION_SELLER_APPROVAL_REQUIRED"));
-    assert.ok(state.notifications.some((item) => item.type === "AUCTION_SELLER_APPROVAL_PENDING"));
+    assert.ok(state.notifications.some((item) => item.type === "AUCTION_WON"));
     assert.equal(await processAuctionDeadlines({ db, now }), 0);
     assert.equal(state.auction.status, "ENDED");
 });
@@ -1259,6 +1275,75 @@ test("seller approval starts an exact 72-hour payment window", async () => {
         item.type === "AUCTION_WINNER_PAYMENT_REQUIRED" &&
         item.message.includes("72 hours")
     ));
+});
+
+test("ending an auction retains the winner deposit and refunds every losing paid deposit", async (t) => {
+    const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformCompanyId === undefined) delete process.env.PLATFORM_COMPANY_ID;
+        else process.env.PLATFORM_COMPANY_ID = previousPlatformCompanyId;
+    });
+    const now = new Date("2026-11-30T12:00:00.000Z");
+    const deposits = [
+        { id: "winner-deposit", userId: "winner-user", companyId: "winner-company", amount: "525.00", status: "PAID" },
+        { id: "loser-deposit", userId: "second-user", companyId: "second-company", amount: "525.00", status: "PAID" },
+    ];
+    const { db, state, wallets } = makeSellerDecisionDb({ status: "ACTIVE", deposits });
+    wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor = minorUnits("1050.00");
+
+    assert.equal(await processAuctionDeadlines({ db, now }), 1);
+    assert.equal(state.auction.status, "ENDED");
+    assert.equal(deposits[0].status, "RETAINED");
+    assert.equal(deposits[1].status, "REFUNDED");
+    assert.ok(state.notifications.some((item) =>
+        item.type === "AUCTION_WON" &&
+        item.userId === "winner-user" &&
+        item.payload.depositStatus === "RETAINED"
+    ));
+    assert.ok(state.notifications.some((item) =>
+        item.type === "AUCTION_DEPOSIT_REFUNDED" &&
+        item.userId === "second-user"
+    ));
+});
+
+test("payment default forfeits once and splits the deposit 50/50", async (t) => {
+    const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformCompanyId === undefined) delete process.env.PLATFORM_COMPANY_ID;
+        else process.env.PLATFORM_COMPANY_ID = previousPlatformCompanyId;
+    });
+
+    const now = new Date("2026-12-03T12:00:00.000Z");
+    const deposits = [
+        { id: "winner-deposit", userId: "winner-user", companyId: "winner-company", amount: "525.00", status: "RETAINED" },
+        { id: "loser-deposit", userId: "second-user", companyId: "second-company", amount: "525.00", status: "PAID" },
+    ];
+    const { db, state, wallets } = makeSellerDecisionDb({
+        status: "AWAITING_WINNER_PAYMENT",
+        deposits,
+    });
+    state.auction.winnerPaymentDeadline = new Date(now.getTime() - 1_000);
+    wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor = minorUnits("1050.00");
+
+    await handlePaymentDeadline(db, "auction-1", now);
+    await handlePaymentDeadline(db, "auction-1", now);
+
+    assert.equal(state.auction.status, "CANCELLED");
+    assert.equal(state.auction.cancellationReason, "WINNER_PAYMENT_DEADLINE_EXPIRED");
+    assert.equal(deposits[0].status, "FORFEITED");
+    assert.equal(deposits[1].status, "REFUNDED");
+    assert.equal(formatMinorUnits(wallets.get("seller-company")?.balanceMinor ?? 0n), "262.50");
+    assert.equal(formatMinorUnits(wallets.get(PLATFORM_COMPANY_ID).balanceMinor), "262.50");
+    assert.equal(
+        state.walletTransactions.filter((tx) => tx.idempotencyKey === "auction-deposit:winner-deposit:seller-compensation").length,
+        1
+    );
+    assert.equal(
+        state.walletTransactions.filter((tx) => tx.idempotencyKey === "auction-deposit:winner-deposit:platform-revenue").length,
+        1
+    );
 });
 
 test("the approved auction winner pays from BAME wallet into 14-day escrow", async (t) => {

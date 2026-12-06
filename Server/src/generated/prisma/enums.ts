@@ -42,6 +42,8 @@ export type AuctionStatus = (typeof AuctionStatus)[keyof typeof AuctionStatus]
 export const AuctionDepositStatus = {
   PENDING: 'PENDING',
   PAID: 'PAID',
+  RETAINED: 'RETAINED',
+  APPLIED: 'APPLIED',
   REFUNDED: 'REFUNDED',
   FORFEITED: 'FORFEITED',
   FAILED: 'FAILED'

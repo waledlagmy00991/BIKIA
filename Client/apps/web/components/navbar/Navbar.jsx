@@ -2,15 +2,17 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ensureAccessToken, get, getAccessToken, patch } from '@/api/client';
+import { ensureAccessToken, getAccessToken } from '@/api/client';
 import { getSession } from '@/api/auth';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import BikiaLogo from '@/components/brand/BikiaLogo';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import { Icon } from './Icons';
 import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
+import { formatNotificationDate, getNotificationHref } from './notification-view';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
 import SupportChatWidget from '@/components/support/SupportChatWidget';
@@ -42,7 +44,7 @@ function resolveNavbarRole(roles = []) {
 export default function Navbar({ authenticated: initialAuthenticated = false, userName = '', role = '' }) {
   const [clientAuthed, setClientAuthed] = useState(false);
   const [sessionUser, setSessionUser] = useState(null);
-  const [notificationItems, setNotificationItems] = useState([]);
+  const notifications = useUserNotificationsState();
 
   useEffect(() => {
     let alive = true;
@@ -105,62 +107,24 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
   const surface = clearOnTop ? (scrolled ? 'glass' : 'clear') : 'solid';
 
-  useEffect(() => {
-    if (!authenticated) {
-      setNotificationItems([]);
-      return undefined;
-    }
-    if (menu !== 'notifications-menu' && !notifOpen) return undefined;
-
-    let active = true;
-    get('/notifications?limit=8')
-      .then((response) => {
-        if (!active) return;
-        const notifications = response?.data?.items ?? [];
-        setNotificationItems(notifications.map((notification) => {
-          const createdAt = Date.parse(notification.createdAt ?? '');
-          const href = notification.resourceType === 'Auction' && notification.resourceId
-            ? `/auctions/${encodeURIComponent(notification.resourceId)}`
-            : notification.resourceType === 'Order'
-              ? '/dashboard?section=orders'
-              : undefined;
-          return {
-            id: notification.id,
-            title: String(notification.type ?? 'update').replaceAll('_', ' ').toLowerCase(),
-            text: notification.message ?? '',
-            time: Number.isFinite(createdAt)
-              ? new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(createdAt))
-              : '',
-            href,
-            unread: !notification.readAt,
-          };
-        }));
-      })
-      .catch((error) => {
-        console.error('Unable to load notifications:', error);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [authenticated, lang, menu, notifOpen]);
-
-  const selectNotification = async (item) => {
-    if (!item.unread) return;
-    try {
-      await patch(`/notifications/${encodeURIComponent(item.id)}/read`, {});
-      setNotificationItems((current) => current.map((notification) =>
-        notification.id === item.id ? { ...notification, unread: false } : notification
-      ));
-    } catch (error) {
-      console.error('Unable to mark notification as read:', error);
-    }
+  const notificationItems = notifications.items.slice(0, 8).map((notification) => ({
+    id: notification.id,
+    title: notification.localizedTitle || t('ntf.typeGeneric'),
+    text: notification.localizedMessage ?? notification.message ?? '',
+    time: formatNotificationDate(notification.createdAt, lang),
+    href: getNotificationHref(notification),
+    unread: !notification.readAt,
+  }));
+  const selectNotification = (item) => {
+    if (item.unread) void notifications.markRead(item.id);
   };
   const notificationsMenuProps = {
     open: menu === 'notifications-menu',
     onToggle: setMenu,
     items: notificationItems,
+    unreadCount: notifications.unreadCount,
     onSelect: selectNotification,
+    onMarkAllRead: () => void notifications.markAllRead(),
   };
 
   useEffect(() => {
@@ -344,15 +308,32 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
           {!isSupportOnly && (
           <div className={styles.sheetAccount}>
-            <button type="button" className={styles.sheetLink} aria-expanded={notifOpen} aria-controls="sheet-notifications" onClick={() => setNotifOpen((v) => !v)}>
+            <button
+              type="button"
+              className={styles.sheetLink}
+              aria-label={notifications.unreadCount
+                ? `${t('nav.notifications')}: ${notifications.unreadCount} ${t('ntf.unread')}`
+                : t('nav.notifications')}
+              aria-expanded={notifOpen}
+              aria-controls="sheet-notifications"
+              onClick={() => setNotifOpen((v) => !v)}
+            >
               <span className={styles.sheetIcon}>
                 <Icon name="bell" />
+                {notifications.unreadCount > 0 && (
+                  <span className={styles.notificationBellDot} aria-hidden="true" />
+                )}
               </span>
               {t('nav.notifications')}
               <Icon name="chevron" size={18} className={styles.sheetChevron} />
             </button>
             <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>
-              <NotificationsBody items={notificationItems} onSelect={selectNotification} />
+              <NotificationsBody
+                items={notificationItems}
+                unreadCount={notifications.unreadCount}
+                onSelect={selectNotification}
+                onMarkAllRead={() => void notifications.markAllRead()}
+              />
             </div>
             {authenticated ? (
               <>

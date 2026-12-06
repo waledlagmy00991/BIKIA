@@ -177,6 +177,37 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+.notificationTrigger[data-notifications-unread]::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--dock-bg);
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 22%, transparent);
+    pointer-events: none;
+}
+
+.sheetIcon {
+    position: relative;
+}
+
+.sheetIcon .notificationBellDot {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-end: 1px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--dock-bg);
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 22%, transparent);
+}
+
 .bubble:focus-visible { background: var(--tint); }
 
 .bubble[data-open],
@@ -666,7 +697,17 @@
     transition-delay: 0s;
 }
 
-.panelWide { width: min(340px, calc(100vw - 32px)); }
+.panelWide {
+    width: min(390px, calc(100vw - 32px));
+    background: color-mix(in srgb, var(--dock-bg) 76%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+}
+
+.panelWide::before {
+    border-block-end-color: color-mix(in srgb, var(--dock-bg) 76%, transparent);
+}
+
 .panelNarrow { width: min(320px, calc(100vw - 32px)); }
 
 .panelHead {
@@ -765,23 +806,187 @@
     color: var(--lime-a);
 }
 
-.notifList { margin: 0; padding: 0; list-style: none; }
+.notificationsBody {
+    display: grid;
+    gap: 8px;
+}
+
+.notificationsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px 14px;
+    border-bottom: 1px solid var(--tint-line);
+}
+
+.notificationsHeader p {
+    margin: 4px 0 0;
+    color: var(--dock-mut);
+    font-size: 12px;
+}
+
+.notificationsTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+}
+
+.unreadCount {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding-inline: 6px;
+    border: 1px solid var(--dock-panel-edge);
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--lime-a);
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.markAllRead {
+    flex: none;
+    border: 0;
+    border-radius: 9px;
+    padding: 7px 9px;
+    background: var(--tint);
+    color: var(--dock-ink);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.markAllRead:hover:not(:disabled),
+.markAllRead:focus-visible {
+    background: var(--dock-accent);
+    color: var(--dock-accent-ink);
+    outline: 0;
+}
+
+.markAllRead:disabled {
+    cursor: default;
+    opacity: .48;
+}
+
+.notifList {
+    display: grid;
+    gap: 5px;
+    max-height: min(55vh, 390px);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
 
 .notifItem {
-    display: grid;
-    gap: 2px;
-    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 10px;
+    border: 1px solid transparent;
     border-radius: 14px;
+    background: transparent;
     color: inherit;
-    font-size: 14px;
+    font: inherit;
+    text-align: start;
     text-decoration: none;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
 
 .notifItem:hover,
-.notifItem:focus-visible { background: var(--tint); outline: 0; }
-.notifItem span,
-.notifItem small { color: var(--dock-mut); font-size: 13px; }
-.notifList [data-unread] .notifItem b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; border-radius: 50%; background: var(--dock-accent); }
+.notifItem:focus-visible {
+    border-color: var(--dock-panel-edge);
+    background: var(--tint);
+    outline: 0;
+}
+
+.notifList [data-unread] .notifItem {
+    border-color: color-mix(in srgb, var(--lime-b) 18%, transparent);
+    background: color-mix(in srgb, var(--lime-b) 8%, transparent);
+}
+
+.notificationIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--tint);
+    color: var(--dock-mut);
+}
+
+.notifList [data-unread] .notificationIcon {
+    background: color-mix(in srgb, var(--lime-b) 20%, transparent);
+    color: var(--lime-a);
+}
+
+.notificationContent {
+    display: grid;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+}
+
+.notificationTitle {
+    overflow: hidden;
+    color: var(--dock-ink);
+    font-size: 13px;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notificationText {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--dock-mut);
+    font-size: 12px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.notificationContent small {
+    color: var(--dock-mut);
+    font-size: 10px;
+}
+
+.notificationDot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-block-start: 5px;
+    border-radius: 50%;
+    background: var(--lime-a);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--lime-a) 55%, transparent);
+}
+
+.viewAllNotifications {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px 6px;
+    border-top: 1px solid var(--tint-line);
+    color: var(--lime-a);
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.viewAllNotifications:hover,
+.viewAllNotifications:focus-visible {
+    color: var(--dock-ink);
+    outline: 0;
+}
 
 .menuList { display: grid; gap: 2px; }
 

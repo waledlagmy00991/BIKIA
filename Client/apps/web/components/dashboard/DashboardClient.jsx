@@ -36,6 +36,7 @@ import DeliveryPickup from '../../../Dashboard/components/shared/sections/Delive
 import DashboardChats from '../chat/DashboardChats';
 import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
 import AdminAddresses from '../../../Dashboard/components/shared/sections/AdminAddresses/AdminAddresses';
+import NotificationsSection from './NotificationsSection';
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
 import CompanyVerification from '../../../Dashboard/components/shared/sections/CompanyVerification/CompanyVerification';
 import { ConfirmDialog, Modal, Toast } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
@@ -2493,10 +2494,6 @@ function navItemsForRole(role) {
   return SUPPORT_NAV_ITEMS;
 }
 
-const EMPTY_SECTIONS = {
-  notifications: 'bd.nav.notifications',
-};
-
 function isActive(item, pathname, activeSection) {
   if (item.section) return activeSection === item.section;
   const targets = item.match ?? [item.href];
@@ -2655,7 +2652,6 @@ export default function DashboardClient({
   const activeSection = navItems.some((item) => item.section === requestedSection)
     ? requestedSection
     : defaultSection;
-  const emptySection = EMPTY_SECTIONS[activeSection];
   const kind = roleKind(activeRole);
   const canEditBusiness = ['COMPANY_OWNER', 'OWNER_COMPANY', 'COMPANY_ADMIN', 'ADMIN_COMPANY'].includes(String(activeRole).trim().toUpperCase());
   const accountSettings = useMemo(() => {
@@ -2968,6 +2964,7 @@ export default function DashboardClient({
             {kind === 'SUPPORT' ? <SupportInbox t={t} language={lang} /> : <DashboardChats />}
           </DashboardView>
         )}
+        {activeSection === 'notifications' && <NotificationsSection />}
         {activeSection === 'profile' && (
           <DashboardView>
             <ProfileClient />
@@ -2986,13 +2983,6 @@ export default function DashboardClient({
         {activeSection === 'verification' && OWNER_ROLES.includes(activeRole) && (
           <DashboardView title={t('dash.nav.verification')}>
             <CompanyVerification lang={lang} hideTitle />
-          </DashboardView>
-        )}
-        {emptySection && (
-          <DashboardView title={t(emptySection)}>
-            <div className="db-centeredEmpty">
-              <EmptySection title={t(emptySection)} message={t('dash.common.noData')} t={t} />
-            </div>
           </DashboardView>
         )}
       </div>

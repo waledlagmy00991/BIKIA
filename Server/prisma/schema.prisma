@@ -8,34 +8,34 @@ datasource db {
 }
 
 model Company {
-  id                 String              @id @default(uuid()) @db.Uuid
-  name               String
-  email              String              @unique
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  status             String              @default("unverified")
-  isPlatformAccount  Boolean             @default(false)
-  description        String?
-  phone              String              @unique
-  country            String
-  city               String
-  street             String
-  verificationStatus VerificationStatus  @default(NOT_SUBMITTED)
-  invitations        Invitation[]
-  listings           Listing[]
-  purchaseRequests   PurchaseRequest[]   @relation("BuyerCompany")
-  users              User[]              @relation("UserCompany")
-  auctionDeposits    AuctionDeposit[]
-  bids               Bid[]
-  inspectionRequests InspectionRequest[] @relation("InspectionRequestCompany")
-  documents          CompanyDocument[]   @relation("CompanyDocuments")
-  wallet             Wallet?
-  coinPurchases      CoinPurchase[]
-  buyerOrders        Order[]             @relation("OrderBuyerCompany")
-  sellerOrders       Order[]             @relation("OrderSellerCompany")
-  openedDisputes     OrderDispute[]      @relation("DisputeOpeningCompany")
-  buyerConversations Conversation[]      @relation("ConversationBuyerCompany")
-  sellerConversations Conversation[]     @relation("ConversationSellerCompany")
+  id                  String              @id @default(uuid()) @db.Uuid
+  name                String
+  email               String              @unique
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  status              String              @default("unverified")
+  isPlatformAccount   Boolean             @default(false)
+  description         String?
+  phone               String              @unique
+  country             String
+  city                String
+  street              String
+  verificationStatus  VerificationStatus  @default(NOT_SUBMITTED)
+  invitations         Invitation[]
+  listings            Listing[]
+  purchaseRequests    PurchaseRequest[]   @relation("BuyerCompany")
+  users               User[]              @relation("UserCompany")
+  auctionDeposits     AuctionDeposit[]
+  bids                Bid[]
+  inspectionRequests  InspectionRequest[] @relation("InspectionRequestCompany")
+  documents           CompanyDocument[]   @relation("CompanyDocuments")
+  wallet              Wallet?
+  coinPurchases       CoinPurchase[]
+  buyerOrders         Order[]             @relation("OrderBuyerCompany")
+  sellerOrders        Order[]             @relation("OrderSellerCompany")
+  openedDisputes      OrderDispute[]      @relation("DisputeOpeningCompany")
+  buyerConversations  Conversation[]      @relation("ConversationBuyerCompany")
+  sellerConversations Conversation[]      @relation("ConversationSellerCompany")
 }
 
 model CompanyDocument {
@@ -815,6 +815,8 @@ enum AuctionStatus {
 enum AuctionDepositStatus {
   PENDING
   PAID
+  RETAINED
+  APPLIED
   REFUNDED
   FORFEITED
   FAILED

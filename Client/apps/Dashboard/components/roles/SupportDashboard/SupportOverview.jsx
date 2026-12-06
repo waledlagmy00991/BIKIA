@@ -8,11 +8,10 @@ import './support.css';
 import { get } from '../../../../web/api/client';
 import {
   listSupportDisputes,
-  listSupportReports,
   listSupportTickets,
 } from '../../../../web/api/support';
 
-const TICKET_STATUSES = ['OPEN', 'IN_PROGRESS', 'WAITING_FOR_USER'];
+const TICKET_STATUSES = ['OPEN', 'IN_PROGRESS'];
 
 async function totalOf(request) {
   try {
@@ -57,23 +56,23 @@ export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
     );
     Promise.all([
       ticketTotals,
+      totalOf(listSupportTickets({ status: 'RESOLVED', limit: 1 })),
       totalOf(listSupportDisputes({ status: 'OPEN', limit: 1 })),
-      totalOf(listSupportReports({ status: 'OPEN', limit: 1 })),
       listSupportTickets({ limit: 5 }).catch(() => null),
       get('/admin/dashboard').catch(() => null),
-    ]).then(([statuses, disputes, reports, recentRes, dashRes]) => {
+    ]).then(([statuses, resolved, disputes, recentRes, dashRes]) => {
       if (!live) return;
       setCounts({
         statuses,
+        resolved,
         disputes,
-        reports,
         totals: dashRes?.data?.totals ?? null,
       });
       setRecent(Array.isArray(recentRes?.data?.items) ? recentRes.data.items : []);
       setFailed(
         statuses.every((v) => v === null) &&
+          resolved === null &&
           disputes === null &&
-          reports === null &&
           !dashRes?.data?.totals,
       );
     });
@@ -89,13 +88,14 @@ export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
   const cards = [
     { key: 'open', label: s('ov.kpi.open'), value: counts ? num(counts.statuses[0]) : '—' },
     { key: 'progress', label: s('ov.kpi.progress'), value: counts ? num(counts.statuses[1]) : '—' },
-    { key: 'waiting', label: s('ov.kpi.waiting'), value: counts ? num(counts.statuses[2]) : '—' },
+    { key: 'resolved', label: s('ov.kpi.resolved'), value: counts ? num(counts.resolved) : '—' },
     { key: 'disputes', label: s('ov.kpi.disputes'), value: counts ? num(counts.disputes) : '—' },
-    { key: 'reports', label: s('ov.kpi.reports'), value: counts ? num(counts.reports) : '—' },
     { key: 'users', label: s('ov.kpi.users'), value: totals ? num(totals.users) : '—' },
     { key: 'companies', label: s('ov.kpi.companies'), value: totals ? num(totals.companies) : '—' },
     { key: 'listings', label: s('ov.kpi.listings'), value: totals ? num(totals.listings) : '—' },
+    { key: 'auctions', label: s('ov.kpi.auctions'), value: totals ? num(totals.auctions) : '—' },
     { key: 'orders', label: s('ov.kpi.orders'), value: totals ? num(totals.orders) : '—' },
+    { key: 'previews', label: s('ov.kpi.previews'), value: totals ? num(totals.previewRequests) : '—' },
   ];
 
   return (

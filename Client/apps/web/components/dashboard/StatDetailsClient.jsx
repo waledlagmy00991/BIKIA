@@ -409,7 +409,7 @@ function MetricChart({ metric, stats, available, format, lang }) {
       ) : (
         <>
           <div dir="ltr" className="db-plot db-drawn" onPointerLeave={() => setActive(null)}>
-            <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} aria-hidden="true">
+            <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 {model.lines.map((s) => (
                   <linearGradient key={s.key} id={`${uid}-${s.key}`} x1="0" y1="0" x2="0" y2="1">

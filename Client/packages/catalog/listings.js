@@ -38,7 +38,7 @@ const listingImages = (listing) => {
   return coverUrl ? [coverUrl] : [];
 };
 
-const normalizeListing = (listing) => ({
+export const normalizeListing = (listing) => ({
   ...listing,
   id: listing.id,
   href: `/listings/${listing.id}`,

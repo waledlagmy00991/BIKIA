@@ -17,7 +17,7 @@ async function authHeaders() {
 function mapOwnDeposit(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const status = String(raw.status ?? '').toUpperCase();
-  const mapped = status === 'PAID' || status === 'APPLIED' ? 'held' : status.toLowerCase();
+  const mapped = status === 'PAID' || status === 'RETAINED' || status === 'APPLIED' ? 'held' : status.toLowerCase();
   return {
     amount: raw.amount != null ? Number(raw.amount) : 0,
     status: mapped,

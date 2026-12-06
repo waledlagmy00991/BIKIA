@@ -424,11 +424,16 @@
 }
 
 .reset {
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--neon);
+    font: inherit;
     font-size: 14px;
     font-weight: 700;
     text-align: center;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .reset:hover {
@@ -453,12 +458,15 @@
     gap: 6px;
     min-height: 32px;
     padding: 0 12px;
+    border: 0;
     border-radius: 999px;
     background: var(--accent);
     color: var(--accent-ink);
+    font: inherit;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
+    cursor: pointer;
     transition: filter .2s ease;
 }
 

@@ -54,6 +54,12 @@ const createListingService = async ({
         throw generateError("This material is prohibited from being listed", 400);
     }
 
+    // Strip retired specification keys
+    if (data.specifications && typeof data.specifications === "object" && !Array.isArray(data.specifications)) {
+        const { negotiable, ...restSpecs } = data.specifications;
+        data.specifications = restSpecs;
+    }
+
     // Prepare media data
     const mediaRecords = [
         ...media.images.map((image, index) => ({

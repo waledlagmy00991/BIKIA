@@ -1,8 +1,12 @@
+'use client';
+
 import Link from 'next/link';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
 import ListingCard from './ListingCard';
 import styles from './listings.module.css';
 
-export default function ListingsResults({ results = [], t, filtered }) {
+export default function ListingsResults({ results = [], filtered }) {
+  const { t } = usePreferences();
 
   if (results.length > 0) {
     return (

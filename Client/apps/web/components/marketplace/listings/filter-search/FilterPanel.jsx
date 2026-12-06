@@ -1,11 +1,13 @@
-import Link from 'next/link';
+'use client';
+
 import { LISTING_TYPES, PRICE_STEP, SORTS } from '@bikia/catalog/listings';
-import NavForm from '../../shared/NavForm';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
 import PriceRange from './PriceRange';
 import FilterClose from './FilterClose';
 import styles from './filter.module.css';
 
-export default function FilterPanel({ t, f, options, ceiling }) {
+export default function FilterPanel({ f, options, ceiling, onApply, onReset }) {
+  const { t } = usePreferences();
   return (
     <aside className={styles.sidebar} aria-label={t('listings.filters')}>
       <div className={styles.filterCollapse}>
@@ -14,7 +16,7 @@ export default function FilterPanel({ t, f, options, ceiling }) {
             <h2 className={styles.filtersTitle}>{t('listings.filters')}</h2>
             <FilterClose label={t('listings.closeFilters')} />
           </div>
-          <NavForm className={styles.filters} action="/listings" logName="listings.filters" key={JSON.stringify(f)}>
+          <form className={styles.filters} onSubmit={onApply}>
             {f.q && <input type="hidden" name="q" value={f.q} />}
 
             <div className={styles.fGroup}>
@@ -104,11 +106,11 @@ export default function FilterPanel({ t, f, options, ceiling }) {
               <button type="submit" className={styles.apply}>
                 {t('listings.filter.apply')}
               </button>
-              <Link href="/listings" className={styles.reset}>
+              <button type="button" className={styles.reset} onClick={onReset}>
                 {t('listings.filter.clear')}
-              </Link>
+              </button>
             </div>
-          </NavForm>
+          </form>
         </div>
       </div>
     </aside>

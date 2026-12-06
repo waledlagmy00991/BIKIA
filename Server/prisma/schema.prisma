@@ -825,6 +825,8 @@ enum AuctionStatus {
 enum AuctionDepositStatus {
   PENDING
   PAID
+  RETAINED
+  APPLIED
   REFUNDED
   FORFEITED
   FAILED

@@ -1,31 +1,9 @@
 import { cookies } from 'next/headers';
 import { getLang, getT } from '@/lib/i18n/server';
-import CreateListingButton from './CreateListingButton';
-import { DEFAULT_SORT, PRICE_MIN, PRICE_MAX, isFiltered, parseFilters } from '@bikia/catalog/listings';
+import { parseFilters } from '@bikia/catalog/listings';
 import { getFilterOptions, searchListings } from '@/lib/listings/backend';
-import FilterPanel from './filter-search/FilterPanel';
-import FilterToggle from './filter-search/FilterToggle';
-import ActiveFilters from './filter-search/ActiveFilters';
-import SearchForm from './filter-search/SearchForm';
-import ListingsResults from './ListingsResults';
-import filterStyles from './filter-search/filter.module.css';
+import ListingsExplorer from './ListingsExplorer';
 import styles from './listings.module.css';
-
-const toHref = (f, ceiling = PRICE_MAX) => {
-  const p = new URLSearchParams();
-  if (f.q) p.set('q', f.q);
-  if (f.image) p.set('image', f.image);
-  if (f.category) p.set('category', f.category);
-  if (f.type) p.set('type', f.type);
-  if (f.minPrice > PRICE_MIN) p.set('minPrice', f.minPrice);
-  if (f.maxPrice < ceiling) p.set('maxPrice', f.maxPrice);
-  if (f.country) p.set('country', f.country);
-  if (f.city) p.set('city', f.city);
-  if (f.condition) p.set('condition', f.condition);
-  if (f.sort !== DEFAULT_SORT) p.set('sort', f.sort);
-  const qs = p.toString();
-  return qs ? `/listings?${qs}` : '/listings';
-};
 
 async function getViewerIds() {
   try {
@@ -70,48 +48,6 @@ export default async function ListingsPage({ params }) {
     ? (displayedMax || options.priceMax || 0)
     : Math.max(options.priceMax || 0, displayedMax);
   const f = parseFilters(params, ceiling);
-  const maxActive = ceiling > 0 && f.maxPrice < ceiling;
-  const filtered = isFiltered(f, ceiling);
-  const num = (n) => Number(n).toLocaleString(lang);
-
-  const activeFilters = [];
-  if (f.q) {
-    activeFilters.push({ label: `${t('listings.search')}: ${f.q}`, href: toHref({ ...f, q: '' }, ceiling) });
-  }
-  if (f.category) {
-    const name = options.categories.find((c) => c.id === f.category)?.name;
-    activeFilters.push({ label: name ?? t('listings.category'), href: toHref({ ...f, category: '' }, ceiling) });
-  }
-  if (f.type) {
-    activeFilters.push({ label: t(`listings.type.${f.type}`), href: toHref({ ...f, type: '' }, ceiling) });
-  }
-  if (f.minPrice > PRICE_MIN) {
-    activeFilters.push({
-      label: `${t('listings.filter.minPrice')}: ${num(f.minPrice)}`,
-      href: toHref({ ...f, minPrice: PRICE_MIN }, ceiling),
-    });
-  }
-  if (maxActive) {
-    activeFilters.push({
-      label: `${t('listings.filter.maxPrice')}: ${num(f.maxPrice)}`,
-      href: toHref({ ...f, maxPrice: ceiling }, ceiling),
-    });
-  }
-  if (f.country) {
-    activeFilters.push({
-      label: `${t('listings.filter.country')}: ${f.country}`,
-      href: toHref({ ...f, country: '' }, ceiling),
-    });
-  }
-  if (f.city) {
-    activeFilters.push({ label: `${t('listings.filter.city')}: ${f.city}`, href: toHref({ ...f, city: '' }, ceiling) });
-  }
-  if (f.condition) {
-    activeFilters.push({ label: f.condition, href: toHref({ ...f, condition: '' }, ceiling) });
-  }
-  if (f.sort !== DEFAULT_SORT) {
-    activeFilters.push({ label: t(`listings.sort.${f.sort}`), href: toHref({ ...f, sort: DEFAULT_SORT }, ceiling) });
-  }
 
   return (
     <main className={`${styles.page} ${styles.pageFlush}`}>
@@ -131,22 +67,16 @@ export default async function ListingsPage({ params }) {
               )}
           </h1>
           <p className={styles.sub}>{t('listings.sub')}</p>
-
-          <div className={filterStyles.searchRow}>
-            <SearchForm t={t} f={f} ceiling={ceiling} />
-            <CreateListingButton className={filterStyles.createBtn} />
-            <input type="checkbox" id="filters-toggle" className={filterStyles.toggleInput} defaultChecked />
-            <FilterToggle label={t('listings.filters')} />
-          </div>
         </header>
 
-        <FilterPanel t={t} f={f} options={options} ceiling={ceiling} />
-
-        <div className={styles.results}>
-          {activeFilters.length > 0 && <ActiveFilters activeFilters={activeFilters} label={t('listings.filter.active')} />}
-
-          <ListingsResults results={results} t={t} filtered={filtered} />
-        </div>
+        <ListingsExplorer
+          initialResults={results}
+          initialFilters={f}
+          ceiling={ceiling}
+          options={options}
+          viewer={viewer}
+          locale={lang}
+        />
       </div>
     </main>
   );

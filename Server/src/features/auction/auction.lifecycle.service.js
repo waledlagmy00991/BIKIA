@@ -139,47 +139,25 @@ const refundOrForfeitDeposit = async (tx, {
     deposit,
     platformWallet,
     actorUserId,
+    sellerCompanyId = null,
     forfeit,
     now,
 }) => {
-    if (deposit.status !== "PAID") {
+    if (!["PAID", "RETAINED"].includes(deposit.status)) {
         return false;
     }
 
-    await changeLockedBalance(tx, {
-        walletId: platformWallet.id,
-        amount: deposit.amount,
-        direction: "DECREASE",
-        type: "DEPOSIT_RELEASE",
-        idempotencyKey: `auction-deposit:${deposit.id}:release`,
-        description: forfeit ? "Release forfeited auction deposit" : "Release refunded auction deposit",
-        actorUserId,
-        auctionDepositId: deposit.id,
-    });
-
-    if (forfeit) {
-        await creditAvailableWallet(tx, {
-            companyId: platformWallet.companyId,
+    if (!forfeit) {
+        await changeLockedBalance(tx, {
+            walletId: platformWallet.id,
             amount: deposit.amount,
-            type: "DEPOSIT_FORFEITURE",
-            idempotencyKey: `auction-deposit:${deposit.id}:forfeit-credit`,
-            description: "Forfeited auction participation deposit",
+            direction: "DECREASE",
+            type: "DEPOSIT_RELEASE",
+            idempotencyKey: `auction-deposit:${deposit.id}:release`,
+            description: "Release refunded auction deposit",
             actorUserId,
             auctionDepositId: deposit.id,
         });
-
-        await tx.auctionDeposit.update({
-            where: { id: deposit.id },
-            data: { status: "FORFEITED", forfeitedAt: now },
-        });
-        await notifyUser(tx, deposit.userId, {
-            eventKey: `auction-deposit-forfeited:${deposit.id}`,
-            type: "AUCTION_DEPOSIT_FORFEITED",
-            message: "Your auction deposit was forfeited because the selected bidder did not complete payment.",
-            resourceType: "Auction",
-            resourceId: deposit.auctionId,
-        });
-    } else {
         await creditAvailableWallet(tx, {
             companyId: deposit.companyId,
             amount: deposit.amount,
@@ -189,19 +167,94 @@ const refundOrForfeitDeposit = async (tx, {
             actorUserId,
             auctionDepositId: deposit.id,
         });
-
         await tx.auctionDeposit.update({
             where: { id: deposit.id },
             data: { status: "REFUNDED", refundedAt: now },
         });
-        await notifyUser(tx, deposit.userId, {
+        await notifyCompanyMembers(tx, deposit.companyId, {
             eventKey: `auction-deposit-refunded:${deposit.id}`,
             type: "AUCTION_DEPOSIT_REFUNDED",
             message: "Your auction deposit was returned to your company wallet.",
             resourceType: "Auction",
             resourceId: deposit.auctionId,
         });
+        return true;
     }
+
+    const sellerShare = sellerCompanyId && deposit.companyId !== sellerCompanyId
+        ? toDecimal(deposit.amount.toString()).div(2).toDecimalPlaces(2, Prisma.Decimal.ROUND_DOWN)
+        : toDecimal(0);
+    const platformShare = toDecimal(deposit.amount.toString()).minus(sellerShare);
+
+    const claimed = await tx.auctionDeposit.updateMany({
+        where: { id: deposit.id, status: { in: ["PAID", "RETAINED"] } },
+        data: { status: "FORFEITED", forfeitedAt: now },
+    });
+    if (!claimed.count) {
+        return false;
+    }
+
+    await changeLockedBalance(tx, {
+        walletId: platformWallet.id,
+        amount: deposit.amount,
+        direction: "DECREASE",
+        type: "DEPOSIT_RELEASE",
+        idempotencyKey: `auction-deposit:${deposit.id}:release`,
+        description: "Release forfeited auction deposit",
+        actorUserId,
+        auctionDepositId: deposit.id,
+    });
+    await creditAvailableWallet(tx, {
+        companyId: platformWallet.companyId,
+        amount: platformShare,
+        type: "DEPOSIT_FORFEITURE",
+        idempotencyKey: `auction-deposit:${deposit.id}:forfeit-credit`,
+        description: "Forfeited auction participation deposit",
+        actorUserId,
+        auctionDepositId: deposit.id,
+    });
+    if (sellerShare.greaterThan(0)) {
+        await creditAvailableWallet(tx, {
+            companyId: sellerCompanyId,
+            amount: sellerShare,
+            type: "DEPOSIT_FORFEITURE",
+            idempotencyKey: `auction-deposit:${deposit.id}:seller-compensation`,
+            description: "Seller compensation from forfeited auction deposit",
+            actorUserId,
+            auctionDepositId: deposit.id,
+            createIfMissing: true,
+        });
+        await notifyCompanyMembers(tx, sellerCompanyId, {
+            eventKey: `auction-deposit-seller-compensation:${deposit.id}`,
+            type: "AUCTION_DEPOSIT_FORFEITED",
+            message: `A forfeited auction deposit was shared with you as seller compensation (${sellerShare.toFixed(2)} BAME).`,
+            resourceType: "Auction",
+            resourceId: deposit.auctionId,
+            payload: { amount: sellerShare.toString(), share: "seller" },
+        });
+        await notifySiteAdmins(tx, {
+            eventKey: `auction-deposit-seller-compensation:${deposit.id}`,
+            type: "AUCTION_DEPOSIT_FORFEITED",
+            message: `A forfeited auction deposit paid ${sellerShare.toFixed(2)} BAME seller compensation.`,
+            resourceType: "AuctionDeposit",
+            resourceId: deposit.id,
+            payload: { auctionId: deposit.auctionId, amount: sellerShare.toString(), share: "seller" },
+        });
+    }
+    await notifyCompanyMembers(tx, deposit.companyId, {
+        eventKey: `auction-deposit-forfeited:${deposit.id}`,
+        type: "AUCTION_DEPOSIT_FORFEITED",
+        message: "Your auction deposit was forfeited because you did not complete the required payment.",
+        resourceType: "Auction",
+        resourceId: deposit.auctionId,
+    });
+    await notifySiteAdmins(tx, {
+        eventKey: `auction-deposit-forfeited:${deposit.id}`,
+        type: "AUCTION_DEPOSIT_FORFEITED",
+        message: "An auction deposit was forfeited because payment was not completed.",
+        resourceType: "AuctionDeposit",
+        resourceId: deposit.id,
+    });
 
     return true;
 };
@@ -212,18 +265,30 @@ const settleAuctionDeposits = async (tx, {
     actorUserId,
     now,
 }) => {
-    const paidDeposits = auction.deposits.filter((deposit) => deposit.status === "PAID");
+    const paidDeposits = auction.deposits.filter((deposit) =>
+        ["PAID", "RETAINED"].includes(deposit.status)
+    );
     if (paidDeposits.length === 0) {
         return;
     }
 
     const { wallet: platformWallet } = await getPlatformWallet(tx);
     for (const deposit of paidDeposits) {
+        if (winnerCompanyId && deposit.companyId === winnerCompanyId) {
+            if (deposit.status === "PAID") {
+                await tx.auctionDeposit.update({
+                    where: { id: deposit.id },
+                    data: { status: "RETAINED" },
+                });
+            }
+            continue;
+        }
         await refundOrForfeitDeposit(tx, {
             deposit,
             platformWallet,
             actorUserId,
-            forfeit: deposit.companyId === winnerCompanyId,
+            sellerCompanyId: auction.listing.companyId,
+            forfeit: false,
             now,
         });
     }
@@ -915,6 +980,13 @@ const payAuctionWinner = async ({
 
     const { wallet: platformWallet } = await getPlatformWallet(tx);
     const pendingOrder = await tx.order.findUnique({ where: { auctionId } });
+    const winningDeposit = await tx.auctionDeposit.findFirst({
+        where: { auctionId, companyId, status: { in: ["PAID", "RETAINED"] } },
+    });
+    const appliedDepositAmount = winningDeposit
+        ? (winningDeposit.amount.lessThan(bid.amount) ? winningDeposit.amount : bid.amount)
+        : toDecimal(0);
+    const remainingPayment = toDecimal(bid.amount.toString()).minus(appliedDepositAmount);
     const orderData = {
         winningBidId: bid.id,
         buyerCompanyId: companyId,
@@ -938,15 +1010,50 @@ const payAuctionWinner = async ({
             },
         });
 
-    await debitAvailableWallet(tx, {
-        companyId,
-        amount: order.amount,
-        type: "AUCTION_PAYMENT",
-        idempotencyKey: `auction-order:${order.id}:buyer-debit`,
-        description: "Winning auction payment",
-        actorUserId: user.id,
-        orderId: order.id,
-    });
+    if (remainingPayment.greaterThan(0)) {
+        await debitAvailableWallet(tx, {
+            companyId,
+            amount: remainingPayment,
+            type: "AUCTION_PAYMENT",
+            idempotencyKey: `auction-order:${order.id}:buyer-debit`,
+            description: "Winning auction payment",
+            actorUserId: user.id,
+            orderId: order.id,
+        });
+    }
+
+    if (winningDeposit && appliedDepositAmount.greaterThan(0)) {
+        await changeLockedBalance(tx, {
+            walletId: platformWallet.id,
+            amount: appliedDepositAmount,
+            direction: "DECREASE",
+            type: "DEPOSIT_RELEASE",
+            idempotencyKey: `auction-deposit:${winningDeposit.id}:apply`,
+            description: "Apply retained auction deposit to winning payment",
+            actorUserId: user.id,
+            auctionId,
+            auctionDepositId: winningDeposit.id,
+            orderId: order.id,
+        });
+        const excessDeposit = toDecimal(winningDeposit.amount.toString()).minus(appliedDepositAmount);
+        if (excessDeposit.greaterThan(0)) {
+            await creditAvailableWallet(tx, {
+                companyId,
+                amount: excessDeposit,
+                type: "DEPOSIT_REFUND",
+                idempotencyKey: `auction-deposit:${winningDeposit.id}:excess-refund`,
+                description: "Refund auction deposit amount above winning bid",
+                actorUserId: user.id,
+                auctionId,
+                auctionDepositId: winningDeposit.id,
+                orderId: order.id,
+            });
+        }
+        await tx.auctionDeposit.updateMany({
+            where: { id: winningDeposit.id, status: { in: ["PAID", "RETAINED"] } },
+            data: { status: "APPLIED" },
+        });
+    }
 
     await changeLockedBalance(tx, {
         walletId: platformWallet.id,
@@ -960,14 +1067,18 @@ const payAuctionWinner = async ({
     });
 
     const deposits = await tx.auctionDeposit.findMany({
-        where: { auctionId, status: "PAID" },
+        where: { auctionId, status: { in: ["PAID", "RETAINED"] } },
     });
     for (const deposit of deposits) {
+        if (deposit.id === winningDeposit?.id) {
+            continue;
+        }
         await refundOrForfeitDeposit(tx, {
             deposit,
             platformWallet,
             actorUserId: user.id,
-            forfeit: deposit.companyId === companyId,
+            sellerCompanyId: auction.listing.companyId,
+            forfeit: false,
             now,
         });
     }
@@ -1251,6 +1362,12 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
         },
     });
     await upsertPendingAuctionOrder(tx, { auction, bid: highestBid });
+    await settleAuctionDeposits(tx, {
+        auction,
+        winnerCompanyId: highestBid.companyId,
+        actorUserId: highestBid.userId,
+        now,
+    });
     await notifyUser(tx, highestBid.userId, {
         eventKey: `auction-winner-payment:${auctionId}:${highestBid.id}`,
         type: "AUCTION_WINNER_PAYMENT_REQUIRED",
@@ -1289,7 +1406,9 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
     const { wallet: platformWallet } = await getPlatformWallet(tx);
     const forfeitedDeposit = defaultedBid
         ? auction.deposits.find(
-            (deposit) => deposit.companyId === defaultedBid.companyId && deposit.status === "PAID"
+            (deposit) =>
+                deposit.companyId === defaultedBid.companyId &&
+                ["PAID", "RETAINED"].includes(deposit.status)
         )
         : null;
 
@@ -1297,6 +1416,8 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
         await refundOrForfeitDeposit(tx, {
             deposit: forfeitedDeposit,
             platformWallet,
+            actorUserId: defaultedBid?.userId,
+            sellerCompanyId: auction.listing.companyId,
             forfeit: true,
             now,
         });
@@ -1336,12 +1457,14 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
     }
 
     const remaining = await tx.auctionDeposit.findMany({
-        where: { auctionId, status: "PAID" },
+        where: { auctionId, status: { in: ["PAID", "RETAINED"] } },
     });
     for (const deposit of remaining) {
         await refundOrForfeitDeposit(tx, {
             deposit,
             platformWallet,
+            actorUserId: defaultedBid?.userId,
+            sellerCompanyId: auction.listing.companyId,
             forfeit: false,
             now,
         });

@@ -32,7 +32,7 @@ fd.append('city', 'Nasr City');
 fd.append('fullAddress', '123 Test Street, Building 4');
 fd.append('shippingResponsibility', 'ANY');
 fd.append('categoryId', categoryId);
-fd.append('specifications', JSON.stringify({ negotiable: false, shippingIncluded: true }));
+fd.append('specifications', JSON.stringify({ shippingIncluded: true }));
 for (let i = 0; i < 3; i++) {
   fd.append('images', new Blob([img], { type: 'image/jpeg' }), `img${i}.jpg`);
 }

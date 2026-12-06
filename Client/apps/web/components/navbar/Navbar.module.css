@@ -186,11 +186,51 @@
 }
 
 .bubble [class*="flair"]::before,
-.navLogin [class*="flair"]::before {
+.navLogin [class*="flair"]::before,
+.navChat [class*="flair"]::before {
     background: var(--dock-accent);
 }
 
 /* start chat link */
+.chatWrap {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+}
+
+.navChat {
+    --btn-bg: transparent;
+    --btn-line: transparent;
+    --btn-radius: 50%;
+    --btn-ink: var(--dock-ink);
+    --btn-padding: 0;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--dock-ink);
+    transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), background-color .2s ease, box-shadow .25s ease, color .35s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.navChat:hover {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.navChat:focus-visible {
+    background: var(--tint);
+    outline: 2px solid var(--lime-a);
+    outline-offset: 3px;
+}
+
+.navChat svg {
+    transition: filter .35s ease;
+}
+
 .chatDot {
     position: absolute;
     top: 4px;
@@ -573,7 +613,7 @@
     .logo :global(.brand-mark) { width: 68px; }
     .langSwitch { width: 68px; }
     .start { gap: 6px; }
-    .bubble { width: 40px; height: 40px; }
+    .bubble, .navChat { width: 40px; height: 40px; }
     .burger span { inset-inline-start: 11px; }
     .burger span:nth-child(1) { inset-block-start: 13px; }
     .burger span:nth-child(2) { inset-block-start: 19px; }
@@ -629,7 +669,8 @@
 }
 
 .bar[data-surface="clear"] .navLink svg,
-.bar[data-surface="clear"] .bubble:not(.avatar) svg { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
+.bar[data-surface="clear"] .bubble:not(.avatar) svg,
+.bar[data-surface="clear"] .navChat svg { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
 .bar[data-surface="clear"] .navLink span,
 .bar[data-surface="clear"] .langBtn:not([aria-checked="true"]) { text-shadow: 0 1px 4px rgba(0, 0, 0, .65); }
 
@@ -886,7 +927,7 @@
 
 /* start reduced motion */
 @media (prefers-reduced-motion: reduce) {
-    .bar, .bar::before, .navLink, .navLink::after, .navLink svg, .navLink span, .bubble, .bubble svg, .langThumb, .panel, .sheet, .sheetChevron { transition: none; }
+    .bar, .bar::before, .navLink, .navLink::after, .navLink svg, .navLink span, .bubble, .bubble svg, .navChat, .navChat svg, .langThumb, .panel, .sheet, .sheetChevron { transition: none; }
 }
 /* end reduced motion */
 

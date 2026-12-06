@@ -34,12 +34,19 @@ const LISTING_INCLUDE = {
   },
 };
 
+function sanitizeSpecifications(specs) {
+  if (!specs || typeof specs !== "object" || Array.isArray(specs)) return specs ?? null;
+  const { negotiable, ...rest } = specs;
+  return rest;
+}
+
 function formatSpecifications(specs) {
-  if (!specs) return "";
-  if (typeof specs === "string") return specs.trim();
-  if (typeof specs === "object" && !Array.isArray(specs)) {
-    if (typeof specs.text === "string" && specs.text.trim()) return specs.text.trim();
-    return Object.entries(specs)
+  const clean = sanitizeSpecifications(specs);
+  if (!clean) return "";
+  if (typeof clean === "string") return clean.trim();
+  if (typeof clean === "object" && !Array.isArray(clean)) {
+    if (typeof clean.text === "string" && clean.text.trim()) return clean.text.trim();
+    return Object.entries(clean)
       .filter(([, value]) => value != null && String(value).trim() !== "")
       .map(([key, value]) => `${key}: ${value}`)
       .join(" · ");
@@ -71,7 +78,7 @@ function serializeListing(listing) {
     condition: String(listing.condition ?? "").toLowerCase(),
     storageRequirements: listing.storageRequirements ?? null,
     defects: listing.defects ?? null,
-    specifications: listing.specifications ?? null,
+    specifications: sanitizeSpecifications(listing.specifications),
     specification: formatSpecifications(listing.specifications),
     governorate: listing.governorate,
     country: listing.governorate,

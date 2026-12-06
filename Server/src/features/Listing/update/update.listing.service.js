@@ -170,6 +170,15 @@ const updateListingService = async (
         }
     }
 
+    if (
+        updateData.specifications &&
+        typeof updateData.specifications === "object" &&
+        !Array.isArray(updateData.specifications)
+    ) {
+        const { negotiable, ...restSpecs } = updateData.specifications;
+        updateData.specifications = restSpecs;
+    }
+
     // Reject unsupported fields
     const unknownFields = Object.keys(updateData).filter(
         (field) => !ALLOWED_UPDATE_FIELDS.includes(field)

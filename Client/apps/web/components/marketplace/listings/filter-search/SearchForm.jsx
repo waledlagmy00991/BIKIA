@@ -1,11 +1,14 @@
+'use client';
+
 import { DEFAULT_SORT, PRICE_MIN } from '@bikia/catalog/listings';
-import NavForm from '../../shared/NavForm';
 import FlairButton from '@bikia/ui/FlairButton';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
 import CameraSearch from './CameraSearch';
 import VoiceSearch from './VoiceSearch';
 import styles from './filter.module.css';
 
-export default function SearchForm({ t, f, ceiling }) {
+export default function SearchForm({ f, ceiling, onSubmit }) {
+  const { t } = usePreferences();
   const maxActive = f.maxPrice < ceiling;
   const voiceLabels = {
     voice: t('listings.voice'),
@@ -16,7 +19,7 @@ export default function SearchForm({ t, f, ceiling }) {
     failed: t('listings.voiceFailed'),
   };
   return (
-    <NavForm className={styles.search} action="/listings" role="search" aria-label={t('listings.searchLabel')} logName="listings.search" key={f.q}>
+    <form className={styles.search} role="search" aria-label={t('listings.searchLabel')} onSubmit={onSubmit}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <circle cx="11" cy="11" r="7" />
         <path d="m21 21-4.3-4.3" />
@@ -47,6 +50,6 @@ export default function SearchForm({ t, f, ceiling }) {
       <FlairButton type="submit" className={styles.searchBtn}>
         {t('listings.search')}
       </FlairButton>
-    </NavForm>
+    </form>
   );
 }

@@ -411,8 +411,18 @@
 
 /* Compact stat cards for the support overview */
 .sup-stat-grid {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1100px) {
+  .sup-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .sup-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .sup-stat-grid .bikia-stat-card {
   padding: 12px 14px;

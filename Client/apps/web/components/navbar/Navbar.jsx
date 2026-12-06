@@ -266,10 +266,12 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 <div className={styles.wideOnly}>
                   <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} onSelect={selectNotification} />
                 </div>
-                <Link href="/dashboard/chats" className={styles.bubble} aria-label={t('chat.title')}>
-                  <Icon name="chat" size={22} />
+                <span className={styles.chatWrap}>
+                  <FlairButton href="/dashboard/chats" className={styles.navChat} aria-label={t('chat.title')}>
+                    <Icon name="chat" size={22} />
+                  </FlairButton>
                   {chatUnread > 0 && <span className={styles.chatDot}>{chatUnread > 9 ? '9+' : chatUnread}</span>}
-                </Link>
+                </span>
                 <SupportChatWidget />
                 <div className={styles.wideOnly} data-tour="nav-account">
                   {authenticated ? (

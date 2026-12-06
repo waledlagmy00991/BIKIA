@@ -6,6 +6,20 @@
 
 import { useId } from 'react';
 
+const TONE_ACCENTS = {
+  green: '#8fe05e',
+  teal: '#3fd4b4',
+  gold: '#e3b341',
+  indigo: '#7c8cf8',
+  rose: '#e57ca8',
+  red: '#f06e6e',
+  violet: '#a688fa',
+  orange: '#ef8b42',
+  amber: '#d9a84e',
+  cyan: '#48cae4',
+  blue: '#6ba7e8',
+};
+
 const DEFAULT_ICON = (
   <svg
     viewBox="0 0 24 24"
@@ -32,22 +46,34 @@ function buildSparkline(series) {
 
   if (values.length < 2) {
     return {
-      linePath: 'M0,84 L300,84',
-      areaPath: 'M0,100 L0,84 L300,84 L300,100 Z',
+      linePath: '',
+      areaPath: '',
       endX: 300,
       endY: 84,
+      hasTrend: false,
     };
   }
 
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min;
+  const hasTrend = span > 0;
   const coords = values.map((val, index) => {
     const x = (index / (values.length - 1)) * 300;
     const y = span === 0 ? 84 : 84 - ((val - min) / span) * 62;
     return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };
   });
 
+  const last = coords[coords.length - 1];
+  const linePath = hasTrend ? buildLine(coords) : `M${coords[0].x},84 L${last.x},84`;
+  const areaPath = hasTrend
+    ? `M0,100 L${coords[0].x},${coords[0].y}${linePath.slice(`M${coords[0].x},${coords[0].y}`.length)} L${last.x},100 Z`
+    : '';
+
+  return { linePath, areaPath, endX: last.x, endY: last.y, hasTrend };
+}
+
+function buildLine(coords) {
   let linePath = `M${coords[0].x},${coords[0].y}`;
   for (let i = 0; i < coords.length - 1; i += 1) {
     const curr = coords[i];
@@ -55,11 +81,7 @@ function buildSparkline(series) {
     const cx = Number(((curr.x + next.x) / 2).toFixed(2));
     linePath += ` C${cx},${curr.y} ${cx},${next.y} ${next.x},${next.y}`;
   }
-
-  const last = coords[coords.length - 1];
-  const areaPath = `M0,100 L${coords[0].x},${coords[0].y}${linePath.slice(`M${coords[0].x},${coords[0].y}`.length)} L${last.x},100 Z`;
-
-  return { linePath, areaPath, endX: last.x, endY: last.y };
+  return linePath;
 }
 
 export default function StatCard({
@@ -68,6 +90,7 @@ export default function StatCard({
   subtitle,
   scope,
   icon,
+  tone,
   value,
   primaryLabel,
   primaryValue,
@@ -85,17 +108,20 @@ export default function StatCard({
   ariaLabel,
 }) {
   const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const accentColor = TONE_ACCENTS[tone];
+  const styleVars = accentColor ? { '--stat-accent': accentColor } : undefined;
   const heading = title ?? label ?? '';
   const sub = subtitle ?? scope ?? '';
   const mainLabel = primaryLabel ?? label ?? '';
   const mainValue = available ? (primaryValue ?? value ?? '—') : unavailableText;
   const hasSecondary = secondaryLabel != null || secondaryValue != null;
-  const { linePath, areaPath, endX, endY } = buildSparkline(available ? series : []);
+  const { linePath, areaPath, endX, endY, hasTrend } = buildSparkline(available ? series : []);
 
   return (
     <button
       type="button"
       className={`bikia-stat-card${active ? ' bikia-stat-card-active' : ''}`}
+      style={styleVars}
       onClick={onClick}
       aria-expanded={onClick ? active : undefined}
       aria-label={ariaLabel ?? (heading ? String(heading) : undefined)}
@@ -148,13 +174,15 @@ export default function StatCard({
                 <stop offset="100%" stopColor="var(--stat-accent)" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <path d={linePath} fill="none" stroke="var(--stat-accent)" strokeWidth="2" />
-            <path d={areaPath} fill={`url(#bikia-grad-${gradientId})`} />
+            {linePath && <path d={linePath} fill="none" stroke="var(--stat-accent)" strokeWidth="2" />}
+            {areaPath && <path d={areaPath} fill={`url(#bikia-grad-${gradientId})`} />}
           </svg>
-          <div className="bikia-stat-dotWrap" style={{ left: `${(endX / 300) * 100}%`, top: `${endY}%` }}>
-            <span className="bikia-stat-dotPulse" />
-            <span className="bikia-stat-dot" />
-          </div>
+          {hasTrend && (
+            <div className="bikia-stat-dotWrap" style={{ left: `${(endX / 300) * 100}%`, top: `${endY}%` }}>
+              <span className="bikia-stat-dotPulse" />
+              <span className="bikia-stat-dot" />
+            </div>
+          )}
         </div>
       </div>
     </button>

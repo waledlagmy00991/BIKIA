@@ -25,7 +25,7 @@ const toBubble = (message, meId) => ({
   createdAt: message.createdAt,
 });
 
-export default function SupportChatWidget({ className = "" }) {
+export default function SupportChatWidget({ className = "", orderId = null, label = "" }) {
   const { t, lang } = usePreferences();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -63,11 +63,16 @@ export default function SupportChatWidget({ className = "" }) {
 
       const listRes = await listMyTickets();
       const items = Array.isArray(listRes?.data?.items) ? listRes.data.items : Array.isArray(listRes?.data) ? listRes.data : [];
-      const active = items.find(
-        (item) =>
-          OPEN_STATUSES.has(String(item?.status ?? "").toUpperCase()) &&
-          (item?.subject === WIDGET_SUBJECT || String(item?.subject ?? "").startsWith("Preview video")),
-      );
+      const active = items.find((item) => {
+        const subject = String(item?.subject ?? "");
+        const subjectMatch = subject === WIDGET_SUBJECT || subject.startsWith("Preview video");
+        if (!subjectMatch || !OPEN_STATUSES.has(String(item?.status ?? "").toUpperCase())) {
+          return false;
+        }
+        if (!orderId) return true;
+        const itemOrderId = item?.orderId ?? item?.order?.id ?? null;
+        return itemOrderId != null && String(itemOrderId) === String(orderId);
+      });
       if (active?.id) {
         await loadTicket(active.id);
       } else {
@@ -82,7 +87,7 @@ export default function SupportChatWidget({ className = "" }) {
     } finally {
       setLoading(false);
     }
-  }, [loadTicket]);
+  }, [loadTicket, orderId]);
 
   useEffect(() => {
     if (open) bootstrap();
@@ -169,7 +174,7 @@ export default function SupportChatWidget({ className = "" }) {
     setError("");
     try {
       if (!ticket?.id) {
-        const res = await createTicket({ subject: WIDGET_SUBJECT, description: text });
+        const res = await createTicket({ subject: WIDGET_SUBJECT, description: text, ...(orderId ? { orderId } : {}) });
         const created = res?.data ?? {};
         setTicket({ id: created.id, status: created.status ?? "OPEN", description: text });
         setMessages((prev) => {
@@ -228,11 +233,13 @@ export default function SupportChatWidget({ className = "" }) {
 
   return (
     <>
-      <FlairButton type="button" className={`${styles.navBtn} ${className}`} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={t("support.widget.chat")}>
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-        </svg>
+      <FlairButton type="button" className={`${label ? styles.navBtnLabel : styles.navBtn} ${className}`} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={t("support.widget.chat")}>
+        {label || (
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+          </svg>
+        )}
       </FlairButton>
 
       {open && typeof document !== "undefined" && createPortal(

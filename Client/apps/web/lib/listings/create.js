@@ -125,7 +125,6 @@ export const initialForm = () => ({
   quantityNotes: '',
 
   price: '',
-  negotiable: '',
   shippingIncluded: '',
 
   country: '',
@@ -253,7 +252,6 @@ const validators = {
     const errors = {};
     const priceError = number(form.price, { decimals: 2, max: LIMITS.priceMax });
     if (priceError) errors.price = priceError;
-    if (!oneOf(form.negotiable, ['yes', 'no'])) errors.negotiable = REQUIRED;
     if (!oneOf(form.shippingIncluded, ['yes', 'no'])) errors.shippingIncluded = REQUIRED;
     return errors;
   },
@@ -334,7 +332,6 @@ export function buildListingFormData(form, categories = []) {
   add('shippingResponsibility', SHIPPING_RESPONSIBILITY_MAP[form.shippingResponsibility] ?? 'ANY');
   add('categoryId', form.category);
   const specifications = {
-    negotiable: form.negotiable === 'yes',
     shippingIncluded: form.shippingIncluded === 'yes',
     ...(asText(form.quantityNotes) ? { quantityNotes: asText(form.quantityNotes) } : {}),
     ...(isOtherCategory(form.category, categories) && asText(form.customCategory)

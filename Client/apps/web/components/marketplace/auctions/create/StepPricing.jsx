@@ -2,7 +2,6 @@
 
 import { Field, TextInput } from '../../listings/create/CreateFields';
 import { cleanNumber, errorText } from '@/lib/listings/create';
-import { previewValues } from '@/lib/auctions/create';
 import s from '../../listings/create/CreateListing.module.css';
 import a from './AuctionWizard.module.css';
 
@@ -19,36 +18,6 @@ function MoneyField({ id, label, hint, error, value, onChange, t }) {
   );
 }
 
-function BidPreview({ form, t }) {
-  const preview = previewValues(form);
-  if (!preview) return null;
-  const money = (value) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${t('auc.unit.egp')}`;
-  const reach = preview.bids === 1 ? 'auc.new.preview.reach.one' : 'auc.new.preview.reach.many';
-
-  return (
-    <section className={`${s.full} ${a.preview}`} aria-labelledby="auc-preview-title">
-      <h3 id="auc-preview-title" className={a.previewTitle}>
-        {t('auc.new.preview.title')}
-      </h3>
-      <dl className={a.tiles}>
-        <div className={a.tile}>
-          <dt>{t('auc.new.preview.opening')}</dt>
-          <dd>{money(preview.opening)}</dd>
-        </div>
-        <div className={a.tile}>
-          <dt>{t('auc.new.preview.firstBid')}</dt>
-          <dd>{money(preview.firstBid)}</dd>
-        </div>
-        <div className={`${a.tile} ${preview.reserve ? a.tileKey : ''}`}>
-          <dt>{t('auc.new.preview.reserve')}</dt>
-          <dd>{preview.reserve ? money(preview.reserve) : t('auc.new.preview.none')}</dd>
-        </div>
-      </dl>
-      {preview.reserve && <p className={s.hint}>{t(reach).replace('{n}', preview.bids)}</p>}
-    </section>
-  );
-}
-
 export default function StepPricing({ form, set, errors, t }) {
   const e = (key) => errorText(t, errors[key]);
   const on = form.useReserve;
@@ -56,7 +25,6 @@ export default function StepPricing({ form, set, errors, t }) {
   return (
     <div className={s.grid2}>
       <MoneyField id="auc-startPrice" label={t('auc.form.startPrice')} hint={t('auc.form.startPriceHint')} error={e('startPrice')} value={form.startPrice} onChange={(value) => set({ startPrice: value })} t={t} />
-      <MoneyField id="auc-increment" label={t('auc.form.increment')} hint={t('auc.form.incrementHint')} error={e('increment')} value={form.increment} onChange={(value) => set({ increment: value })} t={t} />
 
       <section className={`${s.full} ${a.reserve} ${on ? a.reserveOn : ''}`} aria-labelledby="auc-reserve-title">
         <div className={a.reserveHead}>
@@ -84,7 +52,6 @@ export default function StepPricing({ form, set, errors, t }) {
         )}
       </section>
 
-      <BidPreview form={form} t={t} />
     </div>
   );
 }

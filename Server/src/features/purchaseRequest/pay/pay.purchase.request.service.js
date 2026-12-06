@@ -7,7 +7,7 @@ import {
 } from "../../auction/wallet.ledger.service.js";
 import { notifyCompanyMembers, notifyUser } from "../../notifications/user.notification.service.js";
 
-const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
+const ESCROW_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
 const PURCHASER_ROLES = new Set(["BUYER", "ADMIN", "OWNER"]);
 
 const lockListing = (tx, listingId) =>

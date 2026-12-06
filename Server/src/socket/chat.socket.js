@@ -26,7 +26,7 @@ export function registerChatHandlers(io) {
         });
 
         socket.on("chat:leave", (payload) => {
-            if (payload?.orderId) socket.leave(orderRoom(orderId));
+            if (payload?.orderId) socket.leave(orderRoom(payload.orderId));
         });
 
         socket.on("chat:send", async (payload, ack) => {

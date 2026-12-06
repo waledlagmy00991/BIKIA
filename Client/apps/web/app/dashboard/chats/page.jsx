@@ -1,20 +1,17 @@
-import { getT } from "@/lib/i18n/server";
-import ChatListClient from "@/components/chat/ChatListClient";
+import ChatsClient from "@/components/chat/ChatsClient";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
+  const { getT } = await import("@/lib/i18n/server");
   const t = await getT();
   return { title: t("chat.title") };
 }
 
-export default async function ChatsPage() {
-  const t = await getT();
+export default function ChatsPage() {
   return (
-    <main className="dash">
-      <h1>{t("chat.title")}</h1>
-      <p className="dash-sub">{t("chat.sub")}</p>
-      <ChatListClient />
+    <main className="dash dash-chat">
+      <ChatsClient />
     </main>
   );
 }

@@ -22,7 +22,6 @@ export default function StepPricing({ form, set, errors, t, lang }) {
           <span className={s.currency}>{t('listings.new.currency')}</span>
         </div>
       </Field>
-      <Choice name="negotiable" spaced legend={t('listings.new.f.negotiable')} hint={t('listings.new.hint.negotiable')} options={yesNo} value={form.negotiable} onChange={(v) => set({ negotiable: v })} error={e('negotiable')} />
       <Choice name="shippingIncluded" spaced legend={t('listings.new.f.shippingIncluded')} hint={t('listings.new.hint.shippingIncluded')} options={yesNo} value={form.shippingIncluded} onChange={(v) => set({ shippingIncluded: v })} error={e('shippingIncluded')} />
     </div>
   );

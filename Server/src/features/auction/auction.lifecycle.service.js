@@ -1,4 +1,5 @@
 import { prisma } from "../../config/db.js";
+import { Prisma } from "../../generated/prisma/client.ts";
 import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins } from "../admin/admin.audit.service.js";
 import { getPlatformWallet, rejectPlatformCompany } from "./platform.company.service.js";
@@ -10,17 +11,50 @@ import {
 } from "./wallet.ledger.service.js";
 import { normalizeMoney, sameMoney, toDecimal } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
+import { AUCTION_DAY_MS, isValidAuctionDurationDays } from "./auction.duration.js";
 import { purgeConversationForOrder } from "../chat/chat.service.js";
 
-const AUCTION_DURATION_MS = 48 * 60 * 60 * 1000;
 const INITIAL_SCHEDULE_DELAY_MS = 5 * 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_MS = 24 * 60 * 60 * 1000;
-const ANTI_SNIPE_WINDOW_MS = 5 * 60 * 1000;
+const ANTI_SNIPE_WINDOW_MS = 10 * 60 * 1000;
+const ANTI_SNIPE_EXTENSION_MS = 30 * 60 * 1000;
 const WINNER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+const SECOND_BIDDER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
 const INSPECTION_FEE_BAME = 200;
 const BID_ROLES = new Set(["BUYER", "ADMIN", "OWNER"]);
+const PUBLIC_AUCTION_PRIVATE_FIELDS = [
+    "reservePrice",
+    "sellerDecision",
+    "winnerBidId",
+    "offeredToBidId",
+    "winnerPaymentDeadline",
+    "secondBidderPaymentDeadline",
+    "cancellationReason",
+];
+
+const omitFields = (value, fields) => {
+    const visible = { ...value };
+    for (const field of fields) {
+        delete visible[field];
+    }
+    return visible;
+};
+
+const getParticipationExtendedStart = (auction, participantCount, now) => {
+    if (
+        auction.status !== "SCHEDULED" ||
+        participantCount !== 2 ||
+        !auction.startsAt ||
+        auction.startsAt.getTime() <= now.getTime() ||
+        auction.startsAt.getTime() - now.getTime() > JOIN_EXTENSION_WINDOW_MS
+    ) {
+        return null;
+    }
+
+    return new Date(auction.startsAt.getTime() + JOIN_EXTENSION_MS);
+};
 
 const lockAuction = async (tx, auctionId) => {
     await tx.$queryRaw`SELECT "id" FROM "Auction" WHERE "id" = ${auctionId}::uuid FOR UPDATE`;
@@ -228,6 +262,7 @@ const joinAuction = async ({
     companyId,
     db = prisma,
     now = new Date(),
+// Use a fresh snapshot after waiting for the auction row lock.
 }) => db.$transaction(async (tx) => {
     await lockAuction(tx, auctionId);
     const user = await requireActiveMember(tx, { userId, companyId });
@@ -317,28 +352,11 @@ const joinAuction = async ({
     });
 
     let updatedAuction = auction;
-    if (
-        auction.status === "SCHEDULED" &&
-        participants === 2 &&
-        auction.startsAt &&
-        auction.startsAt.getTime() > now.getTime() &&
-        auction.startsAt.getTime() - now.getTime() <= JOIN_EXTENSION_WINDOW_MS
-    ) {
-        const startsAt = new Date(auction.startsAt.getTime() + JOIN_EXTENSION_MS);
-        const extension = startsAt.getTime() - auction.startsAt.getTime();
-        const endsAt = auction.endsAt
-            ? new Date(auction.endsAt.getTime() + extension)
-            : new Date(startsAt.getTime() + AUCTION_DURATION_MS);
-        const originalEndsAt = auction.originalEndsAt
-            ? new Date(auction.originalEndsAt.getTime() + extension)
-            : endsAt;
+    const extendedStart = getParticipationExtendedStart(auction, participants, now);
+    if (extendedStart) {
         updatedAuction = await tx.auction.update({
             where: { id: auctionId },
-            data: {
-                startsAt,
-                endsAt,
-                originalEndsAt,
-            },
+            data: { startsAt: extendedStart },
         });
     }
 
@@ -348,6 +366,7 @@ const joinAuction = async ({
     };
 });
 
+// Use a fresh snapshot after waiting for the auction row lock.
 const placeBid = async ({
     auctionId,
     amount: inputAmount,
@@ -386,15 +405,20 @@ const placeBid = async ({
         throw generateError("Your company must join the auction before bidding", 403);
     }
 
+    // Accepted bids must strictly increase, so the highest bid is also the latest accepted bid.
+    const highestBid = await tx.bid.findFirst({
+        where: { auctionId },
+        orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
+    });
+    if (highestBid?.companyId === companyId) {
+        throw generateError("Another company must place a bid before you can bid again.", 409);
+    }
+
     const amount = normalizeMoney(inputAmount, "Bid amount");
     if (amount.greaterThan("9999999999.99")) {
         throw generateError("Bid amount exceeds the maximum allowed value", 400);
     }
 
-    const highestBid = await tx.bid.findFirst({
-        where: { auctionId },
-        orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
-    });
     const startingPrice = toDecimal(auction.startingPrice);
     const minimumBidIncrement = toDecimal(auction.minimumBidIncrement);
     const highestAmount = toDecimal(highestBid?.amount ?? startingPrice);
@@ -419,7 +443,7 @@ const placeBid = async ({
     });
     const remainingTime = auction.endsAt.getTime() - now.getTime();
     const endsAt = remainingTime <= ANTI_SNIPE_WINDOW_MS
-        ? new Date(now.getTime() + ANTI_SNIPE_WINDOW_MS)
+        ? new Date(auction.endsAt.getTime() + ANTI_SNIPE_EXTENSION_MS)
         : auction.endsAt;
 
     if (endsAt !== auction.endsAt) {
@@ -449,18 +473,13 @@ const placeBid = async ({
     });
 
     return { bid, minimumNextBid: amount.plus(minimumBidIncrement).toFixed(2), endsAt };
-});
+}, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 
-const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
+const queryAuctions = async ({ where, page, limit, db, publicListing = false }) => {
     const safePage = Math.max(1, Number(page) || 1);
     const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
-    const where = {
-        listing: { status: "PUBLISHED" },
-        ...(status && { status }),
-    };
 
-    const [items, total] = await Promise.all([
-        db.auction.findMany({
+    const items = await db.auction.findMany({
             where,
             include: {
                 listing: {
@@ -474,11 +493,26 @@ const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
                         condition: true,
                         city: true,
                         governorate: true,
-                        companyId: true,
-                        createdById: true,
+                        ...(!publicListing && { companyId: true, createdById: true }),
+                        status: true,
                         category: { select: { id: true, name: true } },
-                        company: { select: { id: true, name: true } },
-                        media: { orderBy: { displayOrder: "asc" } },
+                        company: {
+                            select: {
+                                ...(!publicListing && { id: true }),
+                                name: true,
+                            },
+                        },
+                        media: {
+                            orderBy: { displayOrder: "asc" },
+                            select: {
+                                id: true,
+                                url: true,
+                                type: true,
+                                displayOrder: true,
+                                publicId: true,
+                                resourceType: true,
+                            },
+                        },
                     },
                 },
                 bids: {
@@ -495,14 +529,22 @@ const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
             orderBy: [{ startsAt: "asc" }, { createdAt: "desc" }],
             skip: (safePage - 1) * safeLimit,
             take: safeLimit,
-        }),
-        db.auction.count({ where }),
-    ]);
+        });
+    const total = await db.auction.count({ where });
 
     const normalizedItems = items.map((item) => {
         const { bids: topBids, deposits: paidDeposits, ...rest } = item;
+        const visible = publicListing
+            ? omitFields(rest, PUBLIC_AUCTION_PRIVATE_FIELDS)
+            : rest;
+        if (publicListing && visible.listing) {
+            visible.listing = omitFields(visible.listing, ["companyId", "createdById"]);
+            visible.listing.company = visible.listing.company
+                ? { name: visible.listing.company.name }
+                : null;
+        }
         return {
-            ...rest,
+            ...visible,
             highestBid: topBids?.[0] ?? null,
             participantCount: paidDeposits ? paidDeposits.length : (item._count?.deposits ?? 0),
         };
@@ -511,13 +553,48 @@ const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) => {
     return { items: normalizedItems, page: safePage, limit: safeLimit, total };
 };
 
-const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
+const listAuctions = async ({ status, page = 1, limit = 20, db = prisma }) =>
+    queryAuctions({
+        where: {
+            listing: { status: "PUBLISHED" },
+            ...(status && { status }),
+        },
+        page,
+        limit,
+        db,
+        publicListing: true,
+    });
+
+const listCompanyAuctions = async ({
+    companyId,
+    status,
+    page = 1,
+    limit = 20,
+    db = prisma,
+}) => {
+    if (!companyId) {
+        throw generateError("An authenticated company is required", 403);
+    }
+
+    return queryAuctions({
+        where: {
+            listing: { companyId },
+            ...(status && { status }),
+        },
+        page,
+        limit,
+        db,
+    });
+};
+
+const getAuctionDetails = async ({ auctionId, companyId, roles = [], db = prisma }) => {
     const auction = await db.auction.findFirst({
-        where: { id: auctionId, listing: { status: "PUBLISHED" } },
+        where: { id: auctionId },
         include: {
             listing: {
                 select: {
                     id: true,
+                    status: true,
                     title: true,
                     description: true,
                     type: true,
@@ -538,7 +615,17 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
                     createdById: true,
                     category: { select: { id: true, name: true } },
                     company: { select: { id: true, name: true } },
-                    media: { orderBy: { displayOrder: "asc" } },
+                    media: {
+                        orderBy: { displayOrder: "asc" },
+                        select: {
+                            id: true,
+                            url: true,
+                            type: true,
+                            displayOrder: true,
+                            publicId: true,
+                            resourceType: true,
+                        },
+                    },
                 },
             },
             _count: { select: { bids: true, deposits: true } },
@@ -548,12 +635,15 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
     if (!auction) {
         throw generateError("Auction not found", 404);
     }
+    if (auction.listing.status !== "PUBLISHED" && auction.listing.companyId !== companyId) {
+        throw generateError("Auction not found", 404);
+    }
 
-    const [highestBid, ownDeposit, participantCount, winnerBid, offeredToBid] = await Promise.all([
+    const [highestBid, ownDeposit, participantCount, winnerBid, offeredToBid, rejectedBid] = await Promise.all([
         db.bid.findFirst({
             where: { auctionId },
             orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
-            select: { amount: true, createdAt: true },
+            select: { amount: true, companyId: true, createdAt: true },
         }),
         companyId
             ? db.auctionDeposit.findUnique({
@@ -567,18 +657,104 @@ const getAuctionDetails = async ({ auctionId, companyId, db = prisma }) => {
         auction.winnerBidId
             ? db.bid.findUnique({
                 where: { id: auction.winnerBidId },
-                select: { id: true, userId: true, companyId: true, amount: true, createdAt: true },
+                select: {
+                    id: true,
+                    userId: true,
+                    companyId: true,
+                    amount: true,
+                    createdAt: true,
+                    user: { select: { name: true } },
+                    company: { select: { name: true } },
+                },
             })
             : null,
         auction.offeredToBidId
             ? db.bid.findUnique({
                 where: { id: auction.offeredToBidId },
-                select: { id: true, userId: true, companyId: true, amount: true, createdAt: true },
+                select: {
+                    id: true,
+                    userId: true,
+                    companyId: true,
+                    amount: true,
+                    createdAt: true,
+                    user: { select: { name: true } },
+                    company: { select: { name: true } },
+                },
+            })
+            : null,
+        auction.sellerDecision?.rejectedBidId
+            ? db.bid.findUnique({
+                where: { id: auction.sellerDecision.rejectedBidId },
+                select: {
+                    id: true,
+                    userId: true,
+                    companyId: true,
+                    amount: true,
+                    createdAt: true,
+                    user: { select: { name: true } },
+                    company: { select: { name: true } },
+                },
             })
             : null,
     ]);
 
-    return { ...auction, highestBid, ownDeposit, participantCount, winnerBid, offeredToBid };
+    const viewerIsSeller = Boolean(companyId && auction.listing.companyId === companyId);
+    const viewerCanDecideSeller = viewerIsSeller &&
+        roles.some((role) => ["OWNER", "ADMIN"].includes(role));
+    const viewerCanSeeWinner = Boolean(
+        companyId &&
+        (
+            viewerIsSeller ||
+            winnerBid?.companyId === companyId ||
+            offeredToBid?.companyId === companyId ||
+            rejectedBid?.companyId === companyId
+        )
+    );
+    const viewerMustWaitForOtherCompany = Boolean(
+        companyId && highestBid?.companyId === companyId
+    );
+    const publicHighestBid = highestBid
+        ? { amount: highestBid.amount, createdAt: highestBid.createdAt }
+        : null;
+    const safeBid = (bid) => bid && ({
+        id: bid.id,
+        userId: bid.userId,
+        companyId: bid.companyId,
+        amount: bid.amount,
+        createdAt: bid.createdAt,
+        user: bid.user ? { name: bid.user.name } : null,
+        company: bid.company ? { name: bid.company.name } : null,
+    });
+    const safeAuction = omitFields(auction, PUBLIC_AUCTION_PRIVATE_FIELDS);
+    const safeListing = omitFields(auction.listing, ["companyId", "createdById", "company"]);
+    const sellerDecision = auction.sellerDecision;
+    const winnerPaymentDeadline = auction.winnerPaymentDeadline;
+    const secondBidderPaymentDeadline = auction.secondBidderPaymentDeadline;
+
+    return {
+        ...safeAuction,
+        listing: {
+            ...safeListing,
+            ...(viewerIsSeller && {
+                companyId: auction.listing.companyId,
+                createdById: auction.listing.createdById,
+            }),
+            company: auction.listing.company ? { name: auction.listing.company.name } : null,
+        },
+        highestBid: publicHighestBid,
+        viewerMustWaitForOtherCompany,
+        ownDeposit,
+        participantCount,
+        viewerIsSeller,
+        viewerCanDecideSeller,
+        sellerReviewPending: auction.status === "ENDED" && sellerDecision?.status === "PENDING",
+        sellerDecision: viewerCanSeeWinner ? sellerDecision : null,
+        winnerPaymentDeadline: viewerCanSeeWinner ? winnerPaymentDeadline : null,
+        secondBidderPaymentDeadline: viewerCanSeeWinner ? secondBidderPaymentDeadline : null,
+        winnerBid: viewerCanSeeWinner ? safeBid(winnerBid) : null,
+        offeredToBid: viewerCanSeeWinner ? safeBid(offeredToBid) : null,
+        rejectedBid: viewerCanSeeWinner ? safeBid(rejectedBid) : null,
+    };
 };
 
 const getAuctionBids = async ({ auctionId, db = prisma }) => {
@@ -831,6 +1007,132 @@ const payAuctionWinner = async ({
     return order;
 });
 
+const decideAuctionWinnerOffer = async ({
+    auctionId,
+    decision,
+    userId,
+    companyId,
+    db = prisma,
+    now = new Date(),
+}) => db.$transaction(async (tx) => {
+    await lockAuction(tx, auctionId);
+    const user = await requireActiveMember(tx, { userId, companyId });
+    if (!user.roles.some(({ name }) => ["OWNER", "ADMIN"].includes(name))) {
+        throw generateError("Only a company owner or admin can decide the winning offer", 403);
+    }
+
+    if (!["approve", "reject"].includes(decision)) {
+        throw generateError("Choose approve or reject for the winning offer", 400);
+    }
+
+    const auction = await getAuction(tx, auctionId);
+    if (!auction) {
+        throw generateError("Auction not found", 404);
+    }
+    if (auction.listing.companyId !== companyId) {
+        throw generateError("Only the listing company can decide the winning offer", 403);
+    }
+    if (
+        auction.status !== "ENDED" ||
+        auction.sellerDecision?.status !== "PENDING" ||
+        !auction.winnerBidId
+    ) {
+        throw generateError("The winning offer is no longer awaiting a seller decision", 409);
+    }
+
+    const winnerBid = await tx.bid.findUnique({ where: { id: auction.winnerBidId } });
+    if (!winnerBid) {
+        throw generateError("The winning bid was not found", 409);
+    }
+    if (auction.reservePrice && winnerBid.amount.lessThan(auction.reservePrice)) {
+        throw generateError("The winning bid does not meet the reserve price", 409);
+    }
+
+    if (decision === "approve") {
+        const paymentDeadline = new Date(now.getTime() + WINNER_PAYMENT_WINDOW_MS);
+        const approved = await tx.auction.update({
+            where: { id: auctionId },
+            data: {
+                status: "AWAITING_WINNER_PAYMENT",
+                winnerPaymentDeadline: paymentDeadline,
+                sellerDecision: {
+                    ...auction.sellerDecision,
+                    status: "APPROVED",
+                    decidedAt: now.toISOString(),
+                },
+            },
+        });
+        await notifyUser(tx, winnerBid.userId, {
+            eventKey: `auction-winner-payment:${auctionId}:${winnerBid.id}`,
+            type: "AUCTION_WINNER_PAYMENT_REQUIRED",
+            message: "The seller approved your winning offer. Pay within 72 hours.",
+            resourceType: "Auction",
+            resourceId: auctionId,
+            payload: { paymentDeadline: paymentDeadline.toISOString() },
+        });
+        return approved;
+    }
+
+    const bids = await tx.bid.findMany({
+        where: { auctionId },
+        orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
+    });
+    const secondBid = bids.find((bid) =>
+        bid.companyId !== winnerBid.companyId &&
+        (!auction.reservePrice || bid.amount.greaterThanOrEqualTo(auction.reservePrice))
+    );
+    const rejectedDecision = {
+        ...auction.sellerDecision,
+        status: "REJECTED",
+        decidedAt: now.toISOString(),
+        rejectedBidId: winnerBid.id,
+        ...(secondBid && { offeredToBidId: secondBid.id }),
+    };
+
+    await notifyUser(tx, winnerBid.userId, {
+        eventKey: `auction-seller-rejected:${auctionId}:${winnerBid.id}`,
+        type: "AUCTION_WINNER_OFFER_REJECTED",
+        message: "The seller declined your winning offer.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+    });
+
+    if (secondBid) {
+        const paymentDeadline = new Date(now.getTime() + SECOND_BIDDER_PAYMENT_WINDOW_MS);
+        const offered = await tx.auction.update({
+            where: { id: auctionId },
+            data: {
+                status: "OFFERED_TO_SECOND_BIDDER",
+                offeredToBidId: secondBid.id,
+                secondBidderPaymentDeadline: paymentDeadline,
+                winnerPaymentDeadline: null,
+                sellerDecision: rejectedDecision,
+            },
+        });
+        await notifyUser(tx, secondBid.userId, {
+            eventKey: `auction-second-bidder-payment:${auctionId}:${secondBid.id}`,
+            type: "AUCTION_WINNER_PAYMENT_REQUIRED",
+            message: "The seller declined the highest offer. You have been offered the auction and have 24 hours to pay.",
+            resourceType: "Auction",
+            resourceId: auctionId,
+            payload: { paymentDeadline: paymentDeadline.toISOString() },
+        });
+        return offered;
+    }
+
+    await tx.auction.update({
+        where: { id: auctionId },
+        data: { sellerDecision: rejectedDecision },
+    });
+    await closeAuctionWithoutSale(
+        tx,
+        { ...auction, sellerDecision: rejectedDecision },
+        now,
+        "SELLER_REJECTED_NO_SECOND_BID"
+    );
+    return getAuction(tx, auctionId);
+}, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+
 const cancelAuctionInTransaction = async (tx, {
     auctionId,
     reason,
@@ -882,13 +1184,39 @@ const startAuction = async (db, auctionId, now) => db.$transaction(async (tx) =>
         return true;
     }
 
+    const participatingCompanies = new Set(
+        auction.deposits
+            .filter((deposit) => deposit.status === "PAID")
+            .map((deposit) => deposit.companyId)
+    );
+    if (participatingCompanies.size < 2) {
+        await settleAuctionDeposits(tx, {
+            auction,
+            winnerCompanyId: null,
+            now,
+        });
+        await tx.auction.update({
+            where: { id: auctionId },
+            data: {
+                status: "CANCELLED",
+                cancellationReason: "INSUFFICIENT_PARTICIPANTS",
+            },
+        });
+        return true;
+    }
+
+    if (!isValidAuctionDurationDays(auction.durationDays)) {
+        throw generateError("Stored auction duration is invalid", 500);
+    }
+    const startedAt = now;
+    const endsAt = new Date(startedAt.getTime() + auction.durationDays * AUCTION_DAY_MS);
     await tx.auction.update({
         where: { id: auctionId },
         data: {
             status: "ACTIVE",
-            endsAt: auction.endsAt || new Date(auction.startsAt.getTime() + AUCTION_DURATION_MS),
-            originalEndsAt: auction.originalEndsAt ||
-                new Date(auction.startsAt.getTime() + AUCTION_DURATION_MS),
+            startedAt,
+            endsAt,
+            originalEndsAt: endsAt,
         },
     });
     return true;
@@ -985,7 +1313,7 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
         );
 
         if (secondBid) {
-            const paymentDeadline = new Date(now.getTime() + WINNER_PAYMENT_WINDOW_MS);
+            const paymentDeadline = new Date(now.getTime() + SECOND_BIDDER_PAYMENT_WINDOW_MS);
             await tx.auction.update({
                 where: { id: auctionId },
                 data: {
@@ -1230,24 +1558,28 @@ const expireApprovedPurchaseRequests = async ({
 const runAuctionLifecycle = async ({ db = prisma, now = new Date() } = {}) => {
     const auctionsProcessed = await processAuctionDeadlines({ db, now });
     const purchaseRequestsExpired = await expireApprovedPurchaseRequests({ db, now });
-    return { auctionsProcessed, purchaseRequestsExpired };
+    const escrowsReleased = await releaseMatureEscrows({ db, now });
+    return { auctionsProcessed, purchaseRequestsExpired, escrowsReleased };
 };
 
 export {
     ANTI_SNIPE_WINDOW_MS,
-    AUCTION_DURATION_MS,
     ESCROW_PERIOD_MS,
+    getParticipationExtendedStart,
     INITIAL_SCHEDULE_DELAY_MS,
     INSPECTION_FEE_BAME,
     JOIN_EXTENSION_MS,
     JOIN_EXTENSION_WINDOW_MS,
     WINNER_PAYMENT_WINDOW_MS,
+    SECOND_BIDDER_PAYMENT_WINDOW_MS,
     cancelAuctionInTransaction,
     expireApprovedPurchaseRequests,
     getAuctionBids,
     getAuctionDetails,
+    decideAuctionWinnerOffer,
     joinAuction,
     listAuctions,
+    listCompanyAuctions,
     payAuctionWinner,
     placeBid,
     processAuctionDeadlines,

@@ -83,7 +83,6 @@ export default function StepReview({ form, t, lang, onEdit, categories = [] }) {
       <Section title={t('listings.new.sec.pricing')} onEdit={() => onEdit(3)} editLabel={edit}>
         <dl className={s.dl}>
           <Row label={t('listings.new.f.price')}>{t('listings.new.review.price').replace('{price}', num(form.price)).replace('{unit}', unitShort(form.unit, lang))}</Row>
-          <Row label={t('listings.new.f.negotiable')}>{yesNo(form.negotiable)}</Row>
           <Row label={t('listings.new.f.shippingIncluded')}>{yesNo(form.shippingIncluded)}</Row>
         </dl>
       </Section>

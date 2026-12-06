@@ -21,16 +21,21 @@ test("support ticket creation and ownership listing are scoped to the authentica
         findMany: async () => [{ id: "ticket-1", userId: "buyer-1", status: "OPEN" }],
         count: async () => 1,
     };
+    const supportTicketMessage = {
+        create: async ({ data }) => ({ id: "ticket-message-1", ...data }),
+    };
     const tx = {
         user: { findMany: async () => [] },
         userNotification: { createMany: async ({ data }) => ({ count: data.length }) },
         supportTicket,
+        supportTicketMessage,
     };
     const db = {
         $transaction: async (callback) => callback(tx),
         user: tx.user,
         userNotification: tx.userNotification,
         supportTicket,
+        supportTicketMessage,
     };
 
     const created = await createSupportTicket({

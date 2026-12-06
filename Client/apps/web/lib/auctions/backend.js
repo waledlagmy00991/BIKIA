@@ -30,6 +30,11 @@ function extractImages(listing) {
   return media.filter((item) => item?.url && (!item.type || item.type === 'IMAGE')).map((item) => item.url);
 }
 
+function extractVideos(listing) {
+  const media = asArray(listing?.media);
+  return media.filter((item) => item?.url && item.type === 'VIDEO').map((item) => item.url);
+}
+
 function buildLocation(listing) {
   if (!listing) return '';
   const parts = [listing.city, listing.governorate].filter(Boolean);
@@ -42,10 +47,33 @@ function buildSettlement(raw) {
   const offeredToBid = raw.offeredToBid ?? null;
   const isoOrNull = (value) => (value ? new Date(value).toISOString() : null);
 
+  if (status === 'ENDED' && (raw.sellerReviewPending || raw.sellerDecision?.status === 'PENDING')) {
+    return {
+      status: 'seller-review',
+      winnerId: winnerBid?.companyId ? String(winnerBid.companyId) : null,
+      winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
+      rejectedWinnerId: null,
+      paymentDeadline: null,
+      secondBidderId: null,
+      secondBidAmount: null,
+      offerDeadline: null,
+      soldAmount: null,
+      soldToId: null,
+    };
+  }
+
+  if (status === 'NO_SALE' && raw.sellerDecision?.status === 'REJECTED' && raw.rejectedBid) {
+    return {
+      status: raw.sellerDecision.offeredToBidId ? 'seller-rejected-expired' : 'seller-rejected-closed',
+      rejectedWinnerId: String(raw.rejectedBid.companyId),
+      winnerAmount: Number(raw.rejectedBid.amount),
+    };
+  }
+
   if (status === 'AWAITING_WINNER_PAYMENT' && winnerBid) {
     return {
       status: 'awaiting-payment',
-      winnerId: String(winnerBid.userId),
+      winnerId: String(winnerBid.companyId),
       winnerAmount: Number(winnerBid.amount),
       paymentDeadline: isoOrNull(raw.winnerPaymentDeadline),
       winnerPaidAt: null,
@@ -64,11 +92,12 @@ function buildSettlement(raw) {
   if (status === 'OFFERED_TO_SECOND_BIDDER' && offeredToBid) {
     return {
       status: 'second-offer',
-      winnerId: winnerBid ? String(winnerBid.userId) : null,
+      winnerId: winnerBid ? String(winnerBid.companyId) : null,
       winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
+      rejectedWinnerId: raw.sellerDecision?.status === 'REJECTED' && winnerBid ? String(winnerBid.companyId) : null,
       paymentDeadline: isoOrNull(raw.winnerPaymentDeadline),
       winnerPaidAt: null,
-      secondBidderId: String(offeredToBid.userId),
+      secondBidderId: String(offeredToBid.companyId),
       secondBidAmount: Number(offeredToBid.amount),
       offerCreatedAt: null,
       offerDeadline: isoOrNull(raw.secondBidderPaymentDeadline),
@@ -84,17 +113,19 @@ function buildSettlement(raw) {
     const soldBid = winnerBid ?? offeredToBid;
     return {
       status: 'paid',
-      winnerId: winnerBid ? String(winnerBid.userId) : null,
+      winnerId: winnerBid ? String(winnerBid.companyId) : null,
       winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
+      rejectedWinnerId:
+        raw.sellerDecision?.status === 'REJECTED' && raw.rejectedBid ? String(raw.rejectedBid.companyId) : null,
       paymentDeadline: null,
       winnerPaidAt: raw.updatedAt ?? null,
-      secondBidderId: offeredToBid ? String(offeredToBid.userId) : null,
+      secondBidderId: offeredToBid ? String(offeredToBid.companyId) : null,
       secondBidAmount: offeredToBid ? Number(offeredToBid.amount) : null,
       offerCreatedAt: null,
       offerDeadline: null,
       offerAcceptedAt: null,
       soldAmount: soldBid ? Number(soldBid.amount) : null,
-      soldToId: soldBid ? String(soldBid.userId) : null,
+      soldToId: soldBid ? String(soldBid.companyId) : null,
       newDepositCharged: false,
       closedAt: raw.updatedAt ?? null,
     };
@@ -105,28 +136,38 @@ function buildSettlement(raw) {
 
 export function normalizeAuction(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  if (!raw.listing && raw.title && raw.startAt !== undefined) return raw;
+  if (!raw.listing && raw.title && raw.startAt !== undefined) {
+    return {
+      ...raw,
+      durationDays: raw.durationDays != null ? Number(raw.durationDays) : null,
+      listingStatus: raw.listingStatus ?? raw.listing?.status ?? null,
+      startedAt: raw.startedAt ?? null,
+      endAt: raw.endsAt ?? raw.endAt ?? null,
+    };
+  }
   const listing = raw.listing ?? {};
+  const media = asArray(listing.media);
   const images = extractImages(listing);
+  const videos = extractVideos(listing);
   const startingPrice = Number(raw.startingPrice ?? listing.price ?? 0);
   const highestAmount = raw.highestBid?.amount != null ? Number(raw.highestBid.amount) : null;
-  const increment = Number(raw.minimumBidIncrement ?? raw.increment ?? 100);
+  const minimumBidIncrement = raw.minimumBidIncrement != null ? Number(raw.minimumBidIncrement) : null;
   const rawBids = Array.isArray(raw.bids) ? raw.bids.length : raw.bids;
   const bidsCount = Number(raw._count?.bids ?? raw.bidsCount ?? rawBids ?? 0);
   const currentBid = highestAmount != null ? highestAmount : startingPrice;
   const minimumNextBid =
-    bidsCount > 0 || (highestAmount != null && highestAmount > startingPrice)
-      ? currentBid + increment
-      : startingPrice + increment;
+    Number.isFinite(minimumBidIncrement) && minimumBidIncrement > 0 ? currentBid + minimumBidIncrement : null;
   const participantCount = Number(raw.participantCount ?? raw._count?.deposits ?? 0);
   const viewerDeposit = mapOwnDeposit(raw.ownDeposit ?? raw.viewerDeposit);
-  const startAt = raw.startsAt ?? raw.startAt ?? raw.createdAt ?? null;
+  const startedAt = raw.startedAt ?? null;
+  const startAt = startedAt ?? raw.startsAt ?? raw.startAt ?? null;
   const endAt = raw.endsAt ?? raw.endAt ?? null;
 
   return {
     id: String(raw.id),
     listingId: raw.listingId ? String(raw.listingId) : undefined,
     status: raw.status ?? 'SCHEDULED',
+    listingStatus: listing.status ?? raw.listingStatus ?? null,
     title: listing.title ?? raw.title ?? '',
     category: listing.category?.name ?? raw.category ?? 'General',
     condition: String(listing.condition ?? raw.condition ?? 'used').toLowerCase(),
@@ -137,18 +178,30 @@ export function normalizeAuction(raw) {
     quantityNotes: raw.quantityNotes ?? '',
     image: images[0] ?? raw.image ?? '',
     images,
+    videos,
+    media,
     sellerCompany: listing.company?.name ?? raw.sellerCompany ?? 'BIKIA Seller',
     sellerCompanyId: listing.companyId ? String(listing.companyId) : String(raw.sellerCompanyId ?? ''),
     creatorId: listing.createdById ? String(listing.createdById) : String(raw.creatorId ?? ''),
+    viewerIsSeller: raw.viewerIsSeller === true,
+    viewerCanDecideSeller: raw.viewerCanDecideSeller === true,
+    sellerReviewPending: raw.sellerReviewPending === true,
+    sellerDecision: raw.sellerDecision && typeof raw.sellerDecision === 'object' ? raw.sellerDecision : null,
+    winnerBid: raw.winnerBid ?? null,
+    offeredToBid: raw.offeredToBid ?? null,
+    rejectedBid: raw.rejectedBid ?? null,
     startingPrice,
     currentBid,
-    increment,
+    minimumBidIncrement,
     minimumNextBid,
+    durationDays: raw.durationDays != null ? Number(raw.durationDays) : null,
     depositAmount: raw.depositAmount != null ? Number(raw.depositAmount) : null,
     reservePrice: raw.reservePrice != null ? Number(raw.reservePrice) : null,
+    viewerMustWaitForOtherCompany: raw.viewerMustWaitForOtherCompany === true,
     bids: bidsCount,
     participantCount,
     startAt,
+    startedAt,
     endAt,
     createdAt: raw.createdAt ?? null,
     viewerDeposit,
@@ -157,9 +210,19 @@ export function normalizeAuction(raw) {
   };
 }
 
-async function remoteAuctions() {
-  const result = await callBackend('/auctions', { query: { limit: 100 } });
-  if (!result || result.status !== 200) return [];
+async function remoteAuctions(path = '/auctions', headers = {}) {
+  const result = await callBackend(path, { headers, query: { limit: 100 } });
+  if (!result) {
+    console.error(`Auction request failed: backend did not respond for ${path}`);
+    return [];
+  }
+  if (result.status !== 200) {
+    console.error(
+      `Auction request failed with status ${result.status} for ${path}:`,
+      result.data?.message ?? result.data?.error ?? 'No error message returned',
+    );
+    return [];
+  }
   const payload = result.data?.data?.items ?? result.data?.data ?? result.data;
   return asArray(payload).map(normalizeAuction).filter(Boolean);
 }
@@ -173,11 +236,9 @@ export async function listAuctions(now = Date.now()) {
   return auctions.map((auction) => publicAuction(settledAuction(auction, now)));
 }
 
-export async function listSellerAuctions(sellerId, now = Date.now()) {
-  const auctions = await remoteAuctions();
-  return auctions
-    .filter((auction) => String(auction.creatorId ?? auction.sellerId ?? '') === String(sellerId))
-    .map((auction) => settledAuction(auction, now));
+export async function listSellerAuctions(now = Date.now()) {
+  const auctions = await remoteAuctions('/auctions/mine', await authHeaders());
+  return auctions.map((auction) => settledAuction(auction, now));
 }
 
 export async function getAuction(id, now = Date.now(), authHeader = null) {

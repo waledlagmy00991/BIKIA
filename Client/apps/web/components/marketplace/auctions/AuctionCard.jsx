@@ -8,8 +8,9 @@ import styles from './auctions.module.css';
 
 export default function AuctionCard({ auction, state, endsOn }) {
   const { t, lang } = usePreferences();
-  const money = (value) => Number(value).toLocaleString(lang);
+  const money = (value) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString(lang);
   const href = `/auctions/${auction.id}`;
+  const listingPublished = !auction.listingStatus || auction.listingStatus === 'PUBLISHED';
 
   return (
     <article className={styles.card}>
@@ -25,6 +26,14 @@ export default function AuctionCard({ auction, state, endsOn }) {
         <p className={styles.meta}>
           {auction.location} · {t('auc.form.quantity')}: {auction.quantity} {auction.unit}
         </p>
+        {!listingPublished && (
+          <p className={styles.reviewStatus}>
+            {t('auc.details.listingStatus')}: {t(`listings.manage.status.${auction.listingStatus}`)}
+          </p>
+        )}
+        {auction.sellerDecisionStatus === 'PENDING' && (
+          <p className={styles.reviewStatus}>{t('auc.offer.dashboardPending')}</p>
+        )}
 
         <div className={styles.priceRow}>
           <span>{t('auc.currentBid')}</span>
@@ -41,7 +50,7 @@ export default function AuctionCard({ auction, state, endsOn }) {
             {t('auc.minBid')}: {money(nextBid(auction))}
           </span>
         </div>
-        <AuctionCountdown auction={auction} state={state} endsOn={endsOn} />
+        {listingPublished && <AuctionCountdown auction={auction} state={state} endsOn={endsOn} />}
         <Link href={href} className={styles.detailsLink}>
           {t('auc.viewDetails')} →
         </Link>

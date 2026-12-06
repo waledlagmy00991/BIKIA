@@ -19,6 +19,7 @@ import {
 } from '@/api/auth';
 import { sendInvitation } from '@/api/invitations';
 import { confirmOrderDelivery, reportOrderNotReceived } from '@/api/orders';
+import SupportChatWidget from '@/components/support/SupportChatWidget';
 import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import { writeProfileUpdate } from '@/lib/profile-update';
 import ProfileClient from '@/components/profile/ProfileClient';
@@ -738,6 +739,19 @@ function orderStatus(status) {
   return 'pending';
 }
 
+function orderDisplayStatus(order) {
+  const raw = String(order?.orderStatus ?? '').toUpperCase();
+  if (raw === 'COMPLETED' || order?.shippingStatus === 'DELIVERED') return 'completed';
+  if (raw === 'ESCROW' || raw === 'DISPUTED') return 'processing';
+  return orderStatus(order?.status);
+}
+
+function orderFulfillmentOpen(order) {
+  return Boolean(order?.orderId)
+    && order?.status === 'paid'
+    && orderDisplayStatus(order) !== 'completed';
+}
+
 function orderSection(status) {
   if (status === 'pending') return 'requests';
   if (status === 'accepted') return 'payment';
@@ -1018,25 +1032,40 @@ function OrderShippingBadge({ status, t }) {
   );
 }
 
+const autoPreparingOrders = new Set();
+
 function OrderShippingControls({ order, mode, busy, onShip, onConfirm, onReport, t }) {
   const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState('');
   const shipped = order.shippingStatus === 'SHIPPED';
+
+  useEffect(() => {
+    if (mode !== 'seller' || !order?.orderId) return;
+    if ((order.shippingStatus ?? 'NOT_STARTED') !== 'NOT_STARTED') return;
+    if (autoPreparingOrders.has(order.orderId)) return;
+    autoPreparingOrders.add(order.orderId);
+    onShip?.(order, 'PROCESSING');
+  }, [mode, order, onShip]);
+
   return (
     <div className="so-ship">
       <span className="so-shipLabel">{t('ord.shippingStatus')}</span>
       <OrderShippingBadge status={order.shippingStatus} t={t} />
       {mode === 'seller' && order.shippingStatus !== 'DELIVERED' && (
-        <select className="so-shipSelect" value={order.shippingStatus ?? 'NOT_STARTED'} disabled={busy} aria-label={t('ord.shippingStatus')} onChange={(event) => onShip?.(order, event.target.value)}>
-          <option value="NOT_STARTED">{t('ord.ship_not_started')}</option>
-          <option value="PROCESSING">{t('ord.ship_preparing')}</option>
-          <option value="SHIPPED">{t('ord.ship_shipped')}</option>
-        </select>
+        shipped ? (
+          <FlairButton type="button" className="so-ghost" disabled>
+            {t('ord.ship_shipped')}
+          </FlairButton>
+        ) : (
+          <FlairButton type="button" className="so-primary" disabled={busy} onClick={() => onShip?.(order, 'SHIPPED')}>
+            {busy ? t('bd.req.working') : t('ord.shippingAction')}
+          </FlairButton>
+        )
       )}
-      {mode === 'buyer' && shipped && (
-        <button type="button" className="so-primary" disabled={busy} onClick={() => onConfirm?.(order)}>
-          {busy ? t('bd.req.working') : t('ord.confirmReceived')}
-        </button>
+      {mode === 'buyer' && (
+        <FlairButton type="button" className="so-primary" disabled={busy || !shipped} onClick={() => onConfirm?.(order)}>
+          {busy ? t('bd.req.working') : t('ord.confirmShipping')}
+        </FlairButton>
       )}
       {mode === 'buyer' && order.orderId && (
         <Link href={`/dashboard/chats/${order.orderId}`} className="so-ghost so-link">
@@ -1088,8 +1117,14 @@ function OrderShippingControls({ order, mode, busy, onShip, onConfirm, onReport,
           </div>
         </div>
       )}
+      {mode === 'buyer' && order.orderId && <OrderSupportAction orderId={order.orderId} t={t} />}
     </div>
   );
+}
+
+function OrderSupportAction({ orderId, t }) {
+  if (!orderId) return null;
+  return <SupportChatWidget orderId={orderId} label={t('orders.contactSupport')} />;
 }
 
 function OrderShippingEditor({ order, busy, onShip, t }) {
@@ -1167,14 +1202,14 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
 
   const tabOrders = useMemo(() => grouped[tab] ?? [], [grouped, tab]);
   const statusOptions = useMemo(
-    () => Array.from(new Set(tabOrders.map((order) => String(order.status ?? '').toLowerCase()).filter(Boolean))),
+    () => Array.from(new Set(tabOrders.map((order) => orderDisplayStatus(order)).filter(Boolean))),
     [tabOrders],
   );
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return tabOrders
-      .filter((order) => statusFilter === 'all' || String(order.status ?? '').toLowerCase() === statusFilter)
+      .filter((order) => statusFilter === 'all' || orderDisplayStatus(order) === statusFilter)
       .filter((order) => kindFilter === 'all' || order.kind === kindFilter)
       .filter((order) => {
         if (!q) return true;
@@ -1232,7 +1267,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">{t('ord.all')}</option>
             {statusOptions.map((st) => (
-              <option key={st} value={st}>{t(`bd.status.${orderStatus(st)}`)}</option>
+              <option key={st} value={st}>{t(`bd.status.${st}`)}</option>
             ))}
           </select>
         </label>
@@ -1255,7 +1290,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
       ) : (
         <ul className="so-list">
           {visible.map((order) => {
-            const normalizedStatus = orderStatus(order.status);
+            const normalizedStatus = orderDisplayStatus(order);
             const partyLabel = mode === 'buyer' ? t('dash.buyer.orders.seller') : t('ord.buyer');
             const partyName = (mode === 'buyer' ? order.seller : order.buyer) || '—';
             const deadlineMs = order.deadline ? new Date(order.deadline).getTime() : NaN;
@@ -1299,7 +1334,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                 </div>
 
                 <div className="so-side">
-                  {tab === 'history' && order.orderId && order.status === 'paid' && (
+                  {mode === 'seller' && tab === 'history' && orderFulfillmentOpen(order) && (
                     <OrderShippingControls order={order} mode={mode} busy={busyId === order.id} onShip={onShip} onConfirm={onConfirm} onReport={onReport} t={t} />
                   )}
                   {order.status === 'accepted' && order.deadline && (
@@ -1325,9 +1360,32 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                         </button>
                       </>
                     )}
-                    <button type="button" className="so-ghost" onClick={() => setDetailId(order.id)}>
-                      {t('ord.details')}
-                    </button>
+                    {mode === 'buyer' && orderFulfillmentOpen(order) ? (
+                      <>
+                        <FlairButton
+                          type="button"
+                          className="so-primary"
+                          disabled={busyId === order.id || order.shippingStatus !== 'SHIPPED'}
+                          onClick={() => onConfirm?.(order)}
+                        >
+                          {busyId === order.id ? t('bd.req.working') : t('ord.confirmShipping')}
+                        </FlairButton>
+                        <OrderSupportAction orderId={order.orderId} t={t} />
+                      </>
+                    ) : mode === 'buyer' && order.orderId && orderDisplayStatus(order) === 'completed' ? (
+                      <>
+                        <FlairButton type="button" className="so-ghost" disabled>
+                          {t('ord.done')}
+                        </FlairButton>
+                        <button type="button" className="so-ghost" onClick={() => setDetailId(order.id)}>
+                          {t('ord.details')}
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" className="so-ghost" onClick={() => setDetailId(order.id)}>
+                        {t('ord.details')}
+                      </button>
+                    )}
                   </div>
                 </div>
               </li>
@@ -1351,7 +1409,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
             )}
             <OrderField label={t('ord.total')}><strong>{money(detail.amount)}</strong></OrderField>
             <OrderField label={t('ord.paymentStatus')}>
-              <OrderToneBadge statusKey={orderStatus(detail.status)} label={t(`bd.status.${orderStatus(detail.status)}`)} />
+              <OrderToneBadge statusKey={orderDisplayStatus(detail)} label={t(`bd.status.${orderDisplayStatus(detail)}`)} />
             </OrderField>
             {detail.createdAt && (
               <OrderField label={t('ord.reqDate')}>
@@ -1395,7 +1453,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
               </OrderField>
             )}
           </dl>
-          {detail.orderId && detail.status === 'paid' && (
+          {orderFulfillmentOpen(detail) && (
             <>
               <h3 className="so-sub">{t('ord.shippingStatus')}</h3>
               <OrderShippingControls order={detail} mode={mode} busy={busyId === detail.id} onShip={onShip} onConfirm={onConfirm} onReport={onReport} t={t} />
@@ -1593,7 +1651,7 @@ function BuyerOrdersPreview({ orders, available }) {
             <li className={"db-request"} key={order.id}>
               <div className={"db-requestTop"}>
                 <Link href={order.href} className={"db-requestTitle"}>{order.title || '—'}</Link>
-                <StatusPill status={orderStatus(order.status)} />
+                <StatusPill status={orderDisplayStatus(order)} />
               </div>
               <div className={"db-requestFacts"}>
                 <div><dt>{t('orders.total')}</dt><dd>{money(order.amount)}</dd></div>
@@ -2206,7 +2264,7 @@ function StatisticsGrid({ stats, role = 'SELLER' }) {
       secondaryValue: number(stats.deals.asSeller),
       secondaryDelta: `${number(stats.deals.asBuyer)} ${t('bd.scope.buying')}`,
       secondaryTone: 'positive',
-      series: monthly.map((point) => Number(point.orders ?? 0)),
+      series: monthly.map((point) => Number(point.deals ?? 0)),
     },
     {
       key: 'sales',
@@ -2270,7 +2328,7 @@ function StatisticsGrid({ stats, role = 'SELLER' }) {
       primaryValue: number(stats.pendingRequests),
       secondaryLabel: t('bd.stat.orders'),
       secondaryValue: number((stats.sellerRequests ?? []).length),
-      series: weekly.map((point) => Number(point.orders ?? 0)),
+      series: weekly.map((point) => Number(point.requests ?? 0)),
     },
     {
       key: 'listings',
@@ -2284,7 +2342,7 @@ function StatisticsGrid({ stats, role = 'SELLER' }) {
       primaryValue: number(stats.activeListings),
       secondaryLabel: t('nav.myListings'),
       secondaryValue: number((stats.myListings ?? []).length),
-      series: monthly.map((point) => Number(point.sales ?? 0)),
+      series: monthly.map((point) => Number(point.listings ?? 0)),
     },
     {
       key: 'auctions',
@@ -2298,7 +2356,7 @@ function StatisticsGrid({ stats, role = 'SELLER' }) {
       primaryValue: number(stats.activeAuctions),
       secondaryLabel: t('bd.nav.auctions'),
       secondaryValue: number((stats.myAuctions ?? []).length),
-      series: monthly.map((point) => Number(point.orders ?? 0)),
+      series: monthly.map((point) => Number(point.auctions ?? 0)),
     },
   ];
 

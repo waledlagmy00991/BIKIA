@@ -24,8 +24,10 @@ import {
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
+    deleteNotificationController,
     markNotificationReadController,
     removeListingController,
+    markAllNotificationsReadController,
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,
@@ -66,7 +68,9 @@ router.get("/purchase-requests", staff, listPurchaseRequestsController);
 router.get("/disputes", staff, listDisputesController);
 
 router.get("/notifications", staff, listNotificationsController);
+router.patch("/notifications/read-all", staff, markAllNotificationsReadController);
 router.patch("/notifications/:notificationId/read", staff, markNotificationReadController);
+router.delete("/notifications/:notificationId", staff, deleteNotificationController);
 
 // Sensitive routes stay limited to site admins.
 router.post("/disputes/:disputeId/resolve", adminOnly, resolveDisputeController);

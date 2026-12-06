@@ -1,7 +1,7 @@
 'use client';
 
-import { OTHER_CATEGORY, unitLabel, unitShort } from '@/lib/listings/create';
-import { formatWhen, reserveValue, resolveWindow } from '@/lib/auctions/create';
+import { isOtherCategory, unitLabel, unitShort } from '@/lib/listings/create';
+import { reserveValue, selectedDurationDays } from '@/lib/auctions/create';
 import s from '../../listings/create/CreateListing.module.css';
 import a from './AuctionWizard.module.css';
 
@@ -26,13 +26,12 @@ const Row = ({ label, children, full }) => (
   </div>
 );
 
-export default function StepReview({ form, t, lang, onEdit }) {
+export default function StepReview({ form, t, lang, onEdit, categories = [] }) {
   const edit = t('listings.new.edit');
   const num = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 3 });
   const money = (value) => `${num(value)} ${t('auc.unit.egp')}`;
   const reserve = reserveValue(form);
-  const { start, end } = resolveWindow(form);
-  const duration = form.duration === 'custom' ? t('auc.new.dur.custom') : t(`auc.new.dur.${form.duration}`);
+  const duration = t('auc.duration.days').replace('{days}', String(selectedDurationDays(form)));
 
   return (
     <div className={s.review}>
@@ -41,7 +40,7 @@ export default function StepReview({ form, t, lang, onEdit }) {
           <Row label={t('auc.new.f.title')} full>
             {form.title.trim()}
           </Row>
-          <Row label={t('listings.new.f.category')}>{form.category === OTHER_CATEGORY ? `${t('listings.new.cat.other')} – ${form.customCategory.trim()}` : t(`listings.cat.${form.category}`)}</Row>
+          <Row label={t('listings.new.f.category')}>{isOtherCategory(form.category, categories) ? `${categories.find((c) => c.id === form.category)?.name ?? ''} – ${form.customCategory.trim()}` : (categories.find((c) => c.id === form.category)?.name ?? form.category)}</Row>
           <Row label={t('listings.new.f.condition')}>{form.condition === 'used' ? t('listings.new.cond.used') : t(`listings.cond.${form.condition}`)}</Row>
           <Row label={t('auc.new.f.description')} full>
             <span className={s.pre}>{form.description.trim()}</span>
@@ -81,7 +80,6 @@ export default function StepReview({ form, t, lang, onEdit }) {
       <Section title={t('auc.new.sec.pricing')} onEdit={() => onEdit(3)} editLabel={edit}>
         <dl className={s.dl}>
           <Row label={t('auc.form.startPrice')}>{money(form.startPrice)}</Row>
-          <Row label={t('auc.form.increment')}>{money(form.increment)}</Row>
           <Row label={t('auc.new.reserve.title')} full>
             {reserve ? money(reserve) : t('auc.new.review.notSet')}
           </Row>
@@ -90,10 +88,9 @@ export default function StepReview({ form, t, lang, onEdit }) {
 
       <Section title={t('auc.new.sec.schedule')} onEdit={() => onEdit(4)} editLabel={edit}>
         <dl className={s.dl}>
-          <Row label={t('auc.new.window.from')}>{formatWhen(start, lang)}</Row>
-          <Row label={t('auc.new.window.to')}>{formatWhen(end, lang)}</Row>
           <Row label={t('auc.new.f.duration')}>{duration}</Row>
         </dl>
+        <p className={s.hint}>{t('auc.new.duration.activationHint')}</p>
       </Section>
 
       <Section title={t('auc.new.sec.location')} onEdit={() => onEdit(4)} editLabel={edit}>

@@ -77,7 +77,9 @@ function normalizeInspection(inspection, listings, auctions) {
 
 function buildOverview(listings, auctions, requests, inspections) {
   const activeListings = listings.filter((listing) => listing.status === 'active');
-  const activeAuctions = auctions.filter((auction) => ['upcoming', 'live', 'ending'].includes(auction.status));
+  const activeAuctions = auctions.filter(
+    (auction) => auction.listingStatus === 'PUBLISHED' && ['upcoming', 'live', 'ending'].includes(auction.status),
+  );
   const pendingRequests = requests.filter((request) => request.status === 'pending');
   const paidRequests = requests.filter((request) => request.status === 'paid');
   const activity = [
@@ -186,7 +188,7 @@ export async function getSellerDashboardData(subject) {
 
   const [allListings, auctions, requestResult, rawInspections] = await Promise.all([
     searchListings({}),
-    listSellerAuctions(subject),
+    listSellerAuctions(),
     listSellerRequests(subject),
     listSellerInspections(subject),
   ]);
@@ -199,11 +201,13 @@ export async function getSellerDashboardData(subject) {
   const normalizedAuctions = auctions.map((auction) => ({
     id: String(auction.id),
     title: auction.title ?? '',
-    status: auctionState(auction),
+    status: auction.listingStatus === 'PUBLISHED' ? auctionState(auction) : 'upcoming',
+    listingStatus: auction.listingStatus ?? null,
     currentBid: numericValue(auction.currentBid),
     bidCount: numericValue(auction.bids),
-    endsAt: auction.endAt ?? null,
+    endAt: auction.endAt ?? null,
     createdAt: auction.createdAt ?? null,
+    sellerDecisionStatus: auction.sellerDecision?.status ?? null,
   }));
   const requests = (requestResult.ok ? requestResult.requests : []).map((request) => {
     const buyerName = request.buyerName ?? request.buyer?.name ?? '';

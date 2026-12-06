@@ -16,6 +16,27 @@
     height: 50px;
     margin-top: 0;
 }
+
+.waitingBidButton {
+    height: auto;
+    min-height: 50px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    white-space: normal;
+}
+
+.waitingBidButton > span:last-child {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+}
+
+.waitingLabel {
+    display: block;
+    width: 100%;
+    overflow-wrap: break-word;
+}
 /* end bid */
 
 /* start deposit */

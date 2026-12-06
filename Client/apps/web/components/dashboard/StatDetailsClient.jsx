@@ -67,7 +67,7 @@ function buildView(metric, stats, format) {
     id: point.at,
     title: date(point.at, { month: 'long', year: 'numeric', timeZone: 'UTC' }),
     meta: `${number(point.orders ?? 0)} ${t('bd.chart.ordersUnit')}`,
-    value: `${money(point.sales ?? 0)} / ${money(point.purchases ?? 0)}`,
+    value: `${number(point.deals ?? 0)} ${t('bd.stat.deals')}`,
   }));
 
   const buyerOrders = (stats.buyerRequests ?? []).map((item) => ({
@@ -135,7 +135,7 @@ function buildView(metric, stats, format) {
       secondaryValue: number(stats.deals?.asSeller ?? 0),
       secondaryDelta: `${number(stats.deals?.asBuyer ?? 0)} ${t('bd.scope.buying')}`,
       secondaryTone: 'positive',
-      series: monthly.map((point) => Number(point.orders ?? 0)),
+      series: monthly.map((point) => Number(point.deals ?? 0)),
       facts: [
         { label: t('bd.stat.deals'), value: number(stats.deals?.total ?? 0) },
         { label: t('bd.scope.selling'), value: number(stats.deals?.asSeller ?? 0) },
@@ -235,7 +235,7 @@ function buildView(metric, stats, format) {
       primaryValue: number(stats.pendingRequests ?? 0),
       secondaryLabel: t('bd.stat.orders'),
       secondaryValue: number((stats.sellerRequests ?? []).length),
-      series: weekly.map((point) => Number(point.orders ?? 0)),
+      series: weekly.map((point) => Number(point.requests ?? 0)),
       facts: [
         { label: t('bd.stat.requests'), value: number(stats.pendingRequests ?? 0) },
         { label: t('bd.stat.orders'), value: number((stats.sellerRequests ?? []).length) },
@@ -258,7 +258,7 @@ function buildView(metric, stats, format) {
       primaryValue: number(stats.activeListings ?? 0),
       secondaryLabel: t('nav.myListings'),
       secondaryValue: number((stats.myListings ?? []).length),
-      series: monthly.map((point) => Number(point.sales ?? 0)),
+      series: monthly.map((point) => Number(point.listings ?? 0)),
       facts: [
         { label: t('bd.stat.listings'), value: number(stats.activeListings ?? 0) },
         { label: t('nav.myListings'), value: number((stats.myListings ?? []).length) },
@@ -286,7 +286,7 @@ function buildView(metric, stats, format) {
       primaryValue: number(stats.activeAuctions ?? 0),
       secondaryLabel: t('bd.nav.auctions'),
       secondaryValue: number((stats.myAuctions ?? []).length),
-      series: monthly.map((point) => Number(point.orders ?? 0)),
+      series: monthly.map((point) => Number(point.auctions ?? 0)),
       facts: [
         { label: t('bd.stat.auctions'), value: number(stats.activeAuctions ?? 0) },
         { label: t('bd.nav.auctions'), value: number((stats.myAuctions ?? []).length) },
@@ -329,14 +329,21 @@ function MetricChart({ metric, stats, available, format, lang }) {
   );
   const points = useMemo(() => (Array.isArray(stats?.chart?.[range]) ? stats.chart[range] : []), [stats, range]);
   const seriesKeys = useMemo(() => {
-    if (metric === 'sales' || metric === 'listings') return [{ key: 'sales', label: t('bd.sales'), money: true, color: '#d9a84e' }];
+    const countSeries = (key, labelKey, color) => [
+      { key, label: t(labelKey), money: false, color },
+    ];
+    if (metric === 'sales') return [{ key: 'sales', label: t('bd.sales'), money: true, color: '#d9a84e' }];
     if (metric === 'purchases') return [{ key: 'purchases', label: t('bd.purchases'), money: true, color: '#6ba7e8' }];
-    if (metric === 'month' || metric === 'deals') {
+    if (metric === 'month') {
       return [
         { key: 'sales', label: t('bd.sales'), money: true, color: '#d9a84e' },
         { key: 'purchases', label: t('bd.purchases'), money: true, color: '#6ba7e8' },
       ];
     }
+    if (metric === 'deals') return countSeries('deals', 'bd.stat.deals', '#d9a84e');
+    if (metric === 'requests') return countSeries('requests', 'bd.stat.requests', '#d9a84e');
+    if (metric === 'listings') return countSeries('listings', 'bd.stat.listings', '#6ba7e8');
+    if (metric === 'auctions') return countSeries('auctions', 'bd.stat.auctions', '#6ba7e8');
     return [{ key: 'orders', label: t('bd.orders'), money: false, color: '#6ba7e8' }];
   }, [metric, t]);
 

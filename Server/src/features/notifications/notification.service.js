@@ -22,6 +22,7 @@ const listNotifications = async ({ userId, page = 1, limit = 20, unread, lang = 
     }
     const where = {
         userId,
+        deletedAt: null,
         ...(unread === true && { readAt: null }),
         ...(unread === false && { readAt: { not: null } }),
     };
@@ -34,7 +35,7 @@ const listNotifications = async ({ userId, page = 1, limit = 20, unread, lang = 
             take: safeLimit,
         }),
         db.userNotification.count({ where }),
-        db.userNotification.count({ where: { userId, readAt: null } }),
+        db.userNotification.count({ where: { userId, deletedAt: null, readAt: null } }),
     ]);
 
     const items = rows.map((row) => {
@@ -51,13 +52,13 @@ const listNotifications = async ({ userId, page = 1, limit = 20, unread, lang = 
 
 const markNotificationRead = async ({ userId, notificationId, db = prisma }) => {
     const updated = await db.userNotification.updateMany({
-        where: { id: notificationId, userId, readAt: null },
+        where: { id: notificationId, userId, deletedAt: null, readAt: null },
         data: { readAt: new Date() },
     });
 
     if (updated.count === 0) {
         const existing = await db.userNotification.findFirst({
-            where: { id: notificationId, userId },
+            where: { id: notificationId, userId, deletedAt: null },
         });
         if (!existing) {
             throw generateError("Notification not found", 404);
@@ -66,7 +67,7 @@ const markNotificationRead = async ({ userId, notificationId, db = prisma }) => 
     }
 
     const notification = await db.userNotification.findFirst({
-        where: { id: notificationId, userId },
+        where: { id: notificationId, userId, deletedAt: null },
     });
     if (!notification) {
         throw generateError("Notification not found", 404);
@@ -76,11 +77,36 @@ const markNotificationRead = async ({ userId, notificationId, db = prisma }) => 
 
 const markAllNotificationsRead = async ({ userId, db = prisma }) => {
     const result = await db.userNotification.updateMany({
-        where: { userId, readAt: null },
+        where: { userId, deletedAt: null, readAt: null },
         data: { readAt: new Date() },
     });
 
     return { updatedCount: result.count };
 };
 
-export { listNotifications, markAllNotificationsRead, markNotificationRead };
+const getUnreadCount = async ({ userId, db = prisma }) =>
+    db.userNotification.count({ where: { userId, deletedAt: null, readAt: null } });
+
+const deleteNotification = async ({ userId, notificationId, db = prisma }) => {
+    const result = await db.userNotification.updateMany({
+        where: { id: notificationId, userId, deletedAt: null },
+        data: { deletedAt: new Date() },
+    });
+    if (result.count === 0) {
+        const existing = await db.userNotification.findFirst({
+            where: { id: notificationId, userId, deletedAt: null },
+        });
+        if (!existing) {
+            throw generateError("Notification not found", 404);
+        }
+    }
+    return { id: notificationId, deleted: true };
+};
+
+export {
+    deleteNotification,
+    getUnreadCount,
+    listNotifications,
+    markAllNotificationsRead,
+    markNotificationRead,
+};

@@ -16,6 +16,7 @@ import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, Profi
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
 import SupportChatWidget from '@/components/support/SupportChatWidget';
+import { useChatUnread } from '@/components/chat/useChatUnread';
 import styles from './Navbar.module.css';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -90,8 +91,8 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const resolvedAvatar = sessionUser?.avatarUrl || '';
 
   const authenticated = initialAuthenticated || clientAuthed;
-  const isSupportOnly = resolvedRole === 'SUPPORT';
   const { t, lang } = usePreferences();
+  const isSupportOnly = resolvedRole === 'SUPPORT';
   const notifications = useUserNotificationsState();
   const notifItems = notifications.items.slice(0, 8).map((n) => ({
     id: n.id,
@@ -104,6 +105,9 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const notifBadge = notifications.unreadCount > 0 ? (
     <span className={styles.notifBadge}>{notifications.unreadCount > 9 ? '9+' : notifications.unreadCount}</span>
   ) : null;
+  const selectNotification = (item) => {
+    if (item?.unread && item?.id) notifications.markRead?.(item.id);
+  };
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get('section') || 'home';
@@ -113,6 +117,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const [notifOpen, setNotifOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const burgerRef = useRef(null);
+  const chatUnread = useChatUnread(authenticated);
 
   const clearOnTop = CLEAR_ON_TOP_ROUTES.includes(pathname);
 
@@ -247,7 +252,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             {isSupportOnly && authenticated && (
               <>
                 <div className={styles.wideOnly}>
-                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} />
+                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} onSelect={selectNotification} />
                 </div>
                 <div className={styles.wideOnly} data-tour="nav-account">
                   <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
@@ -259,8 +264,12 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             {!isSupportOnly && (
               <>
                 <div className={styles.wideOnly}>
-                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} />
+                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} onSelect={selectNotification} />
                 </div>
+                <Link href="/dashboard/chats" className={styles.bubble} aria-label={t('chat.title')}>
+                  <Icon name="chat" size={22} />
+                  {chatUnread > 0 && <span className={styles.chatDot}>{chatUnread > 9 ? '9+' : chatUnread}</span>}
+                </Link>
                 <SupportChatWidget />
                 <div className={styles.wideOnly} data-tour="nav-account">
                   {authenticated ? (
@@ -310,7 +319,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
               <Icon name="chevron" size={18} className={styles.sheetChevron} />
             </button>
             <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>
-              <NotificationsBody items={notifItems} />
+              <NotificationsBody items={notifItems} onSelect={selectNotification} />
             </div>
             {authenticated ? (
               <>

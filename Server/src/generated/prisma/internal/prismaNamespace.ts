@@ -3152,13 +3152,16 @@ export const AuctionScalarFieldEnum = {
   startingPrice: 'startingPrice',
   reservePrice: 'reservePrice',
   minimumBidIncrement: 'minimumBidIncrement',
+  durationDays: 'durationDays',
   depositPercentage: 'depositPercentage',
   depositAmount: 'depositAmount',
   startsAt: 'startsAt',
+  startedAt: 'startedAt',
   endsAt: 'endsAt',
   originalEndsAt: 'originalEndsAt',
   status: 'status',
   cancellationReason: 'cancellationReason',
+  sellerDecision: 'sellerDecision',
   winnerBidId: 'winnerBidId',
   offeredToBidId: 'offeredToBidId',
   winnerPaymentDeadline: 'winnerPaymentDeadline',
@@ -3343,6 +3346,8 @@ export const ConversationScalarFieldEnum = {
   buyerCompanyId: 'buyerCompanyId',
   sellerCompanyId: 'sellerCompanyId',
   closedAt: 'closedAt',
+  buyerLastReadAt: 'buyerLastReadAt',
+  sellerLastReadAt: 'sellerLastReadAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3470,6 +3475,7 @@ export const AdminNotificationScalarFieldEnum = {
   resourceId: 'resourceId',
   payload: 'payload',
   readAt: 'readAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -3486,6 +3492,7 @@ export const UserNotificationScalarFieldEnum = {
   resourceId: 'resourceId',
   payload: 'payload',
   readAt: 'readAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 

@@ -70,7 +70,6 @@ function toInitialState(listing) {
     shippingResponsibility: REVERSE_SHIPPING_MAP[shipRaw] ?? 'seller',
     storageRequirements: String(listing?.storageRequirements ?? ''),
     defects: String(listing?.defects ?? ''),
-    negotiable: specs.negotiable === true ? 'yes' : 'no',
     shippingIncluded: specs.shippingIncluded === true ? 'yes' : 'no',
     quantityNotes: String(specs.quantityNotes ?? ''),
     customCategory: String(specs.customCategory ?? ''),
@@ -79,7 +78,6 @@ function toInitialState(listing) {
 
 function buildDraftBody(form, isDynamic) {
   const specifications = {
-    negotiable: form.negotiable === 'yes',
     shippingIncluded: form.shippingIncluded === 'yes',
     ...(form.quantityNotes.trim() ? { quantityNotes: form.quantityNotes.trim() } : {}),
     ...(form.customCategory ? { customCategory: form.customCategory } : {}),
@@ -360,12 +358,10 @@ export default function EditListingClient({ listingId }) {
       changed = true;
     }
     const specsChanged =
-      form.negotiable !== initial.negotiable ||
       form.shippingIncluded !== initial.shippingIncluded ||
       form.quantityNotes.trim() !== initial.quantityNotes.trim();
     if (specsChanged) {
       const specsPayload = {
-        negotiable: form.negotiable === 'yes',
         shippingIncluded: form.shippingIncluded === 'yes',
         ...(form.quantityNotes.trim() ? { quantityNotes: form.quantityNotes.trim() } : {}),
         ...(form.customCategory ? { customCategory: form.customCategory } : {}),

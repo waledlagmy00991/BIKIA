@@ -4,6 +4,7 @@ import { getCompanyVerificationDocument } from "../auth/companyVerification/comp
 import {
     assignInspection,
     cancelAdminAuction,
+    deleteAdminNotification,
     getAdminCompany,
     getAdminDashboard,
     getAdminFinance,
@@ -23,6 +24,7 @@ import {
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
+    markAllAdminNotificationsRead,
     removeAdminListing,
     resolveAdminDispute,
     reviewCompanyVerification,
@@ -323,6 +325,19 @@ const markNotificationReadController = asyncWrapper(async (req, res) => {
     res.status(200).json({ success: true, data });
 });
 
+const markAllNotificationsReadController = asyncWrapper(async (req, res) => {
+    const data = await markAllAdminNotificationsRead({ userId: req.userData.userId });
+    res.status(200).json({ success: true, data });
+});
+
+const deleteNotificationController = asyncWrapper(async (req, res) => {
+    const data = await deleteAdminNotification({
+        notificationId: requireUuid(req.params.notificationId, "notificationId"),
+        userId: req.userData.userId,
+    });
+    res.status(200).json({ success: true, data });
+});
+
 const listInspectionsController = asyncWrapper(async (req, res) => {
     const status = enumValue(
         req.query.status,
@@ -380,6 +395,7 @@ export {
     assignInspectionController,
     cancelAuctionController,
     dashboardController,
+    deleteNotificationController,
     financeController,
     getAdminCompanyDocumentController,
     getCompanyController,
@@ -398,6 +414,7 @@ export {
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
+    markAllNotificationsReadController,
     markNotificationReadController,
     removeListingController,
     resolveDisputeController,

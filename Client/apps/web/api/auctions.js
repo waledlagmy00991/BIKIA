@@ -10,6 +10,10 @@ export async function createAuction(payload) {
       ...raw,
       title: raw.title ?? raw.listing?.title ?? '',
       startingPrice: Number(raw.startingPrice ?? raw.listing?.price ?? 0),
+      durationDays: raw.durationDays != null ? Number(raw.durationDays) : null,
+      listingStatus: raw.listingStatus ?? raw.listing?.status ?? null,
+      startedAt: raw.startedAt ?? null,
+      startAt: raw.startedAt ?? raw.startsAt ?? raw.startAt ?? null,
       endAt: raw.endAt ?? raw.endsAt ?? null,
     },
   };

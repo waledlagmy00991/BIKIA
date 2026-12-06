@@ -107,6 +107,43 @@ const getAuction = (tx, auctionId) => tx.auction.findUnique({
     },
 });
 
+const upsertPendingAuctionOrder = async (tx, { auction, bid }) => {
+    const data = {
+        listingId: auction.listingId,
+        winningBidId: bid.id,
+        buyerCompanyId: bid.companyId,
+        sellerCompanyId: auction.listing.companyId,
+        buyerUserId: bid.userId,
+        amount: bid.amount,
+        escrowAmount: 0,
+        quantity: auction.listing.totalQuantity,
+        status: "AWAITING_PAYMENT",
+        paidAt: null,
+        escrowReleaseAt: null,
+        shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
+    };
+    if (!tx.order.upsert) {
+        if (tx.order.findUnique) {
+            const pendingOrder = await tx.order.findUnique({ where: { auctionId: auction.id } });
+            if (pendingOrder) return tx.order.update({ where: { id: pendingOrder.id }, data });
+        }
+        return tx.order.create({ data: { auctionId: auction.id, ...data } });
+    }
+    return tx.order.upsert({
+        where: { auctionId: auction.id },
+        create: { auctionId: auction.id, ...data },
+        update: data,
+    });
+};
+
+const cancelPendingAuctionOrder = (tx, auctionId) => {
+    if (!tx.order.updateMany) return Promise.resolve();
+    return tx.order.updateMany({
+        where: { auctionId, status: "AWAITING_PAYMENT" },
+        data: { status: "CANCELLED" },
+    });
+};
+
 const refundOrForfeitDeposit = async (tx, {
     deposit,
     platformWallet,
@@ -1227,6 +1264,7 @@ const cancelAuctionInTransaction = async (tx, {
     }
 
     await settleAuctionDeposits(tx, { auction, winnerCompanyId: null, actorUserId, now });
+    await cancelPendingAuctionOrder(tx, auctionId);
     const cancelled = await tx.auction.update({
         where: { id: auctionId },
         data: {
@@ -1346,6 +1384,7 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
             winningBuyerUserId: highestBid.userId,
         },
     });
+    await upsertPendingAuctionOrder(tx, { auction, bid: highestBid });
     await notifyUser(tx, highestBid.userId, {
         eventKey: `auction-seller-review:${auctionId}:${highestBid.id}`,
         type: "AUCTION_WON",
@@ -1403,10 +1442,9 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
         });
     }
 
-    const remaining = auction.deposits.filter((deposit) =>
-        ["PAID", "RETAINED"].includes(deposit.status) &&
-        deposit.id !== forfeitedDeposit?.id
-    );
+    const remaining = await tx.auctionDeposit.findMany({
+        where: { auctionId, status: "PAID" },
+    });
     for (const deposit of remaining) {
         await refundOrForfeitDeposit(tx, {
             deposit,
@@ -1417,6 +1455,7 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
         });
     }
 
+    await cancelPendingAuctionOrder(tx, auctionId);
     await tx.auction.update({
         where: { id: auctionId },
         data: {
@@ -1477,6 +1516,7 @@ const releaseMatureEscrows = async ({ db = prisma, now = new Date(), batchSize =
     const orders = await db.order.findMany({
         where: {
             status: "ESCROW",
+            shippingStatus: { in: ["SHIPPED", "DELIVERED"] },
             escrowReleaseAt: { lte: now },
         },
         select: { id: true },

@@ -80,6 +80,14 @@ export default function SupportTickets({ t, language = 'en', focusTicket, onFocu
   }, [tab, page, loadTickets]);
 
   useEffect(() => {
+    const onRefresh = () => {
+      void loadTickets(tab, page);
+    };
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [tab, page, loadTickets]);
+
+  useEffect(() => {
     listSupportTeam()
       .then((res) => setTeam(Array.isArray(res?.data) ? res.data : []))
       .catch(() => setTeam([]));

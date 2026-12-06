@@ -1,19 +1,10 @@
 /* start screen */
 .screen {
-    position: fixed;
-    inset: 0;
-    z-index: 250;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 18px;
-    background: var(--bg);
-}
-
-.label {
-    color: var(--mut);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: .04em;
+    display: block;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+    min-height: 60vh;
 }
 /* end screen */

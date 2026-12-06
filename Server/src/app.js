@@ -17,6 +17,7 @@ import walletTransferRoutes from './features/payment/walletTransfer/wallet.trans
 import paymobRoutes from './features/payment/paymob/paymob.routes.js';
 import createMockPaymentRouter from './features/payment/mock/mock.payment.routes.js';
 import supportRoutes from './features/support/support.routes.js';
+import previewRoutes from './features/preview/preview.routes.js';
 import notificationRoutes from './features/notifications/notification.routes.js';
 import chatRoutes from './features/chat/chat.routes.js';
 import platformStatsRoutes from './features/stats/platform.stats.routes.js';
@@ -82,6 +83,7 @@ if (process.env.NODE_ENV === 'development' && process.env.PAYMENT_MODE === 'MOCK
 //Admin Routes
 app.use('/api/admin', adminRoutes);
 app.use('/api/support', supportRoutes);
+app.use('/api/previews', previewRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/chats', chatRoutes);
 app.use('/api/stats', platformStatsRoutes);

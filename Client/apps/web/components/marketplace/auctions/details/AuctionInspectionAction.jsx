@@ -18,7 +18,9 @@ export default function AuctionInspectionAction({ auction, viewerInspection }) {
       router.refresh();
       return { ok: true, inspection: payload?.data };
     } catch (err) {
-      return { ok: false, code: err?.data?.code ?? 'unavailableService' };
+      const code = err?.data?.code ??
+        (String(err?.message ?? '').includes('BAME') ? 'insufficientBalance' : 'unavailableService');
+      return { ok: false, code };
     }
   };
 

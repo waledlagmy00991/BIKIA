@@ -1,9 +1,20 @@
 import { useState } from 'react';
 import { DashboardSection, EmptySection } from '../../shared/Header/Header';
 import { sectionEmptyMessage } from '../../../config/dashboardConfig';
+import { ManagementPanel } from '../WebsiteAdminDashboard/WebsiteAdminDashboard';
 import SupportOverview from './SupportOverview';
 import SupportTickets from './SupportTickets';
 import './support.css';
+
+const MGMT_SECTIONS = {
+  mgmtUsers: 'users',
+  mgmtCompanies: 'companies',
+  mgmtListings: 'listings',
+  mgmtOrders: 'orders',
+  mgmtAuctions: 'auctions',
+  mgmtRequests: 'requests',
+  mgmtVerification: 'verification',
+};
 
 export default function SupportDashboard({ title, activeSection, t, language, onNavigate }) {
   const [focusTicket, setFocusTicket] = useState(null);
@@ -22,6 +33,14 @@ export default function SupportDashboard({ title, activeSection, t, language, on
           focusTicket={focusTicket}
           onFocusHandled={() => setFocusTicket(null)}
         />
+      </DashboardSection>
+    );
+  }
+
+  if (MGMT_SECTIONS[activeSection]) {
+    return (
+      <DashboardSection title={title}>
+        <ManagementPanel section={MGMT_SECTIONS[activeSection]} />
       </DashboardSection>
     );
   }

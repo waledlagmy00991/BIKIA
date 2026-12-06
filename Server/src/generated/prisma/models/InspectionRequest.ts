@@ -37,6 +37,7 @@ export type InspectionRequestSumAggregateOutputType = {
 export type InspectionRequestMinAggregateOutputType = {
   id: string | null
   auctionId: string | null
+  listingId: string | null
   requestedById: string | null
   companyId: string | null
   assignedToId: string | null
@@ -51,6 +52,10 @@ export type InspectionRequestMinAggregateOutputType = {
   completedAt: Date | null
   result: string | null
   internalNotes: string | null
+  previewVideoUrl: string | null
+  previewVideoPublicId: string | null
+  previewDeliveredAt: Date | null
+  previewTicketId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +63,7 @@ export type InspectionRequestMinAggregateOutputType = {
 export type InspectionRequestMaxAggregateOutputType = {
   id: string | null
   auctionId: string | null
+  listingId: string | null
   requestedById: string | null
   companyId: string | null
   assignedToId: string | null
@@ -72,6 +78,10 @@ export type InspectionRequestMaxAggregateOutputType = {
   completedAt: Date | null
   result: string | null
   internalNotes: string | null
+  previewVideoUrl: string | null
+  previewVideoPublicId: string | null
+  previewDeliveredAt: Date | null
+  previewTicketId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -79,6 +89,7 @@ export type InspectionRequestMaxAggregateOutputType = {
 export type InspectionRequestCountAggregateOutputType = {
   id: number
   auctionId: number
+  listingId: number
   requestedById: number
   companyId: number
   assignedToId: number
@@ -93,6 +104,10 @@ export type InspectionRequestCountAggregateOutputType = {
   completedAt: number
   result: number
   internalNotes: number
+  previewVideoUrl: number
+  previewVideoPublicId: number
+  previewDeliveredAt: number
+  previewTicketId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -110,6 +125,7 @@ export type InspectionRequestSumAggregateInputType = {
 export type InspectionRequestMinAggregateInputType = {
   id?: true
   auctionId?: true
+  listingId?: true
   requestedById?: true
   companyId?: true
   assignedToId?: true
@@ -124,6 +140,10 @@ export type InspectionRequestMinAggregateInputType = {
   completedAt?: true
   result?: true
   internalNotes?: true
+  previewVideoUrl?: true
+  previewVideoPublicId?: true
+  previewDeliveredAt?: true
+  previewTicketId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -131,6 +151,7 @@ export type InspectionRequestMinAggregateInputType = {
 export type InspectionRequestMaxAggregateInputType = {
   id?: true
   auctionId?: true
+  listingId?: true
   requestedById?: true
   companyId?: true
   assignedToId?: true
@@ -145,6 +166,10 @@ export type InspectionRequestMaxAggregateInputType = {
   completedAt?: true
   result?: true
   internalNotes?: true
+  previewVideoUrl?: true
+  previewVideoPublicId?: true
+  previewDeliveredAt?: true
+  previewTicketId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -152,6 +177,7 @@ export type InspectionRequestMaxAggregateInputType = {
 export type InspectionRequestCountAggregateInputType = {
   id?: true
   auctionId?: true
+  listingId?: true
   requestedById?: true
   companyId?: true
   assignedToId?: true
@@ -166,6 +192,10 @@ export type InspectionRequestCountAggregateInputType = {
   completedAt?: true
   result?: true
   internalNotes?: true
+  previewVideoUrl?: true
+  previewVideoPublicId?: true
+  previewDeliveredAt?: true
+  previewTicketId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -259,7 +289,8 @@ export type InspectionRequestGroupByArgs<ExtArgs extends runtime.Types.Extension
 
 export type InspectionRequestGroupByOutputType = {
   id: string
-  auctionId: string
+  auctionId: string | null
+  listingId: string | null
   requestedById: string
   companyId: string
   assignedToId: string | null
@@ -274,6 +305,10 @@ export type InspectionRequestGroupByOutputType = {
   completedAt: Date | null
   result: string | null
   internalNotes: string | null
+  previewVideoUrl: string | null
+  previewVideoPublicId: string | null
+  previewDeliveredAt: Date | null
+  previewTicketId: string | null
   createdAt: Date
   updatedAt: Date
   _count: InspectionRequestCountAggregateOutputType | null
@@ -303,7 +338,8 @@ export type InspectionRequestWhereInput = {
   OR?: Prisma.InspectionRequestWhereInput[]
   NOT?: Prisma.InspectionRequestWhereInput | Prisma.InspectionRequestWhereInput[]
   id?: Prisma.UuidFilter<"InspectionRequest"> | string
-  auctionId?: Prisma.UuidFilter<"InspectionRequest"> | string
+  auctionId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
+  listingId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
   requestedById?: Prisma.UuidFilter<"InspectionRequest"> | string
   companyId?: Prisma.UuidFilter<"InspectionRequest"> | string
   assignedToId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
@@ -318,10 +354,15 @@ export type InspectionRequestWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"InspectionRequest"> | Date | string | null
   result?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewVideoUrl?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewVideoPublicId?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewDeliveredAt?: Prisma.DateTimeNullableFilter<"InspectionRequest"> | Date | string | null
+  previewTicketId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
-  auction?: Prisma.XOR<Prisma.AuctionScalarRelationFilter, Prisma.AuctionWhereInput>
+  auction?: Prisma.XOR<Prisma.AuctionNullableScalarRelationFilter, Prisma.AuctionWhereInput> | null
+  listing?: Prisma.XOR<Prisma.ListingNullableScalarRelationFilter, Prisma.ListingWhereInput> | null
   requester?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   assignedTo?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -330,7 +371,8 @@ export type InspectionRequestWhereInput = {
 
 export type InspectionRequestOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  auctionId?: Prisma.SortOrder
+  auctionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  listingId?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedById?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -345,10 +387,15 @@ export type InspectionRequestOrderByWithRelationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewVideoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewVideoPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewDeliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewTicketId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
   auction?: Prisma.AuctionOrderByWithRelationInput
+  listing?: Prisma.ListingOrderByWithRelationInput
   requester?: Prisma.UserOrderByWithRelationInput
   company?: Prisma.CompanyOrderByWithRelationInput
   assignedTo?: Prisma.UserOrderByWithRelationInput
@@ -360,7 +407,8 @@ export type InspectionRequestWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.InspectionRequestWhereInput | Prisma.InspectionRequestWhereInput[]
   OR?: Prisma.InspectionRequestWhereInput[]
   NOT?: Prisma.InspectionRequestWhereInput | Prisma.InspectionRequestWhereInput[]
-  auctionId?: Prisma.UuidFilter<"InspectionRequest"> | string
+  auctionId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
+  listingId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
   requestedById?: Prisma.UuidFilter<"InspectionRequest"> | string
   companyId?: Prisma.UuidFilter<"InspectionRequest"> | string
   assignedToId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
@@ -375,10 +423,15 @@ export type InspectionRequestWhereUniqueInput = Prisma.AtLeast<{
   completedAt?: Prisma.DateTimeNullableFilter<"InspectionRequest"> | Date | string | null
   result?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewVideoUrl?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewVideoPublicId?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewDeliveredAt?: Prisma.DateTimeNullableFilter<"InspectionRequest"> | Date | string | null
+  previewTicketId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
-  auction?: Prisma.XOR<Prisma.AuctionScalarRelationFilter, Prisma.AuctionWhereInput>
+  auction?: Prisma.XOR<Prisma.AuctionNullableScalarRelationFilter, Prisma.AuctionWhereInput> | null
+  listing?: Prisma.XOR<Prisma.ListingNullableScalarRelationFilter, Prisma.ListingWhereInput> | null
   requester?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   assignedTo?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -387,7 +440,8 @@ export type InspectionRequestWhereUniqueInput = Prisma.AtLeast<{
 
 export type InspectionRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  auctionId?: Prisma.SortOrder
+  auctionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  listingId?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedById?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -402,6 +456,10 @@ export type InspectionRequestOrderByWithAggregationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewVideoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewVideoPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewDeliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  previewTicketId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InspectionRequestCountOrderByAggregateInput
@@ -416,7 +474,8 @@ export type InspectionRequestScalarWhereWithAggregatesInput = {
   OR?: Prisma.InspectionRequestScalarWhereWithAggregatesInput[]
   NOT?: Prisma.InspectionRequestScalarWhereWithAggregatesInput | Prisma.InspectionRequestScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"InspectionRequest"> | string
-  auctionId?: Prisma.UuidWithAggregatesFilter<"InspectionRequest"> | string
+  auctionId?: Prisma.UuidNullableWithAggregatesFilter<"InspectionRequest"> | string | null
+  listingId?: Prisma.UuidNullableWithAggregatesFilter<"InspectionRequest"> | string | null
   requestedById?: Prisma.UuidWithAggregatesFilter<"InspectionRequest"> | string
   companyId?: Prisma.UuidWithAggregatesFilter<"InspectionRequest"> | string
   assignedToId?: Prisma.UuidNullableWithAggregatesFilter<"InspectionRequest"> | string | null
@@ -431,6 +490,10 @@ export type InspectionRequestScalarWhereWithAggregatesInput = {
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InspectionRequest"> | Date | string | null
   result?: Prisma.StringNullableWithAggregatesFilter<"InspectionRequest"> | string | null
   internalNotes?: Prisma.StringNullableWithAggregatesFilter<"InspectionRequest"> | string | null
+  previewVideoUrl?: Prisma.StringNullableWithAggregatesFilter<"InspectionRequest"> | string | null
+  previewVideoPublicId?: Prisma.StringNullableWithAggregatesFilter<"InspectionRequest"> | string | null
+  previewDeliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InspectionRequest"> | Date | string | null
+  previewTicketId?: Prisma.UuidNullableWithAggregatesFilter<"InspectionRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InspectionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InspectionRequest"> | Date | string
 }
@@ -447,10 +510,15 @@ export type InspectionRequestCreateInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
-  auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  auction?: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  listing?: Prisma.ListingCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
@@ -459,7 +527,8 @@ export type InspectionRequestCreateInput = {
 
 export type InspectionRequestUncheckedCreateInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   companyId: string
   assignedToId?: string | null
@@ -474,6 +543,10 @@ export type InspectionRequestUncheckedCreateInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
@@ -491,10 +564,15 @@ export type InspectionRequestUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
-  auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  auction?: Prisma.AuctionUpdateOneWithoutInspectionRequestsNestedInput
+  listing?: Prisma.ListingUpdateOneWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
@@ -503,7 +581,8 @@ export type InspectionRequestUpdateInput = {
 
 export type InspectionRequestUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -518,6 +597,10 @@ export type InspectionRequestUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
@@ -525,7 +608,8 @@ export type InspectionRequestUncheckedUpdateInput = {
 
 export type InspectionRequestCreateManyInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   companyId: string
   assignedToId?: string | null
@@ -540,6 +624,10 @@ export type InspectionRequestCreateManyInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -556,13 +644,18 @@ export type InspectionRequestUpdateManyMutationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InspectionRequestUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -577,6 +670,10 @@ export type InspectionRequestUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -599,6 +696,7 @@ export type InspectionRequestNullableScalarRelationFilter = {
 export type InspectionRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   auctionId?: Prisma.SortOrder
+  listingId?: Prisma.SortOrder
   requestedById?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrder
@@ -613,6 +711,10 @@ export type InspectionRequestCountOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   result?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
+  previewVideoUrl?: Prisma.SortOrder
+  previewVideoPublicId?: Prisma.SortOrder
+  previewDeliveredAt?: Prisma.SortOrder
+  previewTicketId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -624,6 +726,7 @@ export type InspectionRequestAvgOrderByAggregateInput = {
 export type InspectionRequestMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   auctionId?: Prisma.SortOrder
+  listingId?: Prisma.SortOrder
   requestedById?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrder
@@ -638,6 +741,10 @@ export type InspectionRequestMaxOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   result?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
+  previewVideoUrl?: Prisma.SortOrder
+  previewVideoPublicId?: Prisma.SortOrder
+  previewDeliveredAt?: Prisma.SortOrder
+  previewTicketId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -645,6 +752,7 @@ export type InspectionRequestMaxOrderByAggregateInput = {
 export type InspectionRequestMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   auctionId?: Prisma.SortOrder
+  listingId?: Prisma.SortOrder
   requestedById?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   assignedToId?: Prisma.SortOrder
@@ -659,6 +767,10 @@ export type InspectionRequestMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   result?: Prisma.SortOrder
   internalNotes?: Prisma.SortOrder
+  previewVideoUrl?: Prisma.SortOrder
+  previewVideoPublicId?: Prisma.SortOrder
+  previewDeliveredAt?: Prisma.SortOrder
+  previewTicketId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -835,6 +947,48 @@ export type InspectionRequestUncheckedUpdateManyWithoutAssignedByNestedInput = {
   deleteMany?: Prisma.InspectionRequestScalarWhereInput | Prisma.InspectionRequestScalarWhereInput[]
 }
 
+export type InspectionRequestCreateNestedManyWithoutListingInput = {
+  create?: Prisma.XOR<Prisma.InspectionRequestCreateWithoutListingInput, Prisma.InspectionRequestUncheckedCreateWithoutListingInput> | Prisma.InspectionRequestCreateWithoutListingInput[] | Prisma.InspectionRequestUncheckedCreateWithoutListingInput[]
+  connectOrCreate?: Prisma.InspectionRequestCreateOrConnectWithoutListingInput | Prisma.InspectionRequestCreateOrConnectWithoutListingInput[]
+  createMany?: Prisma.InspectionRequestCreateManyListingInputEnvelope
+  connect?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+}
+
+export type InspectionRequestUncheckedCreateNestedManyWithoutListingInput = {
+  create?: Prisma.XOR<Prisma.InspectionRequestCreateWithoutListingInput, Prisma.InspectionRequestUncheckedCreateWithoutListingInput> | Prisma.InspectionRequestCreateWithoutListingInput[] | Prisma.InspectionRequestUncheckedCreateWithoutListingInput[]
+  connectOrCreate?: Prisma.InspectionRequestCreateOrConnectWithoutListingInput | Prisma.InspectionRequestCreateOrConnectWithoutListingInput[]
+  createMany?: Prisma.InspectionRequestCreateManyListingInputEnvelope
+  connect?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+}
+
+export type InspectionRequestUpdateManyWithoutListingNestedInput = {
+  create?: Prisma.XOR<Prisma.InspectionRequestCreateWithoutListingInput, Prisma.InspectionRequestUncheckedCreateWithoutListingInput> | Prisma.InspectionRequestCreateWithoutListingInput[] | Prisma.InspectionRequestUncheckedCreateWithoutListingInput[]
+  connectOrCreate?: Prisma.InspectionRequestCreateOrConnectWithoutListingInput | Prisma.InspectionRequestCreateOrConnectWithoutListingInput[]
+  upsert?: Prisma.InspectionRequestUpsertWithWhereUniqueWithoutListingInput | Prisma.InspectionRequestUpsertWithWhereUniqueWithoutListingInput[]
+  createMany?: Prisma.InspectionRequestCreateManyListingInputEnvelope
+  set?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  disconnect?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  delete?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  connect?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  update?: Prisma.InspectionRequestUpdateWithWhereUniqueWithoutListingInput | Prisma.InspectionRequestUpdateWithWhereUniqueWithoutListingInput[]
+  updateMany?: Prisma.InspectionRequestUpdateManyWithWhereWithoutListingInput | Prisma.InspectionRequestUpdateManyWithWhereWithoutListingInput[]
+  deleteMany?: Prisma.InspectionRequestScalarWhereInput | Prisma.InspectionRequestScalarWhereInput[]
+}
+
+export type InspectionRequestUncheckedUpdateManyWithoutListingNestedInput = {
+  create?: Prisma.XOR<Prisma.InspectionRequestCreateWithoutListingInput, Prisma.InspectionRequestUncheckedCreateWithoutListingInput> | Prisma.InspectionRequestCreateWithoutListingInput[] | Prisma.InspectionRequestUncheckedCreateWithoutListingInput[]
+  connectOrCreate?: Prisma.InspectionRequestCreateOrConnectWithoutListingInput | Prisma.InspectionRequestCreateOrConnectWithoutListingInput[]
+  upsert?: Prisma.InspectionRequestUpsertWithWhereUniqueWithoutListingInput | Prisma.InspectionRequestUpsertWithWhereUniqueWithoutListingInput[]
+  createMany?: Prisma.InspectionRequestCreateManyListingInputEnvelope
+  set?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  disconnect?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  delete?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  connect?: Prisma.InspectionRequestWhereUniqueInput | Prisma.InspectionRequestWhereUniqueInput[]
+  update?: Prisma.InspectionRequestUpdateWithWhereUniqueWithoutListingInput | Prisma.InspectionRequestUpdateWithWhereUniqueWithoutListingInput[]
+  updateMany?: Prisma.InspectionRequestUpdateManyWithWhereWithoutListingInput | Prisma.InspectionRequestUpdateManyWithWhereWithoutListingInput[]
+  deleteMany?: Prisma.InspectionRequestScalarWhereInput | Prisma.InspectionRequestScalarWhereInput[]
+}
+
 export type InspectionRequestCreateNestedManyWithoutAuctionInput = {
   create?: Prisma.XOR<Prisma.InspectionRequestCreateWithoutAuctionInput, Prisma.InspectionRequestUncheckedCreateWithoutAuctionInput> | Prisma.InspectionRequestCreateWithoutAuctionInput[] | Prisma.InspectionRequestUncheckedCreateWithoutAuctionInput[]
   connectOrCreate?: Prisma.InspectionRequestCreateOrConnectWithoutAuctionInput | Prisma.InspectionRequestCreateOrConnectWithoutAuctionInput[]
@@ -913,10 +1067,15 @@ export type InspectionRequestCreateWithoutCompanyInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
-  auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  auction?: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  listing?: Prisma.ListingCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedInspectionRequestsInput
@@ -924,7 +1083,8 @@ export type InspectionRequestCreateWithoutCompanyInput = {
 
 export type InspectionRequestUncheckedCreateWithoutCompanyInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   assignedToId?: string | null
   assignedById?: string | null
@@ -938,6 +1098,10 @@ export type InspectionRequestUncheckedCreateWithoutCompanyInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
@@ -974,7 +1138,8 @@ export type InspectionRequestScalarWhereInput = {
   OR?: Prisma.InspectionRequestScalarWhereInput[]
   NOT?: Prisma.InspectionRequestScalarWhereInput | Prisma.InspectionRequestScalarWhereInput[]
   id?: Prisma.UuidFilter<"InspectionRequest"> | string
-  auctionId?: Prisma.UuidFilter<"InspectionRequest"> | string
+  auctionId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
+  listingId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
   requestedById?: Prisma.UuidFilter<"InspectionRequest"> | string
   companyId?: Prisma.UuidFilter<"InspectionRequest"> | string
   assignedToId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
@@ -989,6 +1154,10 @@ export type InspectionRequestScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"InspectionRequest"> | Date | string | null
   result?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
   internalNotes?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewVideoUrl?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewVideoPublicId?: Prisma.StringNullableFilter<"InspectionRequest"> | string | null
+  previewDeliveredAt?: Prisma.DateTimeNullableFilter<"InspectionRequest"> | Date | string | null
+  previewTicketId?: Prisma.UuidNullableFilter<"InspectionRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InspectionRequest"> | Date | string
 }
@@ -1005,10 +1174,15 @@ export type InspectionRequestCreateWithoutRequesterInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
-  auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  auction?: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  listing?: Prisma.ListingCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedInspectionRequestsInput
@@ -1016,7 +1190,8 @@ export type InspectionRequestCreateWithoutRequesterInput = {
 
 export type InspectionRequestUncheckedCreateWithoutRequesterInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   companyId: string
   assignedToId?: string | null
   assignedById?: string | null
@@ -1030,6 +1205,10 @@ export type InspectionRequestUncheckedCreateWithoutRequesterInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
@@ -1057,10 +1236,15 @@ export type InspectionRequestCreateWithoutAssignedToInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
-  auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  auction?: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  listing?: Prisma.ListingCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedInspectionRequestsInput
@@ -1068,7 +1252,8 @@ export type InspectionRequestCreateWithoutAssignedToInput = {
 
 export type InspectionRequestUncheckedCreateWithoutAssignedToInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   companyId: string
   assignedById?: string | null
@@ -1082,6 +1267,10 @@ export type InspectionRequestUncheckedCreateWithoutAssignedToInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
@@ -1109,10 +1298,15 @@ export type InspectionRequestCreateWithoutAssignedByInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
-  auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  auction?: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  listing?: Prisma.ListingCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
@@ -1120,7 +1314,8 @@ export type InspectionRequestCreateWithoutAssignedByInput = {
 
 export type InspectionRequestUncheckedCreateWithoutAssignedByInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   companyId: string
   assignedToId?: string | null
@@ -1134,6 +1329,10 @@ export type InspectionRequestUncheckedCreateWithoutAssignedByInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
@@ -1197,7 +1396,7 @@ export type InspectionRequestUpdateManyWithWhereWithoutAssignedByInput = {
   data: Prisma.XOR<Prisma.InspectionRequestUpdateManyMutationInput, Prisma.InspectionRequestUncheckedUpdateManyWithoutAssignedByInput>
 }
 
-export type InspectionRequestCreateWithoutAuctionInput = {
+export type InspectionRequestCreateWithoutListingInput = {
   id?: string
   status?: $Enums.InspectionRequestStatus
   paymentStatus?: $Enums.InspectionPaymentStatus
@@ -1209,17 +1408,23 @@ export type InspectionRequestCreateWithoutAuctionInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
+  auction?: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedInspectionRequestsInput
 }
 
-export type InspectionRequestUncheckedCreateWithoutAuctionInput = {
+export type InspectionRequestUncheckedCreateWithoutListingInput = {
   id?: string
+  auctionId?: string | null
   requestedById: string
   companyId: string
   assignedToId?: string | null
@@ -1234,6 +1439,88 @@ export type InspectionRequestUncheckedCreateWithoutAuctionInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
+}
+
+export type InspectionRequestCreateOrConnectWithoutListingInput = {
+  where: Prisma.InspectionRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.InspectionRequestCreateWithoutListingInput, Prisma.InspectionRequestUncheckedCreateWithoutListingInput>
+}
+
+export type InspectionRequestCreateManyListingInputEnvelope = {
+  data: Prisma.InspectionRequestCreateManyListingInput | Prisma.InspectionRequestCreateManyListingInput[]
+  skipDuplicates?: boolean
+}
+
+export type InspectionRequestUpsertWithWhereUniqueWithoutListingInput = {
+  where: Prisma.InspectionRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.InspectionRequestUpdateWithoutListingInput, Prisma.InspectionRequestUncheckedUpdateWithoutListingInput>
+  create: Prisma.XOR<Prisma.InspectionRequestCreateWithoutListingInput, Prisma.InspectionRequestUncheckedCreateWithoutListingInput>
+}
+
+export type InspectionRequestUpdateWithWhereUniqueWithoutListingInput = {
+  where: Prisma.InspectionRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.InspectionRequestUpdateWithoutListingInput, Prisma.InspectionRequestUncheckedUpdateWithoutListingInput>
+}
+
+export type InspectionRequestUpdateManyWithWhereWithoutListingInput = {
+  where: Prisma.InspectionRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.InspectionRequestUpdateManyMutationInput, Prisma.InspectionRequestUncheckedUpdateManyWithoutListingInput>
+}
+
+export type InspectionRequestCreateWithoutAuctionInput = {
+  id?: string
+  status?: $Enums.InspectionRequestStatus
+  paymentStatus?: $Enums.InspectionPaymentStatus
+  serviceFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: string | null
+  paidAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  result?: string | null
+  internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutInspectionRequestInput
+  listing?: Prisma.ListingCreateNestedOneWithoutInspectionRequestsInput
+  requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
+  company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
+  assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
+  assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedInspectionRequestsInput
+}
+
+export type InspectionRequestUncheckedCreateWithoutAuctionInput = {
+  id?: string
+  listingId?: string | null
+  requestedById: string
+  companyId: string
+  assignedToId?: string | null
+  assignedById?: string | null
+  status?: $Enums.InspectionRequestStatus
+  paymentStatus?: $Enums.InspectionPaymentStatus
+  serviceFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: string | null
+  paidAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  result?: string | null
+  internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutInspectionRequestInput
@@ -1277,9 +1564,14 @@ export type InspectionRequestCreateWithoutWalletTransactionsInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  auction: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  auction?: Prisma.AuctionCreateNestedOneWithoutInspectionRequestsInput
+  listing?: Prisma.ListingCreateNestedOneWithoutInspectionRequestsInput
   requester: Prisma.UserCreateNestedOneWithoutInspectionRequestsInput
   company: Prisma.CompanyCreateNestedOneWithoutInspectionRequestsInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutAssignedInspectionsInput
@@ -1288,7 +1580,8 @@ export type InspectionRequestCreateWithoutWalletTransactionsInput = {
 
 export type InspectionRequestUncheckedCreateWithoutWalletTransactionsInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   companyId: string
   assignedToId?: string | null
@@ -1303,6 +1596,10 @@ export type InspectionRequestUncheckedCreateWithoutWalletTransactionsInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1335,9 +1632,14 @@ export type InspectionRequestUpdateWithoutWalletTransactionsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  auction?: Prisma.AuctionUpdateOneWithoutInspectionRequestsNestedInput
+  listing?: Prisma.ListingUpdateOneWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
@@ -1346,7 +1648,8 @@ export type InspectionRequestUpdateWithoutWalletTransactionsInput = {
 
 export type InspectionRequestUncheckedUpdateWithoutWalletTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1361,13 +1664,18 @@ export type InspectionRequestUncheckedUpdateWithoutWalletTransactionsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InspectionRequestCreateManyCompanyInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   assignedToId?: string | null
   assignedById?: string | null
@@ -1381,6 +1689,10 @@ export type InspectionRequestCreateManyCompanyInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1397,10 +1709,15 @@ export type InspectionRequestUpdateWithoutCompanyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
-  auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  auction?: Prisma.AuctionUpdateOneWithoutInspectionRequestsNestedInput
+  listing?: Prisma.ListingUpdateOneWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedInspectionRequestsNestedInput
@@ -1408,7 +1725,8 @@ export type InspectionRequestUpdateWithoutCompanyInput = {
 
 export type InspectionRequestUncheckedUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1422,6 +1740,10 @@ export type InspectionRequestUncheckedUpdateWithoutCompanyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
@@ -1429,7 +1751,8 @@ export type InspectionRequestUncheckedUpdateWithoutCompanyInput = {
 
 export type InspectionRequestUncheckedUpdateManyWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1443,13 +1766,18 @@ export type InspectionRequestUncheckedUpdateManyWithoutCompanyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InspectionRequestCreateManyRequesterInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   companyId: string
   assignedToId?: string | null
   assignedById?: string | null
@@ -1463,13 +1791,18 @@ export type InspectionRequestCreateManyRequesterInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type InspectionRequestCreateManyAssignedToInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   companyId: string
   assignedById?: string | null
@@ -1483,13 +1816,18 @@ export type InspectionRequestCreateManyAssignedToInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type InspectionRequestCreateManyAssignedByInput = {
   id?: string
-  auctionId: string
+  auctionId?: string | null
+  listingId?: string | null
   requestedById: string
   companyId: string
   assignedToId?: string | null
@@ -1503,6 +1841,10 @@ export type InspectionRequestCreateManyAssignedByInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1519,10 +1861,15 @@ export type InspectionRequestUpdateWithoutRequesterInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
-  auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  auction?: Prisma.AuctionUpdateOneWithoutInspectionRequestsNestedInput
+  listing?: Prisma.ListingUpdateOneWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedInspectionRequestsNestedInput
@@ -1530,7 +1877,8 @@ export type InspectionRequestUpdateWithoutRequesterInput = {
 
 export type InspectionRequestUncheckedUpdateWithoutRequesterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1544,6 +1892,10 @@ export type InspectionRequestUncheckedUpdateWithoutRequesterInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
@@ -1551,7 +1903,8 @@ export type InspectionRequestUncheckedUpdateWithoutRequesterInput = {
 
 export type InspectionRequestUncheckedUpdateManyWithoutRequesterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1565,6 +1918,10 @@ export type InspectionRequestUncheckedUpdateManyWithoutRequesterInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1581,10 +1938,15 @@ export type InspectionRequestUpdateWithoutAssignedToInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
-  auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  auction?: Prisma.AuctionUpdateOneWithoutInspectionRequestsNestedInput
+  listing?: Prisma.ListingUpdateOneWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedInspectionRequestsNestedInput
@@ -1592,7 +1954,8 @@ export type InspectionRequestUpdateWithoutAssignedToInput = {
 
 export type InspectionRequestUncheckedUpdateWithoutAssignedToInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1606,6 +1969,10 @@ export type InspectionRequestUncheckedUpdateWithoutAssignedToInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
@@ -1613,7 +1980,8 @@ export type InspectionRequestUncheckedUpdateWithoutAssignedToInput = {
 
 export type InspectionRequestUncheckedUpdateManyWithoutAssignedToInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1627,6 +1995,10 @@ export type InspectionRequestUncheckedUpdateManyWithoutAssignedToInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1643,10 +2015,15 @@ export type InspectionRequestUpdateWithoutAssignedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
-  auction?: Prisma.AuctionUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  auction?: Prisma.AuctionUpdateOneWithoutInspectionRequestsNestedInput
+  listing?: Prisma.ListingUpdateOneWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
@@ -1654,7 +2031,8 @@ export type InspectionRequestUpdateWithoutAssignedByInput = {
 
 export type InspectionRequestUncheckedUpdateWithoutAssignedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1668,6 +2046,10 @@ export type InspectionRequestUncheckedUpdateWithoutAssignedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
@@ -1675,7 +2057,8 @@ export type InspectionRequestUncheckedUpdateWithoutAssignedByInput = {
 
 export type InspectionRequestUncheckedUpdateManyWithoutAssignedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  auctionId?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1689,12 +2072,17 @@ export type InspectionRequestUncheckedUpdateManyWithoutAssignedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type InspectionRequestCreateManyAuctionInput = {
+export type InspectionRequestCreateManyListingInput = {
   id?: string
+  auctionId?: string | null
   requestedById: string
   companyId: string
   assignedToId?: string | null
@@ -1709,6 +2097,112 @@ export type InspectionRequestCreateManyAuctionInput = {
   completedAt?: Date | string | null
   result?: string | null
   internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InspectionRequestUpdateWithoutListingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInspectionRequestStatusFieldUpdateOperationsInput | $Enums.InspectionRequestStatus
+  paymentStatus?: Prisma.EnumInspectionPaymentStatusFieldUpdateOperationsInput | $Enums.InspectionPaymentStatus
+  serviceFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
+  auction?: Prisma.AuctionUpdateOneWithoutInspectionRequestsNestedInput
+  requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
+  assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
+  assignedBy?: Prisma.UserUpdateOneWithoutAssignedInspectionRequestsNestedInput
+}
+
+export type InspectionRequestUncheckedUpdateWithoutListingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumInspectionRequestStatusFieldUpdateOperationsInput | $Enums.InspectionRequestStatus
+  paymentStatus?: Prisma.EnumInspectionPaymentStatusFieldUpdateOperationsInput | $Enums.InspectionPaymentStatus
+  serviceFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
+}
+
+export type InspectionRequestUncheckedUpdateManyWithoutListingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  auctionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumInspectionRequestStatusFieldUpdateOperationsInput | $Enums.InspectionRequestStatus
+  paymentStatus?: Prisma.EnumInspectionPaymentStatusFieldUpdateOperationsInput | $Enums.InspectionPaymentStatus
+  serviceFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type InspectionRequestCreateManyAuctionInput = {
+  id?: string
+  listingId?: string | null
+  requestedById: string
+  companyId: string
+  assignedToId?: string | null
+  assignedById?: string | null
+  status?: $Enums.InspectionRequestStatus
+  paymentStatus?: $Enums.InspectionPaymentStatus
+  serviceFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentReference?: string | null
+  paidAt?: Date | string | null
+  scheduledAt?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  result?: string | null
+  internalNotes?: string | null
+  previewVideoUrl?: string | null
+  previewVideoPublicId?: string | null
+  previewDeliveredAt?: Date | string | null
+  previewTicketId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1725,9 +2219,14 @@ export type InspectionRequestUpdateWithoutAuctionInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutInspectionRequestNestedInput
+  listing?: Prisma.ListingUpdateOneWithoutInspectionRequestsNestedInput
   requester?: Prisma.UserUpdateOneRequiredWithoutInspectionRequestsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutInspectionRequestsNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutAssignedInspectionsNestedInput
@@ -1736,6 +2235,7 @@ export type InspectionRequestUpdateWithoutAuctionInput = {
 
 export type InspectionRequestUncheckedUpdateWithoutAuctionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1750,6 +2250,10 @@ export type InspectionRequestUncheckedUpdateWithoutAuctionInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutInspectionRequestNestedInput
@@ -1757,6 +2261,7 @@ export type InspectionRequestUncheckedUpdateWithoutAuctionInput = {
 
 export type InspectionRequestUncheckedUpdateManyWithoutAuctionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  listingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1771,6 +2276,10 @@ export type InspectionRequestUncheckedUpdateManyWithoutAuctionInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewVideoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previewDeliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  previewTicketId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1809,6 +2318,7 @@ export type InspectionRequestCountOutputTypeCountWalletTransactionsArgs<ExtArgs 
 export type InspectionRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   auctionId?: boolean
+  listingId?: boolean
   requestedById?: boolean
   companyId?: boolean
   assignedToId?: boolean
@@ -1823,10 +2333,15 @@ export type InspectionRequestSelect<ExtArgs extends runtime.Types.Extensions.Int
   completedAt?: boolean
   result?: boolean
   internalNotes?: boolean
+  previewVideoUrl?: boolean
+  previewVideoPublicId?: boolean
+  previewDeliveredAt?: boolean
+  previewTicketId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   walletTransactions?: boolean | Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs>
-  auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
+  auction?: boolean | Prisma.InspectionRequest$auctionArgs<ExtArgs>
+  listing?: boolean | Prisma.InspectionRequest$listingArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
@@ -1837,6 +2352,7 @@ export type InspectionRequestSelect<ExtArgs extends runtime.Types.Extensions.Int
 export type InspectionRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   auctionId?: boolean
+  listingId?: boolean
   requestedById?: boolean
   companyId?: boolean
   assignedToId?: boolean
@@ -1851,9 +2367,14 @@ export type InspectionRequestSelectCreateManyAndReturn<ExtArgs extends runtime.T
   completedAt?: boolean
   result?: boolean
   internalNotes?: boolean
+  previewVideoUrl?: boolean
+  previewVideoPublicId?: boolean
+  previewDeliveredAt?: boolean
+  previewTicketId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
+  auction?: boolean | Prisma.InspectionRequest$auctionArgs<ExtArgs>
+  listing?: boolean | Prisma.InspectionRequest$listingArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
@@ -1863,6 +2384,7 @@ export type InspectionRequestSelectCreateManyAndReturn<ExtArgs extends runtime.T
 export type InspectionRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   auctionId?: boolean
+  listingId?: boolean
   requestedById?: boolean
   companyId?: boolean
   assignedToId?: boolean
@@ -1877,9 +2399,14 @@ export type InspectionRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   completedAt?: boolean
   result?: boolean
   internalNotes?: boolean
+  previewVideoUrl?: boolean
+  previewVideoPublicId?: boolean
+  previewDeliveredAt?: boolean
+  previewTicketId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
+  auction?: boolean | Prisma.InspectionRequest$auctionArgs<ExtArgs>
+  listing?: boolean | Prisma.InspectionRequest$listingArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
@@ -1889,6 +2416,7 @@ export type InspectionRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.T
 export type InspectionRequestSelectScalar = {
   id?: boolean
   auctionId?: boolean
+  listingId?: boolean
   requestedById?: boolean
   companyId?: boolean
   assignedToId?: boolean
@@ -1903,14 +2431,19 @@ export type InspectionRequestSelectScalar = {
   completedAt?: boolean
   result?: boolean
   internalNotes?: boolean
+  previewVideoUrl?: boolean
+  previewVideoPublicId?: boolean
+  previewDeliveredAt?: boolean
+  previewTicketId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InspectionRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auctionId" | "requestedById" | "companyId" | "assignedToId" | "assignedById" | "status" | "paymentStatus" | "serviceFee" | "paymentReference" | "paidAt" | "scheduledAt" | "startedAt" | "completedAt" | "result" | "internalNotes" | "createdAt" | "updatedAt", ExtArgs["result"]["inspectionRequest"]>
+export type InspectionRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auctionId" | "listingId" | "requestedById" | "companyId" | "assignedToId" | "assignedById" | "status" | "paymentStatus" | "serviceFee" | "paymentReference" | "paidAt" | "scheduledAt" | "startedAt" | "completedAt" | "result" | "internalNotes" | "previewVideoUrl" | "previewVideoPublicId" | "previewDeliveredAt" | "previewTicketId" | "createdAt" | "updatedAt", ExtArgs["result"]["inspectionRequest"]>
 export type InspectionRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   walletTransactions?: boolean | Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs>
-  auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
+  auction?: boolean | Prisma.InspectionRequest$auctionArgs<ExtArgs>
+  listing?: boolean | Prisma.InspectionRequest$listingArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
@@ -1918,14 +2451,16 @@ export type InspectionRequestInclude<ExtArgs extends runtime.Types.Extensions.In
   _count?: boolean | Prisma.InspectionRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InspectionRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
+  auction?: boolean | Prisma.InspectionRequest$auctionArgs<ExtArgs>
+  listing?: boolean | Prisma.InspectionRequest$listingArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
   assignedBy?: boolean | Prisma.InspectionRequest$assignedByArgs<ExtArgs>
 }
 export type InspectionRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
+  auction?: boolean | Prisma.InspectionRequest$auctionArgs<ExtArgs>
+  listing?: boolean | Prisma.InspectionRequest$listingArgs<ExtArgs>
   requester?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.InspectionRequest$assignedToArgs<ExtArgs>
@@ -1936,7 +2471,8 @@ export type $InspectionRequestPayload<ExtArgs extends runtime.Types.Extensions.I
   name: "InspectionRequest"
   objects: {
     walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
-    auction: Prisma.$AuctionPayload<ExtArgs>
+    auction: Prisma.$AuctionPayload<ExtArgs> | null
+    listing: Prisma.$ListingPayload<ExtArgs> | null
     requester: Prisma.$UserPayload<ExtArgs>
     company: Prisma.$CompanyPayload<ExtArgs>
     assignedTo: Prisma.$UserPayload<ExtArgs> | null
@@ -1944,7 +2480,8 @@ export type $InspectionRequestPayload<ExtArgs extends runtime.Types.Extensions.I
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    auctionId: string
+    auctionId: string | null
+    listingId: string | null
     requestedById: string
     companyId: string
     assignedToId: string | null
@@ -1959,6 +2496,10 @@ export type $InspectionRequestPayload<ExtArgs extends runtime.Types.Extensions.I
     completedAt: Date | null
     result: string | null
     internalNotes: string | null
+    previewVideoUrl: string | null
+    previewVideoPublicId: string | null
+    previewDeliveredAt: Date | null
+    previewTicketId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["inspectionRequest"]>
@@ -2356,7 +2897,8 @@ readonly fields: InspectionRequestFieldRefs;
 export interface Prisma__InspectionRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   walletTransactions<T extends Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InspectionRequest$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  auction<T extends Prisma.AuctionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuctionDefaultArgs<ExtArgs>>): Prisma.Prisma__AuctionClient<runtime.Types.Result.GetResult<Prisma.$AuctionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  auction<T extends Prisma.InspectionRequest$auctionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InspectionRequest$auctionArgs<ExtArgs>>): Prisma.Prisma__AuctionClient<runtime.Types.Result.GetResult<Prisma.$AuctionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  listing<T extends Prisma.InspectionRequest$listingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InspectionRequest$listingArgs<ExtArgs>>): Prisma.Prisma__ListingClient<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   requester<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   company<T extends Prisma.CompanyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CompanyDefaultArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assignedTo<T extends Prisma.InspectionRequest$assignedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InspectionRequest$assignedToArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2392,6 +2934,7 @@ export interface Prisma__InspectionRequestClient<T, Null = never, ExtArgs extend
 export interface InspectionRequestFieldRefs {
   readonly id: Prisma.FieldRef<"InspectionRequest", 'String'>
   readonly auctionId: Prisma.FieldRef<"InspectionRequest", 'String'>
+  readonly listingId: Prisma.FieldRef<"InspectionRequest", 'String'>
   readonly requestedById: Prisma.FieldRef<"InspectionRequest", 'String'>
   readonly companyId: Prisma.FieldRef<"InspectionRequest", 'String'>
   readonly assignedToId: Prisma.FieldRef<"InspectionRequest", 'String'>
@@ -2406,6 +2949,10 @@ export interface InspectionRequestFieldRefs {
   readonly completedAt: Prisma.FieldRef<"InspectionRequest", 'DateTime'>
   readonly result: Prisma.FieldRef<"InspectionRequest", 'String'>
   readonly internalNotes: Prisma.FieldRef<"InspectionRequest", 'String'>
+  readonly previewVideoUrl: Prisma.FieldRef<"InspectionRequest", 'String'>
+  readonly previewVideoPublicId: Prisma.FieldRef<"InspectionRequest", 'String'>
+  readonly previewDeliveredAt: Prisma.FieldRef<"InspectionRequest", 'DateTime'>
+  readonly previewTicketId: Prisma.FieldRef<"InspectionRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"InspectionRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InspectionRequest", 'DateTime'>
 }
@@ -2830,6 +3377,44 @@ export type InspectionRequest$walletTransactionsArgs<ExtArgs extends runtime.Typ
   take?: number
   skip?: number
   distinct?: Prisma.WalletTransactionScalarFieldEnum | Prisma.WalletTransactionScalarFieldEnum[]
+}
+
+/**
+ * InspectionRequest.auction
+ */
+export type InspectionRequest$auctionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Auction
+   */
+  select?: Prisma.AuctionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Auction
+   */
+  omit?: Prisma.AuctionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuctionInclude<ExtArgs> | null
+  where?: Prisma.AuctionWhereInput
+}
+
+/**
+ * InspectionRequest.listing
+ */
+export type InspectionRequest$listingArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Listing
+   */
+  select?: Prisma.ListingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Listing
+   */
+  omit?: Prisma.ListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  where?: Prisma.ListingWhereInput
 }
 
 /**

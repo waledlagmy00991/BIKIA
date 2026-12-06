@@ -5,6 +5,7 @@ import {
     uploadCompanyDocumentsService,
     getCompanyVerificationService,
 } from "./company.verification.service.js";
+import { getCompanyVerificationDocument } from "./company.verification.document.service.js";
 
 const checkCompanyOwner = (req) => {
     if (!req.userData) {
@@ -54,7 +55,24 @@ const getCompanyVerificationController = asyncWrapper(
     }
 );
 
+const getVerificationDocumentController = asyncWrapper(
+    async (req, res) => {
+        checkCompanyOwner(req);
+        const { buffer, contentType, contentDisposition } =
+            await getCompanyVerificationDocument({
+                companyId: req.userData.companyId,
+                documentId: req.params.documentId,
+                disposition: req.query.disposition,
+            });
+        res.setHeader("Content-Type", contentType);
+        res.setHeader("Content-Disposition", contentDisposition);
+        res.setHeader("Cache-Control", "private, no-store");
+        res.send(buffer);
+    }
+);
+
 export {
     uploadCompanyDocumentsController,
     getCompanyVerificationController,
+    getVerificationDocumentController,
 };

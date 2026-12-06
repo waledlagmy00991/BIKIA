@@ -110,6 +110,13 @@ const serializeMessage = (message, userId) => ({
     body: message.body,
     senderId: message.senderId,
     mine: message.senderId === userId,
+    sender: message.sender
+        ? {
+            id: message.sender.id,
+            name: message.sender.name,
+            avatarUrl: message.sender.avatarUrl ?? null,
+        }
+        : null,
     createdAt: message.createdAt,
 });
 
@@ -164,6 +171,7 @@ const listConversations = async ({ userId, db = prisma }) => {
                     messages: {
                         orderBy: { createdAt: "desc" },
                         take: 1,
+                        include: { sender: { select: { id: true, name: true, avatarUrl: true } } },
                     },
                 },
             },
@@ -185,6 +193,13 @@ const listConversations = async ({ userId, db = prisma }) => {
                         body: lastMessage.body,
                         senderId: lastMessage.senderId,
                         mine: lastMessage.senderId === user.id,
+                        sender: lastMessage.sender
+                            ? {
+                                id: lastMessage.sender.id,
+                                name: lastMessage.sender.name,
+                                avatarUrl: lastMessage.sender.avatarUrl ?? null,
+                            }
+                            : null,
                         createdAt: lastMessage.createdAt,
                     }
                     : null,
@@ -213,6 +228,7 @@ const getConversation = async ({ orderId, userId, db = prisma }) => {
             where: { conversationId: stored.id },
             orderBy: { createdAt: "asc" },
             take: MESSAGE_LIMIT,
+            include: { sender: { select: { id: true, name: true, avatarUrl: true } } },
         })
         : [];
 
@@ -254,6 +270,7 @@ const sendChatMessage = async ({ orderId, userId, body, db = prisma }) => {
                 senderId: user.id,
                 body,
             },
+            include: { sender: { select: { id: true, name: true, avatarUrl: true } } },
         });
 
         await tx.conversation.update({

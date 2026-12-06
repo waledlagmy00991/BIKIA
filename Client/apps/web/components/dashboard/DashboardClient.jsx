@@ -41,12 +41,14 @@ import PermissionsSection from '../../../Dashboard/components/shared/sections/Pe
 import CompanyVerification from '../../../Dashboard/components/shared/sections/CompanyVerification/CompanyVerification';
 import { ConfirmDialog, Modal, Toast } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
-import WebsiteAdminDashboard from '../../../Dashboard/components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
+import WebsiteAdminDashboard, { ManagementPanel } from '../../../Dashboard/components/roles/WebsiteAdminDashboard/WebsiteAdminDashboard';
+import PreviewRequests from './PreviewRequests';
 import SupportOverviewSection from '../../../Dashboard/components/roles/SupportDashboard/SupportOverview';
 import SupportTicketsSection from '../../../Dashboard/components/roles/SupportDashboard/SupportTickets';
 import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/SupportInbox';
 import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard/components/roles/SupportDashboard/SupportReviews';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
+import DeliveryTermsGate from '@/components/orders/DeliveryTermsGate';
 
 async function authHeaders() {
   const token = await ensureAccessToken();
@@ -299,6 +301,10 @@ const PATHS = {
     </>
   ),
   spark: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />,
+  building: (
+    <path d="M3 21h18M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M10 21v-4h4v4M8 7h2M8 11h2M8 15h2M14 7h2M14 11h2M14 15h2" />
+  ),
+  play: <path d="M8 5.5v13l11-6.5-11-6.5Z" />,
 };
 
 function DashIcon({ name, size = 20, className, strokeWidth = 1.8 }) {
@@ -574,7 +580,7 @@ function MyListings({ listings = [], currentUserId = '', canManageCompany = fals
     const tone = LISTING_STATUS_TONE[status] ?? 'pending';
     const cardListing = archivedView
       ? normalizeArchivedCard(listing)
-      : status === 'PUBLISHED'
+      : status === 'PUBLISHED' || status === 'SOLD'
         ? listing
         : { ...listing, href: `/listings/${listing.id}/edit` };
     const footer = (
@@ -1410,6 +1416,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
   const [busyId, setBusyId] = useState('');
   const [notice, setNotice] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [pendingPay, setPendingPay] = useState(null);
   const orders = buildBuyerOrders(requests, auctionOrders);
   const hasDeadline = orders.some((order) => order.status === 'accepted' && order.deadline);
 
@@ -1420,6 +1427,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
   }, [hasDeadline]);
 
   const payOrder = async (order) => {
+    setPendingPay(null);
     setBusyId(order.id);
     setNotice('');
     try {
@@ -1477,7 +1485,18 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
     }
   };
 
-  return <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={payOrder} onConfirm={confirmDelivery} onReport={reportNotReceived} />;
+  return (
+    <>
+      <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={setPendingPay} onConfirm={confirmDelivery} onReport={reportNotReceived} />
+      <DeliveryTermsGate
+        open={Boolean(pendingPay)}
+        busy={busyId === pendingPay?.id}
+        confirmLabel={t('orders.terms.confirm')}
+        onConfirm={() => pendingPay && payOrder(pendingPay)}
+        onClose={() => setPendingPay(null)}
+      />
+    </>
+  );
 }
 
 function SellerOrders({ requests = [], auctions = [], available = true, loading = false }) {
@@ -2426,10 +2445,28 @@ const SUPPORT_NAV_ITEMS = [
   { key: 'home', icon: 'home', section: 'home' },
   { key: 'chat', icon: 'chat', section: 'messages', labelKey: 'sup.nav.tickets' },
   { key: 'notifications', icon: 'bell', section: 'notifications' },
+  { key: 'mgmtUsers', icon: 'users', section: 'mgmt-users', labelKey: 'sup.nav.mgmtUsers' },
+  { key: 'mgmtCompanies', icon: 'building', section: 'mgmt-companies', labelKey: 'sup.nav.mgmtCompanies' },
+  { key: 'mgmtListings', icon: 'tag', section: 'mgmt-listings', labelKey: 'sup.nav.mgmtListings' },
+  { key: 'mgmtOrders', icon: 'orders', section: 'mgmt-orders', labelKey: 'sup.nav.mgmtOrders' },
+  { key: 'mgmtAuctions', icon: 'auctions', section: 'mgmt-auctions', labelKey: 'sup.nav.mgmtAuctions' },
+  { key: 'mgmtRequests', icon: 'inbox', section: 'mgmt-requests', labelKey: 'sup.nav.mgmtRequests' },
+  { key: 'previews', icon: 'play', section: 'previews', labelKey: 'sup.nav.previews' },
+  { key: 'mgmtVerification', icon: 'shield', section: 'mgmt-verification', labelKey: 'sup.nav.mgmtVerification' },
   { key: 'reviewListings', icon: 'shield', section: 'review-listings', labelKey: 'sup.nav.reviewListings' },
   { key: 'reviewAuctions', icon: 'tag', section: 'review-auctions', labelKey: 'sup.nav.reviewAuctions' },
   { key: 'settings', icon: 'settings', section: 'settings' },
 ];
+
+const SUPPORT_MGMT_SECTIONS = {
+  'mgmt-users': 'users',
+  'mgmt-companies': 'companies',
+  'mgmt-listings': 'listings',
+  'mgmt-orders': 'orders',
+  'mgmt-auctions': 'auctions',
+  'mgmt-requests': 'requests',
+  'mgmt-verification': 'verification',
+};
 
 const DRIVER_NAV_ITEMS = [
   { key: 'home', icon: 'home', section: 'home' },
@@ -2493,6 +2530,8 @@ function navItemsForRole(role) {
   if (role === 'DRIVER') return DRIVER_NAV_ITEMS;
   return SUPPORT_NAV_ITEMS;
 }
+
+const EMPTY_SECTIONS = {};
 
 function isActive(item, pathname, activeSection) {
   if (item.section) return activeSection === item.section;
@@ -2633,11 +2672,13 @@ export default function DashboardClient({
     window.addEventListener('bikia-auth-change', init);
     window.addEventListener('storage', init);
     window.addEventListener('bikia:addresses-updated', syncAddresses);
+    window.addEventListener('bikia:data-refresh', init);
     return () => {
       live = false;
       window.removeEventListener('bikia-auth-change', init);
       window.removeEventListener('storage', init);
       window.removeEventListener('bikia:addresses-updated', syncAddresses);
+      window.removeEventListener('bikia:data-refresh', init);
     };
   }, [profile, router]);
 
@@ -2746,7 +2787,7 @@ export default function DashboardClient({
   const [permissionNotice, setPermissionNotice] = useState(null);
   const [supportTicket, setSupportTicket] = useState(null);
 
-  const refreshCompanyMembers = () => {
+  const refreshCompanyMembers = useCallback(() => {
     if (!canManagePermissions || !getAccessToken()) return Promise.resolve();
     setMembersLoading(true);
     return getCompanyMembers()
@@ -2760,7 +2801,15 @@ export default function DashboardClient({
       .finally(() => {
         setMembersLoading(false);
       });
-  };
+  }, [canManagePermissions, t]);
+
+  useEffect(() => {
+    const onRefresh = () => {
+      refreshCompanyMembers().catch(() => {});
+    };
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [refreshCompanyMembers]);
 
   useEffect(() => {
     if (!canManagePermissions || !getAccessToken()) return undefined;
@@ -2922,6 +2971,16 @@ export default function DashboardClient({
             <SupportReviewAuctions t={t} language={lang} />
           </DashboardView>
         )}
+        {kind === 'SUPPORT' && SUPPORT_MGMT_SECTIONS[activeSection] && (
+          <DashboardView title={t(navItems.find((item) => item.section === activeSection)?.labelKey ?? '')}>
+            <ManagementPanel section={SUPPORT_MGMT_SECTIONS[activeSection]} />
+          </DashboardView>
+        )}
+        {kind === 'SUPPORT' && activeSection === 'previews' && (
+          <DashboardView title={t('sup.nav.previews')}>
+            <PreviewRequests />
+          </DashboardView>
+        )}
         {kind === 'SUPPORT' && activeRole !== 'SUPPORT' && activeSection === 'orders' && (
           <DashboardView title={t('bd.nav.orders')}>
             <div className="db-centeredEmpty">
@@ -2980,6 +3039,7 @@ export default function DashboardClient({
             <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onInviteMember={inviteMember} />
           </DashboardView>
         )}
+        {activeSection === 'notifications' && <NotificationsSection />}
         {activeSection === 'verification' && OWNER_ROLES.includes(activeRole) && (
           <DashboardView title={t('dash.nav.verification')}>
             <CompanyVerification lang={lang} hideTitle />

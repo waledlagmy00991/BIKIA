@@ -50,6 +50,14 @@ function useReviewQueue({ language, fetchPage, emptyKey }) {
     load(page);
   }, [page, load]);
 
+  useEffect(() => {
+    const onRefresh = () => {
+      void load(page);
+    };
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [page, load]);
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;

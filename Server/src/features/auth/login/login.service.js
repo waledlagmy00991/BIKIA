@@ -38,6 +38,9 @@ const loginService = async ({ email, password }) => {
 
   // Check the user's account status
   if (user.status !== "ACTIVE") {
+    if (user.status === "INACTIVE") {
+      throw generateError("Your account is inactive. An admin will activate your account soon.", 403)
+    }
     throw generateError("Your account is not active", 403)
 
   }

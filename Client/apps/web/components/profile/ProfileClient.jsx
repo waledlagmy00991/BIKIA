@@ -29,6 +29,7 @@ import {
   StatStrip,
 } from './ProfileFeedSections';
 import s from './ProfileClient.module.css';
+import { ProfileSkeleton } from '@/components/shared/Skeletons';
 
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const AVATAR_MAX = 5 * 1024 * 1024;
@@ -271,7 +272,7 @@ export default function ProfileClient() {
   };
 
   if (state.status === 'loading') {
-    return <p className="dash-sub">{t('auth.loading')}</p>;
+    return <ProfileSkeleton />;
   }
   if (state.status === 'error' || !me) {
     return <p className="dash-sub">{t('prof.loadError')}</p>;

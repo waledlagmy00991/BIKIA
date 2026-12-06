@@ -16,6 +16,7 @@ import {
   StatStrip,
 } from './ProfileFeedSections';
 import s from './ProfileClient.module.css';
+import { ProfileSkeleton } from '@/components/shared/Skeletons';
 
 export default function MemberProfileClient({ userId }) {
   const { t, lang } = usePreferences();
@@ -44,7 +45,7 @@ export default function MemberProfileClient({ userId }) {
   if (state.status === 'loading') {
     return (
       <div className={s.pageWrap}>
-        <p className={s.muted}>{t('auth.loading')}</p>
+        <ProfileSkeleton />
       </div>
     );
   }

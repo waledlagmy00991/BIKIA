@@ -6,6 +6,8 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getConversation, sendChatMessage } from "@/api/chats";
 import { getSocket } from "@/lib/socket";
 import { formatDateTime } from "@/components/orders/format";
+import MessageAvatar from "./MessageAvatar";
+import { ChatSkeleton } from "@/components/shared/Skeletons";
 import Icon from "../../../Dashboard/components/shared/sections/icons";
 import "../../../Dashboard/components/shared/sections/Messages/chat.css";
 import "../../../Dashboard/components/roles/SupportDashboard/support.css";
@@ -53,6 +55,12 @@ export default function OrderChatClient({ orderId, onBack }) {
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => clearInterval(timer);
+  }, [load]);
+
+  useEffect(() => {
+    const onRefresh = () => load();
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
   }, [load]);
 
   useEffect(() => {
@@ -122,7 +130,7 @@ export default function OrderChatClient({ orderId, onBack }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length, orderId]);
 
-  if (state.loading) return <p className={styles.info}>{t("common.loading")}</p>;
+  if (state.loading) return <ChatSkeleton />;
   if (state.error) return <p className={styles.error}>{state.error || t("chat.loadError")}</p>;
   if (!conversation) return <p className={styles.empty}>{t("chat.empty")}</p>;
 
@@ -160,13 +168,16 @@ export default function OrderChatClient({ orderId, onBack }) {
             {messages.map((message) => (
               <div
                 key={message.id}
-                className={`sup-bubble ${message.mine ? "sup-bubbleMine" : ""}`}
+                className={`sup-msg ${message.mine ? "sup-msgEnd" : ""}`}
               >
-                <div className="sup-bubbleMeta">
-                  <strong>{message.mine ? t("chat.you") : conversation.counterpartyCompany}</strong>
-                  <small>{formatDateTime(lang, message.createdAt)}</small>
+                <MessageAvatar name={message.sender?.name} avatarUrl={message.sender?.avatarUrl} />
+                <div className={`sup-bubble ${message.mine ? "sup-bubbleMine" : ""}`}>
+                  <div className="sup-bubbleMeta">
+                    <strong>{message.sender?.name ?? (message.mine ? t("chat.you") : conversation.counterpartyCompany)}</strong>
+                    <small>{formatDateTime(lang, message.createdAt)}</small>
+                  </div>
+                  <p>{message.body}</p>
                 </div>
-                <p>{message.body}</p>
               </div>
             ))}
           </div>

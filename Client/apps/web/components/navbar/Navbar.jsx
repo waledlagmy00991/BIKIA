@@ -325,6 +325,9 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                 )}
               </span>
               {t('nav.notifications')}
+              {notifications.unreadCount > 0 && (
+                <span className={styles.sheetNotifCount}>{notifications.unreadCount > 9 ? '9+' : notifications.unreadCount}</span>
+              )}
               <Icon name="chevron" size={18} className={styles.sheetChevron} />
             </button>
             <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>

@@ -11,9 +11,64 @@
 
 .wad-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
   margin-bottom: 18px;
+}
+
+.wad-stats .bikia-stat-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.wad-stats .bikia-stat-inner {
+  gap: 8px;
+}
+
+.wad-stats .bikia-stat-head {
+  padding-bottom: 8px;
+  gap: 8px;
+}
+
+.wad-stats .bikia-stat-headMain {
+  gap: 8px;
+}
+
+.wad-stats .bikia-stat-iconBox {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.wad-stats .bikia-stat-iconBox svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wad-stats .bikia-stat-title {
+  font-size: 12px;
+}
+
+.wad-stats .bikia-stat-sub {
+  font-size: 10.5px;
+  margin-top: 1px;
+}
+
+.wad-stats .bikia-stat-metrics {
+  margin-top: 2px;
+}
+
+.wad-stats .bikia-stat-metricLabel {
+  font-size: 10.5px;
+}
+
+.wad-stats .bikia-stat-metricValue {
+  font-size: 17px;
+  margin-top: 2px;
+}
+
+.wad-stats .bikia-stat-spark {
+  display: none;
 }
 
 .wad-groupTitle {
@@ -357,6 +412,10 @@
   padding-inline-start: 24px;
 }
 
+.wad-shell .dashboard-content {
+  padding-top: 56px;
+}
+
 .wad-shell .db-rail,
 .wad-shell .db-drawer {
   --ink-strong: #fff;
@@ -538,4 +597,43 @@ a.wad-btn {
 .wad-reasonField textarea:focus-visible {
   outline: 2px solid var(--neon);
   outline-offset: 1px;
+}
+
+.wad-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--neon);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wad-link:hover {
+  color: var(--neon-soft);
+}
+
+.wad-modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 8, 6, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.wad-modal {
+  width: min(760px, 100%);
+  max-height: 80vh;
+  overflow: auto;
+  background: var(--dash-card, var(--card, #1b211d));
+  color: var(--ink, #eef0ea);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 18px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
 }

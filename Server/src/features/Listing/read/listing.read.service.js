@@ -222,7 +222,7 @@ export async function getListingByIdService(listingId) {
   const listing = await prisma.listing.findFirst({
     where: {
       id: listingId,
-      status: "PUBLISHED",
+      status: { in: ["PUBLISHED", "SOLD"] },
     },
     include: LISTING_INCLUDE,
   });

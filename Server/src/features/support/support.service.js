@@ -199,7 +199,7 @@ const listSupportConversations = async ({ status, limit = 100, db = prisma }) =>
             messages: {
                 orderBy: { createdAt: "desc" },
                 take: 1,
-                include: { sender: { select: { id: true, name: true, email: true } } },
+                include: { sender: { select: { id: true, name: true, email: true, avatarUrl: true } } },
             },
         },
     });
@@ -226,7 +226,7 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
     const ticket = await db.supportTicket.findUnique({
         where: { id: ticketId },
         include: {
-            user: { select: { id: true, name: true, email: true } },
+            user: { select: { id: true, name: true, email: true, avatarUrl: true } },
             assignedTo: { select: { id: true, name: true } },
             order: {
                 select: {
@@ -239,7 +239,7 @@ const getSupportTicket = async ({ ticketId, userId, roles, db = prisma }) => {
             },
             messages: {
                 orderBy: { createdAt: "asc" },
-                include: { sender: { select: { id: true, name: true } } },
+                include: { sender: { select: { id: true, name: true, avatarUrl: true } } },
             },
         },
     });
@@ -281,7 +281,7 @@ const replySupportTicket = async ({ ticketId, userId, roles, message, db = prism
         if (!isStaff && ticket.userId !== userId) {
             throw generateError("Support ticket not found", 404);
         }
-        if (!isStaff && ["OPEN", "RESOLVED", "CLOSED"].includes(ticket.status)) {
+        if (!isStaff && ["RESOLVED", "CLOSED"].includes(ticket.status)) {
             throw generateError("Replies are not allowed on this ticket", 409);
         }
         const created = await tx.supportTicketMessage.create({

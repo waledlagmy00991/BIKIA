@@ -87,7 +87,9 @@ export default function ListingActions({ listing, viewerInspection }) {
       router.refresh();
       return { ok: true, inspection: payload?.data };
     } catch (err) {
-      return { ok: false, code: err?.data?.code ?? 'unavailableService' };
+      const code = err?.data?.code ??
+        (String(err?.message ?? '').includes('BAME') ? 'insufficientBalance' : 'unavailableService');
+      return { ok: false, code };
     }
   };
 
@@ -128,6 +130,7 @@ export default function ListingActions({ listing, viewerInspection }) {
   }, []);
 
   const canManage = canViewerManageListing(viewer, listing);
+  const isSold = String(listing.status ?? '').toUpperCase() === 'SOLD';
 
   const confirmDelete = async () => {
     if (deleting) return;
@@ -191,6 +194,14 @@ export default function ListingActions({ listing, viewerInspection }) {
           </div>,
           document.body,
         )}
+      </div>
+    );
+  }
+
+  if (isSold) {
+    return (
+      <div className={styles.actionRow}>
+        <span className={styles.status}>{t('listings.manage.status.SOLD')}</span>
       </div>
     );
   }

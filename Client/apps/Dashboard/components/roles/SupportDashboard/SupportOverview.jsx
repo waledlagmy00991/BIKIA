@@ -5,6 +5,7 @@ import { createTranslator } from '@bikia/i18n/dictionaries';
 import StatCard from '../../shared/StatCard';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import './support.css';
+import { get } from '../../../../web/api/client';
 import {
   listSupportDisputes,
   listSupportReports,
@@ -13,14 +14,6 @@ import {
 
 const TICKET_STATUSES = ['OPEN', 'IN_PROGRESS', 'WAITING_FOR_USER'];
 
-function statusTone(status) {
-  if (status === 'OPEN') return 'warn';
-  if (status === 'IN_PROGRESS') return 'info';
-  if (status === 'WAITING_FOR_USER') return 'neutral';
-  if (status === 'RESOLVED') return 'ok';
-  return 'muted';
-}
-
 async function totalOf(request) {
   try {
     const res = await request;
@@ -28,6 +21,14 @@ async function totalOf(request) {
   } catch {
     return null;
   }
+}
+
+function statusTone(status) {
+  if (status === 'OPEN') return 'warn';
+  if (status === 'IN_PROGRESS') return 'info';
+  if (status === 'WAITING_FOR_USER') return 'neutral';
+  if (status === 'RESOLVED') return 'ok';
+  return 'muted';
 }
 
 export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
@@ -39,6 +40,13 @@ export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
   const [counts, setCounts] = useState(null);
   const [recent, setRecent] = useState([]);
   const [failed, setFailed] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const onRefresh = () => setRefreshTick((v) => v + 1);
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -52,19 +60,31 @@ export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
       totalOf(listSupportDisputes({ status: 'OPEN', limit: 1 })),
       totalOf(listSupportReports({ status: 'OPEN', limit: 1 })),
       listSupportTickets({ limit: 5 }).catch(() => null),
-    ]).then(([statuses, disputes, reports, recentRes]) => {
+      get('/admin/dashboard').catch(() => null),
+    ]).then(([statuses, disputes, reports, recentRes, dashRes]) => {
       if (!live) return;
-      setCounts({ statuses, disputes, reports });
+      setCounts({
+        statuses,
+        disputes,
+        reports,
+        totals: dashRes?.data?.totals ?? null,
+      });
       setRecent(Array.isArray(recentRes?.data?.items) ? recentRes.data.items : []);
-      setFailed(statuses.every((v) => v === null) && disputes === null && reports === null);
+      setFailed(
+        statuses.every((v) => v === null) &&
+          disputes === null &&
+          reports === null &&
+          !dashRes?.data?.totals,
+      );
     });
     return () => {
       live = false;
     };
-  }, []);
+  }, [refreshTick]);
 
   const num = (value) => (value === null || value === undefined ? '—' : value);
   const available = counts !== null && !failed;
+  const totals = counts?.totals ?? null;
 
   const cards = [
     { key: 'open', label: s('ov.kpi.open'), value: counts ? num(counts.statuses[0]) : '—' },
@@ -72,6 +92,10 @@ export default function SupportOverview({ t, language = 'en', onOpenTicket }) {
     { key: 'waiting', label: s('ov.kpi.waiting'), value: counts ? num(counts.statuses[2]) : '—' },
     { key: 'disputes', label: s('ov.kpi.disputes'), value: counts ? num(counts.disputes) : '—' },
     { key: 'reports', label: s('ov.kpi.reports'), value: counts ? num(counts.reports) : '—' },
+    { key: 'users', label: s('ov.kpi.users'), value: totals ? num(totals.users) : '—' },
+    { key: 'companies', label: s('ov.kpi.companies'), value: totals ? num(totals.companies) : '—' },
+    { key: 'listings', label: s('ov.kpi.listings'), value: totals ? num(totals.listings) : '—' },
+    { key: 'orders', label: s('ov.kpi.orders'), value: totals ? num(totals.orders) : '—' },
   ];
 
   return (

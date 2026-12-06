@@ -1,0 +1,74 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow-y: auto;
+  background: var(--bg, #0e1210);
+}
+
+.btn {
+  position: fixed;
+  inset-block-start: 86px;
+  inset-inline-end: 18px;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--line, rgba(128, 128, 128, 0.25));
+  border-radius: 50%;
+  background: var(--card, rgba(20, 24, 22, 0.85));
+  color: var(--ink, #eef0ea);
+  cursor: pointer;
+  box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--neon, #68a854);
+  color: var(--neon, #8fe05e);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--neon, #68a854);
+  outline-offset: 3px;
+}
+
+.spin {
+  animation: refreshSpin 0.8s linear infinite;
+}
+
+@keyframes refreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skNavItem {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+}
+
+.skNavIcon {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 8px;
+}
+
+.skStatIcon {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 12px;
+}
+
+.skChart {
+  display: block;
+  inline-size: 100%;
+  block-size: 288px;
+  border-radius: 16px;
+}

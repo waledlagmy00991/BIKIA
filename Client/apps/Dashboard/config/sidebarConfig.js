@@ -52,6 +52,13 @@ const DASHBOARD_GROUPS = [
     sections: [
       section('overview', 'bd.nav.home', 'overview', SUPPORT_MENU_ROLES),
       section('tickets', 'sup.nav.tickets', 'tickets', SUPPORT_MENU_ROLES),
+      section('mgmtUsers', 'sup.nav.mgmtUsers', 'users', SUPPORT_MENU_ROLES),
+      section('mgmtCompanies', 'sup.nav.mgmtCompanies', 'companies', SUPPORT_MENU_ROLES),
+      section('mgmtListings', 'sup.nav.mgmtListings', 'listings', SUPPORT_MENU_ROLES),
+      section('mgmtOrders', 'sup.nav.mgmtOrders', 'orders', SUPPORT_MENU_ROLES),
+      section('mgmtAuctions', 'sup.nav.mgmtAuctions', 'auctions', SUPPORT_MENU_ROLES),
+      section('mgmtRequests', 'sup.nav.mgmtRequests', 'requests', SUPPORT_MENU_ROLES),
+      section('mgmtVerification', 'sup.nav.mgmtVerification', 'verification', SUPPORT_MENU_ROLES),
       section('messages', 'bd.nav.chat', 'messages', SUPPORT_MENU_ROLES),
       section('notifications', 'bd.nav.notifications', 'notifications', SUPPORT_MENU_ROLES),
       section('profile', 'dash.nav.profile', 'profile', SUPPORT_MENU_ROLES),

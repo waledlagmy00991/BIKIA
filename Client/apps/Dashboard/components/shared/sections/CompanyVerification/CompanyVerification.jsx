@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import FlairButton from '@bikia/ui/FlairButton';
-import { ensureAccessToken } from '../../../../../web/api/client';
+import { ensureAccessToken, getBlob } from '../../../../../web/api/client';
 import { getMyVerification, uploadVerificationDocuments } from '../../../../../web/api/companyVerification';
 import { createTranslator } from '@bikia/i18n/dictionaries';
 import { Toast } from '../Orders/components/Feedback';
@@ -104,16 +104,27 @@ export default function CompanyVerification({ lang, hideTitle = false }) {
 
   const documentFor = (type) => documents.find((doc) => doc.documentType === type);
 
+  const [viewingId, setViewingId] = useState(null);
+  const viewDocument = async (doc) => {
+    if (!doc?.id || viewingId) return;
+    setViewingId(doc.id);
+    try {
+      const { blob } = await getBlob(`/auth/company-verification/documents/${doc.id}?disposition=inline`);
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      setToast({ text: s('loadErr'), k: Date.now() });
+    } finally {
+      setViewingId(null);
+    }
+  };
+
   return (
     <div className="ux-root cver" dir={dir}>
       <PageIntro
         title={hideTitle ? null : s('title')}
         subtitle={s('subtitle')}
-        actions={
-          <FlairButton type="button" className="ux-btnFlair ux-btnFlairSoft" disabled={loading || busy} onClick={load}>
-            {s('refresh')}
-          </FlairButton>
-        }
       />
 
       {loading && !data ? (
@@ -157,7 +168,9 @@ export default function CompanyVerification({ lang, hideTitle = false }) {
                         <div className="cver-docMeta">
                           <span>{s('submittedOn')}: {date(new Date(doc.createdAt))}</span>
                           {doc.reviewedAt && <span>{s('reviewedOn')}: {date(new Date(doc.reviewedAt))}</span>}
-                          <a href={doc.url} target="_blank" rel="noopener noreferrer">{s('view')}</a>
+                          <button type="button" className="cver-view" disabled={viewingId === doc.id} onClick={() => viewDocument(doc)}>
+                            {viewingId === doc.id ? '…' : s('view')}
+                          </button>
                         </div>
                       )}
                     </li>

@@ -218,11 +218,15 @@ const updateCompanyMember = asyncWrapper(async (req, res) => {
 const removeCompanyMember = asyncWrapper(async (req, res) => {
   const { targetUser } = await requireValidMemberTarget(req);
 
+  const ownerRole = await prisma.role.findUnique({ where: { name: "OWNER" } });
+
   await prisma.user.update({
     where: { id: targetUser.id },
     data: {
       status: "INACTIVE",
       refreshToken: null,
+      companyId: null,
+      ...(ownerRole ? { roles: { set: [{ id: ownerRole.id }] } } : {}),
     },
   });
 

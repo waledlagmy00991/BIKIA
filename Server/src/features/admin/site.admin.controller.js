@@ -1,5 +1,6 @@
 import asyncWrapper from "../../middlewares/async.wrapper.js";
 import generateError from "../../utils/generate.error.js";
+import { getCompanyVerificationDocument } from "../auth/companyVerification/company.verification.document.service.js";
 import {
     assignInspection,
     cancelAdminAuction,
@@ -17,12 +18,14 @@ import {
     listAdminListings,
     listAdminNotifications,
     listAdminOrders,
+    listAdminPurchaseRequests,
     listAdminUsers,
     listAdminWallets,
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
     markAllAdminNotificationsRead,
+    removeAdminListing,
     resolveAdminDispute,
     reviewCompanyVerification,
     reviewListing,
@@ -107,6 +110,19 @@ const getCompanyController = asyncWrapper(async (req, res) => {
     res.status(200).json({ success: true, data });
 });
 
+const getAdminCompanyDocumentController = asyncWrapper(async (req, res) => {
+    const { buffer, contentType, contentDisposition } =
+        await getCompanyVerificationDocument({
+            companyId: requireUuid(req.params.companyId, "companyId"),
+            documentId: requireUuid(req.params.documentId, "documentId"),
+            disposition: req.query.disposition,
+        });
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Disposition", contentDisposition);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(buffer);
+});
+
 const reviewCompanyController = asyncWrapper(async (req, res) => {
     const data = await reviewCompanyVerification({
         companyId: requireUuid(req.params.companyId, "companyId"),
@@ -166,6 +182,30 @@ const listAuctionsController = asyncWrapper(async (req, res) => {
 const cancelAuctionController = asyncWrapper(async (req, res) => {
     const data = await cancelAdminAuction({
         auctionId: requireUuid(req.params.auctionId, "auctionId"),
+        actorId: req.userData.userId,
+        reason: req.body.reason,
+    });
+    res.status(200).json({ success: true, data });
+});
+
+const listPurchaseRequestsController = asyncWrapper(async (req, res) => {
+    const status = enumValue(
+        req.query.status,
+        new Set(["PENDING", "APPROVED", "PAID", "REJECTED", "CANCELLED", "EXPIRED", "PRICE_CHANGE_PENDING"]),
+        "purchase request status"
+    );
+    const data = await listAdminPurchaseRequests({
+        status,
+        q: trimmedQuery(req.query.q),
+        page: req.query.page,
+        limit: req.query.limit,
+    });
+    res.status(200).json({ success: true, data });
+});
+
+const removeListingController = asyncWrapper(async (req, res) => {
+    const data = await removeAdminListing({
+        listingId: requireUuid(req.params.listingId, "listingId"),
         actorId: req.userData.userId,
         reason: req.body.reason,
     });
@@ -357,6 +397,7 @@ export {
     dashboardController,
     deleteNotificationController,
     financeController,
+    getAdminCompanyDocumentController,
     getCompanyController,
     getListingController,
     getOrderController,
@@ -369,11 +410,13 @@ export {
     listListingsController,
     listNotificationsController,
     listOrdersController,
+    listPurchaseRequestsController,
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
     markAllNotificationsReadController,
     markNotificationReadController,
+    removeListingController,
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,

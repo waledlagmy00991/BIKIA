@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { auctionAction } from '@/api/auctions';
 import FlairButton from '@bikia/ui/FlairButton';
+import DeliveryTermsGate from '@/components/orders/DeliveryTermsGate';
 import styles from './AuctionSettlementAction.module.css';
 
 const pad = (value) => String(value).padStart(2, '0');
@@ -22,6 +23,7 @@ export default function AuctionSettlementAction({ auction, viewer }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [pendingAction, setPendingAction] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const lastRefresh = useRef(0);
   const deadline = viewer?.deadline ? Date.parse(viewer.deadline) : null;
@@ -41,6 +43,7 @@ export default function AuctionSettlementAction({ auction, viewer }) {
   }, [deadline, now, router]);
 
   const runAction = async (action) => {
+    setPendingAction(null);
     setBusy(true);
     setError('');
     try {
@@ -124,6 +127,13 @@ export default function AuctionSettlementAction({ auction, viewer }) {
           {t(`auc.bid.err.${error}`)}
         </p>
       )}
+      <DeliveryTermsGate
+        open={Boolean(pendingAction)}
+        busy={busy}
+        confirmLabel={t(pendingAction === 'pay' ? 'orders.terms.confirm' : 'auc.settlement.accept')}
+        onConfirm={() => pendingAction && runAction(pendingAction)}
+        onClose={() => setPendingAction(null)}
+      />
     </section>
   );
 }

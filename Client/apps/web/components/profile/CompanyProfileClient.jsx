@@ -15,6 +15,7 @@ import {
   StatStrip,
 } from './ProfileFeedSections';
 import s from './ProfileClient.module.css';
+import { ProfileSkeleton } from '@/components/shared/Skeletons';
 
 const COPY = {
   en: {
@@ -58,7 +59,7 @@ export default function CompanyProfileClient({ companyId }) {
   if (state.status === 'loading') {
     return (
       <div className={s.pageWrap}>
-        <p className={s.muted}>{c.loading}</p>
+        <ProfileSkeleton />
       </div>
     );
   }

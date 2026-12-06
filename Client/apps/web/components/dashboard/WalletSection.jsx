@@ -7,6 +7,7 @@ import { getMe } from '@/api/auth';
 import PaymentReceipt from '@/components/payments/PaymentReceipt';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import s from './WalletSection.module.css';
+import { CardsSkeleton } from '@/components/shared/Skeletons';
 
 const PRESETS = ['100', '250', '500', '1000', '5000'];
 const TRANSFER_PRESETS = ['50', '100', '250', '500'];
@@ -218,6 +219,12 @@ export default function WalletSection() {
   }, [load]);
 
   useEffect(() => {
+    const onRefresh = () => load();
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
+  }, [load]);
+
+  useEffect(() => {
     const paymentStatus = searchParams.get('paymentStatus');
     if (paymentStatus === 'PAID') {
       setNotice({ kind: 'ok', text: c.paidOk });
@@ -382,12 +389,7 @@ export default function WalletSection() {
   };
 
   if (state.status === 'loading') {
-    return (
-      <div className={s.wskel} aria-hidden="true">
-        <div className={s.wskel} style={{ minHeight: 18, maxWidth: '55%', margin: '22px' }} />
-        <div className={s.wskel} style={{ minHeight: 14, maxWidth: '80%', margin: '0 22px 22px' }} />
-      </div>
-    );
+    return <CardsSkeleton count={3} />;
   }
   if (state.status === 'error' || !state.data) {
     return <p className={s.noticeErr}>{c.loadErr}</p>;

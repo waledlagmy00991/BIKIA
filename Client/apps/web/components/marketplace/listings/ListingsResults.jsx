@@ -2,8 +2,7 @@ import Link from 'next/link';
 import ListingCard from './ListingCard';
 import styles from './listings.module.css';
 
-export default async function ListingsResults({ resultsPromise, t, filtered }) {
-  const results = await resultsPromise;
+export default function ListingsResults({ results = [], t, filtered }) {
 
   if (results.length > 0) {
     return (

@@ -12,6 +12,7 @@ import {
   updateTicketStatus,
 } from '../../../../web/api/support';
 import { getSocket } from '../../../../web/lib/socket';
+import MessageAvatar from '../../../../web/components/chat/MessageAvatar';
 import Badge from '../../shared/sections/Orders/components/Badge';
 import { Toast } from '../../shared/sections/Orders/components/Feedback';
 import './support.css';
@@ -60,6 +61,7 @@ export default function SupportInbox({ t, language = 'en' }) {
   const [internalReply, setInternalReply] = useState(false);
   const [sending, setSending] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [toast, setToast] = useState(null);
   const messagesRef = useRef(null);
   const socketRef = useRef(null);
@@ -82,6 +84,14 @@ export default function SupportInbox({ t, language = 'en' }) {
 
   useEffect(() => {
     loadTickets();
+  }, [loadTickets]);
+
+  useEffect(() => {
+    const onRefresh = () => {
+      void loadTickets(true);
+    };
+    window.addEventListener('bikia:data-refresh', onRefresh);
+    return () => window.removeEventListener('bikia:data-refresh', onRefresh);
   }, [loadTickets]);
 
   useEffect(() => {
@@ -213,24 +223,27 @@ export default function SupportInbox({ t, language = 'en' }) {
     }
   };
 
-  const completeTicket = async () => {
-    if (!selectedId || completing) return;
-    setCompleting(true);
+  const setTicketStatus = async (status, setBusy, doneText) => {
+    if (!selectedId || !setBusy) return;
+    setBusy(true);
     try {
-      await updateTicketStatus(selectedId, 'RESOLVED');
+      await updateTicketStatus(selectedId, status);
       const sock = socketRef.current;
       if (sock?.connected) {
-        sock.emit('ticket:status', { ticketId: selectedId, status: 'RESOLVED' });
+        sock.emit('ticket:status', { ticketId: selectedId, status });
       }
       await loadDetail(selectedId);
       loadTickets(true);
-      say(s('tk.resolved'), 'success');
+      if (doneText) say(doneText, 'success');
     } catch (err) {
       say(err?.message || s('tk.error'), 'error');
     } finally {
-      setCompleting(false);
+      setBusy(false);
     }
   };
+
+  const completeTicket = () => setTicketStatus('RESOLVED', setCompleting, s('tk.resolved'));
+  const closeConversation = () => setTicketStatus('CLOSED', setClosing, s('tk.closed'));
 
   return (
     <div className="ch-root sup-inbox" dir={dir}>
@@ -293,15 +306,15 @@ export default function SupportInbox({ t, language = 'en' }) {
                       </span>
                       <span className="sup-inboxMeta">
                         <span className="sup-inboxTop">
-                          <strong>{item.subject}</strong>
+                          <strong>{item.user?.name || item.subject}</strong>
                           <span className="sup-inboxSide">
                             <small>{fmtTime(item.messages?.[0]?.createdAt ?? item.updatedAt ?? item.createdAt)}</small>
                             <Badge tone={statusTone(item.status)}>{s(`st.${item.status}`)}</Badge>
                           </span>
                         </span>
                         <span className="sup-inboxSub">
-                          {item.user?.name ?? item.user?.email ?? '—'}
-                          {last ? ` · ${last.isInternal ? s('tk.note') : last.message}` : ''}
+                          {item.subject !== (item.user?.name || item.subject) ? `${item.subject} · ` : ''}
+                          {last ? (last.isInternal ? s('tk.note') : last.message) : ''}
                         </span>
                       </span>
                     </button>
@@ -325,22 +338,32 @@ export default function SupportInbox({ t, language = 'en' }) {
             <header className="ch-winHead">
               <span className="ch-avatar" aria-hidden="true"><Icon name="user" size={22} /></span>
               <div className="ch-winTitle">
-                <strong>{ticket?.subject ?? '…'}</strong>
+                <strong>{ticket?.user?.name || ticket?.subject || '…'}</strong>
                 <small>
-                  {ticket?.user?.name ?? '—'}
-                  {ticket?.user?.email ? ` · ${ticket.user.email}` : ''}
+                  {ticket?.subject && ticket.subject !== ticket?.user?.name ? `${ticket.subject} · ` : ''}
+                  {ticket?.user?.email ?? ''}
                 </small>
               </div>
               {ticket?.status && <Badge tone={statusTone(ticket.status)}>{s(`st.${ticket.status}`)}</Badge>}
               {ticket?.status && !['RESOLVED', 'CLOSED'].includes(ticket.status) && (
-                <button
-                  type="button"
-                  className="sup-tk-complete"
-                  onClick={completeTicket}
-                  disabled={completing}
-                >
-                  {completing ? s('tk.resolving') : s('tk.resolve')}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="sup-tk-complete"
+                    onClick={completeTicket}
+                    disabled={completing || closing}
+                  >
+                    {completing ? s('tk.resolving') : s('tk.resolve')}
+                  </button>
+                  <button
+                    type="button"
+                    className="sup-tk-complete"
+                    onClick={closeConversation}
+                    disabled={closing || completing}
+                  >
+                    {closing ? s('tk.closing') : s('tk.close')}
+                  </button>
+                </>
               )}
             </header>
 
@@ -359,13 +382,18 @@ export default function SupportInbox({ t, language = 'en' }) {
                 messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`sup-bubble ${message.isInternal ? 'sup-bubbleInternal' : ''} ${message.mine ? 'sup-bubbleMine' : ''}`}
+                    className={`sup-msg ${(message.mine || message.isInternal) ? 'sup-msgEnd' : ''}`}
                   >
-                    <div className="sup-bubbleMeta">
-                      <strong>{message.isInternal ? s('tk.note') : message.sender?.name ?? '—'}</strong>
-                      <small>{fmtDate(message.createdAt)}</small>
+                    <MessageAvatar name={message.sender?.name} avatarUrl={message.sender?.avatarUrl} />
+                    <div
+                      className={`sup-bubble ${message.isInternal ? 'sup-bubbleInternal' : ''} ${message.mine ? 'sup-bubbleMine' : ''}`}
+                    >
+                      <div className="sup-bubbleMeta">
+                        <strong>{message.isInternal ? s('tk.note') : message.sender?.name ?? '—'}</strong>
+                        <small>{fmtDate(message.createdAt)}</small>
+                      </div>
+                      <p>{message.message}</p>
                     </div>
-                    <p>{message.message}</p>
                   </div>
                 ))
               )}

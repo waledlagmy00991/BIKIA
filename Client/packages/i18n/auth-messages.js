@@ -19,6 +19,8 @@ const MESSAGE_KEYS = {
   'Enter your street.': 'auth.err.street',
   'That street is too long.': 'auth.err.streetLong',
   'Your account is not active yet. Check your email for the verification link.': 'auth.err.inactive',
+  'Your account is not active': 'auth.err.inactive',
+  'Your account is inactive. An admin will activate your account soon.': 'auth.err.inactiveAdmin',
   'That description is too long.': 'auth.err.descriptionLong',
   'Enter your phone number.': 'auth.err.phoneRequired',
   'Enter a company phone number.': 'auth.err.companyPhoneRequired',

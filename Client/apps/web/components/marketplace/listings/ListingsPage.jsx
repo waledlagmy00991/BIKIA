@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { getLang, getT } from '@/lib/i18n/server';
 import CreateListingButton from './CreateListingButton';
@@ -9,7 +8,6 @@ import FilterToggle from './filter-search/FilterToggle';
 import ActiveFilters from './filter-search/ActiveFilters';
 import SearchForm from './filter-search/SearchForm';
 import ListingsResults from './ListingsResults';
-import ListingSkeletons from './ListingSkeletons';
 import filterStyles from './filter-search/filter.module.css';
 import styles from './listings.module.css';
 
@@ -75,7 +73,6 @@ export default async function ListingsPage({ params }) {
   const maxActive = ceiling > 0 && f.maxPrice < ceiling;
   const filtered = isFiltered(f, ceiling);
   const num = (n) => Number(n).toLocaleString(lang);
-  const resultsPromise = Promise.resolve(results);
 
   const activeFilters = [];
   if (f.q) {
@@ -148,9 +145,7 @@ export default async function ListingsPage({ params }) {
         <div className={styles.results}>
           {activeFilters.length > 0 && <ActiveFilters activeFilters={activeFilters} label={t('listings.filter.active')} />}
 
-          <Suspense fallback={<ListingSkeletons count={6} />}>
-            <ListingsResults resultsPromise={resultsPromise} t={t} filtered={filtered} />
-          </Suspense>
+          <ListingsResults results={results} t={t} filtered={filtered} />
         </div>
       </div>
     </main>

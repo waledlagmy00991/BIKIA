@@ -1161,6 +1161,15 @@ html:not([data-theme="light"]) .db-statLabel {
     outline-offset: -2px;
 }
 
+.db-navDot {
+    flex: none;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 22%, transparent);
+}
+
 .db-icon {
     display: inline-grid;
     flex: none;

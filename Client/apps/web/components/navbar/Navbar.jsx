@@ -14,6 +14,7 @@ import { Icon } from './Icons';
 import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
 import { formatNotificationDate, getNotificationHref } from './notification-view';
+import { getUnreadNotificationTargets } from './notification-targets';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
 import SupportChatWidget from '@/components/support/SupportChatWidget';
@@ -107,9 +108,6 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
     resourceType: n.resourceType ?? '',
   }));
   const markAllNotifications = () => notifications.markAllRead?.();
-  const notifBadge = notifications.unreadCount > 0 ? (
-    <span className={styles.notifBadge}>{notifications.unreadCount > 9 ? '9+' : notifications.unreadCount}</span>
-  ) : null;
   const selectNotification = (item) => {
     if (item?.unread && item?.id) notifications.markRead?.(item.id);
   };
@@ -128,11 +126,11 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
   const surface = clearOnTop ? (scrolled ? 'glass' : 'clear') : 'solid';
 
+  const { pages: unreadPages } = getUnreadNotificationTargets(notifications.items);
   const notificationsMenuProps = {
     open: menu === 'notifications-menu',
     onToggle: setMenu,
     items: notifItems,
-    extra: notifBadge,
     unreadCount: notifications.unreadCount,
     onSelect: selectNotification,
     onMarkAll: markAllNotifications,
@@ -258,6 +256,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
                   <Link href={it.href} data-tour={`nav-${it.id}`} className={styles.navLink} data-active={isActive(it.id) || undefined} aria-current={isActive(it.id) ? 'page' : undefined}>
                     <Icon name={it.icon} size={22} />
                     <span>{t(it.labelKey)}</span>
+                    {unreadPages.has(it.id) && <span className={styles.navDot} aria-hidden="true" />}
                   </Link>
                 </li>
               ))}

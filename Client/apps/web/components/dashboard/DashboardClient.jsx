@@ -51,6 +51,8 @@ import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
 import OrderPaymentGate from '@/components/orders/OrderPaymentGate';
 import { getBuyerAuctionSourceId, getBuyerOrderAction } from './buyer-order-utils';
+import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
+import { getUnreadNotificationTargets, orderHasUnreadNotification } from '../navbar/notification-targets';
 
 async function authHeaders() {
   const token = await ensureAccessToken();
@@ -375,7 +377,7 @@ function DashboardShell({ children, activeSection, onNavigate, role }) {
   );
 }
 
-function NavItem({ item, active, onNavigate }) {
+function NavItem({ item, active, onNavigate, unread = false }) {
   const { t } = usePreferences();
   const label = t(item.labelKey ?? `bd.nav.${item.key}`);
   const content = (
@@ -384,6 +386,7 @@ function NavItem({ item, active, onNavigate }) {
         <DashIcon name={item.icon} size={22} />
       </span>
       <span className={"db-label"}>{label}</span>
+      {unread && <span className={"db-navDot"} aria-hidden="true" />}
     </>
   );
 
@@ -410,12 +413,14 @@ function NavList({ activeSection, onNavigate, role }) {
   const { t } = usePreferences();
   const pathname = usePathname();
   const navItems = navItemsForRole(role);
+  const notifications = useUserNotificationsState();
+  const { sections: unreadSections } = getUnreadNotificationTargets(notifications.items);
 
   return (
     <nav className={"db-nav"} aria-label={t('bd.nav.label')}>
       <ul className={"db-list"}>
         {navItems.map((item) => (
-          <NavItem key={item.key} item={item} active={isActive(item, pathname, activeSection)} onNavigate={onNavigate} />
+          <NavItem key={item.key} item={item} active={isActive(item, pathname, activeSection)} onNavigate={onNavigate} unread={Boolean(item.section && unreadSections.has(item.section))} />
         ))}
       </ul>
       <div className={"db-divider"} role="presentation" />
@@ -1336,6 +1341,8 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
   const [statusFilter, setStatusFilter] = useState('all');
   const [kindFilter, setKindFilter] = useState('all');
   const [detailId, setDetailId] = useState('');
+  const notifications = useUserNotificationsState();
+  const { orderRefs } = getUnreadNotificationTargets(notifications.items);
 
   const grouped = useMemo(() => {
     const map = { requests: [], payment: [], history: [] };
@@ -1396,9 +1403,11 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
       <div className="so-tabs" role="tablist">
         {ORDER_TABS.map((item) => {
           const isSelected = tab === item.key;
+          const tabHasUnread = grouped[item.key].some((order) => orderHasUnreadNotification(order, orderRefs));
           return (
             <button key={item.key} type="button" role="tab" aria-selected={isSelected} className={`so-tab ${isSelected ? 'so-tabOn' : ''}`} onClick={() => { setTab(item.key); setStatusFilter('all'); setKindFilter('all'); }}>
               {t(item.labelKey)}
+              {tabHasUnread && <span className="so-tabDot" aria-hidden="true" />}
               <span className="so-count">{grouped[item.key].length}</span>
             </button>
           );
@@ -1448,6 +1457,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                 <div className="so-main">
                   <div className="so-titleRow">
                     <span className="so-kind">{t(`ord.type_${order.kind}`)}</span>
+                    {orderHasUnreadNotification(order, orderRefs) && <span className="so-unreadDot" aria-hidden="true" />}
                     <OrderToneBadge statusKey={normalizedStatus} label={t(`bd.status.${normalizedStatus}`)} />
                   </div>
                   <h3 className="so-name">

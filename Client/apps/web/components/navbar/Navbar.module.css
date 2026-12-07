@@ -1218,3 +1218,13 @@
 /* end reduced motion */
 
 /* end sheet */
+
+.navDot {
+    display: inline-block;
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 22%, transparent);
+}

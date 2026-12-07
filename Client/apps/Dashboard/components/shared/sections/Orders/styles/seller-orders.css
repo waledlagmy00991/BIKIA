@@ -726,3 +726,19 @@
     color: var(--bad);
     font-size: 13px;
 }
+
+.so-tabDot,
+.so-unreadDot {
+    display: inline-block;
+    flex: none;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 22%, transparent);
+}
+
+.so-tabDot {
+    margin-inline-start: 6px;
+    vertical-align: middle;
+}

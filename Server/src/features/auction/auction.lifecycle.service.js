@@ -13,6 +13,7 @@ import { normalizeMoney, sameMoney, toDecimal } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
 import { AUCTION_DAY_MS, isValidAuctionDurationDays } from "./auction.duration.js";
 import { purgeConversationForOrder } from "../chat/chat.service.js";
+import { newTrackingToken, resolvePlatformShippingFee } from "../shipping/shipping.fee.service.js";
 
 const INITIAL_SCHEDULE_DELAY_MS = 5 * 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -986,14 +987,17 @@ const payAuctionWinner = async ({
     const appliedDepositAmount = winningDeposit
         ? (winningDeposit.amount.lessThan(bid.amount) ? winningDeposit.amount : bid.amount)
         : toDecimal(0);
-    const remainingPayment = toDecimal(bid.amount.toString()).minus(appliedDepositAmount);
+    const shippingFee = await resolvePlatformShippingFee(tx, auction.listing);
+    const orderTotal = toDecimal(bid.amount.toString()).plus(shippingFee);
+    const remainingPayment = orderTotal.minus(appliedDepositAmount);
     const orderData = {
         winningBidId: bid.id,
         buyerCompanyId: companyId,
         sellerCompanyId: auction.listing.companyId,
         buyerUserId: user.id,
-        amount: bid.amount,
-        escrowAmount: bid.amount,
+        amount: orderTotal,
+        escrowAmount: orderTotal,
+        shippingFee,
         quantity: auction.listing.totalQuantity,
         status: "ESCROW",
         paidAt: now,
@@ -1006,6 +1010,7 @@ const payAuctionWinner = async ({
             data: {
                 auctionId,
                 listingId: auction.listingId,
+                trackingToken: newTrackingToken(),
                 ...orderData,
             },
         });

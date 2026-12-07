@@ -77,12 +77,30 @@ export default function OrderChatClient({ orderId, onBack, fillViewport = false 
     const onMessage = (payload) => {
       if (payload?.orderId === orderId) appendMessage(payload.message);
     };
+    const onRead = (payload) => {
+      if (payload?.orderId !== orderId || !payload?.readAt) return;
+      if (payload.readerId && payload.readerId === myIdRef.current) return;
+      setState((prev) => {
+        const conversation = prev.conversation;
+        if (!conversation) return prev;
+        const nextMs = new Date(payload.readAt).getTime();
+        const currentMs = conversation.peerLastReadAt ? new Date(conversation.peerLastReadAt).getTime() : 0;
+        if (nextMs <= currentMs) return prev;
+        return { ...prev, conversation: { ...conversation, peerLastReadAt: payload.readAt } };
+      });
+    };
+    const onActivity = (payload) => {
+      if (payload?.orderId === orderId) load();
+    };
 
     getSocket()
       .then(async (sock) => {
         if (!sock || cancelled) return;
         activeSocket = sock;
         sock.on("chat:message", onMessage);
+        sock.on("chat:read", onRead);
+        sock.on("chat:activity", onActivity);
+        sock.on("chat:closed", onActivity);
         const result = await new Promise((resolve) => {
           sock.emit("chat:join", { orderId }, (ack) => resolve(ack));
         });
@@ -94,9 +112,12 @@ export default function OrderChatClient({ orderId, onBack, fillViewport = false 
       cancelled = true;
       setSocketReady(false);
       activeSocket?.off("chat:message", onMessage);
+      activeSocket?.off("chat:read", onRead);
+      activeSocket?.off("chat:activity", onActivity);
+      activeSocket?.off("chat:closed", onActivity);
       activeSocket?.emit("chat:leave", { orderId });
     };
-  }, [orderId, appendMessage]);
+  }, [orderId, appendMessage, load]);
 
   const send = async (event) => {
     event.preventDefault();
@@ -133,9 +154,10 @@ export default function OrderChatClient({ orderId, onBack, fillViewport = false 
   const messages = conversation?.messages ?? [];
   const peerReadMs = conversation?.peerLastReadAt ? new Date(conversation.peerLastReadAt).getTime() : 0;
   const isMessageRead = (message) => {
-    if (typeof message.read === "boolean") return message.read;
-    if (!peerReadMs || !message.createdAt) return false;
-    return new Date(message.createdAt).getTime() <= peerReadMs;
+    if (peerReadMs > 0 && message.createdAt) {
+      return new Date(message.createdAt).getTime() <= peerReadMs;
+    }
+    return Boolean(message.read);
   };
 
   useEffect(() => {

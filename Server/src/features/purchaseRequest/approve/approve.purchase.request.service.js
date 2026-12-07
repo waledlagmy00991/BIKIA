@@ -2,6 +2,7 @@ import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 import { calculateOrderTotal } from "../../auction/money.js";
 import { notifyUser } from "../../notifications/user.notification.service.js";
+import { newTrackingToken, resolvePlatformShippingFee } from "../../shipping/shipping.fee.service.js";
 
 const PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 
@@ -78,7 +79,9 @@ const approvePurchaseRequestService = async ({
     }
 
     const unitPrice = listing.price;
-    const amount = calculateOrderTotal(requestedQuantity, unitPrice);
+    const productTotal = calculateOrderTotal(requestedQuantity, unitPrice);
+    const shippingFee = await resolvePlatformShippingFee(tx, listing);
+    const amount = productTotal.plus(shippingFee);
     if (amount.lessThanOrEqualTo(0)) {
         throw generateError("Purchase total is below the minimum payable BAME amount", 400);
     }
@@ -97,6 +100,7 @@ const approvePurchaseRequestService = async ({
         defects: listing.defects,
         specifications: listing.specifications,
         shippingResponsibility: listing.shippingResponsibility,
+        shippingFee: shippingFee.toString(),
     };
 
     const updatedRequest = await tx.purchaseRequest.update({
@@ -121,6 +125,8 @@ const approvePurchaseRequestService = async ({
             buyerUserId: purchaseRequest.buyerUserId,
             amount,
             escrowAmount: 0,
+            shippingFee,
+            trackingToken: newTrackingToken(),
             quantity: requestedQuantity,
             unitPrice,
             productSnapshot: snapshot,

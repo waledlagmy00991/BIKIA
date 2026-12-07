@@ -83,6 +83,36 @@ export const ICONS = {
     </>
   ),
   chevron: <path d="m6 9 6 6 6-6" />,
+  package: (
+    <>
+      <path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7Z" />
+      <path d="M3.3 8.7 12 13.5l8.7-4.8" />
+      <path d="M12 13.5V21" />
+    </>
+  ),
+  money: (
+    <>
+      <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+      <circle cx="12" cy="12" r="2.6" />
+      <path d="M6.2 12h.01M17.8 12h.01" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M2.5 6.5h11v10h-11z" />
+      <path d="M13.5 10h4l3.5 3.5V16.5h-7.5" />
+      <circle cx="7" cy="18.5" r="1.8" />
+      <circle cx="17.5" cy="18.5" r="1.8" />
+    </>
+  ),
+  check: <path d="M4.5 12.5 10 18 19.5 6.5" />,
+  alert: (
+    <>
+      <path d="M12 3.5 2.5 20h19L12 3.5Z" />
+      <path d="M12 9.5v4.5" />
+      <path d="M12 17.2h.01" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 20, className }) {

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
 import { ConfirmDialog, Modal } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
-import { formatNotificationDate, getNotificationHref } from '../navbar/notification-view';
+import { formatNotificationDate, getNotificationHref, isSupportNotification } from '../navbar/notification-view';
 import { ListSkeleton } from '@/components/shared/Skeletons';
 import styles from './NotificationsSection.module.css';
 
@@ -31,6 +31,11 @@ export default function NotificationsSection() {
   const readCount = Math.max(0, notifications.total - notifications.unreadCount);
 
   const openNotification = (notification) => {
+    if (isSupportNotification(notification)) {
+      if (!notification.readAt) void notifications.markRead(notification.id);
+      window.dispatchEvent(new CustomEvent('bikia:open-support-chat'));
+      return;
+    }
     const href = getNotificationHref(notification);
     if (!href) {
       setDetail(notification);

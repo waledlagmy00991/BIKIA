@@ -29,3 +29,30 @@ export const emitTicketList = (ticketId) => {
     if (!io) return;
     io.to(STAFF_ROOM).emit("ticket:list", ticketId ? { ticketId } : {});
 };
+
+const userRoom = (userId) => `user:${userId}`;
+const orderRoom = (orderId) => `order:${orderId}`;
+
+export const emitChatMessage = ({ orderId, message }) => {
+    if (!io || !orderId) return;
+    io.to(orderRoom(orderId)).emit("chat:message", { orderId, message });
+};
+
+export const emitChatRead = ({ orderId, readAt, readerId }) => {
+    if (!io || !orderId) return;
+    io.to(orderRoom(orderId)).emit("chat:read", { orderId, readAt, readerId });
+};
+
+export const emitChatClosed = (orderId) => {
+    if (!io || !orderId) return;
+    io.to(orderRoom(orderId)).emit("chat:closed", { orderId });
+};
+
+export const emitChatActivity = (userIds, orderId) => {
+    if (!io || !orderId) return;
+    for (const userId of new Set(userIds.filter(Boolean))) {
+        io.to(userRoom(userId)).emit("chat:activity", { orderId });
+    }
+};
+
+export { orderRoom, userRoom };

@@ -895,3 +895,15 @@
     }
 }
 /* end motion */
+
+.shipNote {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(83, 189, 235, 0.35);
+    background: rgba(83, 189, 235, 0.08);
+    color: var(--ink, #e8edf5);
+    font-size: 13.5px;
+    line-height: 1.6;
+}

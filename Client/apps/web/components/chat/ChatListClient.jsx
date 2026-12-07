@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { listConversations } from "@/api/chats";
+import { getSocket } from "@/lib/socket";
 import { formatRelativeTime } from "@/components/orders/format";
 import { playMessageSound } from "./chat-sound";
 import styles from "./chat.module.css";
@@ -49,6 +50,23 @@ export default function ChatListClient({ onSelect, embedded = false, activeOrder
     load();
     const timer = setInterval(() => load(true), POLL_MS);
     return () => clearInterval(timer);
+  }, [load]);
+
+  useEffect(() => {
+    let activeSocket = null;
+    const onActivity = () => load(true);
+    getSocket()
+      .then((sock) => {
+        if (!sock) return;
+        activeSocket = sock;
+        sock.on("chat:activity", onActivity);
+        sock.on("chat:closed", onActivity);
+      })
+      .catch(() => {});
+    return () => {
+      activeSocket?.off("chat:activity", onActivity);
+      activeSocket?.off("chat:closed", onActivity);
+    };
   }, [load]);
 
   useEffect(() => {
@@ -99,7 +117,9 @@ export default function ChatListClient({ onSelect, embedded = false, activeOrder
               </span>
               <span className={styles.waBottom}>
                 <span className={`${styles.waPreview} ${unread ? styles.waPreviewUnread : ""}`}>
-                  {lastMine && <span className={styles.waTicks}>✓✓</span>}
+                  {lastMine && (
+                    <span className={`${styles.waTicks} ${conversation.lastMessage?.read === false ? styles.waTicksPending : ""}`}>✓✓</span>
+                  )}
                   {conversation.listing?.title ? `${conversation.listing.title} — ` : ""}
                   {lastBody || t("chat.noMessages")}
                 </span>

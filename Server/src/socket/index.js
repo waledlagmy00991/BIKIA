@@ -9,7 +9,7 @@ import {
     updateSupportTicketStatus,
 } from '../features/support/support.service.js';
 import generateError from '../utils/generate.error.js';
-import { registerIo } from './io.registry.js';
+import { registerIo, userRoom } from './io.registry.js';
 
 const STAFF_ROLES = ['SUPPORT_TEAM', 'SITE_ADMIN'];
 const TICKET_STATUSES = ['OPEN', 'IN_PROGRESS', 'WAITING_FOR_USER', 'RESOLVED', 'CLOSED'];
@@ -78,6 +78,7 @@ export function initSocket(httpServer) {
 
     io.on('connection', (socket) => {
         const user = socket.data.user;
+        socket.join(userRoom(user.userId));
         if (isStaff(user)) socket.join(STAFF_ROOM);
 
         socket.on('ticket:join', async ({ ticketId } = {}, ack) => {

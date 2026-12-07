@@ -94,6 +94,12 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
   }, [open, bootstrap]);
 
   useEffect(() => {
+    const openWidget = () => setOpen(true);
+    window.addEventListener("bikia:open-support-chat", openWidget);
+    return () => window.removeEventListener("bikia:open-support-chat", openWidget);
+  }, []);
+
+  useEffect(() => {
     if (!open || !ticket?.id || !OPEN_STATUSES.has(String(ticket.status).toUpperCase())) return undefined;
     const timer = setInterval(async () => {
       try {

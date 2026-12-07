@@ -84,6 +84,7 @@ export const ModelName = {
   ListingDocument: 'ListingDocument',
   SupportTeam: 'SupportTeam',
   ListingReview: 'ListingReview',
+  ShippingRate: 'ShippingRate',
   MaterialCategory: 'MaterialCategory'
 } as const
 
@@ -417,6 +418,8 @@ export const OrderScalarFieldEnum = {
   buyerUserId: 'buyerUserId',
   amount: 'amount',
   escrowAmount: 'escrowAmount',
+  shippingFee: 'shippingFee',
+  trackingToken: 'trackingToken',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
   productSnapshot: 'productSnapshot',
@@ -692,6 +695,17 @@ export const ListingReviewScalarFieldEnum = {
 } as const
 
 export type ListingReviewScalarFieldEnum = (typeof ListingReviewScalarFieldEnum)[keyof typeof ListingReviewScalarFieldEnum]
+
+
+export const ShippingRateScalarFieldEnum = {
+  id: 'id',
+  country: 'country',
+  fee: 'fee',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShippingRateScalarFieldEnum = (typeof ShippingRateScalarFieldEnum)[keyof typeof ShippingRateScalarFieldEnum]
 
 
 export const MaterialCategoryScalarFieldEnum = {

@@ -10,9 +10,10 @@ import {
 import { sameMoney } from "./money.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
 import { purgeConversationForOrder } from "../chat/chat.service.js";
+import { emitChatActivity } from "../../socket/io.registry.js";
 
 const ORDER_MEMBER_ROLES = new Set(["BUYER", "SELLER", "ADMIN", "OWNER"]);
-const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
+const ESCROW_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
 
 const lockOrder = async (tx, orderId) => {
     await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
@@ -91,6 +92,9 @@ const getCompanyOrders = async ({ userId, companyId, roles = [], status, page = 
                         id: true,
                         title: true,
                         unit: true,
+                        shippingResponsibility: true,
+                        governorate: true,
+                        city: true,
                         createdById: true,
                         managerId: true,
                         company: { select: { name: true } },
@@ -124,7 +128,17 @@ const getCompanyOrder = async ({ orderId, userId, companyId, db = prisma }) => {
             OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }],
         },
         include: {
-            listing: { select: { id: true, title: true, unit: true, totalQuantity: true } },
+            listing: {
+                select: {
+                    id: true,
+                    title: true,
+                    unit: true,
+                    totalQuantity: true,
+                    shippingResponsibility: true,
+                    governorate: true,
+                    city: true,
+                },
+            },
             dispute: true,
             auction: { select: { id: true, status: true, endsAt: true } },
             purchaseRequest: { select: { id: true, status: true, paymentDeadline: true } },
@@ -335,7 +349,15 @@ const updateOrderShipping = async ({
     await lockOrder(tx, orderId);
     const order = await tx.order.findUnique({
         where: { id: orderId },
-        include: { listing: { select: { shippingResponsibility: true } } },
+        include: {
+            listing: {
+                select: {
+                    shippingResponsibility: true,
+                    createdById: true,
+                    managerId: true,
+                },
+            },
+        },
     });
 
     if (!order) {
@@ -404,6 +426,13 @@ const updateOrderShipping = async ({
             resourceId: order.id,
             payload: { shippingStatus },
         });
+    }
+
+    if (shippingStatus === "SHIPPED" && order.shippingStatus !== "SHIPPED") {
+        emitChatActivity(
+            [order.buyerUserId, order.listing?.createdById, order.listing?.managerId],
+            order.id,
+        );
     }
 
     return updated;

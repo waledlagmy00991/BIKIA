@@ -21,6 +21,8 @@ import {
     listAdminPurchaseRequests,
     listAdminUsers,
     listAdminWallets,
+    listPlatformShippingOrders,
+    listShippingRates,
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
@@ -31,6 +33,7 @@ import {
     reviewListing,
     updateAdminUserStatus,
     updateInspectionReport,
+    upsertShippingRate,
 } from "./site.admin.service.js";
 
 const enumValue = (value, allowed, label) => {
@@ -231,6 +234,32 @@ const getOrderController = asyncWrapper(async (req, res) => {
     res.status(200).json({ success: true, data });
 });
 
+const listPlatformShippingController = asyncWrapper(async (req, res) => {
+    const data = await listPlatformShippingOrders({
+        shippingStatus: enumValue(
+            req.query.shippingStatus,
+            new Set(["NOT_STARTED", "PROCESSING", "SHIPPED", "DELIVERED"]),
+            "shipping status"
+        ),
+        page: req.query.page,
+        limit: req.query.limit,
+    });
+    res.status(200).json({ success: true, data });
+});
+
+const listShippingRatesController = asyncWrapper(async (req, res) => {
+    const data = await listShippingRates();
+    res.status(200).json({ success: true, data });
+});
+
+const upsertShippingRateController = asyncWrapper(async (req, res) => {
+    const data = await upsertShippingRate({
+        country: req.params.country,
+        fee: req.body?.fee,
+    });
+    res.status(200).json({ success: true, data });
+});
+
 const listDisputesController = asyncWrapper(async (req, res) => {
     const status = enumValue(req.query.status, new Set(["OPEN", "RESOLVED"]), "dispute status");
     const data = await listAdminDisputes({
@@ -411,6 +440,8 @@ export {
     listNotificationsController,
     listOrdersController,
     listPurchaseRequestsController,
+    listPlatformShippingController,
+    listShippingRatesController,
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
@@ -422,4 +453,5 @@ export {
     reviewListingController,
     updateInspectionReportController,
     updateUserStatusController,
+    upsertShippingRateController,
 };

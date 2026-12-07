@@ -519,6 +519,9 @@ export default function EditListingClient({ listingId }) {
                   <option value="buyer">{t('listings.new.ship.buyer')}</option>
                   <option value="platform">{t('listings.new.ship.platform')}</option>
                 </Select>
+                {form.shippingResponsibility === 'platform' && (
+                  <p className={s.shipNote}>{t('listings.new.ship.platformNote')}</p>
+                )}
               </Field>
 
               <Field id="edit-gov" label={t('listings.new.f.country')} error={errors.governorate}>

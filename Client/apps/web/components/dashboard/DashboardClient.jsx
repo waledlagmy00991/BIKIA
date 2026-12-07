@@ -52,7 +52,7 @@ import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashbo
 import OrderPaymentGate from '@/components/orders/OrderPaymentGate';
 import { getBuyerAuctionSourceId, getBuyerOrderAction } from './buyer-order-utils';
 import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
-import { getUnreadNotificationTargets, orderHasUnreadNotification } from '../navbar/notification-targets';
+import { getUnreadNotificationTargets, orderHasUnreadNotification, orderMatchesRef } from '../navbar/notification-targets';
 
 async function authHeaders() {
   const token = await ensureAccessToken();
@@ -1343,6 +1343,22 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
   const [detailId, setDetailId] = useState('');
   const notifications = useUserNotificationsState();
   const { orderRefs } = getUnreadNotificationTargets(notifications.items);
+  const searchParams = useSearchParams();
+  const orderParam = searchParams.get('order');
+  const handledOrderRef = useRef('');
+
+  useEffect(() => {
+    if (!orderParam || handledOrderRef.current === orderParam || orders.length === 0) return;
+    const target = orders.find((order) => orderMatchesRef(order, orderParam));
+    if (!target) return;
+    handledOrderRef.current = orderParam;
+    setTab(orderSection(target.status));
+    if (mode === 'buyer' && target.status === 'accepted' && onPay) {
+      onPay(target);
+    } else {
+      setDetailId(target.id);
+    }
+  }, [orderParam, orders, mode, onPay]);
 
   const grouped = useMemo(() => {
     const map = { requests: [], payment: [], history: [] };

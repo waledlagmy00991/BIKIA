@@ -96,17 +96,20 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const authenticated = initialAuthenticated || clientAuthed;
   const { t, lang } = usePreferences();
   const isSupportOnly = resolvedRole === 'SUPPORT';
-  const notifItems = notifications.items.slice(0, 8).map((n) => ({
-    id: n.id,
-    title: n.localizedTitle || '',
-    text: n.localizedMessage ?? n.message ?? '',
-    time: formatNotificationDate(n.createdAt, lang),
-    unread: !n.readAt,
-    href: getNotificationHref(n),
-    support: isSupportNotification(n),
-    type: n.type ?? '',
-    resourceType: n.resourceType ?? '',
-  }));
+  const notifItems = notifications.items.slice(0, 8).map((n) => {
+    const support = isSupportNotification(n);
+    return {
+      id: n.id,
+      title: n.localizedTitle || '',
+      text: n.localizedMessage ?? n.message ?? '',
+      time: formatNotificationDate(n.createdAt, lang),
+      unread: !n.readAt,
+      href: support ? null : (getNotificationHref(n) ?? '/dashboard?section=notifications'),
+      support,
+      type: n.type ?? '',
+      resourceType: n.resourceType ?? '',
+    };
+  });
   const markAllNotifications = () => notifications.markAllRead?.();
   const selectNotification = (item) => {
     if (item?.unread && item?.id) notifications.markRead?.(item.id);

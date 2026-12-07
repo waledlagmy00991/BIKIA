@@ -6,21 +6,30 @@ export function isSupportNotification(notification) {
   return type.startsWith('SUPPORT') || ['supportticket', 'supportreport'].includes(resourceType);
 }
 
+const ORDER_SECTIONS = ['order', 'orderdispute', 'purchaserequest', 'inspectionrequest', 'dispute'];
+const WALLET_TYPES = ['auctiondeposit', 'coinpurchase', 'wallettransaction', 'wallet'];
+const AUCTION_ORDER_TYPES = /payment|won|winner|offer|forfeit/;
+
 export function getNotificationHref(notification) {
   if (isSupportNotification(notification)) return null;
-  if (!UUID_PATTERN.test(String(notification?.resourceId ?? ''))) return null;
   const resourceType = String(notification?.resourceType ?? '').toLowerCase();
   const type = String(notification?.type ?? '').toLowerCase();
-  const id = notification.resourceId;
-  if (resourceType === 'auction') return `/auctions/${id}`;
-  if (resourceType === 'auctiondeposit') return '/dashboard?section=wallet';
-  if (resourceType === 'coinpurchase') return '/dashboard?section=wallet';
-  if (resourceType === 'listing') return `/listings/${id}`;
-  if (resourceType === 'company') return `/companies/${id}`;
-  if (resourceType === 'order' && type === 'chat_message_received') return `/dashboard/chats/${id}`;
-  if (['order', 'orderdispute', 'purchaserequest', 'inspectionrequest', 'dispute'].includes(resourceType)) {
-    return '/dashboard?section=orders';
+  const rawId = String(notification?.resourceId ?? '');
+  const id = UUID_PATTERN.test(rawId) ? rawId : '';
+
+  if (resourceType === 'auction' && AUCTION_ORDER_TYPES.test(type)) {
+    return `/dashboard?section=orders${rawId ? `&order=${encodeURIComponent(rawId)}` : ''}`;
   }
+  if (resourceType === 'auction') return id ? `/auctions/${id}` : null;
+  if (resourceType === 'listing') return id ? `/listings/${id}` : null;
+  if (resourceType === 'company') return id ? `/companies/${id}` : null;
+  if (resourceType === 'order' && type === 'chat_message_received') {
+    return id ? `/dashboard/chats/${id}` : '/dashboard?section=messages';
+  }
+  if (ORDER_SECTIONS.includes(resourceType)) {
+    return `/dashboard?section=orders${rawId ? `&order=${encodeURIComponent(rawId)}` : ''}`;
+  }
+  if (WALLET_TYPES.includes(resourceType)) return '/dashboard?section=wallet';
   return null;
 }
 

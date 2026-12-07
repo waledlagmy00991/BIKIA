@@ -33,6 +33,15 @@ export function getUnreadNotificationTargets(items = []) {
   return { sections, pages, orderRefs };
 }
 
+const stripOrderPrefix = (value) => String(value ?? '').replace(/^(order|auction|purchase|request)-/i, '');
+
+export function orderMatchesRef(order, ref) {
+  if (!order || !ref) return false;
+  const target = stripOrderPrefix(ref);
+  const candidates = [order.id, order.sourceId, order.orderId, order.auctionId].filter(Boolean).map(String);
+  return candidates.some((candidate) => candidate === String(ref) || stripOrderPrefix(candidate) === target);
+}
+
 export function orderHasUnreadNotification(order, orderRefs) {
   if (!order || !orderRefs?.size) return false;
   const candidates = [order.id, order.sourceId, order.orderId, order.auctionId].filter(Boolean).map(String);

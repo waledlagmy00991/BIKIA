@@ -36,8 +36,6 @@ function TypeIcon({ type }) {
   );
 }
 
-// Notifications: mock data + local state. `onNavigate(sectionId)` switches dashboard sections.
-// `canOpen(sectionId)` says whether the current role can see that section.
 export default function AdminNotifications({ lang = 'en', onNavigate, canOpen = () => true }) {
   const { s, date, dir } = createTranslator(lang, 'ntf');
   const [items, setItems] = useState(() => {

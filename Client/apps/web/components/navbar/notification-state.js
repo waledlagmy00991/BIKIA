@@ -14,6 +14,18 @@ export function createNotificationState(userId = null) {
   };
 }
 
+function sameNotificationList(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i];
+    const y = b[i];
+    if (!x || !y || x.id !== y.id || x.readAt !== y.readAt) return false;
+    if ((x.localizedTitle ?? '') !== (y.localizedTitle ?? '')) return false;
+    if ((x.localizedMessage ?? x.message ?? '') !== (y.localizedMessage ?? y.message ?? '')) return false;
+  }
+  return true;
+}
+
 function withoutPendingKey(state, key) {
   return state.pendingKeys.includes(key)
     ? {
@@ -39,7 +51,18 @@ export function notificationReducer(state, action) {
         requestId: action.requestId,
       };
     case 'load-success':
-      if (action.requestId !== state.requestId) return state;
+      if (!action.silent && action.requestId !== state.requestId) return state;
+      if (
+        !action.append &&
+        state.status === 'ready' &&
+        sameNotificationList(state.items, action.items) &&
+        state.unreadCount === action.unreadCount &&
+        state.total === action.total &&
+        state.page === action.page &&
+        state.limit === action.limit
+      ) {
+        return state;
+      }
       return {
         ...state,
         status: 'ready',

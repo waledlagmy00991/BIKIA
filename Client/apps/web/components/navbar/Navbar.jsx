@@ -21,7 +21,7 @@ import SupportChatWidget from '@/components/support/SupportChatWidget';
 import { useChatUnread } from '@/components/chat/useChatUnread';
 import styles from './Navbar.module.css';
 
-const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
+const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/verify-email'];
 const CLEAR_ON_TOP_ROUTES = ['/'];
 const ITEMS = [
   { id: 'home', href: '/', labelKey: 'nav.home', icon: 'home' },
@@ -97,14 +97,17 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const { t, lang } = usePreferences();
   const isSupportOnly = resolvedRole === 'SUPPORT';
   const notifItems = notifications.items.slice(0, 8).map((n) => {
-    const support = isSupportNotification(n);
+    const isSupportNotif = isSupportNotification(n);
+    const support = isSupportNotif && !isSupportOnly;
     return {
       id: n.id,
       title: n.localizedTitle || '',
       text: n.localizedMessage ?? n.message ?? '',
       time: formatNotificationDate(n.createdAt, lang),
       unread: !n.readAt,
-      href: support ? null : (getNotificationHref(n) ?? '/dashboard?section=notifications'),
+      href: support ? null : (isSupportNotif
+        ? `/dashboard?section=messages${n.resourceId ? `&ticket=${encodeURIComponent(n.resourceId)}` : ''}`
+        : (getNotificationHref(n) ?? '/dashboard?section=notifications')),
       support,
       type: n.type ?? '',
       resourceType: n.resourceType ?? '',
@@ -267,23 +270,18 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
           </nav>
 
           <div className={styles.end}>
+            <div className={styles.wideOnly}>
+              <NotificationsMenu {...notificationsMenuProps} />
+            </div>
             {isSupportOnly && authenticated && (
-              <>
-                <div className={styles.wideOnly}>
-                  <NotificationsMenu {...notificationsMenuProps} />
-                </div>
-                <div className={styles.wideOnly} data-tour="nav-account">
-                  <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
-                    <Icon name="headset" size={22} />
-                  </Link>
-                </div>
-              </>
+              <div className={styles.wideOnly} data-tour="nav-account">
+                <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
+                  <Icon name="headset" size={22} />
+                </Link>
+              </div>
             )}
             {!isSupportOnly && (
               <>
-                <div className={styles.wideOnly}>
-                  <NotificationsMenu {...notificationsMenuProps} />
-                </div>
                 <span className={styles.chatWrap}>
                   <FlairButton href="/dashboard/chats" className={styles.navChat} aria-label={t('chat.title')}>
                     <Icon name="chat" size={22} />
@@ -394,6 +392,37 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
           {isSupportOnly && (
             <div className={styles.sheetAccount}>
+              <button
+                type="button"
+                className={styles.sheetLink}
+                aria-label={notifications.unreadCount
+                  ? `${t('nav.notifications')}: ${notifications.unreadCount} ${t('ntf.unread')}`
+                  : t('nav.notifications')}
+                aria-expanded={notifOpen}
+                aria-controls="sheet-notifications"
+                onClick={() => setNotifOpen((v) => !v)}
+              >
+                <span className={styles.sheetIcon}>
+                  <Icon name="bell" />
+                  {notifications.unreadCount > 0 && (
+                    <span className={styles.notificationBellDot} aria-hidden="true" />
+                  )}
+                </span>
+                {t('nav.notifications')}
+                {notifications.unreadCount > 0 && (
+                  <span className={styles.sheetNotifCount}>{notifications.unreadCount > 9 ? '9+' : notifications.unreadCount}</span>
+                )}
+                <Icon name="chevron" size={18} className={styles.sheetChevron} />
+              </button>
+              <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>
+                <NotificationsBody
+                  items={notifItems}
+                  onSelect={selectNotification}
+                  onMarkAll={markAllNotifications}
+                  markAllPending={notifications.isPending?.('read-all')}
+                  unreadCount={notifications.unreadCount}
+                />
+              </div>
               <form action="/api/auth/logout" method="post" className={styles.formReset} onSubmit={submitLogout}>
                 <button type="submit" className={styles.ghostPill}>
                   <Icon name="logout" size={18} className={styles.flip} />

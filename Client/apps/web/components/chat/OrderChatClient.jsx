@@ -14,7 +14,7 @@ import "../../../Dashboard/components/shared/sections/Messages/chat.css";
 import "../../../Dashboard/components/roles/SupportDashboard/support.css";
 import styles from "./chat.module.css";
 
-const REFRESH_MS = 15000;
+const REFRESH_MS = 8000;
 
 export default function OrderChatClient({ orderId, onBack, fillViewport = false }) {
   const { t, lang } = usePreferences();
@@ -24,6 +24,7 @@ export default function OrderChatClient({ orderId, onBack, fillViewport = false 
   const [warning, setWarning] = useState("");
   const [socketReady, setSocketReady] = useState(false);
   const messagesRef = useRef(null);
+  const joinedRef = useRef(false);
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   const myIdRef = useRef(getSessionUser()?.userId ?? null);
@@ -60,7 +61,10 @@ export default function OrderChatClient({ orderId, onBack, fillViewport = false 
 
   useEffect(() => {
     load();
-    const timer = setInterval(load, REFRESH_MS);
+    const timer = setInterval(() => {
+      if (joinedRef.current) return;
+      load();
+    }, REFRESH_MS);
     return () => clearInterval(timer);
   }, [load]);
 
@@ -92,29 +96,45 @@ export default function OrderChatClient({ orderId, onBack, fillViewport = false 
     const onActivity = (payload) => {
       if (payload?.orderId === orderId) load();
     };
+    const join = (sock) => {
+      sock.emit("chat:join", { orderId }, (ack) => {
+        if (cancelled) return;
+        joinedRef.current = Boolean(ack?.ok);
+        setSocketReady(joinedRef.current);
+      });
+    };
+    const onConnect = () => {
+      if (activeSocket) join(activeSocket);
+    };
+    const onDisconnect = () => {
+      joinedRef.current = false;
+      setSocketReady(false);
+    };
 
     getSocket()
-      .then(async (sock) => {
+      .then((sock) => {
         if (!sock || cancelled) return;
         activeSocket = sock;
         sock.on("chat:message", onMessage);
         sock.on("chat:read", onRead);
         sock.on("chat:activity", onActivity);
         sock.on("chat:closed", onActivity);
-        const result = await new Promise((resolve) => {
-          sock.emit("chat:join", { orderId }, (ack) => resolve(ack));
-        });
-        if (!cancelled && result?.ok) setSocketReady(true);
+        sock.on("connect", onConnect);
+        sock.on("disconnect", onDisconnect);
+        join(sock);
       })
       .catch(() => {});
 
     return () => {
       cancelled = true;
+      joinedRef.current = false;
       setSocketReady(false);
       activeSocket?.off("chat:message", onMessage);
       activeSocket?.off("chat:read", onRead);
       activeSocket?.off("chat:activity", onActivity);
       activeSocket?.off("chat:closed", onActivity);
+      activeSocket?.off("connect", onConnect);
+      activeSocket?.off("disconnect", onDisconnect);
       activeSocket?.emit("chat:leave", { orderId });
     };
   }, [orderId, appendMessage, load]);

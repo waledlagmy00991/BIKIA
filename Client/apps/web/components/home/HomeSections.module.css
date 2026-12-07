@@ -501,7 +501,7 @@
 /* end auctions */
 
 /* start cta */
-.ctaSection { padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 64px); background: var(--bg); }
+.ctaSection { padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 64px) clamp(20px, 3vw, 36px); background: var(--bg); }
 
 .cta {
     position: relative;
@@ -533,7 +533,7 @@
 /* start footer */
 .footer {
     --foot-bg: #080b08;
-    padding: clamp(48px, 7vw, 80px) clamp(20px, 5vw, 64px) max(24px, env(safe-area-inset-bottom));
+    padding: clamp(24px, 3.5vw, 40px) clamp(20px, 5vw, 64px) 16px;
     border-top: 1px solid var(--line);
     background: var(--foot-bg);
     color: var(--ink);
@@ -564,8 +564,8 @@
     justify-content: space-between;
     gap: 8px 24px;
     max-width: 1200px;
-    margin: clamp(36px, 5vw, 56px) auto 0;
-    padding-top: 22px;
+    margin: clamp(16px, 2.5vw, 24px) auto 0;
+    padding-top: 12px;
     border-top: 1px solid var(--line);
     color: var(--mut);
     font-size: 14px;

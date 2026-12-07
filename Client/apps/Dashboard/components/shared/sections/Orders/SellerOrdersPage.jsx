@@ -4,8 +4,6 @@ import PageHeader from './components/PageHeader';
 import HubTabs from './components/HubTabs';
 import SellerOrders from './SellerOrders';
 
-// Full page body as in the screenshots: title + subtitle, "My purchases / Seller orders" switch, then the orders UI.
-// `children` = your own "My purchases" (buyer) view, optional. Remaining props go to <SellerOrders />.
 export default function SellerOrdersPage({ children = null, lang = 'en', defaultView = 'seller', ...ordersProps }) {
   const { s } = createTranslator(lang, 'ord');
   const [view, setView] = useState(defaultView);

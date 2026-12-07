@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { verifyEmail } from '@/api/auth';
 import { setAccessToken } from '@/api/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import '@/components/auth/auth.css';
 
 function VerifyEmailInner() {
   const router = useRouter();

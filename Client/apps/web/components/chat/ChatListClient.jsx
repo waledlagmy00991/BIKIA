@@ -9,7 +9,7 @@ import { formatRelativeTime } from "@/components/orders/format";
 import { playMessageSound } from "./chat-sound";
 import styles from "./chat.module.css";
 
-const POLL_MS = 10000;
+const POLL_MS = 8000;
 
 function initialsOf(name) {
   return String(name ?? "")
@@ -26,6 +26,7 @@ export default function ChatListClient({ onSelect, embedded = false, activeOrder
   const { t, lang } = usePreferences();
   const [state, setState] = useState({ loading: true, items: [], error: "" });
   const seenRef = useRef(null);
+  const socketRef = useRef(null);
   const listClass = embedded ? styles.waPane : styles.waPage;
 
   const load = useCallback(async (notify = false) => {
@@ -48,7 +49,10 @@ export default function ChatListClient({ onSelect, embedded = false, activeOrder
 
   useEffect(() => {
     load();
-    const timer = setInterval(() => load(true), POLL_MS);
+    const timer = setInterval(() => {
+      if (socketRef.current?.connected) return;
+      load(true);
+    }, POLL_MS);
     return () => clearInterval(timer);
   }, [load]);
 
@@ -59,11 +63,13 @@ export default function ChatListClient({ onSelect, embedded = false, activeOrder
       .then((sock) => {
         if (!sock) return;
         activeSocket = sock;
+        socketRef.current = sock;
         sock.on("chat:activity", onActivity);
         sock.on("chat:closed", onActivity);
       })
       .catch(() => {});
     return () => {
+      socketRef.current = null;
       activeSocket?.off("chat:activity", onActivity);
       activeSocket?.off("chat:closed", onActivity);
     };

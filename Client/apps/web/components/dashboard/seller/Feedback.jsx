@@ -1,20 +1,25 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { toast as sonnerToast } from 'sonner';
 import styles from './Feedback.module.css';
 
 export function Toast({ toast, onClose }) {
+  const lastRef = useRef(null);
   useEffect(() => {
-    if (!toast) return undefined;
-    const id = setTimeout(onClose, 4500);
-    return () => clearTimeout(id);
+    if (!toast) {
+      lastRef.current = null;
+      return;
+    }
+    const key = toast.k ?? `${toast.type ?? 'info'}:${toast.text}`;
+    if (lastRef.current === key) return;
+    lastRef.current = key;
+    if (toast.type === 'error') sonnerToast.error(toast.text);
+    else if (toast.type === 'info') sonnerToast.info(toast.text);
+    else sonnerToast.success(toast.text);
+    onClose?.();
   }, [toast, onClose]);
-  if (!toast) return null;
-  return (
-    <div className={`${styles.toast} ${toast.type === 'error' ? styles.toastError : ''}`} role={toast.type === 'error' ? 'alert' : 'status'}>
-      {toast.text}
-    </div>
-  );
+  return null;
 }
 
 // Generic modal: used for confirmations and the order details view.

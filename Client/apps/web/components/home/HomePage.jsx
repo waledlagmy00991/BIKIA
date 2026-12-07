@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import FlairButton from '@bikia/ui/FlairButton';
 import { getT } from '@/lib/i18n/server';
 import {
@@ -37,14 +38,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <StatsSection />
-      <MaterialsSection />
-      <FeaturedSection />
-      <HowSection />
-      <BuyerSellerSection />
-      <WhySection />
-      <AuctionsSection />
-      <CtaSection />
+      <Suspense fallback={null}><StatsSection /></Suspense>
+      <Suspense fallback={null}><MaterialsSection /></Suspense>
+      <Suspense fallback={null}><FeaturedSection /></Suspense>
+      <Suspense fallback={null}><HowSection /></Suspense>
+      <Suspense fallback={null}><BuyerSellerSection /></Suspense>
+      <Suspense fallback={null}><WhySection /></Suspense>
+      <Suspense fallback={null}><AuctionsSection /></Suspense>
+      <Suspense fallback={null}><CtaSection /></Suspense>
     </div>
   );
 }

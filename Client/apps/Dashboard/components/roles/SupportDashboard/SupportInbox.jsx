@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { createTranslator } from '@bikia/i18n/dictionaries';
 import Icon from '../../shared/sections/icons';
 import '../../shared/sections/Messages/chat.css';
@@ -20,7 +21,7 @@ import { Toast } from '../../shared/sections/Orders/components/Feedback';
 import { SupBubblesSkeleton, SupInboxSkeleton } from './SupportSkeletons';
 import './support.css';
 
-const POLL_MS = 30000;
+const POLL_MS = 10000;
 const FILTERS = [
   { key: 'ALL', status: '' },
   { key: 'OPEN', status: 'OPEN' },
@@ -49,6 +50,9 @@ export default function SupportInbox({ language = 'en' }) {
     return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' }).format(value);
   };
 
+  const searchParams = useSearchParams();
+  const focusTicketId = searchParams.get('ticket');
+
   const [filter, setFilter] = useState('ALL');
   const [query, setQuery] = useState('');
   const [tickets, setTickets] = useState([]);
@@ -68,6 +72,7 @@ export default function SupportInbox({ language = 'en' }) {
   const [toast, setToast] = useState(null);
   const messagesRef = useRef(null);
   const socketRef = useRef(null);
+  const socketLiveRef = useRef(false);
   const myIdRef = useRef(null);
   myIdRef.current = getSessionUser()?.id ?? getSessionUser()?.userId ?? null;
 
@@ -100,7 +105,10 @@ export default function SupportInbox({ language = 'en' }) {
   }, [loadTickets]);
 
   useEffect(() => {
-    const id = setInterval(() => loadTickets(true), POLL_MS);
+    const id = setInterval(() => {
+      if (socketLiveRef.current) return;
+      loadTickets(true);
+    }, POLL_MS);
     return () => clearInterval(id);
   }, [loadTickets]);
 
@@ -124,7 +132,10 @@ export default function SupportInbox({ language = 'en' }) {
 
   useEffect(() => {
     if (!selectedId) return undefined;
-    const id = setInterval(() => loadDetail(selectedId, true), POLL_MS);
+    const id = setInterval(() => {
+      if (socketLiveRef.current) return;
+      loadDetail(selectedId, true);
+    }, POLL_MS);
     return () => clearInterval(id);
   }, [selectedId, loadDetail]);
 
@@ -165,6 +176,20 @@ export default function SupportInbox({ language = 'en' }) {
     setInternalReply(false);
   };
 
+  useEffect(() => {
+    if (!focusTicketId || loading) return;
+    if (String(selectedId) === String(focusTicketId)) return;
+    const found = tickets.find((item) => String(item.id) === String(focusTicketId));
+    if (found) {
+      selectTicket(found);
+    } else {
+      setSelectedMeta({ id: focusTicketId });
+      setSelectedId(focusTicketId);
+      setDraft('');
+      setInternalReply(false);
+    }
+  }, [focusTicketId, tickets, loading, selectedId]);
+
   // Socket.io: join the ticket room and listen for live updates.
   useEffect(() => {
     let disposed = false;
@@ -175,6 +200,7 @@ export default function SupportInbox({ language = 'en' }) {
       if (disposed || !instance) return;
       sock = instance;
       socketRef.current = instance;
+      socketLiveRef.current = instance.connected;
 
       const onMessage = (payload) => {
         if (!payload?.ticketId) return;
@@ -201,11 +227,19 @@ export default function SupportInbox({ language = 'en' }) {
       const join = () => {
         if (selectedId) instance.emit('ticket:join', { ticketId: selectedId });
       };
-      handlers = { onMessage, onList, onStatus, join };
+      const onConnect = () => {
+        join();
+        socketLiveRef.current = true;
+      };
+      const onDisconnect = () => {
+        socketLiveRef.current = false;
+      };
+      handlers = { onMessage, onList, onStatus, join, onConnect, onDisconnect };
       instance.on('ticket:message', onMessage);
       instance.on('ticket:list', onList);
       instance.on('ticket:status', onStatus);
-      instance.on('connect', join);
+      instance.on('connect', onConnect);
+      instance.on('disconnect', onDisconnect);
       join();
     });
 
@@ -215,7 +249,8 @@ export default function SupportInbox({ language = 'en' }) {
         sock.off('ticket:message', handlers.onMessage);
         sock.off('ticket:list', handlers.onList);
         sock.off('ticket:status', handlers.onStatus);
-        sock.off('connect', handlers.join);
+        sock.off('connect', handlers.onConnect);
+        sock.off('disconnect', handlers.onDisconnect);
         if (selectedId) sock.emit('ticket:leave', { ticketId: selectedId });
       }
     };

@@ -14,7 +14,7 @@ import FlairButton from "@bikia/ui/FlairButton";
 import styles from "./SupportChatWidget.module.css";
 import { MiniChatSkeleton } from "@/components/shared/Skeletons";
 
-const POLL_MS = 30000;
+const POLL_MS = 10000;
 const WIDGET_SUBJECT = "Support chat";
 const OPEN_STATUSES = new Set(["OPEN", "IN_PROGRESS", "WAITING_FOR_USER"]);
 
@@ -37,6 +37,7 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
   const [error, setError] = useState("");
   const scrollRef = useRef(null);
   const meIdRef = useRef(null);
+  const socketLiveRef = useRef(false);
   meIdRef.current = user?.id ?? user?.userId ?? null;
 
   const scrollToBottom = useCallback(() => {
@@ -80,8 +81,6 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
         setMessages([]);
       }
     } catch {
-      // Don't surface load failures to the user — fall back to a fresh chat
-      // so they can still send a message (it will create a new ticket).
       setTicket(null);
       setMessages([]);
     } finally {
@@ -102,6 +101,7 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
   useEffect(() => {
     if (!open || !ticket?.id || !OPEN_STATUSES.has(String(ticket.status).toUpperCase())) return undefined;
     const timer = setInterval(async () => {
+      if (socketLiveRef.current) return;
       try {
         const res = await getTicket(ticket.id);
         const data = res?.data ?? {};
@@ -135,8 +135,17 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
       if (disposed || !instance) return;
       sock = instance;
       const join = () => instance.emit('ticket:join', { ticketId });
+      const onConnect = () => {
+        join();
+        socketLiveRef.current = true;
+      };
+      const onDisconnect = () => {
+        socketLiveRef.current = false;
+      };
       join();
-      instance.on('connect', join);
+      socketLiveRef.current = instance.connected;
+      instance.on('connect', onConnect);
+      instance.on('disconnect', onDisconnect);
 
       const onMessage = (payload) => {
         if (payload?.ticketId !== ticketId) return;
@@ -157,7 +166,8 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
       instance.on('ticket:status', onStatus);
 
       return () => {
-        instance.off('connect', join);
+        instance.off('connect', onConnect);
+        instance.off('disconnect', onDisconnect);
         instance.off('ticket:message', onMessage);
         instance.off('ticket:status', onStatus);
         instance.emit('ticket:leave', { ticketId });
@@ -166,6 +176,7 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
 
     return () => {
       disposed = true;
+      socketLiveRef.current = false;
       if (sock) sock.emit('ticket:leave', { ticketId });
     };
   }, [open, ticket?.id]);

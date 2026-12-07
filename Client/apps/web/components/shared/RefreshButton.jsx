@@ -33,12 +33,8 @@ export default function RefreshButton() {
   if (!visible) return null;
 
   const onClick = () => {
-    // Client components refetch silently via the event; router.refresh()
-    // swaps only the server-rendered data — no full-page skeleton overlay.
     notifyDataRefresh();
     if (pathname === '/listings') {
-      // /listings refetches client-side; skipping router.refresh() avoids the
-      // route loading.js skeleton flashing the whole page (search + filters).
       setSpinning(true);
       window.setTimeout(() => setSpinning(false), 15000);
       return;

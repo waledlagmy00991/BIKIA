@@ -14,6 +14,8 @@ import RefreshButton from '@/components/shared/RefreshButton';
 import FlairHover from '@/components/shared/FlairHover';
 import HomeFooter from '@/components/home/HomeFooter';
 import SiteFooter from '@/components/shared/SiteFooter';
+import AppToaster from '@/components/shared/AppToaster';
+import NotificationToastBridge from '@/components/providers/NotificationToastBridge';
 
 export const metadata = { title: 'Bikia', description: 'Connect. Trade. Build a more sustainable future.' };
 export const viewport = { themeColor: '#0e1210', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
@@ -38,10 +40,14 @@ export default async function RootLayout({ children }) {
         <BootSplash />
         <PreferencesProvider initialLang={lang} initialTheme={theme}>
           <UserNotificationsProvider>
+          <Suspense fallback={null}>
+            <NotificationToastBridge />
+          </Suspense>
+          <AppToaster />
           <LoginGateProvider authenticated={false}>
             <VerificationGateProvider>
             <DashboardNavbar authenticated={false} />
-            {children}
+            <div className="page-host">{children}</div>
             <SiteFooter>
               <HomeFooter />
             </SiteFooter>

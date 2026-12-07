@@ -1,13 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listConversations } from '@/api/chats';
 import { getSocket } from '@/lib/socket';
 
-const POLL_MS = 20000;
+const POLL_MS = 10000;
 
 export function useChatUnread(enabled = true) {
   const [unread, setUnread] = useState(0);
+  const socketRef = useRef(null);
 
   const load = useCallback(async () => {
     try {
@@ -26,7 +27,10 @@ export function useChatUnread(enabled = true) {
       return undefined;
     }
     load();
-    const timer = setInterval(load, POLL_MS);
+    const timer = setInterval(() => {
+      if (socketRef.current?.connected) return;
+      load();
+    }, POLL_MS);
     return () => clearInterval(timer);
   }, [enabled, load]);
 
@@ -38,11 +42,13 @@ export function useChatUnread(enabled = true) {
       .then((sock) => {
         if (!sock) return;
         activeSocket = sock;
+        socketRef.current = sock;
         sock.on('chat:activity', onActivity);
         sock.on('chat:closed', onActivity);
       })
       .catch(() => {});
     return () => {
+      socketRef.current = null;
       activeSocket?.off('chat:activity', onActivity);
       activeSocket?.off('chat:closed', onActivity);
     };

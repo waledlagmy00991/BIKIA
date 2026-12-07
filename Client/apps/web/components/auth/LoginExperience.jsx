@@ -26,6 +26,7 @@ import RegisterForm from '@/components/auth/RegisterForm';
 import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
 import ResetPasswordForm from '@/components/auth/ResetPasswordForm';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import './auth.css';
 
 const IndustrialScene = dynamic(() => import('../scene/IndustrialScene'), { ssr: false });
 
@@ -150,7 +151,6 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
 
     const goDashboard = () => {
       router.push(nextPath);
-      router.refresh();
     };
 
     if (mode !== 'webgl' || reduced.current) {
@@ -279,7 +279,7 @@ export default function LoginExperience({ initialView = 'login', nextPath = '/da
       </div>
       {mode === 'webgl' && (
         <div className="canvas-wrap">
-          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal} onNavigate={containerForms ? (to) => request(to, true) : undefined} sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => { router.push(nextPath); router.refresh(); }} />
+          <IndustrialScene lang={lang} onReady={onSceneReady} formVisible={sceneFormVisible && loginStage} interactive={showForm && loginStage} onAuthenticated={onAuthenticated} portal={portal} onNavigate={containerForms ? (to) => request(to, true) : undefined} sideForm={sideForm} sideVisible={stage === 'side'} onSideBack={() => request('login', true)} onAccountDone={() => { router.push(nextPath); }} />
           <div ref={portal} className="html-portal" />
         </div>
       )}

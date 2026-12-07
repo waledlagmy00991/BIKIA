@@ -27,7 +27,7 @@ export function useUserNotifications(lang) {
   const pendingMutationsRef = useRef(new Set());
   const mountedRef = useRef(false);
 
-  const load = useCallback((userId, { page = 1, append = false } = {}) => {
+  const load = useCallback((userId, { page = 1, append = false, silent = false } = {}) => {
     if (!userId || identityRef.current !== userId || !mountedRef.current) return Promise.resolve();
     if (inFlightRef.current?.userId === userId && inFlightRef.current?.page === page) {
       return inFlightRef.current.promise;
@@ -37,7 +37,7 @@ export function useUserNotifications(lang) {
     requestControllerRef.current?.abort();
     const controller = new AbortController();
     requestControllerRef.current = controller;
-    dispatch({ type: 'load-start', userId, requestId, append });
+    if (!silent) dispatch({ type: 'load-start', userId, requestId, append });
     const isAdmin = isAdminRef.current;
 
     const promise = getNotifications({
@@ -63,6 +63,7 @@ export function useUserNotifications(lang) {
             page: resultPage,
             limit,
             append,
+            silent,
           });
         }
       })
@@ -129,9 +130,14 @@ export function useUserNotifications(lang) {
     };
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible' && identityRef.current) {
-        void load(identityRef.current);
+        void load(identityRef.current, { silent: true });
       }
     };
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible' && identityRef.current) {
+        void load(identityRef.current, { silent: true });
+      }
+    }, 5_000);
 
     window.addEventListener('bikia-auth-change', onAuthChange);
     window.addEventListener('storage', onStorage);
@@ -148,6 +154,7 @@ export function useUserNotifications(lang) {
       window.removeEventListener('bikia-auth-change', onAuthChange);
       window.removeEventListener('storage', onStorage);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      clearInterval(poll);
     };
   }, [load, syncIdentity]);
 

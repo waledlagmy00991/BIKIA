@@ -9,7 +9,7 @@ const COLUMNS = [
     title: 'h.foot.explore',
     links: [
       { href: '/', label: 'nav.home' },
-      { href: '/#about', label: 'nav.about' },
+      { href: '/about', label: 'nav.about' },
       { href: '/privacy-policy', label: 'privacy.footerLink' },
     ],
   },

@@ -49,6 +49,7 @@ import SupportTicketsSection from '../../../Dashboard/components/roles/SupportDa
 import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/SupportInbox';
 import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard/components/roles/SupportDashboard/SupportReviews';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
+import { SkeletonCards, SkeletonStatGrid, SkeletonTiles, SkeletonChartPanel, SkeletonActivityList, SkeletonRequestCards, SkeletonOrdersBoard } from './DashboardSkeletons';
 import OrderPaymentGate from '@/components/orders/OrderPaymentGate';
 import { getBuyerAuctionSourceId, getBuyerOrderAction } from './buyer-order-utils';
 import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
@@ -57,6 +58,15 @@ import { getUnreadNotificationTargets, orderHasUnreadNotification, orderMatchesR
 async function authHeaders() {
   const token = await ensureAccessToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function refreshDashboardStats() {
+  window.dispatchEvent(new CustomEvent('bikia:stats-refresh'));
+}
+
+function goToDashboardSection(section) {
+  window.history.replaceState(null, '', `/dashboard?section=${section}`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 const STATUS_ICON = {
@@ -1174,165 +1184,6 @@ function OrderToneBadge({ statusKey, label }) {
   );
 }
 
-function SkeletonCards({ count = 4, grid = false }) {
-  return (
-    <ul className={`db-skelGrid${grid ? ' db-skelGridCols' : ''}`} aria-hidden="true">
-      {Array.from({ length: count }).map((_, index) => (
-        <li key={index} className={grid ? '' : 'db-skelCard'}>
-          {grid ? (
-            <>
-              <span className="db-skel db-skelMedia" />
-              <span className="db-skel db-skelLine db-skelLineW90" />
-              <span className="db-skel db-skelLine db-skelLineW45" />
-            </>
-          ) : (
-            <>
-              <span className="db-skel db-skelThumb" />
-              <span>
-                <span className="db-skel db-skelLine db-skelLineW70" />
-                <span className="db-skel db-skelLine db-skelLineW45" />
-              </span>
-              <span className="db-skel db-skelLine db-skelLineW64" />
-            </>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SkeletonStatGrid({ count = 8 }) {
-  return (
-    <section className="db-statGrid" aria-hidden="true">
-      {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="db-skel db-skelStatCard">
-          <span className="db-skel db-skelStatHead">
-            <span className="db-skel db-skelStatIcon" />
-            <span className="db-skel db-skelLine db-skelLineW90" />
-          </span>
-          <span className="db-skel db-skelLine db-skelStatValue" />
-          <span className="db-skel db-skelSpark" />
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function SkeletonTiles({ count = 6 }) {
-  return (
-    <section className="db-section" aria-hidden="true">
-      <div className="db-sectionHead">
-        <span className="db-skel db-skelLine db-skelSkelTitle" />
-        <span className="db-skel db-skelLine db-skelLineW45" />
-      </div>
-      <ul className="db-tiles">
-        {Array.from({ length: count }).map((_, index) => (
-          <li key={index} className="db-tile">
-            <span className="db-skel db-skelTileIcon" />
-            <span className="db-skel db-skelLine db-skelLineW45" />
-            <span className="db-skel db-skelLine db-skelTileValue" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function SkeletonChartPanel() {
-  return (
-    <section className="db-section" aria-hidden="true">
-      <div className="db-sectionHead">
-        <span className="db-skel db-skelLine db-skelSkelTitle" />
-        <span className="db-skel db-skelLine db-skelLineW45" />
-      </div>
-      <div className="db-skel db-skelChart" />
-    </section>
-  );
-}
-
-function SkeletonActivityList({ count = 5 }) {
-  return (
-    <section className="db-section db-fill" aria-hidden="true">
-      <div className="db-sectionHead">
-        <span className="db-skel db-skelLine db-skelSkelTitle" />
-        <span className="db-skel db-skelLine db-skelLineW45" />
-      </div>
-      <ul className="db-activityList">
-        {Array.from({ length: count }).map((_, index) => (
-          <li key={index} className="db-activity">
-            <span className="db-skel db-skelActivityDot" />
-            <span className="db-activityBody">
-              <span className="db-skel db-skelLine db-skelLineW70" />
-              <span className="db-skel db-skelLine db-skelLineW45" />
-            </span>
-            <span className="db-skel db-skelLine db-skelActivityTime" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function SkeletonRequestCards({ count = 3 }) {
-  return (
-    <section className="db-section db-fill" aria-hidden="true">
-      <div className="db-sectionHead">
-        <span className="db-skel db-skelLine db-skelSkelTitle" />
-        <span className="db-skel db-skelLine db-skelLineW45" />
-      </div>
-      <ul className="db-requestList">
-        {Array.from({ length: count }).map((_, index) => (
-          <li key={index} className="db-request">
-            <div className="db-requestTop">
-              <span className="db-skel db-skelLine db-skelLineW90" />
-              <span className="db-skel db-skelPill" />
-            </div>
-            <div className="db-requestFacts">
-              <span className="db-skel db-skelLine db-skelLineW70" />
-              <span className="db-skel db-skelLine db-skelLineW45" />
-            </div>
-            <div className="db-requestActions">
-              <span className="db-skel db-skelBtn" />
-              <span className="db-skel db-skelBtn" />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function SkeletonOrdersBoard() {
-  return (
-    <div className="so-root" aria-hidden="true">
-      <div className="so-tabs">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <span key={index} className="db-skel db-skelTab" />
-        ))}
-      </div>
-      <div className="so-toolbar">
-        <span className="db-skel db-skelInput" />
-        <span className="db-skel db-skelSelect" />
-        <span className="db-skel db-skelSelect" />
-      </div>
-      <ul className="so-list">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <li key={index} className="so-card">
-            <span className="db-skel db-skelOrderThumb" />
-            <div className="so-main">
-              <div className="so-titleRow">
-                <span className="db-skel db-skelLine db-skelLineW70" />
-                <span className="db-skel db-skelPill" />
-              </div>
-              <span className="db-skel db-skelLine db-skelLineW90" />
-              <span className="db-skel db-skelLine db-skelLineW45" />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 function OrdersBoardView({ orders, mode, available, loading = false, notice, busyId, now = 0, onPay, onRespond, onShip, onConfirm, onReport }) {
   const { t, money, number, date } = useFormat();
@@ -1651,7 +1502,6 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
 
 function BuyerOrders({ requests = [], auctionOrders = [], available = true, loading = false }) {
   const { t } = useFormat();
-  const router = useRouter();
   const [busyId, setBusyId] = useState('');
   const [notice, setNotice] = useState('');
   const [now, setNow] = useState(() => Date.now());
@@ -1671,7 +1521,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
     setNotice('');
     try {
       await confirmOrderDelivery(order.orderId);
-      router.refresh();
+      refreshDashboardStats();
     } catch (error) {
       setNotice(error?.data?.error || error?.data?.message || t('bd.req.failed'));
     } finally {
@@ -1686,7 +1536,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
     try {
       await reportOrderNotReceived(order.orderId, reason);
       setNotice(t('orders.notReceivedDone'));
-      router.refresh();
+      refreshDashboardStats();
       return true;
     } catch (error) {
       setNotice(error?.data?.error || error?.data?.message || t('bd.req.failed'));
@@ -1708,7 +1558,7 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
         fallbackAmount={pendingPay?.amount}
         platformShips={String(pendingPay?.shippingResponsibility ?? '').toUpperCase() === 'PLATFORM'}
         onClose={() => setPendingPay(null)}
-        onPaid={() => router.refresh()}
+        onPaid={refreshDashboardStats}
       />
     </>
   );
@@ -1716,7 +1566,6 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
 
 function SellerOrders({ requests = [], auctions = [], available = true, loading = false }) {
   const { t } = useFormat();
-  const router = useRouter();
   const [busyId, setBusyId] = useState('');
   const [notice, setNotice] = useState('');
   const [now, setNow] = useState(() => Date.now());
@@ -1743,7 +1592,7 @@ function SellerOrders({ requests = [], auctions = [], available = true, loading 
         setNotice(payload?.error || t('bd.req.failed'));
         return;
       }
-      router.refresh();
+      refreshDashboardStats();
     } catch {
       setNotice(t('bd.req.failed'));
     } finally {
@@ -1766,7 +1615,7 @@ function SellerOrders({ requests = [], auctions = [], available = true, loading 
         setNotice(payload?.error || t('bd.req.failed'));
         return;
       }
-      router.refresh();
+      refreshDashboardStats();
     } catch {
       setNotice(t('bd.req.failed'));
     } finally {
@@ -1788,7 +1637,7 @@ function BuyerOrdersPreview({ orders, available }) {
           <h2 id="bd-buyer-orders-title" className={"db-sectionTitle"}>{t('bd.nav.orders')}</h2>
           <p className={"db-sectionSub"}>{t('dash.subtitles.overview')}</p>
         </div>
-        <Link href="/dashboard?section=orders" className={"db-textLink"}>
+        <Link href="/dashboard?section=orders" className={"db-textLink"} onClick={(event) => { event.preventDefault(); goToDashboardSection('orders'); }}>
           {t('bd.req.viewAll')}
           <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
         </Link>
@@ -1826,7 +1675,6 @@ const ACTIONS = [
 ];
 
 function IncomingRequests({ requests, total, available }) {
-  const router = useRouter();
   const { t, money, number, date, fill } = useFormat();
   const [busyId, setBusyId] = useState('');
   const [notice, setNotice] = useState({ kind: '', text: '' });
@@ -1850,7 +1698,7 @@ function IncomingRequests({ requests, total, available }) {
         return;
       }
       setNotice({ kind: 'ok', text: t(entry.doneKey) });
-      router.refresh();
+      refreshDashboardStats();
     } catch {
       setNotice({ kind: 'error', text: t('bd.req.failed') });
     } finally {
@@ -2292,7 +2140,7 @@ function RecentActivity({ activity, available, role = 'SELLER' }) {
           </h2>
           <p className={"db-sectionSub"}>{t('bd.act.sub')}</p>
         </div>
-        <Link href={viewAllHref} className={"db-textLink"}>
+        <Link href={viewAllHref} className={"db-textLink"} onClick={(event) => { if (role === 'BUYER') { event.preventDefault(); goToDashboardSection('orders'); } }}>
           {t('bd.act.viewAll')}
           <DashIcon name="chevron" size={16} className={"db-flipIcon"} />
         </Link>
@@ -2899,6 +2747,18 @@ export default function DashboardClient({
     };
   }, [profile, router]);
 
+  useEffect(() => {
+    const onStatsRefresh = () => {
+      getDashboardStats()
+        .then((res) => {
+          if (res?.data) setLiveStats(res.data);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('bikia:stats-refresh', onStatsRefresh);
+    return () => window.removeEventListener('bikia:stats-refresh', onStatsRefresh);
+  }, []);
+
   const activeRole = clientRole ?? role;
 
   useEffect(() => {
@@ -3108,8 +2968,7 @@ export default function DashboardClient({
     if (!section) {
       return;
     }
-    router.replace(`/dashboard?section=${section}`, { scroll: false });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    goToDashboardSection(section);
   };
 
   const changeTheme = (nextTheme, event) => {

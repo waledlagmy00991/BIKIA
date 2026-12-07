@@ -10,9 +10,6 @@ import { DAY, IN_TAB, TABS } from './constants';
 
 const NO_ORDERS = []; // stable default: a fresh [] each render re-triggered the sync effect endlessly
 
-// Orders body (status tabs + toolbar + list/empty state).
-// Props: orders (array, default []), lang ('en'|'ar'),
-// callbacks: onAccept(order), onDecline(order), onCancel(order), onShipStatusChange(order, status).
 export default function SellerOrders({ orders: ordersProp = NO_ORDERS, lang = 'en', onAccept, onDecline, onCancel, onShipStatusChange }) {
   const { s, money, date, dir } = createTranslator(lang, 'ord');
   const [orders, setOrders] = useState(ordersProp);

@@ -158,6 +158,35 @@ const refundOrForfeitDeposit = async (tx, {
         return false;
     }
 
+    // A deposit record can exist without a matching platform escrow lock (legacy/seeded
+    // rows). No funds were ever moved for it, so settle the status without touching wallets.
+    if (tx.walletTransaction?.findUnique) {
+        const lockTx = await tx.walletTransaction.findUnique({
+            where: { idempotencyKey: `auction-deposit:${deposit.id}:platform-lock` },
+            select: { id: true },
+        });
+        if (!lockTx) {
+            if (forfeit) {
+                if (tx.auctionDeposit.updateMany) {
+                    await tx.auctionDeposit.updateMany({
+                        where: { id: deposit.id, status: { in: ["PAID", "RETAINED"] } },
+                        data: { status: "FORFEITED", forfeitedAt: now },
+                    });
+                } else {
+                    Object.assign(deposit, { status: "FORFEITED", forfeitedAt: now });
+                }
+            } else if (tx.auctionDeposit.updateMany) {
+                await tx.auctionDeposit.updateMany({
+                    where: { id: deposit.id, status: "PAID" },
+                    data: { status: "REFUNDED", refundedAt: now },
+                });
+            } else {
+                Object.assign(deposit, { status: "REFUNDED", refundedAt: now });
+            }
+            return true;
+        }
+    }
+
     if (forfeit) {
         const total = toDecimal(deposit.amount).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
         // Half-up gives seller the extra cent for an odd-cent deposit; the platform receives the remainder.
@@ -993,9 +1022,16 @@ const payAuctionWinner = async ({
     }
 
     const { wallet: platformWallet } = await getPlatformWallet(tx);
-    const winningDeposit = await tx.auctionDeposit.findFirst({
+    let winningDeposit = await tx.auctionDeposit.findFirst({
         where: { auctionId, companyId, status: { in: ["PAID", "RETAINED"] } },
     });
+    if (winningDeposit && tx.walletTransaction?.findUnique) {
+        const lockTx = await tx.walletTransaction.findUnique({
+            where: { idempotencyKey: `auction-deposit:${winningDeposit.id}:platform-lock` },
+            select: { id: true },
+        });
+        if (!lockTx) winningDeposit = null;
+    }
     const platformShips = auction.listing.shippingResponsibility === "PLATFORM";
     const delivery = platformShips
         ? await resolveDeliveryAddress(tx, { userId, addressId })

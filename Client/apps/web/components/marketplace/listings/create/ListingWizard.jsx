@@ -287,10 +287,10 @@ export default function ListingWizard() {
 
             <div className={s.actions}>
               {step > 1 ? (
-                <button type="button" className={s.prev} onClick={() => { setFromReview(false); goto(step - 1); }}>
+                <FlairButton type="button" className={s.prevFlair} onClick={() => { setFromReview(false); goto(step - 1); }}>
                   <Arrow />
                   {t('listings.new.prev')}
-                </button>
+                </FlairButton>
               ) : (
                 <Link href="/listings" className={s.prev}>
                   {t('listings.new.success.back')}

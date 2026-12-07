@@ -44,6 +44,7 @@ function normalizeRequest(request) {
     orderStatus: request.orderStatus ?? null,
     shippingStatus: request.shippingStatus ?? null,
     shippingResponsibility: request.shippingResponsibility ?? null,
+    deliveryAddress: request.deliveryAddress ?? null,
     shippingCarrier: request.shippingCarrier ?? null,
     trackingNumber: request.trackingNumber ?? null,
     trackingUrl: request.trackingUrl ?? null,
@@ -143,6 +144,7 @@ export async function POST(request) {
       const backendRes = await callBackend(backendPath, {
         method: 'PATCH',
         headers: { Authorization: auth },
+        json: body.action === 'pay' && typeof body.addressId === 'string' ? { addressId: body.addressId } : undefined,
       });
       if (backendRes) {
         if (backendRes.status >= 200 && backendRes.status < 300) {

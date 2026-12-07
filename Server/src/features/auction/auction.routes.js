@@ -11,6 +11,7 @@ import {
     listAuctionsController,
     listMyAuctionsController,
     payAuctionWinnerController,
+    quoteAuctionPaymentController,
     placeBidController,
     requestInspectionController,
     validateAuctionStatus,
@@ -33,6 +34,7 @@ router.post("/:auctionId/participants", verifyAccessToken, joinAuctionController
 router.post("/:auctionId/bids", verifyAccessToken, placeBidController);
 router.post("/:auctionId/inspections", verifyAccessToken, requestInspectionController);
 router.post("/:auctionId/pay", verifyAccessToken, payAuctionWinnerController);
+router.get("/:auctionId/pay-quote", verifyAccessToken, quoteAuctionPaymentController);
 router.post(
     "/:auctionId/seller-decision",
     verifyAccessToken,

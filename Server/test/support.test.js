@@ -354,10 +354,11 @@ test("SUPPORT_TEAM cannot use admin dispute, auction cancellation, wallet, or li
         "/listings/00000000-0000-4000-8000-000000000001/review",
     ]) {
         const response = await fetch(`${baseUrl}${path}`, {
-            method: path.includes("/resolve") || path.includes("/cancel") ||
-                path.includes("/review")
+            method: path.includes("/resolve") || path.includes("/cancel")
                 ? "POST"
-                : "GET",
+                : path.includes("/review")
+                  ? "PATCH"
+                  : "GET",
             headers: {
                 Authorization: `Bearer ${token}`,
                 "Content-Type": "application/json",

@@ -97,6 +97,9 @@ export default function StepReview({ form, t, lang, onEdit, categories = [] }) {
         <dl className={s.dl}>
           <Row label={t('listings.new.f.country')}>{form.country.trim()}</Row>
           <Row label={t('listings.new.f.city')}>{form.city.trim()}</Row>
+          <Row label={t('listings.new.f.shippingResponsibility')}>
+            {form.shippingResponsibility ? t(`listings.new.ship.${form.shippingResponsibility}`) : ''}
+          </Row>
         </dl>
       </Section>
     </div>

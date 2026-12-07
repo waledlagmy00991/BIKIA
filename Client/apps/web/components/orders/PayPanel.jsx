@@ -1,13 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
-import { purchaseRequestAction } from '@/api/purchaseRequests';
 import FlairButton from '@bikia/ui/FlairButton';
 import { countdownText, formatDateTime, money } from './format';
-import DeliveryTermsGate from './DeliveryTermsGate';
+import OrderPaymentGate from './OrderPaymentGate';
 import styles from './orders.module.css';
 
 const MESSAGES = {
@@ -22,10 +20,7 @@ export default function PayPanel({ request, onChanged }) {
   const { t, lang } = usePreferences();
   const router = useRouter();
   const reload = useMemo(() => onChanged ?? (() => router.refresh()), [onChanged, router]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [insufficient, setInsufficient] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const lastRefresh = useRef(0);
   const accepted = request.status === 'accepted' && Boolean(request.deadline);
@@ -43,28 +38,6 @@ export default function PayPanel({ request, onChanged }) {
     reload();
   }, [accepted, now, request.deadline, reload]);
 
-  const pay = async () => {
-    setTermsOpen(false);
-    setBusy(true);
-    setError('');
-    setInsufficient(false);
-    try {
-      await purchaseRequestAction({
-        action: 'pay',
-        requestId: request.id,
-      });
-      reload();
-    } catch (err) {
-      if (err?.data?.code === 'insufficientBalance' || /BAME|enough/i.test(err?.message ?? '')) {
-        setInsufficient(true);
-      } else {
-        setError(err?.data?.code ? t(`orders.err.${err.data.code}`) : err?.message || t('orders.err.unavailableService'));
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <article className={styles.payCard}>
       <h2>{request.listingTitle}</h2>
@@ -81,6 +54,12 @@ export default function PayPanel({ request, onChanged }) {
           <div>
             <dt>{t('orders.total')}</dt>
             <dd>{money(request.total)}</dd>
+          </div>
+        )}
+        {Number(request.shippingAmount) > 0 && (
+          <div>
+            <dt>{t('orders.shipping')}</dt>
+            <dd>{money(request.shippingAmount)}</dd>
           </div>
         )}
         {request.deadline && (
@@ -102,27 +81,26 @@ export default function PayPanel({ request, onChanged }) {
       )}
       {accepted && (
         <div className={styles.actions}>
-          <FlairButton type="button" className={styles.actionBtn} disabled={busy} onClick={() => setTermsOpen(true)}>
+          <FlairButton
+            type="button"
+            className={styles.actionBtn}
+            onClick={() => setPayOpen(true)}
+          >
             {t('orders.pay')}
           </FlairButton>
         </div>
       )}
       {!accepted && MESSAGES[request.status] && <p className={styles.info}>{t(MESSAGES[request.status])}</p>}
-      {error && <p className={styles.error}>{error}</p>}
-      {insufficient && (
-        <p className={styles.error} role="alert">
-          {t('orders.err.insufficientBalance')}{' '}
-          <Link href="/dashboard?section=wallet" className={styles.walletLink}>
-            {t('orders.err.topUp')}
-          </Link>
-        </p>
-      )}
-      <DeliveryTermsGate
-        open={termsOpen}
-        busy={busy}
-        confirmLabel={t('orders.terms.confirm')}
-        onConfirm={pay}
-        onClose={() => setTermsOpen(false)}
+      <OrderPaymentGate
+        open={payOpen}
+        kind="purchase"
+        id={request.id}
+        title={request.listingTitle}
+        partyName={request.sellerName ?? ''}
+        fallbackAmount={request.total}
+        platformShips={String(request.shippingResponsibility ?? '').toUpperCase() === 'PLATFORM'}
+        onClose={() => setPayOpen(false)}
+        onPaid={reload}
       />
     </article>
   );

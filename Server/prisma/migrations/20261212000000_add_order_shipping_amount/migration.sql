@@ -1,0 +1,3 @@
+ALTER TYPE "WalletTransactionType" ADD VALUE 'SHIPPING_FEE';
+
+ALTER TABLE "Order" ADD COLUMN "shippingAmount" DECIMAL(18,2) NOT NULL DEFAULT 0;

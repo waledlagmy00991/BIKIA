@@ -49,7 +49,7 @@ import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/S
 import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard/components/roles/SupportDashboard/SupportReviews';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
 import NotificationsSection from './NotificationsSection';
-import DeliveryTermsGate from '@/components/orders/DeliveryTermsGate';
+import OrderPaymentGate from '@/components/orders/OrderPaymentGate';
 
 async function authHeaders() {
   const token = await ensureAccessToken();
@@ -785,6 +785,9 @@ const orderShipping = (request) => ({
   orderStatus: request.orderStatus ?? null,
   fulfillmentStatus: request.fulfillmentStatus ?? request.orderStatus ?? '',
   shippingStatus: request.shippingStatus ?? null,
+  shippingAmount: request.shippingAmount ?? null,
+  shippingResponsibility: request.shippingResponsibility ?? null,
+  deliveryAddress: request.deliveryAddress ?? null,
   shippingCarrier: request.shippingCarrier ?? null,
   trackingNumber: request.trackingNumber ?? null,
   trackingUrl: request.trackingUrl ?? null,
@@ -1567,6 +1570,16 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                 <OrderShippingBadge status={detail.shippingStatus} t={t} />
               </OrderField>
             )}
+            {Number(detail.shippingAmount) > 0 && (
+              <OrderField label={t('orders.shipping')}>
+                <strong>{money(detail.shippingAmount)}</strong>
+              </OrderField>
+            )}
+            {detail.deliveryAddress && (
+              <OrderField label={t('orders.deliveryAddress')}>
+                {detail.deliveryAddress}
+              </OrderField>
+            )}
             {detail.fulfillmentStatus && (
               <OrderField label={t('ord.delivery')}>{detail.fulfillmentStatus}</OrderField>
             )}
@@ -1625,36 +1638,6 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
     return () => clearInterval(timer);
   }, [hasDeadline]);
 
-  const payOrder = async (order) => {
-    setPendingPay(null);
-    setBusyId(order.id);
-    setNotice('');
-    try {
-      const endpoint = order.kind === 'auction'
-        ? `/api/auctions/${encodeURIComponent(order.sourceId)}`
-        : '/api/purchase-requests';
-      const body = order.kind === 'auction'
-        ? { action: 'pay' }
-        : { action: 'pay', requestId: order.sourceId };
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-        body: JSON.stringify(body),
-      });
-      if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        const message = payload?.error || payload?.message || '';
-        setNotice(/BAME|enough/i.test(message) ? t('orders.err.insufficientBalance') : t('bd.req.failed'));
-        return;
-      }
-      router.refresh();
-    } catch {
-      setNotice(t('bd.req.failed'));
-    } finally {
-      setBusyId('');
-    }
-  };
-
   const confirmDelivery = async (order) => {
     if (!order?.orderId) return;
     setBusyId(order.id);
@@ -1689,12 +1672,16 @@ function BuyerOrders({ requests = [], auctionOrders = [], available = true, load
   return (
     <>
       <OrdersBoardView orders={orders} mode="buyer" available={available} loading={loading} notice={notice} busyId={busyId} now={now} onPay={setPendingPay} onConfirm={confirmDelivery} onReport={reportNotReceived} />
-      <DeliveryTermsGate
+      <OrderPaymentGate
         open={Boolean(pendingPay)}
-        busy={busyId === pendingPay?.id}
-        confirmLabel={t('orders.terms.confirm')}
-        onConfirm={() => pendingPay && payOrder(pendingPay)}
+        kind={pendingPay?.kind === 'auction' ? 'auction' : 'purchase'}
+        id={pendingPay?.sourceId}
+        title={pendingPay?.title}
+        partyName={pendingPay?.seller}
+        fallbackAmount={pendingPay?.amount}
+        platformShips={String(pendingPay?.shippingResponsibility ?? '').toUpperCase() === 'PLATFORM'}
         onClose={() => setPendingPay(null)}
+        onPaid={() => router.refresh()}
       />
     </>
   );

@@ -517,6 +517,18 @@
     outline-offset: 3px;
 }
 
+/* FlairButton variant of .prev — same pill look with the hover flair */
+.prevFlair {
+    --btn-radius: 999px;
+    --btn-padding: 0 18px;
+    --btn-font: 15px;
+    --btn-weight: 700;
+    --btn-line: var(--field-line);
+    --btn-bg: var(--card);
+    --btn-ink: var(--ink);
+    height: 46px;
+}
+
 .draft {
     display: inline-flex;
     align-items: center;
@@ -561,7 +573,8 @@
 }
 
 /* the arrow points the way the page reads: Previous looks back */
-.prev .arrow {
+.prev .arrow,
+.prevFlair .arrow {
     transform: scaleX(-1);
 }
 
@@ -569,7 +582,8 @@
     transform: scaleX(-1);
 }
 
-:global([dir="rtl"]) .prev .arrow {
+:global([dir="rtl"]) .prev .arrow,
+:global([dir="rtl"]) .prevFlair .arrow {
     transform: none;
 }
 

@@ -18,6 +18,7 @@ function errorCodeFromMessage(message) {
   if (lower.includes('deposit') && lower.includes('forfeit')) return 'depositForfeited';
   if (lower.includes('deposit')) return 'depositRequired';
   if (lower.includes('insufficient') || lower.includes('balance')) return 'insufficientFunds';
+  if (lower.includes('address')) return 'addressRequired';
   if (lower.includes('increment')) return 'invalidStep';
   if (lower.includes('at least') || lower.includes('higher than') || lower.includes('minimum')) return 'belowMinimum';
   if (
@@ -44,6 +45,9 @@ function invalidAction() {
 function actionPayload(payload) {
   if (payload.action === 'bid') return { amount: Number(payload.amount) };
   if (payload.action === 'seller-decision') return { decision: payload.decision };
+  if ((payload.action === 'pay' || payload.action === 'accept-offer') && typeof payload.addressId === 'string') {
+    return { addressId: payload.addressId };
+  }
   return {};
 }
 

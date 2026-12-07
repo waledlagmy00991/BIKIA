@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { auctionAction } from '@/api/auctions';
 import FlairButton from '@bikia/ui/FlairButton';
+import AddressPicker from '@/components/orders/AddressPicker';
 import DeliveryTermsGate from '@/components/orders/DeliveryTermsGate';
+import OrderPaymentGate from '@/components/orders/OrderPaymentGate';
 import styles from './AuctionSettlementAction.module.css';
 
 const pad = (value) => String(value).padStart(2, '0');
@@ -25,6 +27,10 @@ export default function AuctionSettlementAction({ auction, viewer }) {
   const [error, setError] = useState('');
   const [pendingAction, setPendingAction] = useState(null);
   const [now, setNow] = useState(() => Date.now());
+  const [addressId, setAddressId] = useState('');
+  const [payOpen, setPayOpen] = useState(false);
+  const platformShips = String(auction?.shippingResponsibility ?? '').toUpperCase() === 'PLATFORM';
+  const needsAddress = platformShips && viewer?.role === 'second-bidder';
   const lastRefresh = useRef(0);
   const deadline = viewer?.deadline ? Date.parse(viewer.deadline) : null;
   const money = (value) => Number(value).toLocaleString(lang);
@@ -47,7 +53,10 @@ export default function AuctionSettlementAction({ auction, viewer }) {
     setBusy(true);
     setError('');
     try {
-      await auctionAction(auction.id, { action });
+      await auctionAction(auction.id, {
+        action,
+        ...(needsAddress && addressId ? { addressId } : {}),
+      });
       router.refresh();
     } catch (err) {
       if (err?.data?.code === 'auth' || err?.status === 401) {
@@ -123,8 +132,16 @@ export default function AuctionSettlementAction({ auction, viewer }) {
         </div>
       )}
       {viewer.role === 'second-bidder' && <p className={styles.note}>{t('auc.settlement.noNewDeposit')}</p>}
+      {needsAddress && deadline && deadline > now && (
+        <AddressPicker enabled value={addressId} onChange={setAddressId} t={t} />
+      )}
       {!completed && !waitingForSeller && !sellerRejected && deadline && deadline > now && (
-        <FlairButton type="button" className={styles.action} disabled={busy} onClick={() => setPendingAction(viewer.role === 'winner' ? 'pay' : 'accept-offer')}>
+        <FlairButton
+          type="button"
+          className={styles.action}
+          disabled={busy || (needsAddress && !addressId)}
+          onClick={() => (viewer.role === 'winner' ? setPayOpen(true) : setPendingAction('accept-offer'))}
+        >
           {t(viewer.role === 'winner' ? 'auc.settlement.pay' : 'auc.settlement.accept')}
         </FlairButton>
       )}
@@ -134,11 +151,22 @@ export default function AuctionSettlementAction({ auction, viewer }) {
         </p>
       )}
       <DeliveryTermsGate
-        open={Boolean(pendingAction)}
+        open={pendingAction === 'accept-offer'}
         busy={busy}
-        confirmLabel={t(pendingAction === 'pay' ? 'orders.terms.confirm' : 'auc.settlement.accept')}
+        confirmLabel={t('auc.settlement.accept')}
         onConfirm={() => pendingAction && runAction(pendingAction)}
         onClose={() => setPendingAction(null)}
+      />
+      <OrderPaymentGate
+        open={payOpen}
+        kind="auction"
+        id={auction.id}
+        title={auction.title}
+        partyName={auction.sellerCompany}
+        fallbackAmount={viewer.amount}
+        platformShips={platformShips}
+        onClose={() => setPayOpen(false)}
+        onPaid={() => router.refresh()}
       />
     </section>
   );

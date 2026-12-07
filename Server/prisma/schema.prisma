@@ -438,6 +438,11 @@ model Order {
   buyerUserId       String              @db.Uuid
   amount            Decimal             @db.Decimal(18, 2)
   escrowAmount      Decimal             @default(0) @db.Decimal(18, 2)
+  shippingAmount    Decimal             @default(0) @db.Decimal(18, 2)
+  shippingBundles   Int?
+  shippingBundlePrice Decimal?          @db.Decimal(12, 2)
+  deliveryAddressId String?             @db.Uuid
+  deliveryAddress   String?
   quantity          Decimal             @db.Decimal(14, 3)
   unitPrice         Decimal?            @db.Decimal(12, 2)
   productSnapshot   Json?
@@ -859,6 +864,7 @@ enum WalletTransactionType {
   TRANSFER_SENT
   TRANSFER_RECEIVED
   PLATFORM_FEE
+  SHIPPING_FEE
   TRANSFER_FEE
 }
 

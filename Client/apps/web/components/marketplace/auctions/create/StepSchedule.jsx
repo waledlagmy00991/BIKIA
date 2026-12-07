@@ -5,7 +5,7 @@ import { governoratesFor } from '@bikia/i18n/dictionaries';
 import { getAccessToken } from '@/api/client';
 import { getAddresses } from '@/api/auth';
 import { Choice, Field, Select, TextInput, describe } from '../../listings/create/CreateFields';
-import { errorText } from '@/lib/listings/create';
+import { errorText, SHIPPING_RESPONSIBILITIES } from '@/lib/listings/create';
 import { DURATIONS, MAX_DURATION_DAYS, MIN_DURATION_DAYS } from '@/lib/auctions/create';
 import styles from '../auctions.module.css';
 import s from '../../listings/create/CreateListing.module.css';
@@ -79,6 +79,17 @@ export default function StepSchedule({ form, set, errors, t, lang }) {
       <Field id="auc-city" label={t('listings.new.f.city')} error={e('city')}>
         <TextInput id="auc-city" value={form.city} onChange={(value) => set({ city: value })} error={e('city')} placeholder={t('listings.new.ph.city')} maxLength={60} />
       </Field>
+
+      <Choice
+        name="auc-shipping-responsibility"
+        legend={t('listings.new.f.shippingResponsibility')}
+        value={form.shippingResponsibility}
+        onChange={(value) => set({ shippingResponsibility: value })}
+        error={e('shippingResponsibility')}
+        full
+        spaced
+        options={SHIPPING_RESPONSIBILITIES.map((r) => ({ value: r, label: t(`listings.new.ship.${r}`) }))}
+      />
 
       <p className={`${s.full} ${s.hint}`}>{t('auc.new.hint.location')}</p>
     </div>

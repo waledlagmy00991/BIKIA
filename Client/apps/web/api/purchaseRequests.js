@@ -1,5 +1,10 @@
 import { get, post } from './client';
 
+export function getPurchasePayQuote(id, addressId) {
+  const query = addressId ? `?addressId=${encodeURIComponent(addressId)}` : '';
+  return get(`/api/purchase-requests/${encodeURIComponent(id)}/pay-quote${query}`);
+}
+
 export function listPurchaseRequests(view) {
   return get(`/api/purchase-requests${view === 'seller' ? '?view=seller' : ''}`);
 }

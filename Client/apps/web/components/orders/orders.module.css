@@ -110,6 +110,31 @@
     font-weight: 700;
 }
 
+.addressPick {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.addressPick select {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--field-line, var(--line));
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+}
+
+.addressPick select:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 2px;
+}
+
 .note {
     margin: 0;
     color: var(--mut);

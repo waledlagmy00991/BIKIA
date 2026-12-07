@@ -8,6 +8,7 @@ import {
     listAuctions,
     listCompanyAuctions,
     payAuctionWinner,
+    quoteAuctionPayment,
     placeBid,
     requestInspection,
 } from "./auction.lifecycle.service.js";
@@ -98,8 +99,31 @@ const payAuctionWinnerController = asyncWrapper(async (req, res) => {
         auctionId: requireAuctionId(req.params.auctionId),
         userId: req.userData.userId,
         companyId: req.userData.companyId,
+        addressId: typeof req.body?.addressId === "string" ? req.body.addressId : null,
     });
     res.status(201).json({ success: true, data: order });
+});
+
+const quoteAuctionPaymentController = asyncWrapper(async (req, res) => {
+    const quote = await quoteAuctionPayment({
+        auctionId: requireAuctionId(req.params.auctionId),
+        userId: req.userData.userId,
+        companyId: req.userData.companyId,
+        addressId: typeof req.query?.addressId === "string" ? req.query.addressId : null,
+    });
+    res.status(200).json({
+        success: true,
+        data: {
+            productAmount: Number(quote.productAmount),
+            shippingAmount: Number(quote.shippingAmount),
+            bundles: quote.bundles,
+            bundlePrice: Number(quote.bundlePrice),
+            weightKg: Number(quote.weightKg),
+            total: Number(quote.total),
+            deliveryAddress: quote.deliveryAddress,
+            platformShips: quote.platformShips === true,
+        },
+    });
 });
 
 const decideAuctionWinnerOfferController = asyncWrapper(async (req, res) => {
@@ -138,6 +162,7 @@ export {
     listAuctionsController,
     listMyAuctionsController,
     payAuctionWinnerController,
+    quoteAuctionPaymentController,
     placeBidController,
     requestInspectionController,
     validateAuctionStatus,

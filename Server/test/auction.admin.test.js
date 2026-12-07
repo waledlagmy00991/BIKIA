@@ -472,6 +472,12 @@ const makeSellerDecisionDb = ({
             async findUnique() {
                 return null;
             },
+            async findFirst({ where }) {
+                return state.auction.deposits.find((deposit) =>
+                    deposit.companyId === where.companyId &&
+                    (!where.status?.in || where.status.in.includes(deposit.status))
+                ) ?? null;
+            },
             async count() {
                 return 0;
             },
@@ -508,8 +514,38 @@ const makeSellerDecisionDb = ({
             },
         },
         order: {
+            async findUnique({ where }) {
+                return state.orders.find((order) =>
+                    order.id === where.id || order.auctionId === where.auctionId
+                ) ?? null;
+            },
             async create({ data }) {
                 const order = { id: `order-${state.orders.length + 1}`, ...data };
+                state.orders.push(order);
+                return order;
+            },
+            async update({ where, data }) {
+                const order = state.orders.find((item) => item.id === where.id);
+                if (order) Object.assign(order, data);
+                return order ?? null;
+            },
+            async updateMany({ where, data }) {
+                let count = 0;
+                for (const order of state.orders) {
+                    if (order.auctionId === where.auctionId && order.status === where.status) {
+                        Object.assign(order, data);
+                        count += 1;
+                    }
+                }
+                return { count };
+            },
+            async upsert({ where, create, update }) {
+                const existing = state.orders.find((order) => order.auctionId === where.auctionId);
+                if (existing) {
+                    Object.assign(existing, update);
+                    return existing;
+                }
+                const order = { id: `order-${state.orders.length + 1}`, ...create };
                 state.orders.push(order);
                 return order;
             },
@@ -1222,21 +1258,29 @@ test("auction deadlines start scheduled auctions and close active auctions witho
     assert.ok(scheduledEnd > activeEnd);
 });
 
-test("ending a qualifying auction waits for the seller before starting the payment window", async () => {
+test("ending a qualifying auction starts the winner payment window immediately", async () => {
     const now = new Date("2026-11-30T12:00:00.000Z");
     const { db, state } = makeSellerDecisionDb({ status: "ACTIVE" });
 
     assert.equal(await processAuctionDeadlines({ db, now }), 1);
-    assert.equal(state.auction.status, "ENDED");
-    assert.equal(state.auction.sellerDecision.status, "PENDING");
-    assert.equal(state.auction.winnerPaymentDeadline, null);
-    assert.ok(state.notifications.some((item) => item.type === "AUCTION_SELLER_APPROVAL_REQUIRED"));
-    assert.ok(state.notifications.some((item) => item.type === "AUCTION_SELLER_APPROVAL_PENDING"));
+    assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
+    assert.equal(state.auction.winnerBidId, "winner-bid");
+    assert.equal(
+        state.auction.winnerPaymentDeadline.getTime(),
+        now.getTime() + 24 * 60 * 60 * 1000
+    );
+    assert.equal(state.orders.length, 1);
+    assert.equal(state.orders[0].status, "AWAITING_PAYMENT");
+    assert.equal(state.orders[0].buyerCompanyId, "winner-company");
+    assert.ok(state.notifications.some((item) =>
+        item.type === "AUCTION_WINNER_PAYMENT_REQUIRED" &&
+        item.message.includes("24 hours")
+    ));
     assert.equal(await processAuctionDeadlines({ db, now }), 0);
-    assert.equal(state.auction.status, "ENDED");
+    assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
 });
 
-test("seller approval starts an exact 72-hour payment window", async () => {
+test("seller approval starts an exact 24-hour payment window", async () => {
     const now = new Date("2026-11-30T12:00:00.000Z");
     const { db, state } = makeSellerDecisionDb();
 
@@ -1252,12 +1296,12 @@ test("seller approval starts an exact 72-hour payment window", async () => {
     assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
     assert.equal(
         state.auction.winnerPaymentDeadline.getTime(),
-        now.getTime() + 72 * 60 * 60 * 1000
+        now.getTime() + 24 * 60 * 60 * 1000
     );
     assert.equal(state.auction.sellerDecision.status, "APPROVED");
     assert.ok(state.notifications.some((item) =>
         item.type === "AUCTION_WINNER_PAYMENT_REQUIRED" &&
-        item.message.includes("72 hours")
+        item.message.includes("24 hours")
     ));
 });
 

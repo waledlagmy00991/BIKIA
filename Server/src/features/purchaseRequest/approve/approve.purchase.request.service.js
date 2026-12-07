@@ -1,6 +1,7 @@
 import { prisma } from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
-import { calculateOrderTotal } from "../../auction/money.js";
+import { calculateOrderTotal, toDecimal } from "../../auction/money.js";
+import { computeShippingAmount } from "../../shipping/shipping.service.js";
 import { notifyUser } from "../../notifications/user.notification.service.js";
 
 const PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
@@ -78,7 +79,18 @@ const approvePurchaseRequestService = async ({
     }
 
     const unitPrice = listing.price;
-    const amount = calculateOrderTotal(requestedQuantity, unitPrice);
+    const buyerCompany = await tx.company.findUnique({
+        where: { id: purchaseRequest.buyerCompanyId },
+        select: { city: true },
+    });
+    const shipping = listing.shippingResponsibility === "PLATFORM"
+        ? computeShippingAmount({
+            quantity: requestedQuantity,
+            unit: listing.unit,
+            destination: buyerCompany?.city,
+        })
+        : null;
+    const amount = calculateOrderTotal(requestedQuantity, unitPrice).plus(shipping?.amount ?? 0);
     if (amount.lessThanOrEqualTo(0)) {
         throw generateError("Purchase total is below the minimum payable BAME amount", 400);
     }
@@ -97,6 +109,11 @@ const approvePurchaseRequestService = async ({
         defects: listing.defects,
         specifications: listing.specifications,
         shippingResponsibility: listing.shippingResponsibility,
+        ...(shipping && {
+            shippingAmount: shipping.amount.toString(),
+            shippingBundles: shipping.bundles,
+            shippingWeightKg: shipping.weightKg.toString(),
+        }),
     };
 
     const updatedRequest = await tx.purchaseRequest.update({
@@ -121,6 +138,9 @@ const approvePurchaseRequestService = async ({
             buyerUserId: purchaseRequest.buyerUserId,
             amount,
             escrowAmount: 0,
+            shippingAmount: shipping?.amount ?? toDecimal(0),
+            shippingBundles: shipping?.bundles ?? null,
+            shippingBundlePrice: shipping?.bundlePrice ?? null,
             quantity: requestedQuantity,
             unitPrice,
             productSnapshot: snapshot,

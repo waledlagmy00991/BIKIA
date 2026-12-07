@@ -181,6 +181,7 @@ export function normalizeAuction(raw) {
     videos,
     media,
     sellerCompany: listing.company?.name ?? raw.sellerCompany ?? 'BIKIA Seller',
+    shippingResponsibility: listing.shippingResponsibility ?? raw.shippingResponsibility ?? null,
     sellerCompanyId: listing.companyId ? String(listing.companyId) : String(raw.sellerCompanyId ?? ''),
     creatorId: listing.createdById ? String(listing.createdById) : String(raw.creatorId ?? ''),
     viewerIsSeller: raw.viewerIsSeller === true,

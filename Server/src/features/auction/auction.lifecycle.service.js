@@ -10,6 +10,7 @@ import {
     debitAvailableWallet,
 } from "./wallet.ledger.service.js";
 import { normalizeMoney, sameMoney, toDecimal } from "./money.js";
+import { computeShippingAmount, quoteOrderShipping, resolveDeliveryAddress } from "../shipping/shipping.service.js";
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
 import { AUCTION_DAY_MS, isValidAuctionDurationDays } from "./auction.duration.js";
 import { purgeConversationForOrder } from "../chat/chat.service.js";
@@ -947,6 +948,7 @@ const payAuctionWinner = async ({
     auctionId,
     userId,
     companyId,
+    addressId = null,
     db = prisma,
     now = new Date(),
 }) => db.$transaction(async (tx) => {
@@ -983,17 +985,36 @@ const payAuctionWinner = async ({
     const winningDeposit = await tx.auctionDeposit.findFirst({
         where: { auctionId, companyId, status: { in: ["PAID", "RETAINED"] } },
     });
+    const platformShips = auction.listing.shippingResponsibility === "PLATFORM";
+    const delivery = platformShips
+        ? await resolveDeliveryAddress(tx, { userId, addressId })
+        : null;
+    const shipping = platformShips
+        ? computeShippingAmount({
+            quantity: auction.listing.totalQuantity,
+            unit: auction.listing.unit,
+            destination: delivery.destination,
+        })
+        : null;
+    const orderTotal = toDecimal(bid.amount.toString()).plus(shipping?.amount ?? 0);
     const appliedDepositAmount = winningDeposit
         ? (winningDeposit.amount.lessThan(bid.amount) ? winningDeposit.amount : bid.amount)
         : toDecimal(0);
-    const remainingPayment = toDecimal(bid.amount.toString()).minus(appliedDepositAmount);
+    const remainingPayment = orderTotal.minus(appliedDepositAmount);
     const orderData = {
         winningBidId: bid.id,
         buyerCompanyId: companyId,
         sellerCompanyId: auction.listing.companyId,
         buyerUserId: user.id,
-        amount: bid.amount,
-        escrowAmount: bid.amount,
+        amount: orderTotal,
+        escrowAmount: orderTotal,
+        shippingAmount: shipping?.amount ?? toDecimal(0),
+        shippingBundles: shipping?.bundles ?? null,
+        shippingBundlePrice: shipping?.bundlePrice ?? null,
+        ...(delivery && {
+            deliveryAddressId: delivery.address.id,
+            deliveryAddress: delivery.snapshot,
+        }),
         quantity: auction.listing.totalQuantity,
         status: "ESCROW",
         paidAt: now,
@@ -1118,6 +1139,63 @@ const payAuctionWinner = async ({
     return order;
 });
 
+const quoteAuctionPayment = async ({
+    auctionId,
+    userId,
+    companyId,
+    addressId = null,
+    db = prisma,
+    now = new Date(),
+}) => {
+    await requireActiveMember(db, { userId, companyId });
+    const [auction, order] = await Promise.all([
+        getAuction(db, auctionId),
+        db.order.findUnique({
+            where: { auctionId },
+            include: { listing: { select: { unit: true, totalQuantity: true, shippingResponsibility: true } } },
+        }),
+    ]);
+
+    if (!auction) {
+        throw generateError("Auction not found", 404);
+    }
+    if (!order || order.buyerCompanyId !== companyId || order.status !== "AWAITING_PAYMENT") {
+        throw generateError("This auction is not awaiting winner payment", 409);
+    }
+
+    const productAmount = order.amount.minus(order.shippingAmount);
+    if (auction.listing.shippingResponsibility !== "PLATFORM") {
+        return {
+            productAmount,
+            shippingAmount: toDecimal(0),
+            bundles: 0,
+            bundlePrice: toDecimal(0),
+            weightKg: toDecimal(0),
+            total: order.amount,
+            deliveryAddress: null,
+            platformShips: false,
+        };
+    }
+
+    const quote = await quoteOrderShipping(db, {
+        userId,
+        addressId,
+        quantity: auction.listing.totalQuantity,
+        unit: auction.listing.unit,
+        productAmount,
+    });
+    return {
+        productAmount: quote.productAmount,
+        shippingAmount: quote.shipping.amount,
+        bundles: quote.shipping.bundles,
+        bundlePrice: quote.shipping.bundlePrice,
+        weightKg: quote.shipping.weightKg,
+        total: quote.total,
+        deliveryAddress: quote.delivery.snapshot,
+        platformShips: true,
+    };
+};
+
 const decideAuctionWinnerOffer = async ({
     auctionId,
     decision,
@@ -1176,7 +1254,7 @@ const decideAuctionWinnerOffer = async ({
         await notifyUser(tx, winnerBid.userId, {
             eventKey: `auction-winner-payment:${auctionId}:${winnerBid.id}`,
             type: "AUCTION_WINNER_PAYMENT_REQUIRED",
-            message: "The seller approved your winning offer. Pay within 72 hours.",
+            message: "The seller approved your winning offer. Pay within 24 hours.",
             resourceType: "Auction",
             resourceId: auctionId,
             payload: { paymentDeadline: paymentDeadline.toISOString() },
@@ -1704,6 +1782,7 @@ export {
     listAuctions,
     listCompanyAuctions,
     payAuctionWinner,
+    quoteAuctionPayment,
     placeBid,
     processAuctionDeadlines,
     releaseMatureEscrows,

@@ -4,7 +4,7 @@ import { createPurchaseRequestController } from "./create/purchase.request.contr
 import { approvePurchaseRequestController } from "./approve/approve.purchase.request.controller.js";
 import { cancelPurchaseRequestController } from "./cancel/cancel.purchase.request.controller.js";
 import { rejectPurchaseRequestController } from "./reject/reject.purchase.request.controller.js";
-import { payPurchaseRequestController } from "./pay/pay.purchase.request.controller.js";
+import { payPurchaseRequestController, quotePurchaseRequestPaymentController } from "./pay/pay.purchase.request.controller.js";
 import { verifyAccessToken } from "../../middlewares/verify.tokens.js";
 import allowedTo from "../../middlewares/allowed.to.js";
 
@@ -26,5 +26,6 @@ router.patch("/:requestId/cancel", allowedTo("BUYER", "ADMIN", "OWNER"), cancelP
 
 // Pay approved Purchase Request (fixed-price orders)
 router.patch("/:requestId/pay", allowedTo("BUYER", "ADMIN", "OWNER"), payPurchaseRequestController);
+router.get("/:requestId/pay-quote", allowedTo("BUYER", "ADMIN", "OWNER"), quotePurchaseRequestPaymentController);
 
 export default router;

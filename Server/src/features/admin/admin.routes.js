@@ -42,6 +42,8 @@ router.use(verifyAccessToken);
 const staff = allowedTo("SITE_ADMIN", "SUPPORT_TEAM");
 const adminOnly = allowedTo("SITE_ADMIN");
 
+router.use(staff);
+
 // Management routes shared by site admins and the support team.
 router.get("/dashboard", staff, dashboardController);
 
@@ -56,11 +58,11 @@ router.patch("/companies/:companyId/verification", staff, reviewCompanyControlle
 
 router.get("/listings", staff, listListingsController);
 router.get("/listings/:listingId", staff, getListingController);
-router.patch("/listings/:listingId/review", staff, reviewListingController);
+router.patch("/listings/:listingId/review", adminOnly, reviewListingController);
 router.post("/listings/:listingId/remove", staff, removeListingController);
 
 router.get("/auctions", staff, listAuctionsController);
-router.post("/auctions/:auctionId/cancel", staff, cancelAuctionController);
+router.post("/auctions/:auctionId/cancel", adminOnly, cancelAuctionController);
 
 router.get("/orders", staff, listOrdersController);
 router.get("/orders/:orderId", staff, getOrderController);

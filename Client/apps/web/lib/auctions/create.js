@@ -3,6 +3,8 @@ import {
   LIMITS as LISTING_LIMITS,
   MATERIAL_CONDITIONS,
   OTHER_CATEGORY,
+  SHIPPING_RESPONSIBILITIES,
+  SHIPPING_RESPONSIBILITY_MAP,
   UNIT_SYMBOLS,
   isOtherCategory,
 } from '@/lib/listings/create';
@@ -54,6 +56,7 @@ export const initialForm = () => ({
 
   country: '',
   city: '',
+  shippingResponsibility: '',
 });
 
 const REQUIRED = 'listings.new.err.required';
@@ -171,6 +174,9 @@ const validators = {
     if (country) errors.country = country;
     const city = place(form.city);
     if (city) errors.city = city;
+    if (!oneOf(form.shippingResponsibility, SHIPPING_RESPONSIBILITIES)) {
+      errors.shippingResponsibility = REQUIRED;
+    }
     return errors;
   },
 };
@@ -247,7 +253,7 @@ export function buildAuctionFormData(form, categories = []) {
     governorate: country,
     city,
     fullAddress,
-    shippingResponsibility: 'ANY',
+    shippingResponsibility: SHIPPING_RESPONSIBILITY_MAP[form.shippingResponsibility] ?? 'ANY',
     categoryId: asText(form.category) || resolveCategoryId(OTHER_CATEGORY, categories),
     specifications,
   };

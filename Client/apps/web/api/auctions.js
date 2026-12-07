@@ -1,4 +1,4 @@
-import { post } from './client';
+import { get, post } from './client';
 
 export async function createAuction(payload) {
   const res = await post('/auctions', payload);
@@ -21,4 +21,9 @@ export async function createAuction(payload) {
 
 export function auctionAction(id, body) {
   return post(`/api/auctions/${encodeURIComponent(id)}`, body);
+}
+
+export function getAuctionPayQuote(id, addressId) {
+  const query = addressId ? `?addressId=${encodeURIComponent(addressId)}` : '';
+  return get(`/api/auctions/${encodeURIComponent(id)}/pay-quote${query}`);
 }

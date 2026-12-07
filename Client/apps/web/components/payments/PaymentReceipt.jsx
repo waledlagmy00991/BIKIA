@@ -13,6 +13,8 @@ const COPY = {
     date: 'Date',
     description: 'Description',
     subtotal: 'Subtotal',
+    product: 'Product',
+    shipping: 'Shipping',
     total: 'TOTAL',
     paid: 'PAID',
     cardLabel: 'Payment Card',
@@ -30,6 +32,8 @@ const COPY = {
     date: 'التاريخ',
     description: 'البيان',
     subtotal: 'الإجمالي الفرعي',
+    product: 'المنتج',
+    shipping: 'الشحن',
     total: 'الإجمالي',
     paid: 'مدفوع',
     cardLabel: 'بطاقة الدفع',
@@ -184,7 +188,17 @@ ${autoPrint ? '<script>window.onload=function(){setTimeout(function(){window.pri
 </body></html>`;
 }
 
-export default function PaymentReceipt({ data, lang = 'en', onClose, onDone }) {
+export default function PaymentReceipt({
+  data,
+  lang = 'en',
+  onClose,
+  onDone,
+  stamp = true,
+  breakdown = null,
+  actions = null,
+  hidePaper = false,
+  busy = false,
+}) {
   const t = COPY[lang] ?? COPY.en;
   const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
   if (!data) return null;
@@ -210,7 +224,7 @@ export default function PaymentReceipt({ data, lang = 'en', onClose, onDone }) {
   return (
     <div className={s.overlay} role="dialog" aria-modal="true" aria-label={t.receipt}>
       <div className={s.stage}>
-        <div className={s.card}>
+        <div className={hidePaper ? `${s.card} ${s.cardSolo}` : s.card}>
           <div className={s.cardTop}>
             <span className={s.cardBrand}>BIKIA</span>
             <span className={s.cardLabel}>{t.cardLabel}</span>
@@ -226,6 +240,7 @@ export default function PaymentReceipt({ data, lang = 'en', onClose, onDone }) {
           </div>
         </div>
 
+        {!hidePaper && (
         <div className={s.paper}>
           <div className={s.paperHead}>
             <span className={s.paperBrand}>BIKIA</span>
@@ -240,26 +255,40 @@ export default function PaymentReceipt({ data, lang = 'en', onClose, onDone }) {
             <div className={s.paperRow}><dt>{t.date}</dt><dd>{fmtDateTime(data.date, locale)}</dd></div>
           </dl>
           <div className={s.paperRule} />
-          <dl className={s.paperTotals}>
-            <div className={s.paperRow}><dt>{t.subtotal}</dt><dd dir="ltr">{amountText}</dd></div>
-            <div className={`${s.paperRow} ${s.paperRowTotal}`}><dt>{t.total}</dt><dd dir="ltr">{amountText}</dd></div>
-          </dl>
+          {breakdown ? (
+            <dl className={s.paperTotals}>
+              <div className={s.paperRow}><dt>{t.product}</dt><dd dir="ltr">{breakdown.product}</dd></div>
+              <div className={s.paperRow}><dt>{t.shipping}</dt><dd dir="ltr">{breakdown.shipping}</dd></div>
+              {breakdown.shippingHint ? <div className={s.paperHint}>{breakdown.shippingHint}</div> : null}
+              <div className={`${s.paperRow} ${s.paperRowTotal}`}><dt>{t.total}</dt><dd dir="ltr">{amountText}</dd></div>
+            </dl>
+          ) : (
+            <dl className={s.paperTotals}>
+              <div className={s.paperRow}><dt>{t.subtotal}</dt><dd dir="ltr">{amountText}</dd></div>
+              <div className={`${s.paperRow} ${s.paperRowTotal}`}><dt>{t.total}</dt><dd dir="ltr">{amountText}</dd></div>
+            </dl>
+          )}
           <Barcode seed={data.transactionId || String(data.amount)} className={s.barcode} />
           <div className={s.paperFoot}>{t.poweredBy}</div>
           <div className={s.zigzag} aria-hidden="true" />
         </div>
+        )}
 
+        {stamp && !hidePaper && (
         <div className={s.stampWrap} aria-hidden="true">
           <span className={s.stamp}>{t.paid}</span>
           <span className={s.stampImpact} />
         </div>
+        )}
       </div>
 
+      {actions ?? (
       <div className={s.actions}>
-        <button type="button" className={s.ghostBtn} onClick={handlePrint}>{t.print}</button>
-        <button type="button" className={s.ghostBtn} onClick={handleDownload}>{t.download}</button>
-        <button type="button" className={s.primaryBtn} onClick={handleDone}>{t.done}</button>
+        <button type="button" className={s.ghostBtn} onClick={handlePrint} disabled={busy}>{t.print}</button>
+        <button type="button" className={s.ghostBtn} onClick={handleDownload} disabled={busy}>{t.download}</button>
+        <button type="button" className={s.primaryBtn} onClick={handleDone} disabled={busy}>{t.done}</button>
       </div>
+      )}
     </div>
   );
 }

@@ -10,10 +10,12 @@ import { sameMoney, toDecimal } from "./money.js";
 const Decimal = Prisma.Decimal;
 const PLATFORM_FEE_RATE = new Decimal("0.1");
 
-const splitEscrowAmount = (amount) => {
+const splitEscrowAmount = (amount, shippingAmount = 0) => {
     const total = toDecimal(amount);
-    const fee = total.mul(PLATFORM_FEE_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-    return { total, fee, sellerAmount: total.minus(fee) };
+    const shipping = toDecimal(shippingAmount ?? 0);
+    const product = total.minus(shipping).greaterThanOrEqualTo(0) ? total.minus(shipping) : toDecimal(0);
+    const fee = product.mul(PLATFORM_FEE_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+    return { total, shipping, product, fee, sellerAmount: product.minus(fee) };
 };
 
 const settleEscrowToSeller = async (tx, {
@@ -26,7 +28,7 @@ const settleEscrowToSeller = async (tx, {
     }
 
     const { wallet: platformWallet, company: platformCompany } = await getPlatformWallet(tx);
-    const { total, fee, sellerAmount } = splitEscrowAmount(order.amount);
+    const { total, shipping, fee, sellerAmount } = splitEscrowAmount(order.amount, order.shippingAmount);
 
     await changeLockedBalance(tx, {
         walletId: platformWallet.id,
@@ -62,7 +64,19 @@ const settleEscrowToSeller = async (tx, {
         });
     }
 
-    return { total, fee, sellerAmount };
+    if (shipping.greaterThan(0)) {
+        await creditAvailableWallet(tx, {
+            companyId: platformCompany.id,
+            amount: shipping,
+            type: "SHIPPING_FEE",
+            idempotencyKey: `${keyPrefix}:shipping-fee`,
+            description: "Platform-collected shipping fee",
+            ...(actorUserId && { actorUserId }),
+            orderId: order.id,
+        });
+    }
+
+    return { total, shipping, fee, sellerAmount };
 };
 
 export { PLATFORM_FEE_RATE, settleEscrowToSeller, splitEscrowAmount };

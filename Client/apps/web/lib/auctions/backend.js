@@ -47,29 +47,6 @@ function buildSettlement(raw) {
   const offeredToBid = raw.offeredToBid ?? null;
   const isoOrNull = (value) => (value ? new Date(value).toISOString() : null);
 
-  if (status === 'ENDED' && (raw.sellerReviewPending || raw.sellerDecision?.status === 'PENDING')) {
-    return {
-      status: 'seller-review',
-      winnerId: winnerBid?.companyId ? String(winnerBid.companyId) : null,
-      winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
-      rejectedWinnerId: null,
-      paymentDeadline: null,
-      secondBidderId: null,
-      secondBidAmount: null,
-      offerDeadline: null,
-      soldAmount: null,
-      soldToId: null,
-    };
-  }
-
-  if (status === 'NO_SALE' && raw.sellerDecision?.status === 'REJECTED' && raw.rejectedBid) {
-    return {
-      status: raw.sellerDecision.offeredToBidId ? 'seller-rejected-expired' : 'seller-rejected-closed',
-      rejectedWinnerId: String(raw.rejectedBid.companyId),
-      winnerAmount: Number(raw.rejectedBid.amount),
-    };
-  }
-
   if (status === 'AWAITING_WINNER_PAYMENT' && winnerBid) {
     return {
       status: 'awaiting-payment',
@@ -94,7 +71,7 @@ function buildSettlement(raw) {
       status: 'second-offer',
       winnerId: winnerBid ? String(winnerBid.companyId) : null,
       winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
-      rejectedWinnerId: raw.sellerDecision?.status === 'REJECTED' && winnerBid ? String(winnerBid.companyId) : null,
+      rejectedWinnerId: null,
       paymentDeadline: isoOrNull(raw.winnerPaymentDeadline),
       winnerPaidAt: null,
       secondBidderId: String(offeredToBid.companyId),
@@ -115,8 +92,7 @@ function buildSettlement(raw) {
       status: 'paid',
       winnerId: winnerBid ? String(winnerBid.companyId) : null,
       winnerAmount: winnerBid ? Number(winnerBid.amount) : null,
-      rejectedWinnerId:
-        raw.sellerDecision?.status === 'REJECTED' && raw.rejectedBid ? String(raw.rejectedBid.companyId) : null,
+      rejectedWinnerId: null,
       paymentDeadline: null,
       winnerPaidAt: raw.updatedAt ?? null,
       secondBidderId: offeredToBid ? String(offeredToBid.companyId) : null,
@@ -185,12 +161,8 @@ export function normalizeAuction(raw) {
     sellerCompanyId: listing.companyId ? String(listing.companyId) : String(raw.sellerCompanyId ?? ''),
     creatorId: listing.createdById ? String(listing.createdById) : String(raw.creatorId ?? ''),
     viewerIsSeller: raw.viewerIsSeller === true,
-    viewerCanDecideSeller: raw.viewerCanDecideSeller === true,
-    sellerReviewPending: raw.sellerReviewPending === true,
-    sellerDecision: raw.sellerDecision && typeof raw.sellerDecision === 'object' ? raw.sellerDecision : null,
     winnerBid: raw.winnerBid ?? null,
     offeredToBid: raw.offeredToBid ?? null,
-    rejectedBid: raw.rejectedBid ?? null,
     startingPrice,
     currentBid,
     minimumBidIncrement,

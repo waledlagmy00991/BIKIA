@@ -6,7 +6,6 @@ import { optionalAccessToken, verifyAccessToken } from "../../middlewares/verify
 import {
     getAuctionBidsController,
     getAuctionController,
-    decideAuctionWinnerOfferController,
     joinAuctionController,
     listAuctionsController,
     listMyAuctionsController,
@@ -35,12 +34,6 @@ router.post("/:auctionId/bids", verifyAccessToken, placeBidController);
 router.post("/:auctionId/inspections", verifyAccessToken, requestInspectionController);
 router.post("/:auctionId/pay", verifyAccessToken, payAuctionWinnerController);
 router.get("/:auctionId/pay-quote", verifyAccessToken, quoteAuctionPaymentController);
-router.post(
-    "/:auctionId/seller-decision",
-    verifyAccessToken,
-    allowedTo("OWNER", "ADMIN"),
-    decideAuctionWinnerOfferController
-);
 
 router.post(
     "/",

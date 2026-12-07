@@ -207,7 +207,6 @@ export async function getSellerDashboardData(subject) {
     bidCount: numericValue(auction.bids),
     endAt: auction.endAt ?? null,
     createdAt: auction.createdAt ?? null,
-    sellerDecisionStatus: auction.sellerDecision?.status ?? null,
   }));
   const requests = (requestResult.ok ? requestResult.requests : []).map((request) => {
     const buyerName = request.buyerName ?? request.buyer?.name ?? '';

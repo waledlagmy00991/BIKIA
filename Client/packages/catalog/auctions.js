@@ -8,13 +8,7 @@ export const MIN_AUCTION_COMPANIES = 2;
 export const AUCTION_EXTENSION_WINDOW_MS = 10 * 60 * 1000;
 export const AUCTION_EXTENSION_MS = 30 * 60 * 1000;
 export const WINNER_PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
-export const SECOND_BIDDER_OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-export const AUCTION_SELLER_ACTIONS = {
-  RELAUNCH: 'relaunch',
-  CONVERT: 'convert',
-  DO_NOT_RELIST: 'do-not-relist',
-};
+export const SECOND_BIDDER_OFFER_WINDOW_MS = 72 * 60 * 60 * 1000;
 
 export const AUCTION_SETTLEMENT_STATES = {
   AWAITING_PAYMENT: 'awaiting-payment',
@@ -283,7 +277,6 @@ export function advanceAuctionSettlement(auction, now = Date.now()) {
 export function auctionOutcome(auction, now = Date.now()) {
   const settled = advanceAuctionSettlement(auction, now);
   const status = settled.settlement?.status;
-  if (status === 'seller-review') return 'seller-review';
   if (status === AUCTION_SETTLEMENT_STATES.PAID) return 'sold';
   if (status === AUCTION_SETTLEMENT_STATES.SECOND_OFFER_ACCEPTED) return 'sold';
   if (status === AUCTION_SETTLEMENT_STATES.AWAITING_PAYMENT) return 'awaiting-payment';
@@ -295,17 +288,6 @@ export function auctionOutcome(auction, now = Date.now()) {
 export function auctionEndedWithoutSale(auction, now = Date.now()) {
   const outcome = auctionOutcome(auction, now);
   return ['not-enough-companies', 'no-bids', 'reserve-not-met', 'unsold'].includes(outcome);
-}
-
-export function auctionSellerDecision(auction, viewerId) {
-  if (!viewerId || auction.creatorId !== viewerId) return null;
-  return auction.sellerDecision?.action ? { ...auction.sellerDecision } : null;
-}
-
-export function auctionSellerChoices(auction, viewerId, now = Date.now()) {
-  if (!viewerId || auction.creatorId !== viewerId) return false;
-  if (auction.sellerDecision?.action) return false;
-  return auctionEndedWithoutSale(auction, now);
 }
 
 export function auctionWinner(auction, now = Date.now()) {
@@ -371,11 +353,12 @@ export function auctionViewerDeposit(auction, viewerId) {
   const rawOwn = auction?.ownDeposit;
   if (rawOwn && typeof rawOwn === 'object') {
     const rawStatus = String(rawOwn.status ?? '').toUpperCase();
-    const status = rawStatus === 'PAID' || rawStatus === 'APPLIED'
-      ? 'held'
-      : rawStatus === 'FORFEITED'
-        ? 'forfeited'
-        : String(rawOwn.status ?? '').toLowerCase();
+    const status =
+      rawStatus === 'PAID' || rawStatus === 'APPLIED'
+        ? 'held'
+        : rawStatus === 'FORFEITED'
+          ? 'forfeited'
+          : String(rawOwn.status ?? '').toLowerCase();
     return {
       amount: rawOwn.amount != null ? Number(rawOwn.amount) : calculateAuctionDeposit(auction),
       status,
@@ -392,20 +375,8 @@ export function auctionViewerSettlement(auction, viewerId, now = Date.now()) {
   const settlement = settled.settlement;
   if (!settlement) return null;
 
-  if (settlement.status === 'seller-review' && settlement.winnerId === viewerId) {
-    return { role: 'seller-review', amount: settlement.winnerAmount };
-  }
   if (settlement.rejectedWinnerId === viewerId && settlement.status === 'second-offer') {
     return { role: 'seller-rejected', amount: settlement.winnerAmount };
-  }
-  if (settlement.rejectedWinnerId === viewerId && settlement.status === 'seller-rejected-closed') {
-    return { role: 'seller-rejected-closed', amount: settlement.winnerAmount };
-  }
-  if (settlement.rejectedWinnerId === viewerId && settlement.status === 'seller-rejected-expired') {
-    return { role: 'seller-rejected-expired', amount: settlement.winnerAmount };
-  }
-  if (settlement.rejectedWinnerId === viewerId && settlement.status === 'paid') {
-    return { role: 'seller-rejected-completed', amount: settlement.winnerAmount };
   }
   if (settlement.status === AUCTION_SETTLEMENT_STATES.AWAITING_PAYMENT && settlement.winnerId === viewerId) {
     return { role: 'winner', amount: settlement.winnerAmount, deadline: settlement.paymentDeadline };
@@ -436,12 +407,8 @@ export function publicAuction(auction) {
   delete visible.creatorId;
   delete visible.sellerCompanyId;
   delete visible.viewerIsSeller;
-  delete visible.viewerCanDecideSeller;
-  delete visible.sellerReviewPending;
-  delete visible.sellerDecision;
   delete visible.winnerBid;
   delete visible.offeredToBid;
-  delete visible.rejectedBid;
   return {
     ...visible,
     participantCount: auction.participantCount ?? rankAuctionParticipants(auction).length,

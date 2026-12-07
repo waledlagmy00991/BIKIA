@@ -4,8 +4,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   auctionOutcome,
-  auctionSellerChoices,
-  auctionSellerDecision,
   auctionState,
   auctionViewerDeposit,
   auctionViewerSettlement,
@@ -19,9 +17,7 @@ import { getSessionUser } from '@/lib/auth/client';
 import { getMyPreviews, previewRequestToInspection } from '@/api/previews';
 import AuctionBidAction from './AuctionBidAction';
 import AuctionInspectionAction from './AuctionInspectionAction';
-import AuctionSellerChoices from './AuctionSellerChoices';
 import AuctionSettlementAction from './AuctionSettlementAction';
-import AuctionWinnerDecision from './AuctionWinnerDecision';
 import AuctionCountdown from '../AuctionCountdown';
 import ListingGallery from '@/components/marketplace/listings/details/ListingGallery';
 import listingStyles from '@/components/marketplace/listings/details/ListingDetails.module.css';
@@ -49,16 +45,12 @@ export default function AuctionDetails({ auction }) {
     const sessionUser = getSessionUser();
     const rawId = sessionUser?.userId;
     if (rawId == null) return undefined;
-    const viewerId = String(rawId);
     const viewerCompanyId = String(sessionUser?.companyId ?? rawId);
     let alive = true;
     setViewer({
       deposit: auctionViewerDeposit(auction, viewerCompanyId),
       settlement: auctionViewerSettlement(auction, viewerCompanyId),
       inspection: null,
-      sellerDecision: auctionSellerDecision(auction, viewerId),
-      canChooseSellerAction: auctionSellerChoices(auction, viewerId),
-      canDecideSeller: auction.viewerCanDecideSeller === true,
     });
     getMyPreviews()
       .then((payload) => {
@@ -81,10 +73,6 @@ export default function AuctionDetails({ auction }) {
   const viewerDeposit = viewer?.deposit ?? null;
   const viewerSettlement = viewer?.settlement ?? null;
   const viewerInspection = viewer?.inspection ?? null;
-  const sellerChoiceDecision = viewer?.sellerDecision ?? null;
-  const canChooseSellerAction = viewer?.canChooseSellerAction ?? false;
-  const canDecideSeller = viewer?.canDecideSeller ?? false;
-  const sellerAuction = canChooseSellerAction || sellerChoiceDecision ? publicAuction(auction) : null;
 
   const money = (value) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString(lang);
   const ranking = rankAuctionParticipants(auction);
@@ -143,14 +131,12 @@ export default function AuctionDetails({ auction }) {
     ? `${t(soldLabel)} ${money(soldAmount)} ${t('auc.unit.egp')}`
     : outcome === 'awaiting-payment'
       ? t('auc.settlement.awaiting')
-      : outcome === 'seller-review'
-        ? t('auc.offer.publicPending')
       : outcome === 'second-offer'
         ? t('auc.settlement.secondOffer')
         : t('auc.outcome.unsold');
   const outcomeClass = outcome === 'sold'
     ? styles.outcomeSold
-    : outcome === 'awaiting-payment' || outcome === 'seller-review' || outcome === 'second-offer'
+    : outcome === 'awaiting-payment' || outcome === 'second-offer'
       ? styles.outcomePending
       : styles.outcomeUnsold;
 
@@ -249,8 +235,6 @@ export default function AuctionDetails({ auction }) {
           <strong>{outcomeLabel}</strong>
         </div>
       )}
-      {(canChooseSellerAction || sellerChoiceDecision) && <AuctionSellerChoices auction={sellerAuction} decision={sellerChoiceDecision} canChoose={canChooseSellerAction} />}
-      {canDecideSeller && <AuctionWinnerDecision auction={auction} canDecide={canDecideSeller} />}
     </main>
   );
 }

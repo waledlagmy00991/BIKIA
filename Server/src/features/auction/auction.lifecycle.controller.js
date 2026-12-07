@@ -3,7 +3,6 @@ import generateError from "../../utils/generate.error.js";
 import {
     getAuctionBids,
     getAuctionDetails,
-    decideAuctionWinnerOffer,
     joinAuction,
     listAuctions,
     listCompanyAuctions,
@@ -126,16 +125,6 @@ const quoteAuctionPaymentController = asyncWrapper(async (req, res) => {
     });
 });
 
-const decideAuctionWinnerOfferController = asyncWrapper(async (req, res) => {
-    const result = await decideAuctionWinnerOffer({
-        auctionId: requireAuctionId(req.params.auctionId),
-        decision: req.body?.decision,
-        userId: req.userData.userId,
-        companyId: req.userData.companyId,
-    });
-    res.status(200).json({ success: true, data: result });
-});
-
 const validateAuctionStatus = (req, res, next) => {
     const allowed = new Set([
         "SCHEDULED",
@@ -157,7 +146,6 @@ const validateAuctionStatus = (req, res, next) => {
 export {
     getAuctionBidsController,
     getAuctionController,
-    decideAuctionWinnerOfferController,
     joinAuctionController,
     listAuctionsController,
     listMyAuctionsController,

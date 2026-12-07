@@ -14,7 +14,6 @@ import {
     getAuctionDetails,
     listAuctions,
     listCompanyAuctions,
-    decideAuctionWinnerOffer,
     payAuctionWinner,
     placeBid,
     processAuctionDeadlines,
@@ -843,8 +842,8 @@ test("private auction details are visible only to the listing company", async ()
             },
         },
         bid: {
-            async findFirst() {
-                return highestBid;
+            async findFirst({ where } = {}) {
+                return where?.companyId ? null : highestBid;
             },
         },
         auctionDeposit: {
@@ -892,7 +891,7 @@ test("private auction details are visible only to the listing company", async ()
     await assert.rejects(getAuctionDetails({ auctionId: auction.id, db }), { status: 404 });
 });
 
-test("public auction details hide seller decisions, reserve prices, and bidder identities", async () => {
+test("public auction details hide reserve prices and bidder identities", async () => {
     const winnerBid = {
         id: "winner-bid",
         userId: "winner-user",
@@ -946,9 +945,11 @@ test("public auction details hide seller decisions, reserve prices, and bidder i
     const publicDetails = await getAuctionDetails({ auctionId: auction.id, db });
     assert.equal("reservePrice" in publicDetails, false);
     assert.equal("winnerBidId" in publicDetails, false);
+    assert.equal("sellerDecision" in publicDetails, false);
+    assert.equal("sellerReviewPending" in publicDetails, false);
+    assert.equal("viewerCanDecideSeller" in publicDetails, false);
+    assert.equal("rejectedBid" in publicDetails, false);
     assert.equal(publicDetails.winnerBid, null);
-    assert.equal(publicDetails.sellerDecision, null);
-    assert.equal(publicDetails.sellerReviewPending, true);
     assert.equal("companyId" in publicDetails.listing, false);
     assert.equal("createdById" in publicDetails.listing, false);
 
@@ -958,10 +959,9 @@ test("public auction details hide seller decisions, reserve prices, and bidder i
         roles: ["OWNER"],
         db,
     });
-    assert.equal(sellerDetails.viewerCanDecideSeller, true);
     assert.equal(sellerDetails.winnerBid.companyId, "winner-company");
     assert.equal(sellerDetails.winnerBid.company.name, "Winner Company");
-    assert.equal(sellerDetails.sellerDecision.status, "PENDING");
+    assert.equal("sellerDecision" in sellerDetails, false);
     assert.equal("reservePrice" in sellerDetails, false);
 
     const winnerDetails = await getAuctionDetails({
@@ -969,9 +969,7 @@ test("public auction details hide seller decisions, reserve prices, and bidder i
         companyId: "winner-company",
         db,
     });
-    assert.equal(winnerDetails.viewerCanDecideSeller, false);
     assert.equal(winnerDetails.winnerBid.userId, "winner-user");
-    assert.equal(winnerDetails.sellerDecision.status, "PENDING");
 });
 
 test("a bid is rejected while the associated listing is awaiting review", async () => {
@@ -1343,31 +1341,6 @@ test("ending a qualifying auction starts the winner payment window immediately",
     assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
 });
 
-test("seller approval starts an exact 72-hour payment window", async () => {
-    const now = new Date("2026-11-30T12:00:00.000Z");
-    const { db, state } = makeSellerDecisionDb();
-
-    await decideAuctionWinnerOffer({
-        auctionId: "auction-1",
-        decision: "approve",
-        userId: "seller-user",
-        companyId: "seller-company",
-        db,
-        now,
-    });
-
-    assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
-    assert.equal(
-        state.auction.winnerPaymentDeadline.getTime(),
-        now.getTime() + 72 * 60 * 60 * 1000
-    );
-    assert.equal(state.auction.sellerDecision.status, "APPROVED");
-    assert.ok(state.notifications.some((item) =>
-        item.type === "AUCTION_WINNER_PAYMENT_REQUIRED" &&
-        item.message.includes("72 hours")
-    ));
-});
-
 test("ending an auction retains the winner deposit and refunds every losing paid deposit", async (t) => {
     const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
     process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
@@ -1412,6 +1385,7 @@ test("payment default forfeits once and splits the deposit 50/50", async (t) => 
     ];
     const { db, state, wallets } = makeSellerDecisionDb({
         status: "AWAITING_WINNER_PAYMENT",
+        bids: [{ id: "winner-bid", userId: "winner-user", companyId: "winner-company", amount: 7_000 }],
         deposits,
     });
     state.auction.winnerPaymentDeadline = new Date(now.getTime() - 1_000);
@@ -1436,7 +1410,7 @@ test("payment default forfeits once and splits the deposit 50/50", async (t) => 
     );
 });
 
-test("the approved auction winner pays from BAME wallet into 14-day escrow", async (t) => {
+test("payment default cascades the offer to the next bidder and repeats until exhaustion", async (t) => {
     const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
     process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
     t.after(() => {
@@ -1444,17 +1418,55 @@ test("the approved auction winner pays from BAME wallet into 14-day escrow", asy
         else process.env.PLATFORM_COMPANY_ID = previousPlatformCompanyId;
     });
 
-    const approvedAt = new Date("2026-11-30T12:00:00.000Z");
-    const paidAt = new Date(approvedAt.getTime() + 60 * 60_000);
-    const { db, state, wallets } = makeSellerDecisionDb();
-    await decideAuctionWinnerOffer({
-        auctionId: "auction-1",
-        decision: "approve",
-        userId: "seller-user",
-        companyId: "seller-company",
-        db,
-        now: approvedAt,
+    const start = new Date("2026-12-03T12:00:00.000Z");
+    const deposits = [
+        { id: "winner-deposit", userId: "winner-user", companyId: "winner-company", amount: "525.00", status: "RETAINED" },
+        { id: "second-deposit", userId: "second-user", companyId: "second-company", amount: "525.00", status: "PAID" },
+    ];
+    const { db, state, wallets } = makeSellerDecisionDb({
+        status: "AWAITING_WINNER_PAYMENT",
+        deposits,
     });
+    state.auction.winnerPaymentDeadline = new Date(start.getTime() - 1_000);
+    wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor = minorUnits("1050.00");
+
+    assert.equal(await handlePaymentDeadline(db, "auction-1", start), true);
+    assert.equal(state.auction.status, "OFFERED_TO_SECOND_BIDDER");
+    assert.equal(state.auction.offeredToBidId, "second-bid");
+    assert.equal(state.auction.winnerBidId, "winner-bid");
+    assert.equal(
+        state.auction.secondBidderPaymentDeadline.getTime(),
+        start.getTime() + 72 * 60 * 60 * 1000
+    );
+    assert.equal(deposits[0].status, "FORFEITED");
+    assert.equal(deposits[1].status, "PAID");
+    assert.equal(state.orders.length, 1);
+    assert.equal(state.orders[0].buyerCompanyId, "second-company");
+    assert.equal(state.orders[0].status, "AWAITING_PAYMENT");
+    assert.ok(state.notifications.some((item) =>
+        item.userId === "second-user" && item.type === "AUCTION_WINNER_PAYMENT_REQUIRED"
+    ));
+
+    const secondDeadline = new Date(state.auction.secondBidderPaymentDeadline.getTime() + 1_000);
+    assert.equal(await handlePaymentDeadline(db, "auction-1", secondDeadline), true);
+    assert.equal(state.auction.status, "CANCELLED");
+    assert.equal(state.auction.cancellationReason, "WINNER_PAYMENT_DEADLINE_EXPIRED");
+    assert.equal(deposits[1].status, "FORFEITED");
+});
+
+test("the auction winner pays from BAME wallet into 14-day escrow", async (t) => {
+    const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformCompanyId === undefined) delete process.env.PLATFORM_COMPANY_ID;
+        else process.env.PLATFORM_COMPANY_ID = previousPlatformCompanyId;
+    });
+
+    const paidAt = new Date("2026-12-01T12:00:00.000Z");
+    const { db, state, wallets } = makeSellerDecisionDb({
+        status: "AWAITING_WINNER_PAYMENT",
+    });
+    state.auction.winnerPaymentDeadline = new Date(paidAt.getTime() + 60 * 60_000);
 
     const order = await payAuctionWinner({
         auctionId: "auction-1",
@@ -1521,108 +1533,6 @@ test("auction payment settles the pending order created when bidding ends", asyn
     assert.equal(state.walletTransactions.length, 2);
     assert.equal(formatMinorUnits(wallets.get("winner-company").balanceMinor), "93000.00");
     assert.equal(formatMinorUnits(wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor), "7000.00");
-});
-
-test("seller rejection offers the next eligible bidder for 24 hours without prematurely releasing deposits", async () => {
-    const now = new Date("2026-11-30T12:00:00.000Z");
-    const deposits = [
-        { id: "winner-deposit", companyId: "winner-company", status: "PAID" },
-        { id: "second-deposit", companyId: "second-company", status: "PAID" },
-    ];
-    const { db, state } = makeSellerDecisionDb({ deposits });
-
-    await decideAuctionWinnerOffer({
-        auctionId: "auction-1",
-        decision: "reject",
-        userId: "seller-user",
-        companyId: "seller-company",
-        db,
-        now,
-    });
-
-    assert.equal(state.auction.status, "OFFERED_TO_SECOND_BIDDER");
-    assert.equal(state.auction.offeredToBidId, "second-bid");
-    assert.equal(
-        state.auction.secondBidderPaymentDeadline.getTime(),
-        now.getTime() + 24 * 60 * 60 * 1000
-    );
-    assert.equal(state.auction.sellerDecision.status, "REJECTED");
-    assert.equal(state.auction.sellerDecision.offeredToBidId, "second-bid");
-    assert.deepEqual(state.auction.deposits.map((deposit) => deposit.status), ["PAID", "PAID"]);
-    assert.ok(state.notifications.some((item) => item.type === "AUCTION_WINNER_OFFER_REJECTED"));
-    assert.ok(state.notifications.some((item) =>
-        item.userId === "second-user" && item.type === "AUCTION_WINNER_PAYMENT_REQUIRED"
-    ));
-});
-
-test("rejecting an offer without another eligible bid closes without sale", async () => {
-    const now = new Date("2026-11-30T12:00:00.000Z");
-    const { db, state } = makeSellerDecisionDb({
-        bids: [{ id: "winner-bid", userId: "winner-user", companyId: "winner-company", amount: 7_000 }],
-        deposits: [],
-    });
-
-    await decideAuctionWinnerOffer({
-        auctionId: "auction-1",
-        decision: "reject",
-        userId: "seller-user",
-        companyId: "seller-company",
-        db,
-        now,
-    });
-
-    assert.equal(state.auction.status, "NO_SALE");
-    assert.equal(state.auction.cancellationReason, "SELLER_REJECTED_NO_SECOND_BID");
-    assert.equal(state.auction.sellerDecision.status, "REJECTED");
-    assert.equal(state.auction.offeredToBidId, null);
-});
-
-test("seller decisions are company-authorized, role-checked, and serialized", async () => {
-    const now = new Date("2026-11-30T12:00:00.000Z");
-    const unauthorized = makeSellerDecisionDb({ companyId: "other-company" });
-    await assert.rejects(
-        decideAuctionWinnerOffer({
-            auctionId: "auction-1",
-            decision: "approve",
-            userId: "other-user",
-            companyId: "other-company",
-            db: unauthorized.db,
-            now,
-        }),
-        { status: 403 }
-    );
-    assert.equal(unauthorized.state.auction.status, "ENDED");
-
-    const nonAdmin = makeSellerDecisionDb({ roles: ["SELLER"] });
-    await assert.rejects(
-        decideAuctionWinnerOffer({
-            auctionId: "auction-1",
-            decision: "approve",
-            userId: "seller-user",
-            companyId: "seller-company",
-            db: nonAdmin.db,
-            now,
-        }),
-        { status: 403 }
-    );
-    assert.equal(nonAdmin.state.auction.status, "ENDED");
-
-    const concurrent = makeSellerDecisionDb();
-    const requests = ["approve", "reject"].map((decision) =>
-        decideAuctionWinnerOffer({
-            auctionId: "auction-1",
-            decision,
-            userId: "seller-user",
-            companyId: "seller-company",
-            db: concurrent.db,
-            now,
-        })
-    );
-    const results = await Promise.allSettled(requests);
-    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
-    assert.equal(results.filter((result) => result.status === "rejected").length, 1);
-    assert.equal(concurrent.state.auction.status, "AWAITING_WINNER_PAYMENT");
-    assert.equal(concurrent.state.transactionIsolationLevel, "ReadCommitted");
 });
 
 test("platform wallet configuration fails closed when the company ID is missing", async () => {

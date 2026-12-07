@@ -31,10 +31,6 @@ export default function AuctionCard({ auction, state, endsOn }) {
             {t('auc.details.listingStatus')}: {t(`listings.manage.status.${auction.listingStatus}`)}
           </p>
         )}
-        {auction.sellerDecisionStatus === 'PENDING' && (
-          <p className={styles.reviewStatus}>{t('auc.offer.dashboardPending')}</p>
-        )}
-
         <div className={styles.priceRow}>
           <span>{t('auc.currentBid')}</span>
           <b>

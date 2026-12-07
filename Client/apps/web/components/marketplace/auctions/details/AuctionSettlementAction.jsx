@@ -74,45 +74,23 @@ export default function AuctionSettlementAction({ auction, viewer }) {
   if (!viewer) return null;
 
   const completed = viewer.role === 'paid' || viewer.role === 'offer-accepted';
-  const waitingForSeller = viewer.role === 'seller-review';
-  const sellerRejected = [
-    'seller-rejected',
-    'seller-rejected-closed',
-    'seller-rejected-expired',
-    'seller-rejected-completed',
-  ].includes(viewer.role);
-  const title = waitingForSeller
-    ? 'auc.settlement.reviewTitle'
-    : viewer.role === 'seller-rejected-completed'
-      ? 'auc.settlement.rejectedCompletedTitle'
-      : viewer.role === 'seller-rejected-closed'
-        ? 'auc.settlement.rejectedClosedTitle'
-        : viewer.role === 'seller-rejected-expired'
-          ? 'auc.settlement.rejectedExpiredTitle'
-        : sellerRejected
-      ? 'auc.settlement.rejectedTitle'
-      : viewer.role === 'winner'
-        ? 'auc.settlement.winnerTitle'
-        : viewer.role === 'second-bidder'
-          ? 'auc.settlement.offerTitle'
-          : 'auc.settlement.completedTitle';
-  const description = waitingForSeller
-    ? 'auc.settlement.reviewText'
-    : viewer.role === 'seller-rejected-completed'
-      ? 'auc.settlement.rejectedCompletedText'
-      : viewer.role === 'seller-rejected-closed'
-        ? 'auc.settlement.rejectedClosedText'
-        : viewer.role === 'seller-rejected-expired'
-          ? 'auc.settlement.rejectedExpiredText'
-        : sellerRejected
-      ? 'auc.settlement.rejectedText'
-      : viewer.role === 'winner'
-        ? 'auc.settlement.winnerText'
-        : viewer.role === 'second-bidder'
-          ? 'auc.settlement.offerText'
-          : viewer.role === 'paid'
-            ? 'auc.settlement.paid'
-            : 'auc.settlement.accepted';
+  const sellerRejected = viewer.role === 'seller-rejected';
+  const title = sellerRejected
+    ? 'auc.settlement.rejectedTitle'
+    : viewer.role === 'winner'
+      ? 'auc.settlement.winnerTitle'
+      : viewer.role === 'second-bidder'
+        ? 'auc.settlement.offerTitle'
+        : 'auc.settlement.completedTitle';
+  const description = sellerRejected
+    ? 'auc.settlement.rejectedText'
+    : viewer.role === 'winner'
+      ? 'auc.settlement.winnerText'
+      : viewer.role === 'second-bidder'
+        ? 'auc.settlement.offerText'
+        : viewer.role === 'paid'
+          ? 'auc.settlement.paid'
+          : 'auc.settlement.accepted';
 
   return (
     <section className={styles.settlement}>
@@ -135,7 +113,7 @@ export default function AuctionSettlementAction({ auction, viewer }) {
       {needsAddress && deadline && deadline > now && (
         <AddressPicker enabled value={addressId} onChange={setAddressId} t={t} />
       )}
-      {!completed && !waitingForSeller && !sellerRejected && deadline && deadline > now && (
+      {!completed && !sellerRejected && deadline && deadline > now && (
         <FlairButton
           type="button"
           className={styles.action}

@@ -1,7 +1,7 @@
 import { prisma } from "../../config/db.js";
 import generateError from "../../utils/generate.error.js";
 import { assertMessageAllowed } from "./chat.moderation.js";
-import { writeNotifications } from "../notifications/user.notification.service.js";
+import { emitChatActivity, emitChatClosed, emitChatMessage, emitChatRead } from "../../socket/io.registry.js";
 
 const CHAT_ROLES = new Set(["BUYER", "SELLER", "ADMIN", "OWNER"]);
 const MESSAGE_LIMIT = 100;
@@ -90,6 +90,9 @@ const chatAvailability = (order) => {
     if (order.shippingStatus === "DELIVERED") {
         return { isOpen: false, closedReason: "SHIPPING_COMPLETED" };
     }
+    if (order.shippingStatus !== "SHIPPED") {
+        return { isOpen: false, closedReason: "WAITING_SHIPMENT" };
+    }
     return { isOpen: true, closedReason: null };
 };
 
@@ -166,6 +169,21 @@ const purgeConversationForOrder = async (db, orderId) => {
     if (!conversation) return;
     await db.chatMessage.deleteMany({ where: { conversationId: conversation.id } });
     await db.conversation.delete({ where: { id: conversation.id } });
+
+    const order = await db.order.findUnique({
+        where: { id: orderId },
+        select: {
+            buyerUserId: true,
+            listing: { select: { createdById: true, managerId: true } },
+        },
+    });
+    if (order) {
+        emitChatClosed(orderId);
+        emitChatActivity(
+            [order.buyerUserId, order.listing?.createdById, order.listing?.managerId],
+            orderId,
+        );
+    }
 };
 
 const listConversations = async ({ userId, db = prisma }) => {
@@ -201,16 +219,20 @@ const listConversations = async ({ userId, db = prisma }) => {
     });
 
     const items = orders
-        .filter((order) => order.conversation)
+        .filter((order) => order.shippingStatus === "SHIPPED")
         .map((order) => {
             const lastMessage = order.conversation?.messages?.[0] ?? null;
             const isBuyer = order.buyerUserId === user.id;
             const lastReadAt = isBuyer
-                ? order.conversation.buyerLastReadAt
-                : order.conversation.sellerLastReadAt;
+                ? order.conversation?.buyerLastReadAt
+                : order.conversation?.sellerLastReadAt;
+            const peerLastReadAt = isBuyer
+                ? order.conversation?.sellerLastReadAt
+                : order.conversation?.buyerLastReadAt;
+            const peerReadMs = peerLastReadAt ? new Date(peerLastReadAt).getTime() : 0;
 
             return {
-                conversationId: order.conversation.id,
+                conversationId: order.conversation?.id ?? null,
                 lastReadMs: lastReadAt ? new Date(lastReadAt).getTime() : 0,
                 payload: {
                     ...serializeConversation(order, user, order.conversation),
@@ -220,6 +242,9 @@ const listConversations = async ({ userId, db = prisma }) => {
                             body: lastMessage.body,
                             senderId: lastMessage.senderId,
                             mine: lastMessage.senderId === user.id,
+                            read: lastMessage.senderId !== user.id
+                                ? true
+                                : peerReadMs > 0 && new Date(lastMessage.createdAt).getTime() <= peerReadMs,
                             sender: lastMessage.sender
                                 ? {
                                     id: lastMessage.sender.id,
@@ -239,7 +264,9 @@ const listConversations = async ({ userId, db = prisma }) => {
             return bTime - aTime;
         });
 
-    const conversationIds = items.map((item) => item.conversationId);
+    const conversationIds = items
+        .map((item) => item.conversationId)
+        .filter(Boolean);
     const readByConversation = new Map(items.map((item) => [item.conversationId, item.lastReadMs]));
     const unreadCounts = new Map(conversationIds.map((id) => [id, 0]));
 
@@ -284,10 +311,16 @@ const getConversation = async ({ orderId, userId, db = prisma }) => {
         : null;
     if (stored) {
         const readField = isBuyer ? "buyerLastReadAt" : "sellerLastReadAt";
+        const readAt = new Date();
         await db.conversation.update({
             where: { id: stored.id },
-            data: { [readField]: new Date() },
+            data: { [readField]: readAt },
         });
+        emitChatRead({ orderId: order.id, readAt, readerId: user.id });
+        emitChatActivity(
+            [order.buyerUserId, ...sellerParticipantIds(order)],
+            order.id,
+        );
     }
     const messages = stored
         ? await db.chatMessage.findMany({
@@ -338,6 +371,10 @@ const sendChatMessage = async ({ orderId, userId, body, db = prisma }) => {
     assertMessageAllowed(body);
     const conversation = await ensureConversation(db, order);
 
+    const recipientIds = order.buyerUserId === user.id
+        ? sellerParticipantIds(order)
+        : [order.buyerUserId];
+
     const message = await db.$transaction(async (tx) => {
         const created = await tx.chatMessage.create({
             data: {
@@ -353,22 +390,14 @@ const sendChatMessage = async ({ orderId, userId, body, db = prisma }) => {
             data: { updatedAt: new Date() },
         });
 
-        const recipientIds = order.buyerUserId === user.id
-            ? sellerParticipantIds(order)
-            : [order.buyerUserId];
-
-        await writeNotifications(tx, recipientIds, {
-            eventKey: `chat-message:${created.id}`,
-            type: "CHAT_MESSAGE_RECEIVED",
-            message: "You have a new message about an order.",
-            resourceType: "Order",
-            resourceId: order.id,
-        });
-
         return created;
     });
 
-    return { message: serializeMessage(message, user.id) };
+    const serialized = serializeMessage(message, user.id);
+    emitChatMessage({ orderId: order.id, message: serialized });
+    emitChatActivity(recipientIds, order.id);
+
+    return { message: serialized };
 };
 
 export {

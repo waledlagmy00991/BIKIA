@@ -32,6 +32,7 @@ export type OrderAvgAggregateOutputType = {
   shippingAmount: runtime.Decimal | null
   shippingBundles: number | null
   shippingBundlePrice: runtime.Decimal | null
+  shippingFee: runtime.Decimal | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
 }
@@ -42,6 +43,7 @@ export type OrderSumAggregateOutputType = {
   shippingAmount: runtime.Decimal | null
   shippingBundles: number | null
   shippingBundlePrice: runtime.Decimal | null
+  shippingFee: runtime.Decimal | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
 }
@@ -62,6 +64,8 @@ export type OrderMinAggregateOutputType = {
   shippingBundlePrice: runtime.Decimal | null
   deliveryAddressId: string | null
   deliveryAddress: string | null
+  shippingFee: runtime.Decimal | null
+  trackingToken: string | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
   status: $Enums.OrderStatus | null
@@ -95,6 +99,8 @@ export type OrderMaxAggregateOutputType = {
   shippingBundlePrice: runtime.Decimal | null
   deliveryAddressId: string | null
   deliveryAddress: string | null
+  shippingFee: runtime.Decimal | null
+  trackingToken: string | null
   quantity: runtime.Decimal | null
   unitPrice: runtime.Decimal | null
   status: $Enums.OrderStatus | null
@@ -128,6 +134,8 @@ export type OrderCountAggregateOutputType = {
   shippingBundlePrice: number
   deliveryAddressId: number
   deliveryAddress: number
+  shippingFee: number
+  trackingToken: number
   quantity: number
   unitPrice: number
   productSnapshot: number
@@ -154,6 +162,7 @@ export type OrderAvgAggregateInputType = {
   shippingAmount?: true
   shippingBundles?: true
   shippingBundlePrice?: true
+  shippingFee?: true
   quantity?: true
   unitPrice?: true
 }
@@ -164,6 +173,7 @@ export type OrderSumAggregateInputType = {
   shippingAmount?: true
   shippingBundles?: true
   shippingBundlePrice?: true
+  shippingFee?: true
   quantity?: true
   unitPrice?: true
 }
@@ -184,6 +194,8 @@ export type OrderMinAggregateInputType = {
   shippingBundlePrice?: true
   deliveryAddressId?: true
   deliveryAddress?: true
+  shippingFee?: true
+  trackingToken?: true
   quantity?: true
   unitPrice?: true
   status?: true
@@ -217,6 +229,8 @@ export type OrderMaxAggregateInputType = {
   shippingBundlePrice?: true
   deliveryAddressId?: true
   deliveryAddress?: true
+  shippingFee?: true
+  trackingToken?: true
   quantity?: true
   unitPrice?: true
   status?: true
@@ -250,6 +264,8 @@ export type OrderCountAggregateInputType = {
   shippingBundlePrice?: true
   deliveryAddressId?: true
   deliveryAddress?: true
+  shippingFee?: true
+  trackingToken?: true
   quantity?: true
   unitPrice?: true
   productSnapshot?: true
@@ -371,6 +387,8 @@ export type OrderGroupByOutputType = {
   shippingBundlePrice: runtime.Decimal | null
   deliveryAddressId: string | null
   deliveryAddress: string | null
+  shippingFee: runtime.Decimal
+  trackingToken: string | null
   quantity: runtime.Decimal
   unitPrice: runtime.Decimal | null
   productSnapshot: runtime.JsonValue | null
@@ -428,6 +446,8 @@ export type OrderWhereInput = {
   shippingBundlePrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.UuidNullableFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.StringNullableFilter<"Order"> | string | null
   quantity?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.JsonNullableFilter<"Order">
@@ -473,6 +493,8 @@ export type OrderOrderByWithRelationInput = {
   shippingBundlePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAddressId?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingFee?: Prisma.SortOrder
+  trackingToken?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   productSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -507,6 +529,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   auctionId?: string
   winningBidId?: string
   purchaseRequestId?: string
+  trackingToken?: string
   AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
@@ -521,6 +544,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   shippingBundlePrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.UuidNullableFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.JsonNullableFilter<"Order">
@@ -548,7 +572,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   conversation?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
   supportTickets?: Prisma.SupportTicketListRelationFilter
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
-}, "id" | "auctionId" | "winningBidId" | "purchaseRequestId">
+}, "id" | "auctionId" | "winningBidId" | "purchaseRequestId" | "trackingToken">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -566,6 +590,8 @@ export type OrderOrderByWithAggregationInput = {
   shippingBundlePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAddressId?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingFee?: Prisma.SortOrder
+  trackingToken?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   productSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -608,6 +634,8 @@ export type OrderScalarWhereWithAggregatesInput = {
   shippingBundlePrice?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.UuidNullableWithAggregatesFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  shippingFee?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   quantity?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"Order">
@@ -635,6 +663,8 @@ export type OrderCreateInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -680,6 +710,8 @@ export type OrderUncheckedCreateInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -711,6 +743,8 @@ export type OrderUpdateInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -756,6 +790,8 @@ export type OrderUncheckedUpdateInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -794,6 +830,8 @@ export type OrderCreateManyInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -821,6 +859,8 @@ export type OrderUpdateManyMutationInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -855,6 +895,8 @@ export type OrderUncheckedUpdateManyInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -904,6 +946,8 @@ export type OrderCountOrderByAggregateInput = {
   shippingBundlePrice?: Prisma.SortOrder
   deliveryAddressId?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
+  shippingFee?: Prisma.SortOrder
+  trackingToken?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   productSnapshot?: Prisma.SortOrder
@@ -928,6 +972,7 @@ export type OrderAvgOrderByAggregateInput = {
   shippingAmount?: Prisma.SortOrder
   shippingBundles?: Prisma.SortOrder
   shippingBundlePrice?: Prisma.SortOrder
+  shippingFee?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
 }
@@ -948,6 +993,8 @@ export type OrderMaxOrderByAggregateInput = {
   shippingBundlePrice?: Prisma.SortOrder
   deliveryAddressId?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
+  shippingFee?: Prisma.SortOrder
+  trackingToken?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -981,6 +1028,8 @@ export type OrderMinOrderByAggregateInput = {
   shippingBundlePrice?: Prisma.SortOrder
   deliveryAddressId?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
+  shippingFee?: Prisma.SortOrder
+  trackingToken?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -1004,6 +1053,7 @@ export type OrderSumOrderByAggregateInput = {
   shippingAmount?: Prisma.SortOrder
   shippingBundles?: Prisma.SortOrder
   shippingBundlePrice?: Prisma.SortOrder
+  shippingFee?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
 }
@@ -1362,6 +1412,8 @@ export type OrderCreateWithoutBuyerCompanyInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1405,6 +1457,8 @@ export type OrderUncheckedCreateWithoutBuyerCompanyInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1446,6 +1500,8 @@ export type OrderCreateWithoutSellerCompanyInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1489,6 +1545,8 @@ export type OrderUncheckedCreateWithoutSellerCompanyInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1556,6 +1614,8 @@ export type OrderScalarWhereInput = {
   shippingBundlePrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.UuidNullableFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.StringNullableFilter<"Order"> | string | null
   quantity?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.JsonNullableFilter<"Order">
@@ -1599,6 +1659,8 @@ export type OrderCreateWithoutBuyerInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1642,6 +1704,8 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1699,6 +1763,8 @@ export type OrderCreateWithoutListingInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1742,6 +1808,8 @@ export type OrderUncheckedCreateWithoutListingInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1799,6 +1867,8 @@ export type OrderCreateWithoutAuctionInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1842,6 +1912,8 @@ export type OrderUncheckedCreateWithoutAuctionInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1889,6 +1961,8 @@ export type OrderUpdateWithoutAuctionInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1932,6 +2006,8 @@ export type OrderUncheckedUpdateWithoutAuctionInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1963,6 +2039,8 @@ export type OrderCreateWithoutWinningBidInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2006,6 +2084,8 @@ export type OrderUncheckedCreateWithoutWinningBidInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2053,6 +2133,8 @@ export type OrderUpdateWithoutWinningBidInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2096,6 +2178,8 @@ export type OrderUncheckedUpdateWithoutWinningBidInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2127,6 +2211,8 @@ export type OrderCreateWithoutWalletTransactionsInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2171,6 +2257,8 @@ export type OrderUncheckedCreateWithoutWalletTransactionsInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2217,6 +2305,8 @@ export type OrderUpdateWithoutWalletTransactionsInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2261,6 +2351,8 @@ export type OrderUncheckedUpdateWithoutWalletTransactionsInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2291,6 +2383,8 @@ export type OrderCreateWithoutConversationInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2335,6 +2429,8 @@ export type OrderUncheckedCreateWithoutConversationInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2381,6 +2477,8 @@ export type OrderUpdateWithoutConversationInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2425,6 +2523,8 @@ export type OrderUncheckedUpdateWithoutConversationInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2455,6 +2555,8 @@ export type OrderCreateWithoutDisputeInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2499,6 +2601,8 @@ export type OrderUncheckedCreateWithoutDisputeInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2545,6 +2649,8 @@ export type OrderUpdateWithoutDisputeInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2589,6 +2695,8 @@ export type OrderUncheckedUpdateWithoutDisputeInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2619,6 +2727,8 @@ export type OrderCreateWithoutSupportTicketsInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2663,6 +2773,8 @@ export type OrderUncheckedCreateWithoutSupportTicketsInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2709,6 +2821,8 @@ export type OrderUpdateWithoutSupportTicketsInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2753,6 +2867,8 @@ export type OrderUncheckedUpdateWithoutSupportTicketsInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2783,6 +2899,8 @@ export type OrderCreateWithoutPurchaseRequestInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2826,6 +2944,8 @@ export type OrderUncheckedCreateWithoutPurchaseRequestInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2873,6 +2993,8 @@ export type OrderUpdateWithoutPurchaseRequestInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2916,6 +3038,8 @@ export type OrderUncheckedUpdateWithoutPurchaseRequestInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2953,6 +3077,8 @@ export type OrderCreateManyBuyerCompanyInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2986,6 +3112,8 @@ export type OrderCreateManySellerCompanyInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3013,6 +3141,8 @@ export type OrderUpdateWithoutBuyerCompanyInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3056,6 +3186,8 @@ export type OrderUncheckedUpdateWithoutBuyerCompanyInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3093,6 +3225,8 @@ export type OrderUncheckedUpdateManyWithoutBuyerCompanyInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3120,6 +3254,8 @@ export type OrderUpdateWithoutSellerCompanyInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3163,6 +3299,8 @@ export type OrderUncheckedUpdateWithoutSellerCompanyInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3200,6 +3338,8 @@ export type OrderUncheckedUpdateManyWithoutSellerCompanyInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3233,6 +3373,8 @@ export type OrderCreateManyBuyerInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3260,6 +3402,8 @@ export type OrderUpdateWithoutBuyerInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3303,6 +3447,8 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3340,6 +3486,8 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3373,6 +3521,8 @@ export type OrderCreateManyListingInput = {
   shippingBundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: string | null
   deliveryAddress?: string | null
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: string | null
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3400,6 +3550,8 @@ export type OrderUpdateWithoutListingInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3443,6 +3595,8 @@ export type OrderUncheckedUpdateWithoutListingInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3480,6 +3634,8 @@ export type OrderUncheckedUpdateManyWithoutListingInput = {
   shippingBundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryAddressId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  trackingToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   productSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3554,6 +3710,8 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   shippingBundlePrice?: boolean
   deliveryAddressId?: boolean
   deliveryAddress?: boolean
+  shippingFee?: boolean
+  trackingToken?: boolean
   quantity?: boolean
   unitPrice?: boolean
   productSnapshot?: boolean
@@ -3600,6 +3758,8 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shippingBundlePrice?: boolean
   deliveryAddressId?: boolean
   deliveryAddress?: boolean
+  shippingFee?: boolean
+  trackingToken?: boolean
   quantity?: boolean
   unitPrice?: boolean
   productSnapshot?: boolean
@@ -3641,6 +3801,8 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shippingBundlePrice?: boolean
   deliveryAddressId?: boolean
   deliveryAddress?: boolean
+  shippingFee?: boolean
+  trackingToken?: boolean
   quantity?: boolean
   unitPrice?: boolean
   productSnapshot?: boolean
@@ -3682,6 +3844,8 @@ export type OrderSelectScalar = {
   shippingBundlePrice?: boolean
   deliveryAddressId?: boolean
   deliveryAddress?: boolean
+  shippingFee?: boolean
+  trackingToken?: boolean
   quantity?: boolean
   unitPrice?: boolean
   productSnapshot?: boolean
@@ -3700,7 +3864,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auctionId" | "listingId" | "winningBidId" | "purchaseRequestId" | "buyerCompanyId" | "sellerCompanyId" | "buyerUserId" | "amount" | "escrowAmount" | "shippingAmount" | "shippingBundles" | "shippingBundlePrice" | "deliveryAddressId" | "deliveryAddress" | "quantity" | "unitPrice" | "productSnapshot" | "status" | "shippingStatus" | "shippingCarrier" | "trackingNumber" | "trackingUrl" | "shippedAt" | "deliveredAt" | "paidAt" | "escrowReleaseAt" | "completedAt" | "refundedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auctionId" | "listingId" | "winningBidId" | "purchaseRequestId" | "buyerCompanyId" | "sellerCompanyId" | "buyerUserId" | "amount" | "escrowAmount" | "shippingAmount" | "shippingBundles" | "shippingBundlePrice" | "deliveryAddressId" | "deliveryAddress" | "shippingFee" | "trackingToken" | "quantity" | "unitPrice" | "productSnapshot" | "status" | "shippingStatus" | "shippingCarrier" | "trackingNumber" | "trackingUrl" | "shippedAt" | "deliveredAt" | "paidAt" | "escrowReleaseAt" | "completedAt" | "refundedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   auction?: boolean | Prisma.Order$auctionArgs<ExtArgs>
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
@@ -3765,6 +3929,8 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     shippingBundlePrice: runtime.Decimal | null
     deliveryAddressId: string | null
     deliveryAddress: string | null
+    shippingFee: runtime.Decimal
+    trackingToken: string | null
     quantity: runtime.Decimal
     unitPrice: runtime.Decimal | null
     productSnapshot: runtime.JsonValue | null
@@ -4230,6 +4396,8 @@ export interface OrderFieldRefs {
   readonly shippingBundlePrice: Prisma.FieldRef<"Order", 'Decimal'>
   readonly deliveryAddressId: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryAddress: Prisma.FieldRef<"Order", 'String'>
+  readonly shippingFee: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly trackingToken: Prisma.FieldRef<"Order", 'String'>
   readonly quantity: Prisma.FieldRef<"Order", 'Decimal'>
   readonly unitPrice: Prisma.FieldRef<"Order", 'Decimal'>
   readonly productSnapshot: Prisma.FieldRef<"Order", 'Json'>

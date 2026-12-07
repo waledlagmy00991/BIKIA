@@ -141,6 +141,7 @@ const payPurchaseOrder = async ({
                     shippingAmount: shipping.amount,
                     shippingBundles: shipping.bundles,
                     shippingBundlePrice: shipping.bundlePrice,
+                    shippingFee: shipping.amount,
                     deliveryAddressId: delivery.address.id,
                     deliveryAddress: delivery.snapshot,
                 },

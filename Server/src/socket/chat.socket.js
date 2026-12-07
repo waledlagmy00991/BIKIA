@@ -37,7 +37,6 @@ export function registerChatHandlers(io) {
             }
             try {
                 const { message } = await sendChatMessage({ orderId, userId, body });
-                io.to(orderRoom(orderId)).emit("chat:message", { orderId, message });
                 ack?.({ ok: true, message });
             } catch (error) {
                 ack?.(socketError(error));

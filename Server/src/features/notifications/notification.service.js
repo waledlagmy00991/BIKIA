@@ -12,6 +12,8 @@ const parsePaginationValue = (value, fallback, maximum, field) => {
     return parsed;
 };
 
+const EXCLUDED_TYPES = ["CHAT_MESSAGE_RECEIVED"];
+
 const listNotifications = async ({ userId, page = 1, limit = 20, unread, db = prisma }) => {
     const safePage = parsePaginationValue(page, 1, Number.MAX_SAFE_INTEGER, "page");
     const safeLimit = parsePaginationValue(limit, 20, 100, "limit");
@@ -22,6 +24,7 @@ const listNotifications = async ({ userId, page = 1, limit = 20, unread, db = pr
     const where = {
         userId,
         deletedAt: null,
+        type: { notIn: EXCLUDED_TYPES },
         ...(unread === true && { readAt: null }),
         ...(unread === false && { readAt: { not: null } }),
     };
@@ -34,7 +37,7 @@ const listNotifications = async ({ userId, page = 1, limit = 20, unread, db = pr
             take: safeLimit,
         }),
         db.userNotification.count({ where }),
-        db.userNotification.count({ where: { userId, deletedAt: null, readAt: null } }),
+        db.userNotification.count({ where: { userId, deletedAt: null, readAt: null, type: { notIn: EXCLUDED_TYPES } } }),
     ]);
 
     return {
@@ -81,7 +84,9 @@ const markAllNotificationsRead = async ({ userId, db = prisma }) => {
 };
 
 const getUnreadCount = async ({ userId, db = prisma }) =>
-    db.userNotification.count({ where: { userId, deletedAt: null, readAt: null } });
+    db.userNotification.count({
+        where: { userId, deletedAt: null, readAt: null, type: { notIn: EXCLUDED_TYPES } },
+    });
 
 const deleteNotification = async ({ userId, notificationId, db = prisma }) => {
     const result = await db.userNotification.updateMany({

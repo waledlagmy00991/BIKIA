@@ -80,6 +80,190 @@
   }
 }
 
+/* Walking robot that crosses the screen before the chat opens */
+.robotWalk {
+  position: fixed;
+  bottom: max(30px, env(safe-area-inset-bottom));
+  inset-inline-end: max(14px, env(safe-area-inset-right));
+  z-index: 361;
+  pointer-events: none;
+}
+
+.robot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: robotStroll 1.6s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+
+:global([dir='rtl']) .robot {
+  animation-name: robotStrollRtl;
+}
+
+@keyframes robotStroll {
+  0% {
+    transform: translateX(0) translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(-36vw) translateY(-7px);
+  }
+  92% {
+    transform: translateX(-36vw) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-36vw) translateY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes robotStrollRtl {
+  0% {
+    transform: translateX(0) translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(36vw) translateY(-7px);
+  }
+  92% {
+    transform: translateX(36vw) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(36vw) translateY(0);
+    opacity: 0;
+  }
+}
+
+.robotHead {
+  width: 34px;
+  height: 26px;
+  border-radius: 9px 9px 7px 7px;
+  background: linear-gradient(160deg, var(--lime-a, #cff77a), var(--lime-b, #98e442));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  animation: robotHeadBob 0.8s ease-in-out infinite;
+}
+
+.robotHead i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #0c2417;
+}
+
+.robotBody {
+  width: 26px;
+  height: 18px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #2a332c, #161d18);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.robotLegs {
+  display: flex;
+  gap: 5px;
+  margin-top: -1px;
+}
+
+.robotLegs span {
+  width: 6px;
+  height: 13px;
+  border-radius: 3px;
+  background: #2a332c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transform-origin: top center;
+  animation: legSwing 0.32s ease-in-out infinite alternate;
+}
+
+.robotLegs span:last-child {
+  animation-delay: -0.32s;
+}
+
+@keyframes legSwing {
+  from {
+    transform: rotate(16deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes robotHeadBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot,
+  .robotHead,
+  .robotLegs span {
+    animation-duration: 0.01s;
+    animation-iteration-count: 1;
+  }
+}
+
+/* Idle robot standing next to the open chat device */
+.robotIdle {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: 4px;
+  pointer-events: none;
+}
+
+.robotIdle .robot {
+  animation: robotIdleBob 3.2s ease-in-out infinite;
+}
+
+.robotIdle .robotLegs span {
+  animation: none;
+}
+
+.robotIdle .robotHead {
+  animation: robotHeadTilt 3.2s ease-in-out infinite;
+}
+
+@keyframes robotIdleBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes robotHeadTilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .robotIdle {
+    display: none;
+  }
+}
+
 /* Foldable Phone Frame (Fold-Frame style) */
 .foldStage {
   perspective: 1400px;

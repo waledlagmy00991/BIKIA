@@ -3,6 +3,7 @@ import generateError from "../../../utils/generate.error.js";
 import { calculateOrderTotal, toDecimal } from "../../auction/money.js";
 import { computeShippingAmount } from "../../shipping/shipping.service.js";
 import { notifyUser } from "../../notifications/user.notification.service.js";
+import { newTrackingToken } from "../../shipping/shipping.fee.service.js";
 
 const PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 
@@ -113,6 +114,7 @@ const approvePurchaseRequestService = async ({
             shippingAmount: shipping.amount.toString(),
             shippingBundles: shipping.bundles,
             shippingWeightKg: shipping.weightKg.toString(),
+            shippingFee: shipping.amount.toString(),
         }),
     };
 
@@ -141,6 +143,8 @@ const approvePurchaseRequestService = async ({
             shippingAmount: shipping?.amount ?? toDecimal(0),
             shippingBundles: shipping?.bundles ?? null,
             shippingBundlePrice: shipping?.bundlePrice ?? null,
+            shippingFee: shipping?.amount ?? toDecimal(0),
+            trackingToken: newTrackingToken(),
             quantity: requestedQuantity,
             unitPrice,
             productSnapshot: snapshot,

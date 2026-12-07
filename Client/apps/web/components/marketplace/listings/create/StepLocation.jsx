@@ -67,6 +67,10 @@ export default function StepLocation({ form, set, errors, t }) {
       </Field>
 
       <Choice name="shippingResponsibility" legend={t('listings.new.f.shippingResponsibility')} value={form.shippingResponsibility} onChange={(v) => set({ shippingResponsibility: v })} error={e('shippingResponsibility')} spaced full options={SHIPPING_RESPONSIBILITIES.map((r) => ({ value: r, label: t(`listings.new.ship.${r}`), }))} />
+
+      {form.shippingResponsibility === 'platform' && (
+        <p className={s.shipNote} role="note">{t('listings.new.ship.platformNote')}</p>
+      )}
     </div>
   );
 }

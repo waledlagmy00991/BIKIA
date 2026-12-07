@@ -20,7 +20,9 @@ import {
     listListingsController,
     listNotificationsController,
     listOrdersController,
+    listPlatformShippingController,
     listPurchaseRequestsController,
+    listShippingRatesController,
     listUsersController,
     listWalletTransactionsController,
     listWalletsController,
@@ -33,6 +35,7 @@ import {
     reviewListingController,
     updateInspectionReportController,
     updateUserStatusController,
+    upsertShippingRateController,
 } from "./site.admin.controller.js";
 
 const router = Router();
@@ -68,6 +71,10 @@ router.get("/orders", staff, listOrdersController);
 router.get("/orders/:orderId", staff, getOrderController);
 router.get("/purchase-requests", staff, listPurchaseRequestsController);
 router.get("/disputes", staff, listDisputesController);
+
+router.get("/shipping/orders", staff, listPlatformShippingController);
+router.get("/shipping/rates", staff, listShippingRatesController);
+router.put("/shipping/rates/:country", adminOnly, upsertShippingRateController);
 
 router.get("/notifications", staff, listNotificationsController);
 router.patch("/notifications/read-all", staff, markAllNotificationsReadController);

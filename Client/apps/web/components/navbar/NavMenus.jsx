@@ -65,12 +65,71 @@ function Menu({
   );
 }
 
-export function NotificationsBody({ items = [], onSelect }) {
+const NOTIF_KIND = {
+  chat: { icon: 'chat', color: '#1E86FF' },
+  order: { icon: 'package', color: '#00C9A7' },
+  shipping: { icon: 'truck', color: '#FFB800' },
+  money: { icon: 'money', color: '#7C5CFF' },
+  auction: { icon: 'auctions', color: '#FF3D71' },
+  support: { icon: 'headset', color: '#00B8D9' },
+  alert: { icon: 'alert', color: '#FF5533' },
+  done: { icon: 'check', color: '#22A06B' },
+};
+
+function notifKind(notification) {
+  const value = String(notification?.type ?? '').toUpperCase();
+  const resourceType = String(notification?.resourceType ?? '').toLowerCase();
+  if (value.includes('CHAT')) return 'chat';
+  if (notification?.support || value.includes('SUPPORT') || ['supportticket', 'supportreport'].includes(resourceType)) return 'support';
+  if (value.includes('AUCTION')) return 'auction';
+  if (value.includes('SHIPPING') || value.includes('DELIVERY')) return 'shipping';
+  if (/PAYMENT|ESCROW|DEPOSIT|REFUND|FEE|TRANSFER|CREDIT|PURCHASE/.test(value)) return 'money';
+  if (/COMPLETED|APPROVED|RELEASED|CONFIRMED/.test(value)) return 'done';
+  if (/DISPUTE|REJECTED|CANCELLED|EXPIRED|FAILED|FORFEIT/.test(value)) return 'alert';
+  if (/ORDER|LISTING|INSPECTION|PREVIEW|COMPANY/.test(value)) return 'order';
+  return 'order';
+}
+
+export function NotificationsBody({ items = [], onSelect, onMarkAll, markAllPending = false, unreadCount = 0 }) {
   const { t } = usePreferences();
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    const root = listRef.current;
+    if (!root) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      root.querySelectorAll('li').forEach((el) => el.classList.add(styles.notifIn));
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(styles.notifIn);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { root, threshold: 0.05 },
+    );
+    root.querySelectorAll('li').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [items]);
+
   return (
     <>
       <div className={styles.panelHead}>
         <b>{t('nav.notifications')}</b>
+        {unreadCount > 0 && onMarkAll && (
+          <button
+            type="button"
+            className={styles.notifMarkAll}
+            disabled={markAllPending}
+            onClick={onMarkAll}
+          >
+            {t('ntf.markAll')}
+          </button>
+        )}
       </div>
       {items.length === 0 ? (
         <div className={styles.empty}>
@@ -81,18 +140,38 @@ export function NotificationsBody({ items = [], onSelect }) {
           <p>{t('nav.notificationsEmptyText')}</p>
         </div>
       ) : (
-        <ul className={styles.notifList}>
+        <div className={styles.notifScroll}>
+        <ul ref={listRef} className={styles.notifList}>
           {items.map((n) => {
+            const kindKey = notifKind(n);
+            const kind = NOTIF_KIND[kindKey] ?? NOTIF_KIND.order;
+            const srcLabel = t(`ntf.src.${kindKey}`);
             const inner = (
               <>
-                <b>{n.title}</b>
-                {n.text && <span>{n.text}</span>}
-                {n.time && <small>{n.time}</small>}
+                <span className={styles.notifIcon} style={{ backgroundColor: kind.color }}>
+                  <Icon name={kind.icon} size={20} />
+                </span>
+                <span className={styles.notifBody}>
+                  <span className={styles.notifTitleRow}>
+                    <span className={styles.notifSrc}>{srcLabel}</span>
+                    <b>{n.title || srcLabel}</b>
+                    {n.time && <time>{n.time}</time>}
+                  </span>
+                  {n.text && <span className={styles.notifText}>{n.text}</span>}
+                </span>
               </>
             );
+            const handleSupport = () => {
+              onSelect?.(n);
+              window.dispatchEvent(new CustomEvent('bikia:open-support-chat'));
+            };
             return (
               <li key={n.id} data-unread={n.unread || undefined}>
-                {n.href ? (
+                {n.support ? (
+                  <button type="button" role="menuitem" className={styles.notifItem} onClick={handleSupport}>
+                    {inner}
+                  </button>
+                ) : n.href ? (
                   <Link href={n.href} role="menuitem" className={styles.notifItem} onClick={() => onSelect?.(n)}>
                     {inner}
                   </Link>
@@ -105,16 +184,17 @@ export function NotificationsBody({ items = [], onSelect }) {
             );
           })}
         </ul>
+        </div>
       )}
     </>
   );
 }
 
-export function NotificationsMenu({ open, onToggle, items = [], extra = null, onSelect }) {
+export function NotificationsMenu({ open, onToggle, items = [], extra = null, onSelect, onMarkAll, markAllPending = false, unreadCount = 0 }) {
   const { t } = usePreferences();
   return (
     <Menu id="notifications-menu" open={open} onToggle={onToggle} label={t('nav.notifications')} icon="bell" panelClass={styles.panelWide} extra={extra}>
-      <NotificationsBody items={items} onSelect={onSelect} />
+      <NotificationsBody items={items} onSelect={onSelect} onMarkAll={onMarkAll} markAllPending={markAllPending} unreadCount={unreadCount} />
     </Menu>
   );
 }

@@ -207,6 +207,11 @@ export type SupportTeam = Prisma.SupportTeamModel
  */
 export type ListingReview = Prisma.ListingReviewModel
 /**
+ * Model ShippingRate
+ * 
+ */
+export type ShippingRate = Prisma.ShippingRateModel
+/**
  * Model MaterialCategory
  * 
  */

@@ -14,6 +14,7 @@ import { computeShippingAmount, quoteOrderShipping, resolveDeliveryAddress } fro
 import { notifyCompanyMembers, notifyUser } from "../notifications/user.notification.service.js";
 import { AUCTION_DAY_MS, isValidAuctionDurationDays } from "./auction.duration.js";
 import { purgeConversationForOrder } from "../chat/chat.service.js";
+import { newTrackingToken } from "../shipping/shipping.fee.service.js";
 
 const INITIAL_SCHEDULE_DELAY_MS = 5 * 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -1011,6 +1012,7 @@ const payAuctionWinner = async ({
         shippingAmount: shipping?.amount ?? toDecimal(0),
         shippingBundles: shipping?.bundles ?? null,
         shippingBundlePrice: shipping?.bundlePrice ?? null,
+        shippingFee: shipping?.amount ?? toDecimal(0),
         ...(delivery && {
             deliveryAddressId: delivery.address.id,
             deliveryAddress: delivery.snapshot,
@@ -1027,6 +1029,7 @@ const payAuctionWinner = async ({
             data: {
                 auctionId,
                 listingId: auction.listingId,
+                trackingToken: newTrackingToken(),
                 ...orderData,
             },
         });

@@ -8,6 +8,8 @@ import {
 } from "../auction/auction.lifecycle.service.js";
 import { notifySiteAdmins, writeAdminAudit } from "./admin.audit.service.js";
 import { notifyCompanyMembers } from "../notifications/user.notification.service.js";
+import { normalizeMoney } from "../auction/money.js";
+import { DEFAULT_RATE_KEY } from "../shipping/shipping.fee.service.js";
 
 const pageArgs = (page, limit) => {
     const currentPage = page === undefined ? 1 : Number(page);
@@ -1178,6 +1180,62 @@ const updateInspectionReport = async ({
     return updated;
 });
 
+const SHIPPING_STATUSES = new Set(["NOT_STARTED", "PROCESSING", "SHIPPED", "DELIVERED"]);
+
+const listPlatformShippingOrders = async ({ shippingStatus, page, limit, db = prisma }) => {
+    if (shippingStatus && !SHIPPING_STATUSES.has(shippingStatus)) {
+        throw generateError("Invalid shipping status", 400);
+    }
+    const pagination = pageArgs(page, limit);
+    const where = {
+        listing: { shippingResponsibility: "PLATFORM" },
+        status: { notIn: ["CANCELLED", "REFUNDED"] },
+        ...(shippingStatus ? { shippingStatus } : {}),
+    };
+    const [items, total] = await Promise.all([
+        db.order.findMany({
+            where,
+            include: {
+                listing: {
+                    select: {
+                        id: true,
+                        title: true,
+                        governorate: true,
+                        city: true,
+                        unit: true,
+                    },
+                },
+                buyerCompany: { select: { id: true, name: true, city: true, country: true } },
+                sellerCompany: { select: { id: true, name: true } },
+            },
+            orderBy: { createdAt: "desc" },
+            skip: pagination.skip,
+            take: pagination.limit,
+        }),
+        db.order.count({ where }),
+    ]);
+    return paginated(items, total, pagination.page, pagination.limit);
+};
+
+const listShippingRates = async ({ db = prisma }) =>
+    db.shippingRate.findMany({ orderBy: { country: "asc" } });
+
+const upsertShippingRate = async ({ country, fee, db = prisma }) => {
+    const key = typeof country === "string" ? country.trim() : "";
+    if (!key || key.length > 80) {
+        throw generateError("A valid country or region name is required", 400);
+    }
+    if (key !== DEFAULT_RATE_KEY && !/^[A-Za-z\u0600-\u06FF\s-]+$/.test(key)) {
+        throw generateError("Invalid country or region name", 400);
+    }
+    const amount = normalizeMoney(fee, "Shipping fee");
+    return db.shippingRate.upsert({
+        where: { country: key },
+        create: { country: key, fee: amount },
+        update: { fee: amount },
+    });
+};
+
 export {
     assignInspection,
     cancelAdminAuction,
@@ -1198,6 +1256,8 @@ export {
     listAdminPurchaseRequests,
     listAdminUsers,
     listAdminWallets,
+    listPlatformShippingOrders,
+    listShippingRates,
     listInspectionRequests,
     listWalletTransactions,
     markAdminNotificationRead,
@@ -1208,4 +1268,5 @@ export {
     reviewListing,
     updateAdminUserStatus,
     updateInspectionReport,
+    upsertShippingRate,
 };

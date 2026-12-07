@@ -15,7 +15,16 @@ const splitEscrowAmount = (amount, shippingAmount = 0) => {
     const shipping = toDecimal(shippingAmount ?? 0);
     const product = total.minus(shipping).greaterThanOrEqualTo(0) ? total.minus(shipping) : toDecimal(0);
     const fee = product.mul(PLATFORM_FEE_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-    return { total, shipping, product, fee, sellerAmount: product.minus(fee) };
+    const sellerAmount = product.minus(fee);
+    return {
+        total,
+        shipping,
+        product,
+        fee,
+        sellerAmount,
+        shippingFee: shipping,
+        platformAmount: fee.plus(shipping),
+    };
 };
 
 const settleEscrowToSeller = async (tx, {
@@ -28,7 +37,11 @@ const settleEscrowToSeller = async (tx, {
     }
 
     const { wallet: platformWallet, company: platformCompany } = await getPlatformWallet(tx);
-    const { total, shipping, fee, sellerAmount } = splitEscrowAmount(order.amount, order.shippingAmount);
+    const shippingPaid =
+        order.shippingAmount != null && toDecimal(order.shippingAmount).greaterThan(0)
+            ? order.shippingAmount
+            : (order.shippingFee ?? 0);
+    const { total, shipping, fee, sellerAmount } = splitEscrowAmount(order.amount, shippingPaid);
 
     await changeLockedBalance(tx, {
         walletId: platformWallet.id,
@@ -76,7 +89,7 @@ const settleEscrowToSeller = async (tx, {
         });
     }
 
-    return { total, shipping, fee, sellerAmount };
+    return { total, shipping, fee, sellerAmount, shippingFee: shipping, platformAmount: fee.plus(shipping) };
 };
 
 export { PLATFORM_FEE_RATE, settleEscrowToSeller, splitEscrowAmount };

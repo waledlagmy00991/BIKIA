@@ -58,6 +58,22 @@ const COPY = {
   },
 };
 
+function RobotBot() {
+  return (
+    <div className={styles.robot}>
+      <div className={styles.robotHead}>
+        <i />
+        <i />
+      </div>
+      <div className={styles.robotBody} />
+      <div className={styles.robotLegs}>
+        <span />
+        <span />
+      </div>
+    </div>
+  );
+}
+
 async function askBikiaAI(_prompt, fallback) {
   await new Promise((resolve) => window.setTimeout(resolve, 600));
   return fallback;
@@ -71,11 +87,24 @@ export default function BikiaChatBot() {
   const hidden = HIDE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
   const [open, setOpen] = useState(false);
+  const [walking, setWalking] = useState(false);
   const [singlePane, setSinglePane] = useState(false);
   const [messages, setMessages] = useState(() => [{ id: 'welcome', from: 'bot', text: COPY.en.welcome }]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const listRef = useRef(null);
+  const walkTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(walkTimer.current), []);
+
+  const openAssistant = () => {
+    if (walking) return;
+    setWalking(true);
+    walkTimer.current = window.setTimeout(() => {
+      setWalking(false);
+      setOpen(true);
+    }, 1650);
+  };
 
   useEffect(() => {
     setMessages((prev) =>
@@ -109,8 +138,18 @@ export default function BikiaChatBot() {
 
   return (
     <div className={styles.root} dir={DIRS[locale]} lang={locale}>
+      {walking && (
+        <div className={styles.robotWalk} aria-hidden="true">
+          <RobotBot />
+        </div>
+      )}
+      {open && (
+        <div className={styles.robotIdle} aria-hidden="true">
+          <RobotBot />
+        </div>
+      )}
       {!open ? (
-        <button type="button" className={styles.askPill} onClick={() => setOpen(true)} aria-label={t.askAria}>
+        <button type="button" className={styles.askPill} onClick={openAssistant} aria-label={t.askAria}>
           <span className={styles.askDot} aria-hidden />
           <span>{t.askButton}</span>
         </button>

@@ -7,7 +7,7 @@ import { getAccessToken } from '@/api/client';
 
 const EMPTY_STATS = {
   availability: {},
-  chart: {},
+  chart: { monthly: [], weekly: [] },
   activity: [],
   incoming: [],
   pendingRequests: 0,
@@ -17,7 +17,12 @@ const EMPTY_STATS = {
   buyerAuctionOrders: [],
   sellerRequests: [],
   sellerAuctions: [],
-  month: {},
+  orders: { total: 0, completed: 0, pending: 0 },
+  deals: { total: 0, asBuyer: 0, asSeller: 0 },
+  totals: { sales: 0, purchases: 0 },
+  month: { sales: 0, purchases: 0, orders: 0, deals: 0 },
+  activeListings: 0,
+  activeAuctions: 0,
   settings: {},
 };
 

@@ -772,7 +772,7 @@ test("mock-mode purchase creation skips Paymob and returns its local confirmatio
     assert.equal(purchase.spxAmount, "250.00");
 });
 
-test("mock success credits the stored BAME amount and writes one ledger entry", async () => {
+test("mock success credits the stored SPX amount and writes one ledger entry", async () => {
     const db = makeMockPaymentDb();
 
     const result = await simulateMockPaymentService({

@@ -195,9 +195,9 @@ export default function TrackClient({ token }) {
             <dl className={styles.facts}>
               <div><dt>{t("track.qty")}</dt><dd>{data.quantity} {data.unit}</dd></div>
               {Number(data.shippingFee) > 0 && (
-                <div><dt>{t("track.shippingFee")}</dt><dd>{data.shippingFee} BAME</dd></div>
+                <div><dt>{t("track.shippingFee")}</dt><dd>{data.shippingFee} SPX</dd></div>
               )}
-              <div><dt>{t("track.total")}</dt><dd>{data.amount} BAME</dd></div>
+              <div><dt>{t("track.total")}</dt><dd>{data.amount} SPX</dd></div>
             </dl>
           </div>
         </section>

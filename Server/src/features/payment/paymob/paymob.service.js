@@ -168,9 +168,9 @@ const createPaymobIntention = async ({
         payment_methods: [integrationId],
         items: [
             {
-                name: "BAME wallet top-up",
+                name: "SPX wallet top-up",
                 amount,
-                description: `BAME purchase ${purchase.id}`,
+                description: `SPX purchase ${purchase.id}`,
                 quantity: 1,
             },
         ],

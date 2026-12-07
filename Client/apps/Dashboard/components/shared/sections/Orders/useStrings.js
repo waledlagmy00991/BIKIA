@@ -9,7 +9,7 @@ export function useStrings(dict, lang = 'en') {
   };
   const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
   const money = (n) =>
-    new Intl.NumberFormat(locale, { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 }).format(n);
+    new Intl.NumberFormat(locale, { style: 'currency', currency: 'SPX', maximumFractionDigits: 0 }).format(n);
   const date = (ts, withTime = false) =>
     new Intl.DateTimeFormat(
       locale,

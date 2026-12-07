@@ -72,7 +72,7 @@ export default function ListingCard({ listing, labels, footer = null }) {
             </p>
           )}
           <div className={styles.cardPrice}>
-            <b>{listing.price} {labels.currency || 'BAME'}</b>
+            <b>{listing.price} {labels.currency || 'SPX'}</b>
             <span>/ {listing.unit}</span>
           </div>
           {listing.href && (

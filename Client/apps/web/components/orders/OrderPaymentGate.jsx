@@ -108,7 +108,7 @@ export default function OrderPaymentGate({
       }
       setPaid(true);
     } catch (err) {
-      if (err?.data?.code === 'insufficientBalance' || /BAME|enough/i.test(err?.message ?? '')) {
+      if (err?.data?.code === 'insufficientBalance' || /SPX|enough/i.test(err?.message ?? '')) {
         setInsufficient(true);
       } else {
         setError(err?.data?.code ? t(`orders.err.${err.data.code}`) : err?.message || t('orders.err.unavailableService'));

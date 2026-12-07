@@ -3,12 +3,14 @@ import FlairButton from '@bikia/ui/FlairButton';
 import { getT } from '@/lib/i18n/server';
 import {
   AuctionsSection,
-  BuyerSellerSection,
-  CtaSection,
   FeaturedSection,
-  HowSection,
   MaterialsSection,
   StatsSection,
+} from './HomeLiveSections';
+import {
+  BuyerSellerSection,
+  CtaSection,
+  HowSection,
   WhySection,
 } from './HomeSections';
 import styles from './HomePage.module.css';

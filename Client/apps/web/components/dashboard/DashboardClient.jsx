@@ -756,18 +756,26 @@ function MyAuctions({ auctions = [], loading = false }) {
   );
 }
 
+function orderPaymentExpired(order, now = 0) {
+  if (order?.status !== 'accepted' || !order?.deadline) return false;
+  const deadlineMs = new Date(order.deadline).getTime();
+  return Number.isFinite(deadlineMs) && deadlineMs <= now;
+}
+
 function orderStatus(status) {
   if (status === 'paid') return 'completed';
   if (status === 'accepted') return 'processing';
   if (status === 'rejected') return 'rejected';
-  if (status === 'expired' || status === 'cancelled') return 'cancelled';
+  if (status === 'expired') return 'expired';
+  if (status === 'cancelled') return 'cancelled';
   return 'pending';
 }
 
-function orderDisplayStatus(order) {
+function orderDisplayStatus(order, now = 0) {
   const raw = String(order?.orderStatus ?? '').toUpperCase();
   if (raw === 'COMPLETED' || order?.shippingStatus === 'DELIVERED') return 'completed';
   if (raw === 'ESCROW' || raw === 'DISPUTED') return 'processing';
+  if (orderPaymentExpired(order, now)) return 'expired';
   return orderStatus(order?.status);
 }
 
@@ -995,6 +1003,7 @@ const SO_TONE = {
   pending: 'warn',
   rejected: 'bad',
   cancelled: 'bad',
+  expired: 'bad',
 };
 
 function orderHue(seed) {
@@ -1214,21 +1223,21 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
   const grouped = useMemo(() => {
     const map = { requests: [], payment: [], history: [] };
     orders.forEach((order) => {
-      map[orderSection(order.status)].push(order);
+      map[orderSection(orderPaymentExpired(order, now) ? 'expired' : order.status)].push(order);
     });
     return map;
-  }, [orders]);
+  }, [orders, now]);
 
   const tabOrders = useMemo(() => grouped[tab] ?? [], [grouped, tab]);
   const statusOptions = useMemo(
-    () => Array.from(new Set(tabOrders.map((order) => orderDisplayStatus(order)).filter(Boolean))),
-    [tabOrders],
+    () => Array.from(new Set(tabOrders.map((order) => orderDisplayStatus(order, now)).filter(Boolean))),
+    [tabOrders, now],
   );
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return tabOrders
-      .filter((order) => statusFilter === 'all' || orderDisplayStatus(order) === statusFilter)
+      .filter((order) => statusFilter === 'all' || orderDisplayStatus(order, now) === statusFilter)
       .filter((order) => kindFilter === 'all' || order.kind === kindFilter)
       .filter((order) => {
         if (!q) return true;
@@ -1237,7 +1246,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
           String(val ?? '').toLowerCase().includes(q),
         );
       });
-  }, [tabOrders, statusFilter, kindFilter, query, mode]);
+  }, [tabOrders, statusFilter, kindFilter, query, mode, now]);
 
   const detail = orders.find((order) => order.id === detailId) ?? null;
   const activeTabMeta = ORDER_TABS.find((item) => item.key === tab) ?? ORDER_TABS[0];
@@ -1311,7 +1320,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
       ) : (
         <ul className="so-list">
           {visible.map((order) => {
-            const normalizedStatus = orderDisplayStatus(order);
+            const normalizedStatus = orderDisplayStatus(order, now);
             const partyLabel = mode === 'buyer' ? t('dash.buyer.orders.seller') : t('ord.buyer');
             const partyName = (mode === 'buyer' ? order.seller : order.buyer) || '—';
             const deadlineMs = order.deadline ? new Date(order.deadline).getTime() : NaN;
@@ -1367,7 +1376,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                     </div>
                   )}
                   <div className="so-actions">
-                    {mode === 'buyer' && order.status === 'accepted' && (
+                    {mode === 'buyer' && order.status === 'accepted' && !expired && (
                       <button type="button" className="so-primary" disabled={busyId === order.id} onClick={() => onPay?.(order)}>
                         {busyId === order.id ? t('bd.req.working') : t('orders.pay')}
                       </button>
@@ -1394,7 +1403,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
                         </FlairButton>
                         <OrderSupportAction orderId={order.orderId} t={t} />
                       </>
-                    ) : mode === 'buyer' && order.orderId && orderDisplayStatus(order) === 'completed' ? (
+                    ) : mode === 'buyer' && order.orderId && orderDisplayStatus(order, now) === 'completed' ? (
                       <>
                         <FlairButton type="button" className="so-ghost" disabled>
                           {t('ord.done')}
@@ -1431,7 +1440,7 @@ function OrdersBoardView({ orders, mode, available, loading = false, notice, bus
             )}
             <OrderField label={t('ord.total')}><strong>{money(detail.amount)}</strong></OrderField>
             <OrderField label={t('ord.paymentStatus')}>
-              <OrderToneBadge statusKey={orderDisplayStatus(detail)} label={t(`bd.status.${orderDisplayStatus(detail)}`)} />
+              <OrderToneBadge statusKey={orderDisplayStatus(detail, now)} label={t(`bd.status.${orderDisplayStatus(detail, now)}`)} />
             </OrderField>
             {detail.createdAt && (
               <OrderField label={t('ord.reqDate')}>

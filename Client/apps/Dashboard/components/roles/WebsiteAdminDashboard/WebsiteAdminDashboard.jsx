@@ -1028,7 +1028,7 @@ function Reports() {
             dash.data?.walletBalances?.escrowLocked,
             "cyan",
           )}
-          {stat("Total BAME purchased", dash.data?.totalSpxPurchased, "blue")}
+          {stat("Total SPX purchased", dash.data?.totalSpxPurchased, "blue")}
         </div>
       </Status>
       <ListSection
@@ -1072,7 +1072,7 @@ function PlatformWallet() {
         />
         <StatCard
           title="Currency"
-          value={data?.currency ?? "BAME"}
+          value={data?.currency ?? "SPX"}
           tone="teal"
           available
         />
@@ -1092,7 +1092,7 @@ function PlatformWallet() {
                   <span className="wad-muted">{tx.description ?? ""}</span>
                 </div>
                 <span className="wad-muted">
-                  {tx.amount} {data?.currency ?? "BAME"}
+                  {tx.amount} {data?.currency ?? "SPX"}
                 </span>
                 <time className="wad-muted">{date(tx.createdAt)}</time>
               </li>
@@ -1146,7 +1146,7 @@ function SiteFinance() {
                     {fee.order?.listing?.title ?? fee.description ?? ""}
                   </span>
                 </div>
-                <span className="wad-muted">{fee.amount} BAME</span>
+                <span className="wad-muted">{fee.amount} SPX</span>
                 <time className="wad-muted">{date(fee.createdAt)}</time>
               </li>
             ))}

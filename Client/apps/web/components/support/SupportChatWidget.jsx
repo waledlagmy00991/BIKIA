@@ -237,6 +237,19 @@ export default function SupportChatWidget({ className = "", orderId = null, labe
       setBody("");
       scrollToBottom();
     } catch (err) {
+      if (err?.status === 409) {
+        // An active ticket already exists — reopen it instead of failing silently.
+        try {
+          const listRes = await listMyTickets();
+          const items = Array.isArray(listRes?.data?.items) ? listRes.data.items : Array.isArray(listRes?.data) ? listRes.data : [];
+          const existing = items.find((item) => OPEN_STATUSES.has(String(item?.status ?? "").toUpperCase()));
+          if (existing?.id) {
+            await loadTicket(existing.id);
+            setError("");
+            return;
+          }
+        } catch {}
+      }
       setError(err?.data?.message || err?.message || t("support.sendError"));
     } finally {
       setSending(false);

@@ -117,7 +117,7 @@ export default function AuctionBidAction({
       gate?.requireLogin?.('bid');
       return;
     }
-    if (err?.data?.code === 'insufficientBalance' || /BAME|enough/i.test(err?.message ?? '')) {
+    if (err?.data?.code === 'insufficientBalance' || /SPX|enough/i.test(err?.message ?? '')) {
       setError('insufficientBalance');
       return;
     }

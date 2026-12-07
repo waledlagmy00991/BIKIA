@@ -69,7 +69,7 @@ const debitAvailableWallet = async (tx, {
     });
 
     if (debited.count !== 1) {
-        throw generateError("You don't have enough BAME — please top up your wallet", 409);
+        throw generateError("You don't have enough SPX — please top up your wallet", 409);
     }
 
     const wallet = await tx.wallet.findUnique({ where: { id: current.id } });

@@ -1,9 +1,12 @@
+'use client';
+
 import Link from 'next/link';
-import { Suspense } from 'react';
-import { cookies } from 'next/headers';
-import { getLang, getT } from '@/lib/i18n/server';
+import { useEffect, useMemo, useState } from 'react';
 import { AUCTION_SORTS, DEFAULT_AUCTION_SORT, auctionCategories } from '@bikia/catalog/auctions';
-import { listAuctions } from '@/lib/auctions/backend';
+import { listPublicAuctions } from '@/lib/auctions/public';
+import { getSessionUser } from '@/lib/auth/client';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { notifyDataRefreshEnd } from '@/lib/data-refresh';
 import FlairButton from '@bikia/ui/FlairButton';
 import NavForm from '../shared/NavForm';
 import CreateAuctionButton from './CreateAuctionButton';
@@ -15,32 +18,45 @@ import styles from './auctions.module.css';
 const FILTER_STATES = ['live', 'upcoming', 'ended'];
 const SORT_KEY = { ending: 'auc.sort.ending', newest: 'auc.sort.newest', 'price-asc': 'auc.sort.priceAsc', 'price-desc': 'auc.sort.priceDesc' };
 
-async function getViewerIds() {
-  try {
-    const store = await cookies();
-    const token = store.get('bikia_access_token')?.value;
-    const part = token?.split('.')[1];
-    if (!part) return { userId: null, companyId: null };
-    const payload = JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
-    return {
-      userId: payload?.userId != null ? String(payload.userId) : payload?.sub != null ? String(payload.sub) : null,
-      companyId: payload?.companyId != null ? String(payload.companyId) : null,
-    };
-  } catch {
-    return { userId: null, companyId: null };
-  }
+function getViewerIds() {
+  const user = getSessionUser();
+  return {
+    userId: user?.userId != null ? String(user.userId) : user?.sub != null ? String(user.sub) : null,
+    companyId: user?.companyId != null ? String(user.companyId) : null,
+  };
 }
 
-export default async function AuctionsPage({ filters }) {
-  const t = await getT();
-  const lang = await getLang();
-  const viewer = await getViewerIds();
-  const allAuctions = await listAuctions();
-  const publicAuctions = allAuctions.filter((auction) => {
-    if (viewer.companyId && auction.sellerCompanyId && String(auction.sellerCompanyId) === viewer.companyId) return false;
-    if (viewer.userId && auction.creatorId && String(auction.creatorId) === viewer.userId) return false;
-    return true;
-  });
+export default function AuctionsPage({ filters }) {
+  const { t, lang } = usePreferences();
+  const [auctions, setAuctions] = useState(null);
+  const viewer = useMemo(getViewerIds, []);
+
+  useEffect(() => {
+    let live = true;
+    listPublicAuctions()
+      .then((items) => {
+        if (live) setAuctions(items);
+      })
+      .catch(() => {
+        if (live) setAuctions([]);
+      })
+      .finally(() => {
+        if (live) notifyDataRefreshEnd();
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const publicAuctions = useMemo(() => {
+    if (!auctions) return [];
+    return auctions.filter((auction) => {
+      if (viewer.companyId && auction.sellerCompanyId && String(auction.sellerCompanyId) === viewer.companyId) return false;
+      if (viewer.userId && auction.creatorId && String(auction.creatorId) === viewer.userId) return false;
+      return true;
+    });
+  }, [auctions, viewer]);
+
   const categories = auctionCategories(publicAuctions);
   const filtered = Boolean(filters.state || filters.category || filters.sort !== DEFAULT_AUCTION_SORT);
 
@@ -130,11 +146,13 @@ export default async function AuctionsPage({ filters }) {
         </div>
       </NavForm>
 
-      <Suspense fallback={<AuctionSkeletons count={6} />}>
-        <RefreshGate fallback={<AuctionSkeletons count={6} />}>
-          <AuctionResults filters={filters} t={t} lang={lang} filtered={filtered} viewer={viewer} />
-        </RefreshGate>
-      </Suspense>
+      <RefreshGate fallback={<AuctionSkeletons count={6} />}>
+        {auctions === null ? (
+          <AuctionSkeletons count={6} />
+        ) : (
+          <AuctionResults filters={filters} t={t} lang={lang} filtered={filtered} viewer={viewer} all={publicAuctions} />
+        )}
+      </RefreshGate>
     </main>
   );
 }

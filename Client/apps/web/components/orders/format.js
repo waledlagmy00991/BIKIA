@@ -29,5 +29,5 @@ export function countdownText(milliseconds) {
 }
 
 export function money(value) {
-  return `${Number(value ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} BAME`;
+  return `${Number(value ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} SPX`;
 }

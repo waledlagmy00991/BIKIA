@@ -1,19 +1,38 @@
-import { notFound } from 'next/navigation';
+'use client';
+
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { getPublicAuction } from '@/lib/auctions/public';
+import { notifyDataRefreshEnd } from '@/lib/data-refresh';
 import AuctionDetails from '@/components/marketplace/auctions/details/AuctionDetails';
-import { getAuction } from '@/lib/auctions/backend';
-import { getT } from '@/lib/i18n/server';
+import AuctionDetailSkeleton from '@/components/marketplace/auctions/details/AuctionDetailSkeleton';
 
-export const dynamic = 'force-dynamic';
+export default function AuctionDetailsPage() {
+  const { id } = useParams();
+  const [auction, setAuction] = useState(undefined);
 
-export async function generateMetadata() {
-  const t = await getT();
-  return { title: t('auc.details.docTitle') };
-}
+  useEffect(() => {
+    let live = true;
+    setAuction(undefined);
+    getPublicAuction(id)
+      .then((item) => {
+        if (live) setAuction(item);
+      })
+      .finally(() => {
+        if (live) notifyDataRefreshEnd();
+      });
+    return () => {
+      live = false;
+    };
+  }, [id]);
 
-export default async function AuctionDetailsPage({ params }) {
-  const { id } = await params;
-  const auction = await getAuction(id);
-  if (!auction) notFound();
-
+  if (auction === undefined) return <AuctionDetailSkeleton />;
+  if (!auction) {
+    return (
+      <main style={{ padding: '4rem 1rem', textAlign: 'center' }}>
+        <h1>Auction not found</h1>
+      </main>
+    );
+  }
   return <AuctionDetails auction={auction} />;
 }

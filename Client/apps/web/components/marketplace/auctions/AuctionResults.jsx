@@ -1,6 +1,7 @@
+'use client';
+
 import Link from 'next/link';
 import { auctionState, filterAuctions, isActive } from '@bikia/catalog/auctions';
-import { listAuctions } from '@/lib/auctions/backend';
 import AuctionCard from './AuctionCard';
 import styles from './auctions.module.css';
 
@@ -15,13 +16,8 @@ function formatEndsOn(formatter, value, fallback) {
   return Number.isFinite(parsed) ? formatter.format(parsed) : fallback;
 }
 
-export default async function AuctionResults({ filters, t, lang, filtered, viewer = {} }) {
+export default function AuctionResults({ filters, t, lang, filtered, all = [] }) {
   const now = Date.now();
-  const all = (await listAuctions(now)).filter((auction) => {
-    if (viewer.companyId && auction.sellerCompanyId && String(auction.sellerCompanyId) === viewer.companyId) return false;
-    if (viewer.userId && auction.creatorId && String(auction.creatorId) === viewer.userId) return false;
-    return true;
-  });
   const visible = filterAuctions(all, filters, now);
   const endsOn = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 

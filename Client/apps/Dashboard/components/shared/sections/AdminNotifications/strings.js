@@ -20,7 +20,7 @@ const H = 3600 * 1000;
 // `at` is an offset in ms before "now" so the demo data always looks recent.
 export const MOCK_NOTIFICATIONS = [
   { id: 'n1', type: 'accepted', ago: 0.4 * H, read: false, ref: 'ORD-1042', target: 'orders', body: { en: 'Delta Metals Co. accepted your request for copper wire scrap. Pay within 24 hours.', ar: 'قبلت Delta Metals Co. طلبك لخردة أسلاك النحاس. ادفع خلال 24 ساعة.' } },
-  { id: 'n2', type: 'auction', ago: 2 * H, read: false, ref: 'AUC-311', target: 'auctions', body: { en: 'You were outbid on "Industrial steel coils". Current bid: EGP 184,000.', ar: 'تم تجاوز عرضك على "ملفات صلب صناعية". العرض الحالي: 184,000 ج.م.' } },
+  { id: 'n2', type: 'auction', ago: 2 * H, read: false, ref: 'AUC-311', target: 'auctions', body: { en: 'You were outbid on "Industrial steel coils". Current bid: SPX 184,000.', ar: 'تم تجاوز عرضك على "ملفات صلب صناعية". العرض الحالي: 184,000 SPX.' } },
   { id: 'n3', type: 'message', ago: 5 * H, read: false, ref: '', target: '', body: { en: 'Nile Recycling sent you a message about the HDPE shipment.', ar: 'أرسلت Nile Recycling رسالة بخصوص شحنة HDPE.' } },
   { id: 'n4', type: 'shipped', ago: 26 * H, read: true, ref: 'ORD-1038', target: 'orders', body: { en: 'Order ORD-1038 has been shipped and is on its way.', ar: 'تم شحن الطلب ORD-1038 وهو في الطريق.' } },
   { id: 'n5', type: 'won', ago: 50 * H, read: true, ref: 'AUC-298', target: 'auctions', body: { en: 'Congratulations! You won the auction "Aluminium extrusion lot".', ar: 'تهانينا! لقد فزت بمزاد "دفعة ألومنيوم مبثوق".' } },

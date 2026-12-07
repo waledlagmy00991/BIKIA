@@ -1,4 +1,4 @@
-﻿import { prisma } from "../../config/db.js";
+import { prisma } from "../../config/db.js";
 import { Prisma } from "../../generated/prisma/client.ts";
 import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins } from "../admin/admin.audit.service.js";
@@ -24,7 +24,7 @@ const ANTI_SNIPE_EXTENSION_MS = 30 * 60 * 1000;
 const WINNER_PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 const SECOND_BIDDER_PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
-const INSPECTION_FEE_BAME = 200;
+const INSPECTION_FEE_SPX = 200;
 const BID_ROLES = new Set(["BUYER", "ADMIN", "OWNER"]);
 const PUBLIC_AUCTION_PRIVATE_FIELDS = [
     "reservePrice",
@@ -541,13 +541,13 @@ const placeBid = async ({
         : startingPrice.plus(minimumBidIncrement);
 
     if (amount.lessThan(minimumBid)) {
-        throw generateError(`Bid must be at least ${minimumBid.toFixed(2)} BAME`, 400);
+        throw generateError(`Bid must be at least ${minimumBid.toFixed(2)} SPX`, 400);
     }
 
     const offsetFromMinimum = amount.minus(minimumBid);
     if (minimumBidIncrement.greaterThan(0) && !offsetFromMinimum.mod(minimumBidIncrement).isZero()) {
         throw generateError(
-            `Bid must increase in steps of ${minimumBidIncrement.toFixed(2)} BAME`,
+            `Bid must increase in steps of ${minimumBidIncrement.toFixed(2)} SPX`,
             400
         );
     }
@@ -920,7 +920,7 @@ const requestInspection = async ({
             auctionId,
             requestedById: user.id,
             companyId,
-            serviceFee: INSPECTION_FEE_BAME,
+            serviceFee: INSPECTION_FEE_SPX,
             paymentStatus: "PENDING",
             ...(inspectionTime && { scheduledAt: inspectionTime }),
         },
@@ -928,7 +928,7 @@ const requestInspection = async ({
 
     await debitAvailableWallet(tx, {
         companyId,
-        amount: INSPECTION_FEE_BAME,
+        amount: INSPECTION_FEE_SPX,
         type: "INSPECTION_FEE_DEBIT",
         idempotencyKey: `inspection:${inspection.id}:requester-debit`,
         description: "Auction inspection service fee",
@@ -938,7 +938,7 @@ const requestInspection = async ({
 
     await creditAvailableWallet(tx, {
         companyId: platformCompany.id,
-        amount: INSPECTION_FEE_BAME,
+        amount: INSPECTION_FEE_SPX,
         type: "INSPECTION_FEE_CREDIT",
         idempotencyKey: `inspection:${inspection.id}:platform-credit`,
         description: "Auction inspection service fee",
@@ -1729,7 +1729,7 @@ export {
     ESCROW_PERIOD_MS,
     getParticipationExtendedStart,
     INITIAL_SCHEDULE_DELAY_MS,
-    INSPECTION_FEE_BAME,
+    INSPECTION_FEE_SPX,
     JOIN_EXTENSION_MS,
     JOIN_EXTENSION_WINDOW_MS,
     WINNER_PAYMENT_WINDOW_MS,

@@ -89,7 +89,7 @@ export default function ListingDetails({ listing }) {
             {listing.category && <span className={sharedStyles.cardCat}>{listing.category}</span>}
             <h1 className={styles.infoTitle}>{listing.title}</h1>
             <div className={sharedStyles.cardPrice}>
-              <b>{listing.price} BAME</b>
+              <b>{listing.price} SPX</b>
               <span>/ {listing.unit}</span>
             </div>
             <ListingActions listing={listing} viewerInspection={viewerInspection} />

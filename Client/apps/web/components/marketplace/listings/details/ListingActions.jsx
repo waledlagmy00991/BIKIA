@@ -93,7 +93,7 @@ export default function ListingActions({ listing, viewerInspection }) {
       return { ok: true, inspection: payload?.data };
     } catch (err) {
       const code = err?.data?.code ??
-        (String(err?.message ?? '').includes('BAME') ? 'insufficientBalance' : 'unavailableService');
+        (String(err?.message ?? '').includes('SPX') ? 'insufficientBalance' : 'unavailableService');
       return { ok: false, code };
     }
   };

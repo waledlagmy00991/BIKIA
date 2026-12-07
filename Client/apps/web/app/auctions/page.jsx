@@ -1,15 +1,22 @@
-import AuctionsPage from '@/components/marketplace/auctions/AuctionsPage';
+'use client';
+
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { parseAuctionFilters } from '@bikia/catalog/auctions';
-import { getT } from '@/lib/i18n/server';
+import AuctionsPage from '@/components/marketplace/auctions/AuctionsPage';
+import AuctionsPageSkeleton from '@/components/marketplace/auctions/AuctionsPageSkeleton';
 
-export const dynamic = 'force-dynamic';
-
-export async function generateMetadata() {
-  const t = await getT();
-  return { title: t('auctions.docTitle') };
+function AuctionsBrowser() {
+  const searchParams = useSearchParams();
+  const params = Object.fromEntries(searchParams.entries());
+  const filters = parseAuctionFilters(params);
+  return <AuctionsPage filters={filters} />;
 }
 
-export default async function Page({ searchParams }) {
-  const filters = parseAuctionFilters(await searchParams);
-  return <AuctionsPage filters={filters} />;
+export default function Page() {
+  return (
+    <Suspense fallback={<AuctionsPageSkeleton />}>
+      <AuctionsBrowser />
+    </Suspense>
+  );
 }

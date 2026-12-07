@@ -1454,7 +1454,7 @@ test("payment default cascades the offer to the next bidder and repeats until ex
     assert.equal(deposits[1].status, "FORFEITED");
 });
 
-test("the auction winner pays from BAME wallet into 14-day escrow", async (t) => {
+test("the auction winner pays from SPX wallet into 14-day escrow", async (t) => {
     const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
     process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
     t.after(() => {

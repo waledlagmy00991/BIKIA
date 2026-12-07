@@ -2,11 +2,6 @@ import { prisma } from "../src/config/db.js";
 import bcryptjs from "bcryptjs";
 import { calculateBidIncrement, calculateDeposit } from "../src/features/auction/auction.service.js";
 
-/**
- * Full-project test seed (idempotent: every row has a deterministic id, so you can re-run it safely).
- * Run:  node prisma/seed.js
- * Password for all @bikia.test accounts: BikiaLocalTest!2026   (owner.test@example.com: OwnerTest123!)
- */
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -532,7 +527,7 @@ const main = async () => {
                 const buyerWallet = wallets[b.c.id];
                 if (buyerWallet) {
                     if (buyerWallet.balance < deposit) {
-                        throw new Error(`The requested winner's seeded wallet needs at least ${deposit} BAME for the auction deposit.`);
+                        throw new Error(`The requested winner's seeded wallet needs at least ${deposit} SPX for the auction deposit.`);
                     }
                     await ledger(
                         b.c.id, "DEPOSIT_PAYMENT", deposit, -deposit, 0,
@@ -565,7 +560,7 @@ const main = async () => {
                             data: { balance: { decrement: deposit } },
                         });
                         if (debit.count !== 1) {
-                            throw new Error(`The requested winner's wallet needs at least ${deposit} BAME for the auction deposit.`);
+                            throw new Error(`The requested winner's wallet needs at least ${deposit} SPX for the auction deposit.`);
                         }
                         const updatedWallet = await tx.wallet.findUnique({ where: { id: wallet.id } });
                         await tx.walletTransaction.create({

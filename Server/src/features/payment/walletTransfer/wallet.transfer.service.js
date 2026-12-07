@@ -55,11 +55,11 @@ const findTransferRecipient = async (db, email, sender) => {
     }
 
     if (!recipient.company || recipient.company.isPlatformAccount) {
-        throw generateError("This account cannot receive BAME transfers", 400);
+        throw generateError("This account cannot receive SPX transfers", 400);
     }
 
     if (recipient.companyId === sender.companyId) {
-        throw generateError("You cannot transfer BAME to your own company wallet", 400);
+        throw generateError("You cannot transfer SPX to your own company wallet", 400);
     }
 
     return recipient;
@@ -110,7 +110,7 @@ const createWalletTransferService = async ({
     const normalizedAmount = normalizeAmount(amount);
 
     if (normalizedAmount.lessThan(toDecimal(MIN_TRANSFER_AMOUNT))) {
-        throw generateError(`Minimum transfer amount is ${MIN_TRANSFER_AMOUNT} BAME`, 400);
+        throw generateError(`Minimum transfer amount is ${MIN_TRANSFER_AMOUNT} SPX`, 400);
     }
 
     const scopedKey = `${sender.id}:${String(idempotencyKey ?? "").trim() || `auto-${randomUUID()}`}`;
@@ -147,7 +147,7 @@ const createWalletTransferService = async ({
                 amount: normalizedAmount,
                 type: "TRANSFER_SENT",
                 idempotencyKey: `${scopedKey}:out`,
-                description: `BAME transfer to ${recipient.name}`,
+                description: `SPX transfer to ${recipient.name}`,
                 actorUserId: sender.id,
             });
 
@@ -157,7 +157,7 @@ const createWalletTransferService = async ({
                     amount: fee,
                     type: "TRANSFER_FEE",
                     idempotencyKey: `${scopedKey}:fee`,
-                    description: `Transfer fee for BAME transfer to ${recipient.name}`,
+                    description: `Transfer fee for SPX transfer to ${recipient.name}`,
                     actorUserId: sender.id,
                 });
 
@@ -176,7 +176,7 @@ const createWalletTransferService = async ({
                 amount: normalizedAmount,
                 type: "TRANSFER_RECEIVED",
                 idempotencyKey: `${scopedKey}:in`,
-                description: `BAME transfer from ${sender.name}`,
+                description: `SPX transfer from ${sender.name}`,
                 actorUserId: sender.id,
                 createIfMissing: true,
             });

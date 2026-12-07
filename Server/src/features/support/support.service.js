@@ -45,8 +45,21 @@ const requireSupportStaff = (roles) => {
     }
 };
 
+const ACTIVE_TICKET_STATUSES = ["OPEN", "IN_PROGRESS", "WAITING_FOR_USER"];
+
+const assertNoActiveTicket = async (tx, userId) => {
+    const active = await tx.supportTicket.findFirst({
+        where: { userId, status: { in: ACTIVE_TICKET_STATUSES } },
+        select: { id: true },
+    });
+    if (active) {
+        throw generateError("You already have an open support ticket. Please wait for it to be closed before opening a new one.", 409);
+    }
+};
+
 const createSupportTicket = async ({ userId, subject, description, orderId, db = prisma }) => {
     const ticket = await db.$transaction(async (tx) => {
+        await assertNoActiveTicket(tx, userId);
         if (orderId) {
             const [order, user] = await Promise.all([
                 tx.order.findUnique({
@@ -86,6 +99,7 @@ const createSupportTicket = async ({ userId, subject, description, orderId, db =
 };
 
 const reportOrderNotReceived = async ({ orderId, userId, companyId, reason, db = prisma }) => {
+    await assertNoActiveTicket(db, userId);
     const dispute = await openOrderDispute({ orderId, userId, companyId, reason, db });
     const ticket = await createSupportTicket({
         userId,

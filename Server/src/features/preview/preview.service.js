@@ -3,7 +3,7 @@ import generateError from "../../utils/generate.error.js";
 import uploadToCloudinary from "../../utils/upload.to.cloudinary.js";
 import { getPlatformWallet, rejectPlatformCompany } from "../auction/platform.company.service.js";
 import { debitAvailableWallet, creditAvailableWallet } from "../auction/wallet.ledger.service.js";
-import { INSPECTION_FEE_BAME } from "../auction/auction.lifecycle.service.js";
+import { INSPECTION_FEE_SPX } from "../auction/auction.lifecycle.service.js";
 import { notifyRoleUsers, notifyUser } from "../notifications/user.notification.service.js";
 import { notifySiteAdmins } from "../admin/admin.audit.service.js";
 import { emitTicketMessage } from "../../socket/io.registry.js";
@@ -105,14 +105,14 @@ const requestPreview = async ({ listingId, auctionId, userId, companyId, db = pr
                 auctionId: auction?.id ?? null,
                 requestedById: user.id,
                 companyId,
-                serviceFee: INSPECTION_FEE_BAME,
+                serviceFee: INSPECTION_FEE_SPX,
                 paymentStatus: "PENDING",
             },
         });
 
         await debitAvailableWallet(tx, {
             companyId,
-            amount: INSPECTION_FEE_BAME,
+            amount: INSPECTION_FEE_SPX,
             type: "INSPECTION_FEE_DEBIT",
             idempotencyKey: `preview:${request.id}:requester-debit`,
             description: "Preview video service fee",
@@ -122,7 +122,7 @@ const requestPreview = async ({ listingId, auctionId, userId, companyId, db = pr
 
         await creditAvailableWallet(tx, {
             companyId: platformCompany.id,
-            amount: INSPECTION_FEE_BAME,
+            amount: INSPECTION_FEE_SPX,
             type: "INSPECTION_FEE_CREDIT",
             idempotencyKey: `preview:${request.id}:platform-credit`,
             description: "Preview video service fee",

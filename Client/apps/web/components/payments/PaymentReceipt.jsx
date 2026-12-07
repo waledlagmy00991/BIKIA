@@ -130,7 +130,7 @@ function buildReceiptHtml({ data, lang, autoPrint = true }) {
   const t = COPY[lang] ?? COPY.en;
   const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
   const amount = fmtAmount(data.amount, locale);
-  const currency = data.currency || 'BAME';
+  const currency = data.currency || 'SPX';
   const dateStr = fmtDateTime(data.date, locale);
   const txn = receiptRef(data.transactionId) || '—';
   const bars = barcodeBars(txn);
@@ -208,7 +208,7 @@ export default function PaymentReceipt({
   const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
   if (!data) return null;
 
-  const currency = data.currency || 'BAME';
+  const currency = data.currency || 'SPX';
   const amountText = `${fmtAmount(data.amount, locale)} ${currency}`;
 
   const openPrintable = (autoPrint) => {

@@ -1,19 +1,14 @@
-import { getT } from "@/lib/i18n/server";
-import SupportListClient from "@/components/support/SupportListClient";
+'use client';
 
-export const dynamic = "force-dynamic";
+import { usePreferences } from '@/components/providers/PreferencesProvider';
+import SupportListClient from '@/components/support/SupportListClient';
 
-export async function generateMetadata() {
-  const t = await getT();
-  return { title: t("support.title") };
-}
-
-export default async function SupportPage() {
-  const t = await getT();
+export default function SupportPage() {
+  const { t } = usePreferences();
   return (
     <main className="dash">
-      <h1>{t("support.title")}</h1>
-      <p className="dash-sub">{t("support.sub")}</p>
+      <h1>{t('support.title')}</h1>
+      <p className="dash-sub">{t('support.sub')}</p>
       <SupportListClient />
     </main>
   );

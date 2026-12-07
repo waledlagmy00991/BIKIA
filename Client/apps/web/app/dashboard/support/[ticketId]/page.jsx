@@ -1,20 +1,16 @@
-import { getT } from "@/lib/i18n/server";
-import SupportTicketClient from "@/components/support/SupportTicketClient";
+'use client';
 
-export const dynamic = "force-dynamic";
+import { useParams } from 'next/navigation';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
+import SupportTicketClient from '@/components/support/SupportTicketClient';
 
-export async function generateMetadata() {
-  const t = await getT();
-  return { title: t("support.title") };
-}
-
-export default async function SupportTicketPage({ params }) {
-  const t = await getT();
-  const { ticketId } = await params;
+export default function SupportTicketPage() {
+  const { t } = usePreferences();
+  const { ticketId } = useParams();
   return (
     <main className="dash">
-      <h1>{t("support.title")}</h1>
-      <p className="dash-sub">{t("support.sub")}</p>
+      <h1>{t('support.title')}</h1>
+      <p className="dash-sub">{t('support.sub')}</p>
       <SupportTicketClient ticketId={ticketId} />
     </main>
   );

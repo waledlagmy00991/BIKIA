@@ -1,12 +1,6 @@
-import ChatsClient from "@/components/chat/ChatsClient";
+'use client';
 
-export const dynamic = "force-dynamic";
-
-export async function generateMetadata() {
-  const { getT } = await import("@/lib/i18n/server");
-  const t = await getT();
-  return { title: t("chat.title") };
-}
+import ChatsClient from '@/components/chat/ChatsClient';
 
 export default function ChatsPage() {
   return (

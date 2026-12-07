@@ -1,15 +1,10 @@
-import { getT } from "@/lib/i18n/server";
-import PreviewListingDetail from "@/components/dashboard/PreviewListingDetail";
+'use client';
 
-export const dynamic = "force-dynamic";
+import { useParams } from 'next/navigation';
+import PreviewListingDetail from '@/components/dashboard/PreviewListingDetail';
 
-export async function generateMetadata() {
-  const t = await getT();
-  return { title: t("sup.nav.previews") };
-}
-
-export default async function PreviewListingPage({ params }) {
-  const { listingId } = await params;
+export default function PreviewListingPage() {
+  const { listingId } = useParams();
   return (
     <main className="dash" style={{ paddingTop: 'calc(72px + 24px)' }}>
       <PreviewListingDetail listingId={listingId} />

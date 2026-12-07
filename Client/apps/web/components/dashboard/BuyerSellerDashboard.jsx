@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 export function BuyerSellerOrdersView({ label, allLabel, sellerLabel, buyerLabel, sellerNode, buyerNode }) {
-  const [mode, setMode] = useState('seller');
+  const [mode, setMode] = useState('all');
   const showSeller = mode === 'all' || mode === 'seller';
   const showBuyer = mode === 'all' || mode === 'buyer';
 
@@ -20,8 +20,18 @@ export function BuyerSellerOrdersView({ label, allLabel, sellerLabel, buyerLabel
           {buyerLabel}
         </button>
       </div>
-      {showSeller && <div className="db-rolePane">{sellerNode}</div>}
-      {showBuyer && <div className="db-rolePane">{buyerNode}</div>}
+      {showSeller && (
+        <div className="db-rolePane">
+          {mode === 'all' && <h3 className="db-rolePaneTitle">{sellerLabel}</h3>}
+          {sellerNode}
+        </div>
+      )}
+      {showBuyer && (
+        <div className="db-rolePane">
+          {mode === 'all' && <h3 className="db-rolePaneTitle">{buyerLabel}</h3>}
+          {buyerNode}
+        </div>
+      )}
     </div>
   );
 }

@@ -93,6 +93,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
   animation: robotStroll 1.6s cubic-bezier(0.45, 0, 0.25, 1) forwards;
 }
 
@@ -170,6 +171,39 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.robotArms {
+  position: absolute;
+  top: 30px;
+  left: 1px;
+  right: 1px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.robotArms i {
+  width: 5px;
+  height: 15px;
+  border-radius: 3px;
+  background: #2a332c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transform-origin: top center;
+  animation: armSwing 0.32s ease-in-out infinite alternate;
+}
+
+.robotArms i:last-child {
+  animation-delay: -0.32s;
+}
+
+@keyframes armSwing {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(-20deg);
+  }
+}
+
 .robotLegs {
   display: flex;
   gap: 5px;
@@ -212,29 +246,35 @@
 @media (prefers-reduced-motion: reduce) {
   .robot,
   .robotHead,
-  .robotLegs span {
+  .robotLegs span,
+  .robotArms i {
     animation-duration: 0.01s;
     animation-iteration-count: 1;
   }
 }
 
-/* Idle robot standing next to the open chat device */
-.robotIdle {
+/* Idle robot standing at the bottom-right corner of the screen */
+.paneRobot {
   position: absolute;
-  right: calc(100% + 14px);
-  bottom: 4px;
+  right: 47px;
+  bottom: 26px;
+  z-index: 5;
+  display: flex;
   pointer-events: none;
+  transform: scale(1.15);
+  transform-origin: bottom right;
 }
 
-.robotIdle .robot {
+.paneRobot .robot {
   animation: robotIdleBob 3.2s ease-in-out infinite;
 }
 
-.robotIdle .robotLegs span {
+.paneRobot .robotLegs span,
+.paneRobot .robotArms i {
   animation: none;
 }
 
-.robotIdle .robotHead {
+.paneRobot .robotHead {
   animation: robotHeadTilt 3.2s ease-in-out infinite;
 }
 
@@ -259,7 +299,7 @@
 }
 
 @media (max-width: 700px) {
-  .robotIdle {
+  .paneRobot {
     display: none;
   }
 }

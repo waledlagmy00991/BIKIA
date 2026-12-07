@@ -127,19 +127,18 @@ export default function OrderPaymentGate({
     <PaymentReceipt
       data={receiptData}
       lang={lang}
+      onClose={onClose}
+      showClose
+      compact
       hidePaper={!agreed}
+      hideCard={!agreed}
       stamp={paid}
       breakdown={breakdown}
       busy={busy}
       actions={
         <div className={styles.gateBody}>
-          {platformShips && (
-            <div className={styles.addressSlot}>
-              <AddressPicker enabled value={addressId} onChange={setAddressId} t={t} />
-            </div>
-          )}
-          {!paid && (
-            <>
+          {!agreed && !paid && (
+            <div className={styles.termsCard}>
               <div className={styles.terms}>
                 <p>{t('orders.terms.body1')}</p>
                 <p>{t('orders.terms.body2')}</p>
@@ -152,7 +151,12 @@ export default function OrderPaymentGate({
                 />
                 <span>{t('orders.terms.agree')}</span>
               </label>
-            </>
+            </div>
+          )}
+          {agreed && platformShips && (
+            <div className={styles.addressSlot}>
+              <AddressPicker enabled value={addressId} onChange={setAddressId} t={t} />
+            </div>
           )}
           {error && <p className={styles.actionError} role="alert">{error}</p>}
           {insufficient && (
@@ -163,7 +167,7 @@ export default function OrderPaymentGate({
               </Link>
             </p>
           )}
-          <div className={receiptStyles.actions}>
+          <div className={`${receiptStyles.actions} ${styles.gateActions}`}>
             {!paid ? (
               <>
                 <button type="button" className={receiptStyles.ghostBtn} onClick={onClose} disabled={busy}>

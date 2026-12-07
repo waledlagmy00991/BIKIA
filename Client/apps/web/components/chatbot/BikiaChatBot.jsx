@@ -66,6 +66,10 @@ function RobotBot() {
         <i />
       </div>
       <div className={styles.robotBody} />
+      <div className={styles.robotArms}>
+        <i />
+        <i />
+      </div>
       <div className={styles.robotLegs}>
         <span />
         <span />
@@ -140,11 +144,6 @@ export default function BikiaChatBot() {
     <div className={styles.root} dir={DIRS[locale]} lang={locale}>
       {walking && (
         <div className={styles.robotWalk} aria-hidden="true">
-          <RobotBot />
-        </div>
-      )}
-      {open && (
-        <div className={styles.robotIdle} aria-hidden="true">
           <RobotBot />
         </div>
       )}
@@ -251,7 +250,14 @@ export default function BikiaChatBot() {
                       ))}
                     </div>
                   </div>
+
                 </aside>
+              )}
+
+              {!singlePane && (
+                <div className={styles.paneRobot} aria-hidden="true">
+                  <RobotBot />
+                </div>
               )}
             </div>
 

@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import FlairButton from '@bikia/ui/FlairButton';
 import s from './PaymentReceipt.module.css';
 
 const COPY = {
@@ -197,6 +199,9 @@ export default function PaymentReceipt({
   breakdown = null,
   actions = null,
   hidePaper = false,
+  hideCard = false,
+  showClose = false,
+  compact = false,
   busy = false,
 }) {
   const t = COPY[lang] ?? COPY.en;
@@ -221,9 +226,20 @@ export default function PaymentReceipt({
     onDone?.();
   };
 
-  return (
+  return createPortal(
     <div className={s.overlay} role="dialog" aria-modal="true" aria-label={t.receipt}>
-      <div className={s.stage}>
+      <div className={s.popup}>
+      {showClose && onClose ? (
+        <span className={s.closeWrap}>
+          <FlairButton className={s.closeBtn} onClick={onClose} aria-label="Close">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </FlairButton>
+        </span>
+      ) : null}
+      <div className={compact ? `${s.stage} ${s.stageCompact}` : s.stage}>
+        {!hideCard && (
         <div className={hidePaper ? `${s.card} ${s.cardSolo}` : s.card}>
           <div className={s.cardTop}>
             <span className={s.cardBrand}>BIKIA</span>
@@ -239,6 +255,7 @@ export default function PaymentReceipt({
             <span className={s.cardWallet}>{t.wallet}</span>
           </div>
         </div>
+        )}
 
         {!hidePaper && (
         <div className={s.paper}>
@@ -289,6 +306,8 @@ export default function PaymentReceipt({
         <button type="button" className={s.primaryBtn} onClick={handleDone} disabled={busy}>{t.done}</button>
       </div>
       )}
-    </div>
+      </div>
+    </div>,
+    document.body
   );
 }

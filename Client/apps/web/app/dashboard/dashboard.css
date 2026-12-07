@@ -1801,6 +1801,16 @@ html:not([data-theme="light"]) .db-statLabel {
     gap: 16px;
 }
 
+.db-rolePaneTitle {
+    position: relative;
+    right: -10px;
+    margin: 0 0 -14px;
+    color: var(--ink-strong, var(--ink));
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
 .db-myListingFoot {
     position: relative;
     z-index: 2;

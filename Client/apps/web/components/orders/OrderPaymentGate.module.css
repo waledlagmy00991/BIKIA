@@ -1,22 +1,38 @@
 .gateBody {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   justify-items: center;
   width: 100%;
+  margin-top: 18px;
+}
+
+.gateBody .gateActions {
+  margin-top: 0;
+}
+
+.termsCard {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  padding: 18px 16px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  background: var(--card, rgba(255, 255, 255, 0.06));
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
 }
 
 .terms {
   display: grid;
   gap: 8px;
   margin: 0;
-  max-width: 300px;
 }
 
 .terms p {
   margin: 0;
   font-size: 12px;
   line-height: 1.6;
-  color: rgba(232, 240, 233, 0.75);
+  color: var(--mut, rgba(232, 240, 233, 0.75));
   text-align: center;
 }
 
@@ -25,14 +41,13 @@
   align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.22));
   border-radius: 12px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
-  color: #e8f0e9;
-  max-width: 300px;
+  color: var(--ink, #e8f0e9);
 }
 
 .agree input {
@@ -45,15 +60,19 @@
 
 .actionError {
   margin: 0;
+  padding:4px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #ffb4b4;
+  color: #e24040;
   text-align: center;
-  max-width: 320px;
+  max-width: 340px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.245);
+  background: #000000b1;
 }
 
 .walletLink {
-  color: #b7e39a;
+  color: var(--neon, #68a854);
   font-weight: 800;
   text-decoration: underline;
 }

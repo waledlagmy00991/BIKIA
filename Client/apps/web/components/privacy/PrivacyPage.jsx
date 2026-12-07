@@ -10,6 +10,28 @@ const SECTION_IDS = Array.from(
   (_, index) => `privacy-${index + 1}`,
 );
 
+function renderLinkedParagraph(paragraph) {
+  return paragraph
+    .split(/(bikiateam4@gmail\.com|https:\/\/bikia\.com)/g)
+    .map((part, index) => {
+      if (part === 'bikiateam4@gmail.com') {
+        return (
+          <a key={index} href="mailto:bikiateam4@gmail.com" dir="ltr">
+            {part}
+          </a>
+        );
+      }
+      if (part === 'https://bikia.com') {
+        return (
+          <a key={index} href="https://bikia.com" dir="ltr">
+            {part}
+          </a>
+        );
+      }
+      return part;
+    });
+}
+
 export default function PrivacyPage() {
   const { t, lang, dir } = usePreferences();
   const [activeId, setActiveId] = useState(SECTION_IDS[0]);
@@ -180,7 +202,9 @@ export default function PrivacyPage() {
                     {t(`privacy.section.${index + 1}.title`)}
                   </h2>
                   {paragraphs.map((paragraph, paragraphIndex) => (
-                    <p key={`${id}-${paragraphIndex}`}>{paragraph}</p>
+                    <p key={`${id}-${paragraphIndex}`}>
+                      {renderLinkedParagraph(paragraph)}
+                    </p>
                   ))}
                 </div>
               </Reveal>

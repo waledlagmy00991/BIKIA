@@ -57,6 +57,16 @@ export type CompanyDocument = Prisma.CompanyDocumentModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model UserInterest
+ * 
+ */
+export type UserInterest = Prisma.UserInterestModel
+/**
+ * Model InterestRequest
+ * 
+ */
+export type InterestRequest = Prisma.InterestRequestModel
+/**
  * Model Address
  * 
  */

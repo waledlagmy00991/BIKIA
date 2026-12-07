@@ -7,6 +7,7 @@ import {
 } from "../../../utils/check.model.existence.js";
 import sendMail from "../../../utils/send.mail.js";
 import generateError from "../../../utils/generate.error.js";
+import { applyRegistrationInterests } from "../../interests/interest.service.js";
 
 const registerService = async (data) => {
   let companyData = data.companyData;
@@ -96,6 +97,15 @@ const registerService = async (data) => {
   }
 
   userData = result.users[0];
+
+  try {
+    await applyRegistrationInterests(userData.id, {
+      categoryIds: data.interestIds ?? [],
+      customInterest: data.customInterest ?? "",
+    });
+  } catch (interestError) {
+    console.error("Failed to save registration interests:", interestError);
+  }
 
   let verifyMailToken = JWT.sign(
     { id: userData.id },

@@ -112,6 +112,48 @@ model User {
   chatMessages               ChatMessage[]          @relation("ChatMessageSender")
   supportListingReviews      ListingReview[]        @relation("ListingSupportReviewer")
   addresses                  Address[]
+  categoryInterests          UserInterest[]
+  interestRequests           InterestRequest[]
+  reviewedInterestRequests   InterestRequest[]      @relation("InterestRequestReviewer")
+}
+
+model UserInterest {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  categoryId String           @db.Uuid
+  createdAt  DateTime         @default(now())
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category MaterialCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId])
+  @@index([categoryId])
+}
+
+model InterestRequest {
+  id           String                  @id @default(uuid()) @db.Uuid
+  userId       String                  @db.Uuid
+  name         String
+  status       InterestRequestStatus   @default(PENDING)
+  categoryId   String?                 @db.Uuid
+  reviewNote   String?
+  reviewedById String?                 @db.Uuid
+  reviewedAt   DateTime?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   MaterialCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  reviewedBy User?             @relation("InterestRequestReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId, status])
+}
+
+enum InterestRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 model Address {
@@ -811,6 +853,8 @@ model MaterialCategory {
   listings         Listing[]
   parentCategory   MaterialCategory?   @relation("CategoryHierarchy", fields: [parentCategoryId], references: [id], onDelete: Restrict)
   subCategories    MaterialCategory[]  @relation("CategoryHierarchy")
+  userInterests    UserInterest[]
+  interestRequests InterestRequest[]
 
   @@index([parentCategoryId])
   @@index([eligibility, isActive])

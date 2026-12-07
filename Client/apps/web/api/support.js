@@ -116,3 +116,11 @@ export function escalateSupportAuction(auctionId, reason) {
 export function addAuctionNote(auctionId, note) {
   return post(`/support/auctions/${encodeURIComponent(auctionId)}/notes`, { note });
 }
+
+export function listInterestRequests({ status, page = 1, limit = 50 } = {}) {
+  return get(`/support/interest-requests${qs({ status, page, limit })}`);
+}
+
+export function reviewInterestRequest(requestId, { action, reviewNote } = {}) {
+  return post(`/support/interest-requests/${encodeURIComponent(requestId)}/review`, { action, reviewNote });
+}

@@ -31,6 +31,13 @@ const registerSchema = z.object({
             .optional(),
     }),
 
+    interestIds: z.array(z.string().uuid("Invalid category id")).max(30).optional(),
+
+    customInterest: z.string()
+        .trim()
+        .max(120, "Interest must not exceed 120 characters")
+        .optional(),
+
     userData: z.object({
         name: z.string()
             .trim()
@@ -47,6 +54,17 @@ const registerSchema = z.object({
         password: z.string()
             .min(8, "Password must be at least 8 characters"),
     }),
-});
+})
+    .superRefine((data, ctx) => {
+        const hasCategories = (data.interestIds ?? []).length > 0;
+        const hasCustom = Boolean(data.customInterest?.trim());
+        if (!hasCategories && !hasCustom) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["interestIds"],
+                message: "Select at least one interest",
+            });
+        }
+    });
 
 export default registerSchema ;

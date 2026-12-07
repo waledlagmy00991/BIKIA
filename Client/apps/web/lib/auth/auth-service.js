@@ -8,6 +8,8 @@ const REGISTER_FIELDS = {
   'companyData.city': 'city',
   'companyData.street': 'street',
   'companyData.description': 'description',
+  interestIds: 'interestIds',
+  customInterest: 'customInterest',
   'userData.name': 'firstName',
   'userData.email': 'email',
   'userData.phone': 'phone',
@@ -60,6 +62,8 @@ export async function registerAccount(data) {
       street: data.street,
       ...(data.description ? { description: data.description } : {}),
     },
+    ...(Array.isArray(data.interestIds) && data.interestIds.length ? { interestIds: data.interestIds } : {}),
+    ...(data.customInterest?.trim() ? { customInterest: data.customInterest.trim() } : {}),
     userData: {
       name: `${data.firstName} ${data.lastName}`.trim(),
       email: data.email,

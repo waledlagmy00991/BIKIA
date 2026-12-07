@@ -30,6 +30,7 @@ export function getNotificationHref(notification) {
     return `/dashboard?section=orders${rawId ? `&order=${encodeURIComponent(rawId)}` : ''}`;
   }
   if (WALLET_TYPES.includes(resourceType)) return '/dashboard?section=wallet';
+  if (type === 'interest_approved' || type === 'interest_rejected') return '/dashboard?section=profile';
   return null;
 }
 

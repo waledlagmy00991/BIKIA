@@ -34,11 +34,7 @@ export function notificationReducer(state, action) {
     case 'load-start':
       return {
         ...state,
-        status: action.append
-          ? 'loading-more'
-          : state.items.length
-            ? 'refreshing'
-            : 'loading',
+        status: action.append ? 'loading-more' : state.items.length ? 'refreshing' : 'loading',
         error: null,
         requestId: action.requestId,
       };
@@ -48,12 +44,7 @@ export function notificationReducer(state, action) {
         ...state,
         status: 'ready',
         items: action.append
-          ? [
-              ...state.items,
-              ...action.items.filter(
-                (item) => !state.items.some((existing) => existing.id === item.id),
-              ),
-            ]
+          ? [...state.items, ...action.items.filter((item) => !state.items.some((existing) => existing.id === item.id))]
           : action.items,
         unreadCount: action.unreadCount,
         total: action.total,
@@ -67,6 +58,13 @@ export function notificationReducer(state, action) {
         ...state,
         status: state.items.length ? 'ready' : 'error',
         error: action.message,
+      };
+    case 'load-invalidated':
+      return {
+        ...state,
+        status: state.items.length ? 'ready' : 'idle',
+        error: null,
+        requestId: action.requestId,
       };
     case 'action-start':
       return {

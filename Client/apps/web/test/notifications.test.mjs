@@ -181,6 +181,37 @@ test('mark one, mark all, and delete keep unread count consistent', () => {
   assert.equal(state.total, 1);
 });
 
+test('notification mutations invalidate an in-flight stale list response', () => {
+  let state = createNotificationState(USER_A);
+  state = apply(state, 'load-start', { requestId: 1 });
+  state = apply(state, 'load-success', {
+    requestId: 1,
+    items: [{ id: NOTIFICATION_ID, readAt: null }],
+    unreadCount: 1,
+    total: 1,
+    page: 1,
+    limit: 20,
+  });
+  state = apply(state, 'load-start', { requestId: 2 });
+  state = apply(state, 'load-invalidated', { requestId: 3 });
+  state = apply(state, 'mark-read', {
+    notificationId: NOTIFICATION_ID,
+    readAt: '2026-12-01T01:00:00.000Z',
+  });
+
+  state = apply(state, 'load-success', {
+    requestId: 2,
+    items: [{ id: NOTIFICATION_ID, readAt: null }],
+    unreadCount: 1,
+    total: 1,
+    page: 1,
+    limit: 20,
+  });
+  assert.ok(state.items[0].readAt);
+  assert.equal(state.unreadCount, 0);
+  assert.equal(state.status, 'ready');
+});
+
 test('notification pagination appends later pages without duplicate rows', () => {
   let state = createNotificationState(USER_A);
   state = apply(state, 'load-start', { requestId: 1 });

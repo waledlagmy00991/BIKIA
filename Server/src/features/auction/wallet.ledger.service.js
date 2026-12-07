@@ -1,5 +1,5 @@
 import generateError from "../../utils/generate.error.js";
-import { normalizeMoney } from "./money.js";
+import { normalizeMoney, sameMoney } from "./money.js";
 
 const normalizeAmount = (value) => {
     try {
@@ -148,6 +148,22 @@ const changeLockedBalance = async (tx, {
     orderId,
 }) => {
     const amount = normalizeAmount(inputAmount);
+    if (idempotencyKey && tx.walletTransaction.findUnique) {
+        const existing = await tx.walletTransaction.findUnique({
+            where: { idempotencyKey },
+        });
+        if (existing) {
+            if (
+                existing.walletId !== walletId ||
+                existing.type !== type ||
+                !sameMoney(existing.amount, amount)
+            ) {
+                throw generateError("Idempotency key was already used for a different wallet operation", 409);
+            }
+            return tx.wallet.findUnique({ where: { id: walletId } });
+        }
+    }
+
     const current = await tx.wallet.findUnique({ where: { id: walletId } });
 
     if (!current) {

@@ -4,6 +4,7 @@ import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins } from "../admin/admin.audit.service.js";
 import { getPlatformWallet, rejectPlatformCompany } from "./platform.company.service.js";
 import { settleEscrowToSeller } from "./escrow.settlement.service.js";
+import { NOTIFICATION_TYPES } from "../notifications/notification.constants.js";
 import {
     changeLockedBalance,
     creditAvailableWallet,
@@ -156,17 +157,6 @@ const refundOrForfeitDeposit = async (tx, {
         return false;
     }
 
-    await changeLockedBalance(tx, {
-        walletId: platformWallet.id,
-        amount: deposit.amount,
-        direction: "DECREASE",
-        type: "DEPOSIT_RELEASE",
-        idempotencyKey: `auction-deposit:${deposit.id}:release`,
-        description: forfeit ? "Release forfeited auction deposit" : "Release refunded auction deposit",
-        actorUserId,
-        auctionDepositId: deposit.id,
-    });
-
     if (forfeit) {
         const total = toDecimal(deposit.amount).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
         // Half-up gives seller the extra cent for an odd-cent deposit; the platform receives the remainder.
@@ -184,6 +174,17 @@ const refundOrForfeitDeposit = async (tx, {
             Object.assign(deposit, { status: "FORFEITED", forfeitedAt: now });
         }
         if (forfeitedCount !== 1) return false;
+
+        await changeLockedBalance(tx, {
+            walletId: platformWallet.id,
+            amount: deposit.amount,
+            direction: "DECREASE",
+            type: "DEPOSIT_RELEASE",
+            idempotencyKey: `auction-deposit:${deposit.id}:release`,
+            description: "Release forfeited auction deposit",
+            actorUserId,
+            auctionDepositId: deposit.id,
+        });
 
         await creditAvailableWallet(tx, {
             companyId: sellerCompanyId,
@@ -247,6 +248,18 @@ const refundOrForfeitDeposit = async (tx, {
             Object.assign(deposit, { status: "REFUNDED", refundedAt: now });
         }
         if (refundedCount !== 1) return false;
+
+        await changeLockedBalance(tx, {
+            walletId: platformWallet.id,
+            amount: deposit.amount,
+            direction: "DECREASE",
+            type: "DEPOSIT_RELEASE",
+            idempotencyKey: `auction-deposit:${deposit.id}:release`,
+            description: "Release refunded auction deposit",
+            actorUserId,
+            auctionDepositId: deposit.id,
+        });
+
         await creditAvailableWallet(tx, {
             companyId: deposit.companyId,
             amount: deposit.amount,
@@ -987,7 +1000,7 @@ const payAuctionWinner = async ({
     const existingOrder = tx.order.findUnique
         ? await tx.order.findUnique({ where: { auctionId } })
         : null;
-    if (existingOrder) {
+    if (existingOrder && existingOrder.status !== "AWAITING_PAYMENT") {
         return existingOrder;
     }
 
@@ -1004,23 +1017,24 @@ const payAuctionWinner = async ({
         throw generateError("Winning deposit exceeds the winning bid amount", 409);
     }
 
-    const order = await tx.order.create({
-        data: {
-            auctionId,
-            listingId: auction.listingId,
-            winningBidId: bid.id,
-            buyerCompanyId: companyId,
-            sellerCompanyId: auction.listing.companyId,
-            buyerUserId: user.id,
-            amount: bid.amount,
-            escrowAmount: bid.amount,
-            quantity: auction.listing.totalQuantity,
-            status: "ESCROW",
-            paidAt: now,
-            escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
-            shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
-        },
-    });
+    const orderData = {
+        auctionId,
+        listingId: auction.listingId,
+        winningBidId: bid.id,
+        buyerCompanyId: companyId,
+        sellerCompanyId: auction.listing.companyId,
+        buyerUserId: user.id,
+        amount: bid.amount,
+        escrowAmount: bid.amount,
+        quantity: auction.listing.totalQuantity,
+        status: "ESCROW",
+        paidAt: now,
+        escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
+        shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
+    };
+    const order = existingOrder
+        ? await tx.order.update({ where: { id: existingOrder.id }, data: orderData })
+        : await tx.order.create({ data: orderData });
 
     if (remainingPayment.greaterThan(0)) {
         await debitAvailableWallet(tx, {
@@ -1202,7 +1216,7 @@ const decideAuctionWinnerOffer = async ({
 
     await notifyUser(tx, winnerBid.userId, {
         eventKey: `auction-seller-rejected:${auctionId}:${winnerBid.id}`,
-        type: "AUCTION_WINNER_OFFER_REJECTED",
+        type: NOTIFICATION_TYPES.AUCTION_WINNER_OFFER_REJECTED,
         message: "The seller declined your winning offer.",
         resourceType: "Auction",
         resourceId: auctionId,
@@ -1373,7 +1387,7 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
     });
     await notifyCompanyMembers(tx, auction.listing.companyId, {
         eventKey: `auction-seller-decision:${auctionId}:${highestBid.id}`,
-        type: "AUCTION_SELLER_APPROVAL_REQUIRED",
+        type: NOTIFICATION_TYPES.AUCTION_SELLER_APPROVAL_REQUIRED,
         message: "Your auction has a winning offer awaiting your approval.",
         resourceType: "Auction",
         resourceId: auctionId,
@@ -1398,7 +1412,7 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
         },
     });
     return true;
-});
+}, { timeout: 15_000 });
 
 const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(async (tx) => {
     await lockAuction(tx, auctionId);

@@ -12,6 +12,8 @@ import SiteTour from '@/components/onboarding/SiteTour';
 import BikiaChatBot from '@/components/chatbot/BikiaChatBot';
 import RefreshButton from '@/components/shared/RefreshButton';
 import FlairHover from '@/components/shared/FlairHover';
+import HomeFooter from '@/components/home/HomeFooter';
+import SiteFooter from '@/components/shared/SiteFooter';
 
 export const metadata = { title: 'Bikia', description: 'Connect. Trade. Build a more sustainable future.' };
 export const viewport = { themeColor: '#0e1210', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
@@ -40,6 +42,9 @@ export default async function RootLayout({ children }) {
             <VerificationGateProvider>
             <DashboardNavbar authenticated={false} />
             {children}
+            <SiteFooter>
+              <HomeFooter />
+            </SiteFooter>
             <SiteTour />
             <BikiaChatBot />
             <Suspense fallback={null}>

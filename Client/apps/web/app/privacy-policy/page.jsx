@@ -1,4 +1,3 @@
-import HomeFooter from '@/components/home/HomeFooter';
 import PrivacyPage from '@/components/privacy/PrivacyPage';
 import { getT } from '@/lib/i18n/server';
 
@@ -11,10 +10,5 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
-  return (
-    <>
-      <PrivacyPage />
-      <HomeFooter />
-    </>
-  );
+  return <PrivacyPage />;
 }

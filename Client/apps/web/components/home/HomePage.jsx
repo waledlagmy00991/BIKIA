@@ -10,7 +10,6 @@ import {
   StatsSection,
   WhySection,
 } from './HomeSections';
-import HomeFooter from './HomeFooter';
 import styles from './HomePage.module.css';
 
 export default async function HomePage() {
@@ -46,7 +45,6 @@ export default async function HomePage() {
       <WhySection />
       <AuctionsSection />
       <CtaSection />
-      <HomeFooter />
     </div>
   );
 }

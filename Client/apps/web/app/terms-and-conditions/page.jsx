@@ -1,4 +1,3 @@
-import HomeFooter from '@/components/home/HomeFooter';
 import TermsPage from '@/components/terms/TermsPage';
 import { getT } from '@/lib/i18n/server';
 
@@ -11,10 +10,5 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
-  return (
-    <>
-      <TermsPage />
-      <HomeFooter />
-    </>
-  );
+  return <TermsPage />;
 }

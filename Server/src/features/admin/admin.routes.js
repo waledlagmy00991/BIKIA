@@ -28,8 +28,8 @@ import {
     listWalletsController,
     deleteNotificationController,
     markNotificationReadController,
-    removeListingController,
     markAllNotificationsReadController,
+    removeListingController,
     resolveDisputeController,
     reviewCompanyController,
     reviewListingController,
@@ -44,7 +44,6 @@ router.use(verifyAccessToken);
 
 const staff = allowedTo("SITE_ADMIN", "SUPPORT_TEAM");
 const adminOnly = allowedTo("SITE_ADMIN");
-
 router.use(staff);
 
 // Management routes shared by site admins and the support team.
@@ -62,6 +61,7 @@ router.patch("/companies/:companyId/verification", staff, reviewCompanyControlle
 router.get("/listings", staff, listListingsController);
 router.get("/listings/:listingId", staff, getListingController);
 router.patch("/listings/:listingId/review", adminOnly, reviewListingController);
+router.post("/listings/:listingId/review", adminOnly, reviewListingController);
 router.post("/listings/:listingId/remove", staff, removeListingController);
 
 router.get("/auctions", staff, listAuctionsController);
@@ -71,7 +71,6 @@ router.get("/orders", staff, listOrdersController);
 router.get("/orders/:orderId", staff, getOrderController);
 router.get("/purchase-requests", staff, listPurchaseRequestsController);
 router.get("/disputes", staff, listDisputesController);
-
 router.get("/shipping/orders", staff, listPlatformShippingController);
 router.get("/shipping/rates", staff, listShippingRatesController);
 router.put("/shipping/rates/:country", adminOnly, upsertShippingRateController);

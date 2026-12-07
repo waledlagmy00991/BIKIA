@@ -8,11 +8,12 @@ import { getSessionUser, submitLogout } from '@/lib/auth/client';
 import BikiaLogo from '@/components/brand/BikiaLogo';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { useUserNotificationsState } from '@/components/providers/UserNotificationsProvider';
-import { formatNotificationDate, getNotificationHref, isSupportNotification } from './notification-view';
+import { isSupportNotification } from './notification-view';
 import RoleBadge from '../../../Dashboard/components/shared/RoleBadge/RoleBadge';
 import { Icon } from './Icons';
 import LanguageSwitch from './LanguageSwitch';
 import { NotificationsBody, NotificationsMenu, PROFILE_ITEMS, ProfileMenu, ProfileRow } from './NavMenus';
+import { formatNotificationDate, getNotificationHref } from './notification-view';
 import ThemeToggle from './ThemeToggle';
 import FlairButton from '@bikia/ui/FlairButton';
 import SupportChatWidget from '@/components/support/SupportChatWidget';
@@ -45,6 +46,7 @@ function resolveNavbarRole(roles = []) {
 export default function Navbar({ authenticated: initialAuthenticated = false, userName = '', role = '' }) {
   const [clientAuthed, setClientAuthed] = useState(false);
   const [sessionUser, setSessionUser] = useState(null);
+  const notifications = useUserNotificationsState();
 
   useEffect(() => {
     let alive = true;
@@ -93,7 +95,6 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const authenticated = initialAuthenticated || clientAuthed;
   const { t, lang } = usePreferences();
   const isSupportOnly = resolvedRole === 'SUPPORT';
-  const notifications = useUserNotificationsState();
   const notifItems = notifications.items.slice(0, 8).map((n) => ({
     id: n.id,
     title: n.localizedTitle || '',
@@ -126,6 +127,17 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
   const clearOnTop = CLEAR_ON_TOP_ROUTES.includes(pathname);
 
   const surface = clearOnTop ? (scrolled ? 'glass' : 'clear') : 'solid';
+
+  const notificationsMenuProps = {
+    open: menu === 'notifications-menu',
+    onToggle: setMenu,
+    items: notifItems,
+    extra: notifBadge,
+    unreadCount: notifications.unreadCount,
+    onSelect: selectNotification,
+    onMarkAll: markAllNotifications,
+    markAllPending: notifications.isPending?.('read-all'),
+  };
 
   useEffect(() => {
     const probe = document.createElement('div');
@@ -256,7 +268,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             {isSupportOnly && authenticated && (
               <>
                 <div className={styles.wideOnly}>
-                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} onSelect={selectNotification} onMarkAll={markAllNotifications} markAllPending={notifications.isPending?.('read-all')} unreadCount={notifications.unreadCount} />
+                  <NotificationsMenu {...notificationsMenuProps} />
                 </div>
                 <div className={styles.wideOnly} data-tour="nav-account">
                   <Link href="/dashboard" className={styles.supportHeadset} aria-label={t('dash.title') || 'Dashboard'}>
@@ -268,7 +280,7 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
             {!isSupportOnly && (
               <>
                 <div className={styles.wideOnly}>
-                  <NotificationsMenu open={menu === 'notifications-menu'} onToggle={setMenu} items={notifItems} extra={notifBadge} onSelect={selectNotification} onMarkAll={markAllNotifications} markAllPending={notifications.isPending?.('read-all')} unreadCount={notifications.unreadCount} />
+                  <NotificationsMenu {...notificationsMenuProps} />
                 </div>
                 <span className={styles.chatWrap}>
                   <FlairButton href="/dashboard/chats" className={styles.navChat} aria-label={t('chat.title')}>
@@ -314,9 +326,21 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
 
           {!isSupportOnly && (
           <div className={styles.sheetAccount}>
-            <button type="button" className={styles.sheetLink} aria-expanded={notifOpen} aria-controls="sheet-notifications" onClick={() => setNotifOpen((v) => !v)}>
+            <button
+              type="button"
+              className={styles.sheetLink}
+              aria-label={notifications.unreadCount
+                ? `${t('nav.notifications')}: ${notifications.unreadCount} ${t('ntf.unread')}`
+                : t('nav.notifications')}
+              aria-expanded={notifOpen}
+              aria-controls="sheet-notifications"
+              onClick={() => setNotifOpen((v) => !v)}
+            >
               <span className={styles.sheetIcon}>
                 <Icon name="bell" />
+                {notifications.unreadCount > 0 && (
+                  <span className={styles.notificationBellDot} aria-hidden="true" />
+                )}
               </span>
               {t('nav.notifications')}
               {notifications.unreadCount > 0 && (
@@ -325,7 +349,13 @@ export default function Navbar({ authenticated: initialAuthenticated = false, us
               <Icon name="chevron" size={18} className={styles.sheetChevron} />
             </button>
             <div id="sheet-notifications" className={styles.sheetNotif} data-open={notifOpen || undefined}>
-              <NotificationsBody items={notifItems} onSelect={selectNotification} onMarkAll={markAllNotifications} markAllPending={notifications.isPending?.('read-all')} unreadCount={notifications.unreadCount} />
+              <NotificationsBody
+                items={notifItems}
+                onSelect={selectNotification}
+                onMarkAll={markAllNotifications}
+                markAllPending={notifications.isPending?.('read-all')}
+                unreadCount={notifications.unreadCount}
+              />
             </div>
             {authenticated ? (
               <>

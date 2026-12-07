@@ -18,14 +18,62 @@ import {
     payAuctionWinner,
     placeBid,
     processAuctionDeadlines,
+    handlePaymentDeadline,
     releaseMatureEscrows,
 } from "../src/features/auction/auction.lifecycle.service.js";
 import { getPlatformWallet } from "../src/features/auction/platform.company.service.js";
+import { changeLockedBalance } from "../src/features/auction/wallet.ledger.service.js";
 import adminRoutes from "../src/features/admin/admin.routes.js";
 import auctionRoutes from "../src/features/auction/auction.routes.js";
 import { resolveAdminDispute } from "../src/features/admin/site.admin.service.js";
 
 const PLATFORM_COMPANY_ID = "b1c2d3e4-0123-4567-89ab-cdef01234567";
+
+test("locked-balance ledger replay does not apply the balance change twice", async () => {
+    let updateCount = 0;
+    let createCount = 0;
+    const wallet = { id: "platform-wallet", lockedBalance: "90.00" };
+    const tx = {
+        wallet: {
+            async findUnique() {
+                return wallet;
+            },
+            async updateMany() {
+                updateCount++;
+                return { count: 1 };
+            },
+            async update() {
+                updateCount++;
+                return wallet;
+            },
+        },
+        walletTransaction: {
+            async findUnique({ where }) {
+                assert.equal(where.idempotencyKey, "auction-deposit:deposit-1:release");
+                return {
+                    walletId: wallet.id,
+                    type: "DEPOSIT_RELEASE",
+                    amount: "10.00",
+                };
+            },
+            async create() {
+                createCount++;
+            },
+        },
+    };
+
+    const result = await changeLockedBalance(tx, {
+        walletId: wallet.id,
+        amount: "10.00",
+        direction: "DECREASE",
+        type: "DEPOSIT_RELEASE",
+        idempotencyKey: "auction-deposit:deposit-1:release",
+    });
+
+    assert.equal(result, wallet);
+    assert.equal(updateCount, 0);
+    assert.equal(createCount, 0);
+});
 
 const minorUnits = (value) => {
     const [whole, fraction = ""] = String(value).split(".");
@@ -489,10 +537,25 @@ const makeSellerDecisionDb = ({
             async findUnique({ where }) {
                 return toPrismaWallet(walletRecord(where));
             },
+            async create({ data }) {
+                const wallet = {
+                    id: `wallet-${data.companyId}`,
+                    companyId: data.companyId,
+                    balanceMinor: minorUnits(data.balance),
+                    lockedBalanceMinor: 0n,
+                };
+                wallets.set(data.companyId, wallet);
+                return toPrismaWallet(wallet);
+            },
             async updateMany({ where, data }) {
                 const wallet = walletRecord(where);
-                if (!wallet || wallet.balanceMinor < minorUnits(where.balance.gte)) return { count: 0 };
-                wallet.balanceMinor -= minorUnits(data.balance.decrement);
+                if (where.balance?.gte !== undefined) {
+                    if (!wallet || wallet.balanceMinor < minorUnits(where.balance.gte)) return { count: 0 };
+                    wallet.balanceMinor -= minorUnits(data.balance.decrement);
+                } else if (where.lockedBalance?.gte !== undefined) {
+                    if (!wallet || wallet.lockedBalanceMinor < minorUnits(where.lockedBalance.gte)) return { count: 0 };
+                    wallet.lockedBalanceMinor -= minorUnits(data.lockedBalance.decrement);
+                }
                 return { count: 1 };
             },
             async update({ where, data }) {
@@ -1267,20 +1330,20 @@ test("ending a qualifying auction starts the winner payment window immediately",
     assert.equal(state.auction.winnerBidId, "winner-bid");
     assert.equal(
         state.auction.winnerPaymentDeadline.getTime(),
-        now.getTime() + 24 * 60 * 60 * 1000
+        now.getTime() + 72 * 60 * 60 * 1000
     );
     assert.equal(state.orders.length, 1);
     assert.equal(state.orders[0].status, "AWAITING_PAYMENT");
     assert.equal(state.orders[0].buyerCompanyId, "winner-company");
     assert.ok(state.notifications.some((item) =>
         item.type === "AUCTION_WINNER_PAYMENT_REQUIRED" &&
-        item.message.includes("24 hours")
+        item.message.includes("72 hours")
     ));
     assert.equal(await processAuctionDeadlines({ db, now }), 0);
     assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
 });
 
-test("seller approval starts an exact 24-hour payment window", async () => {
+test("seller approval starts an exact 72-hour payment window", async () => {
     const now = new Date("2026-11-30T12:00:00.000Z");
     const { db, state } = makeSellerDecisionDb();
 
@@ -1296,13 +1359,81 @@ test("seller approval starts an exact 24-hour payment window", async () => {
     assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
     assert.equal(
         state.auction.winnerPaymentDeadline.getTime(),
-        now.getTime() + 24 * 60 * 60 * 1000
+        now.getTime() + 72 * 60 * 60 * 1000
     );
     assert.equal(state.auction.sellerDecision.status, "APPROVED");
     assert.ok(state.notifications.some((item) =>
         item.type === "AUCTION_WINNER_PAYMENT_REQUIRED" &&
-        item.message.includes("24 hours")
+        item.message.includes("72 hours")
     ));
+});
+
+test("ending an auction retains the winner deposit and refunds every losing paid deposit", async (t) => {
+    const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformCompanyId === undefined) delete process.env.PLATFORM_COMPANY_ID;
+        else process.env.PLATFORM_COMPANY_ID = previousPlatformCompanyId;
+    });
+    const now = new Date("2026-11-30T12:00:00.000Z");
+    const deposits = [
+        { id: "winner-deposit", userId: "winner-user", companyId: "winner-company", amount: "525.00", status: "PAID" },
+        { id: "loser-deposit", userId: "second-user", companyId: "second-company", amount: "525.00", status: "PAID" },
+    ];
+    const { db, state, wallets } = makeSellerDecisionDb({ status: "ACTIVE", deposits });
+    wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor = minorUnits("1050.00");
+
+    assert.equal(await processAuctionDeadlines({ db, now }), 1);
+    assert.equal(state.auction.status, "AWAITING_WINNER_PAYMENT");
+    assert.equal(deposits[0].status, "RETAINED");
+    assert.equal(deposits[1].status, "REFUNDED");
+    assert.ok(state.notifications.some((item) =>
+        item.type === "AUCTION_WINNER_PAYMENT_REQUIRED" &&
+        item.userId === "winner-user"
+    ));
+    assert.ok(state.notifications.some((item) =>
+        item.type === "AUCTION_DEPOSIT_REFUNDED" &&
+        item.userId === "second-user"
+    ));
+});
+
+test("payment default forfeits once and splits the deposit 50/50", async (t) => {
+    const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformCompanyId === undefined) delete process.env.PLATFORM_COMPANY_ID;
+        else process.env.PLATFORM_COMPANY_ID = previousPlatformCompanyId;
+    });
+
+    const now = new Date("2026-12-03T12:00:00.000Z");
+    const deposits = [
+        { id: "winner-deposit", userId: "winner-user", companyId: "winner-company", amount: "525.00", status: "RETAINED" },
+        { id: "loser-deposit", userId: "second-user", companyId: "second-company", amount: "525.00", status: "PAID" },
+    ];
+    const { db, state, wallets } = makeSellerDecisionDb({
+        status: "AWAITING_WINNER_PAYMENT",
+        deposits,
+    });
+    state.auction.winnerPaymentDeadline = new Date(now.getTime() - 1_000);
+    wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor = minorUnits("1050.00");
+
+    await handlePaymentDeadline(db, "auction-1", now);
+    await handlePaymentDeadline(db, "auction-1", now);
+
+    assert.equal(state.auction.status, "CANCELLED");
+    assert.equal(state.auction.cancellationReason, "WINNER_PAYMENT_DEADLINE_EXPIRED");
+    assert.equal(deposits[0].status, "FORFEITED");
+    assert.equal(deposits[1].status, "REFUNDED");
+    assert.equal(formatMinorUnits(wallets.get("seller-company")?.balanceMinor ?? 0n), "262.50");
+    assert.equal(formatMinorUnits(wallets.get(PLATFORM_COMPANY_ID).balanceMinor), "262.50");
+    assert.equal(
+        state.walletTransactions.filter((tx) => tx.idempotencyKey === "auction-deposit:winner-deposit:seller-compensation").length,
+        1
+    );
+    assert.equal(
+        state.walletTransactions.filter((tx) => tx.idempotencyKey === "auction-deposit:winner-deposit:platform-revenue").length,
+        1
+    );
 });
 
 test("the approved auction winner pays from BAME wallet into 14-day escrow", async (t) => {
@@ -1341,6 +1472,53 @@ test("the approved auction winner pays from BAME wallet into 14-day escrow", asy
     assert.equal(state.walletTransactions.length, 2);
     assert.equal(state.walletTransactions[0].type, "AUCTION_PAYMENT");
     assert.equal(state.walletTransactions[1].type, "ESCROW_LOCK");
+    assert.equal(formatMinorUnits(wallets.get("winner-company").balanceMinor), "93000.00");
+    assert.equal(formatMinorUnits(wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor), "7000.00");
+});
+
+test("auction payment settles the pending order created when bidding ends", async (t) => {
+    const previousPlatformCompanyId = process.env.PLATFORM_COMPANY_ID;
+    process.env.PLATFORM_COMPANY_ID = PLATFORM_COMPANY_ID;
+    t.after(() => {
+        if (previousPlatformCompanyId === undefined) delete process.env.PLATFORM_COMPANY_ID;
+        else process.env.PLATFORM_COMPANY_ID = previousPlatformCompanyId;
+    });
+
+    const paidAt = new Date("2026-12-01T12:00:00.000Z");
+    const { db, state, wallets } = makeSellerDecisionDb({
+        status: "AWAITING_WINNER_PAYMENT",
+    });
+    state.auction.winnerPaymentDeadline = new Date(paidAt.getTime() + 60 * 60_000);
+    state.orders.push({
+        id: "pending-auction-order",
+        auctionId: "auction-1",
+        listingId: "listing-1",
+        winningBidId: "winner-bid",
+        buyerCompanyId: "winner-company",
+        sellerCompanyId: "seller-company",
+        buyerUserId: "winner-user",
+        amount: 7_000,
+        escrowAmount: 0,
+        quantity: 1,
+        status: "AWAITING_PAYMENT",
+        paidAt: null,
+        escrowReleaseAt: null,
+    });
+
+    const order = await payAuctionWinner({
+        auctionId: "auction-1",
+        userId: "winner-user",
+        companyId: "winner-company",
+        db,
+        now: paidAt,
+    });
+
+    assert.equal(order.id, "pending-auction-order");
+    assert.equal(order.status, "ESCROW");
+    assert.equal(order.paidAt, paidAt);
+    assert.equal(state.orders.length, 1);
+    assert.equal(state.auction.status, "SOLD");
+    assert.equal(state.walletTransactions.length, 2);
     assert.equal(formatMinorUnits(wallets.get("winner-company").balanceMinor), "93000.00");
     assert.equal(formatMinorUnits(wallets.get(PLATFORM_COMPANY_ID).lockedBalanceMinor), "7000.00");
 });

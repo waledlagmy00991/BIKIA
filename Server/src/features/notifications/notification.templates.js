@@ -35,9 +35,17 @@ const templates = Object.freeze({
         ar: { title: "أنت أعلى مزايد", message: "أصبحت مزايدتك هي الأعلى حاليًا." },
         en: { title: "You're the highest bidder", message: "Your bid is currently the highest bid." },
     },
+    AUCTION_SELLER_APPROVAL_REQUIRED: {
+        ar: { title: "مزايدة بانتظار موافقتك", message: "يوجد عرض فائز بانتظار مراجعتك." },
+        en: { title: "Winning offer needs review", message: "A winning offer is waiting for your approval." },
+    },
     AUCTION_WON: {
         ar: { title: "فزت بالمزاد", message: "تم تحديدك كالفائز بالمزاد." },
         en: { title: "You won the auction", message: "You have been selected as the auction winner." },
+    },
+    AUCTION_WINNER_OFFER_REJECTED: {
+        ar: { title: "تم رفض عرضك", message: "رفض البائع عرضك الفائز." },
+        en: { title: "Your offer was declined", message: "The seller declined your winning offer." },
     },
     AUCTION_LOST: {
         ar: { title: "انتهى المزاد", message: "لم تفز بالمزاد هذه المرة." },

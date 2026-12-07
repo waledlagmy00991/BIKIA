@@ -14,6 +14,7 @@ const ACTION_PATHS = {
 
 function errorCodeFromMessage(message) {
   const lower = String(message ?? '').toLowerCase();
+  if (lower.includes('not found')) return 'notFound';
   if (lower.includes('another company must place a bid')) return 'turnRequired';
   if (lower.includes('deposit') && lower.includes('forfeit')) return 'depositForfeited';
   if (lower.includes('deposit')) return 'depositRequired';
@@ -82,7 +83,7 @@ export async function POST(request, { params }) {
     return NextResponse.json({ data: result.data?.data ?? result.data });
   }
 
-  const status = [400, 401, 403, 409, 422].includes(result.status) ? result.status : 502;
+  const status = [400, 401, 403, 404, 409, 422].includes(result.status) ? result.status : 502;
   const message = backendMessage(result.data, 'The auction action could not be completed.');
   return fail(status, message, errorCodeFromMessage(message));
 }

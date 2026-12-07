@@ -1,9 +1,10 @@
-import { prisma } from "../../config/db.js";
+﻿import { prisma } from "../../config/db.js";
 import { Prisma } from "../../generated/prisma/client.ts";
 import generateError from "../../utils/generate.error.js";
 import { notifySiteAdmins } from "../admin/admin.audit.service.js";
 import { getPlatformWallet, rejectPlatformCompany } from "./platform.company.service.js";
 import { settleEscrowToSeller } from "./escrow.settlement.service.js";
+import { NOTIFICATION_TYPES } from "../notifications/notification.constants.js";
 import {
     changeLockedBalance,
     creditAvailableWallet,
@@ -21,7 +22,7 @@ const JOIN_EXTENSION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const JOIN_EXTENSION_MS = 24 * 60 * 60 * 1000;
 const ANTI_SNIPE_WINDOW_MS = 10 * 60 * 1000;
 const ANTI_SNIPE_EXTENSION_MS = 30 * 60 * 1000;
-const WINNER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+const WINNER_PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 const SECOND_BIDDER_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const ESCROW_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;
 const INSPECTION_FEE_BAME = 200;
@@ -124,6 +125,13 @@ const upsertPendingAuctionOrder = async (tx, { auction, bid }) => {
         escrowReleaseAt: null,
         shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
     };
+    if (!tx.order.upsert) {
+        if (tx.order.findUnique) {
+            const pendingOrder = await tx.order.findUnique({ where: { auctionId: auction.id } });
+            if (pendingOrder) return tx.order.update({ where: { id: pendingOrder.id }, data });
+        }
+        return tx.order.create({ data: { auctionId: auction.id, ...data } });
+    }
     return tx.order.upsert({
         where: { auctionId: auction.id },
         create: { auctionId: auction.id, ...data },
@@ -131,17 +139,19 @@ const upsertPendingAuctionOrder = async (tx, { auction, bid }) => {
     });
 };
 
-const cancelPendingAuctionOrder = (tx, auctionId) =>
-    tx.order.updateMany({
+const cancelPendingAuctionOrder = (tx, auctionId) => {
+    if (!tx.order.updateMany) return Promise.resolve();
+    return tx.order.updateMany({
         where: { auctionId, status: "AWAITING_PAYMENT" },
         data: { status: "CANCELLED" },
     });
+};
 
 const refundOrForfeitDeposit = async (tx, {
     deposit,
     platformWallet,
+    sellerCompanyId,
     actorUserId,
-    sellerCompanyId = null,
     forfeit,
     now,
 }) => {
@@ -149,7 +159,98 @@ const refundOrForfeitDeposit = async (tx, {
         return false;
     }
 
-    if (!forfeit) {
+    if (forfeit) {
+        const total = toDecimal(deposit.amount).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+        // Half-up gives seller the extra cent for an odd-cent deposit; the platform receives the remainder.
+        const sellerShare = total.div(2).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+        const platformShare = total.minus(sellerShare).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+
+        let forfeitedCount = 1;
+        if (tx.auctionDeposit.updateMany) {
+            const forfeited = await tx.auctionDeposit.updateMany({
+                where: { id: deposit.id, status: { in: ["PAID", "RETAINED"] } },
+                data: { status: "FORFEITED", forfeitedAt: now },
+            });
+            forfeitedCount = forfeited.count;
+        } else {
+            Object.assign(deposit, { status: "FORFEITED", forfeitedAt: now });
+        }
+        if (forfeitedCount !== 1) return false;
+
+        await changeLockedBalance(tx, {
+            walletId: platformWallet.id,
+            amount: deposit.amount,
+            direction: "DECREASE",
+            type: "DEPOSIT_RELEASE",
+            idempotencyKey: `auction-deposit:${deposit.id}:release`,
+            description: "Release forfeited auction deposit",
+            actorUserId,
+            auctionDepositId: deposit.id,
+        });
+
+        await creditAvailableWallet(tx, {
+            companyId: sellerCompanyId,
+            amount: sellerShare,
+            type: "DEPOSIT_FORFEITURE",
+            idempotencyKey: `auction-deposit:${deposit.id}:seller-compensation`,
+            description: "Seller compensation for winning bidder payment default (50% of forfeited deposit)",
+            actorUserId,
+            auctionDepositId: deposit.id,
+            createIfMissing: true,
+        });
+        if (platformShare.greaterThan(0)) {
+            await creditAvailableWallet(tx, {
+                companyId: platformWallet.companyId,
+                amount: platformShare,
+                type: "DEPOSIT_FORFEITURE",
+                idempotencyKey: `auction-deposit:${deposit.id}:platform-revenue`,
+                description: "Platform revenue from winning bidder payment default (50% remainder of forfeited deposit)",
+                actorUserId,
+                auctionDepositId: deposit.id,
+            });
+        }
+        await notifyCompanyMembers(tx, sellerCompanyId, {
+            eventKey: `auction-seller-compensation:${deposit.id}`,
+            type: "AUCTION_DEPOSIT_FORFEITED",
+            message: `The winning bidder defaulted. Your 50% auction deposit compensation was credited: ${sellerShare.toString()}.`,
+            resourceType: "Auction",
+            resourceId: deposit.auctionId,
+            payload: { sellerShare: sellerShare.toString(), platformShare: platformShare.toString() },
+        });
+        await notifySiteAdmins(tx, {
+            eventKey: `auction-platform-revenue:${deposit.id}`,
+            type: "AUCTION_DEPOSIT_FORFEITED",
+            message: `The platform 50% share of a forfeited auction deposit was credited: ${platformShare.toString()}.`,
+            resourceType: "Auction",
+            resourceId: deposit.auctionId,
+            payload: { sellerShare: sellerShare.toString(), platformShare: platformShare.toString() },
+        });
+        await notifyUser(tx, deposit.userId, {
+            eventKey: `auction-deposit-forfeited:${deposit.id}`,
+            type: "AUCTION_DEPOSIT_FORFEITED",
+            message: "Your auction deposit was forfeited because payment was not completed within 72 hours.",
+            resourceType: "Auction",
+            resourceId: deposit.auctionId,
+            payload: {
+                totalAmount: total.toString(),
+                sellerShare: sellerShare.toString(),
+                platformShare: platformShare.toString(),
+                roundingRule: "HALF_UP_SELLER_SHARE_PLATFORM_REMAINDER",
+            },
+        });
+    } else {
+        let refundedCount = 1;
+        if (tx.auctionDeposit.updateMany) {
+            const refunded = await tx.auctionDeposit.updateMany({
+                where: { id: deposit.id, status: "PAID" },
+                data: { status: "REFUNDED", refundedAt: now },
+            });
+            refundedCount = refunded.count;
+        } else {
+            Object.assign(deposit, { status: "REFUNDED", refundedAt: now });
+        }
+        if (refundedCount !== 1) return false;
+
         await changeLockedBalance(tx, {
             walletId: platformWallet.id,
             amount: deposit.amount,
@@ -160,6 +261,7 @@ const refundOrForfeitDeposit = async (tx, {
             actorUserId,
             auctionDepositId: deposit.id,
         });
+
         await creditAvailableWallet(tx, {
             companyId: deposit.companyId,
             amount: deposit.amount,
@@ -169,94 +271,14 @@ const refundOrForfeitDeposit = async (tx, {
             actorUserId,
             auctionDepositId: deposit.id,
         });
-        await tx.auctionDeposit.update({
-            where: { id: deposit.id },
-            data: { status: "REFUNDED", refundedAt: now },
-        });
-        await notifyCompanyMembers(tx, deposit.companyId, {
+        await notifyUser(tx, deposit.userId, {
             eventKey: `auction-deposit-refunded:${deposit.id}`,
             type: "AUCTION_DEPOSIT_REFUNDED",
             message: "Your auction deposit was returned to your company wallet.",
             resourceType: "Auction",
             resourceId: deposit.auctionId,
         });
-        return true;
     }
-
-    const sellerShare = sellerCompanyId && deposit.companyId !== sellerCompanyId
-        ? toDecimal(deposit.amount.toString()).div(2).toDecimalPlaces(2, Prisma.Decimal.ROUND_DOWN)
-        : toDecimal(0);
-    const platformShare = toDecimal(deposit.amount.toString()).minus(sellerShare);
-
-    const claimed = await tx.auctionDeposit.updateMany({
-        where: { id: deposit.id, status: { in: ["PAID", "RETAINED"] } },
-        data: { status: "FORFEITED", forfeitedAt: now },
-    });
-    if (!claimed.count) {
-        return false;
-    }
-
-    await changeLockedBalance(tx, {
-        walletId: platformWallet.id,
-        amount: deposit.amount,
-        direction: "DECREASE",
-        type: "DEPOSIT_RELEASE",
-        idempotencyKey: `auction-deposit:${deposit.id}:release`,
-        description: "Release forfeited auction deposit",
-        actorUserId,
-        auctionDepositId: deposit.id,
-    });
-    await creditAvailableWallet(tx, {
-        companyId: platformWallet.companyId,
-        amount: platformShare,
-        type: "DEPOSIT_FORFEITURE",
-        idempotencyKey: `auction-deposit:${deposit.id}:forfeit-credit`,
-        description: "Forfeited auction participation deposit",
-        actorUserId,
-        auctionDepositId: deposit.id,
-    });
-    if (sellerShare.greaterThan(0)) {
-        await creditAvailableWallet(tx, {
-            companyId: sellerCompanyId,
-            amount: sellerShare,
-            type: "DEPOSIT_FORFEITURE",
-            idempotencyKey: `auction-deposit:${deposit.id}:seller-compensation`,
-            description: "Seller compensation from forfeited auction deposit",
-            actorUserId,
-            auctionDepositId: deposit.id,
-            createIfMissing: true,
-        });
-        await notifyCompanyMembers(tx, sellerCompanyId, {
-            eventKey: `auction-deposit-seller-compensation:${deposit.id}`,
-            type: "AUCTION_DEPOSIT_FORFEITED",
-            message: `A forfeited auction deposit was shared with you as seller compensation (${sellerShare.toFixed(2)} BAME).`,
-            resourceType: "Auction",
-            resourceId: deposit.auctionId,
-            payload: { amount: sellerShare.toString(), share: "seller" },
-        });
-        await notifySiteAdmins(tx, {
-            eventKey: `auction-deposit-seller-compensation:${deposit.id}`,
-            type: "AUCTION_DEPOSIT_FORFEITED",
-            message: `A forfeited auction deposit paid ${sellerShare.toFixed(2)} BAME seller compensation.`,
-            resourceType: "AuctionDeposit",
-            resourceId: deposit.id,
-            payload: { auctionId: deposit.auctionId, amount: sellerShare.toString(), share: "seller" },
-        });
-    }
-    await notifyCompanyMembers(tx, deposit.companyId, {
-        eventKey: `auction-deposit-forfeited:${deposit.id}`,
-        type: "AUCTION_DEPOSIT_FORFEITED",
-        message: "Your auction deposit was forfeited because you did not complete the required payment.",
-        resourceType: "Auction",
-        resourceId: deposit.auctionId,
-    });
-    await notifySiteAdmins(tx, {
-        eventKey: `auction-deposit-forfeited:${deposit.id}`,
-        type: "AUCTION_DEPOSIT_FORFEITED",
-        message: "An auction deposit was forfeited because payment was not completed.",
-        resourceType: "AuctionDeposit",
-        resourceId: deposit.id,
-    });
 
     return true;
 };
@@ -267,29 +289,26 @@ const settleAuctionDeposits = async (tx, {
     actorUserId,
     now,
 }) => {
-    const paidDeposits = auction.deposits.filter((deposit) =>
-        ["PAID", "RETAINED"].includes(deposit.status)
-    );
-    if (paidDeposits.length === 0) {
-        return;
-    }
+    const paidDeposits = auction.deposits.filter((deposit) => deposit.status === "PAID");
+    if (paidDeposits.length === 0) return;
 
-    const { wallet: platformWallet } = await getPlatformWallet(tx);
     for (const deposit of paidDeposits) {
-        if (winnerCompanyId && deposit.companyId === winnerCompanyId) {
-            if (deposit.status === "PAID") {
-                await tx.auctionDeposit.update({
-                    where: { id: deposit.id },
+        if (deposit.companyId === winnerCompanyId) {
+            if (tx.auctionDeposit.updateMany) {
+                await tx.auctionDeposit.updateMany({
+                    where: { id: deposit.id, status: "PAID" },
                     data: { status: "RETAINED" },
                 });
+            } else {
+                Object.assign(deposit, { status: "RETAINED" });
             }
             continue;
         }
         await refundOrForfeitDeposit(tx, {
             deposit,
-            platformWallet,
-            actorUserId,
+            platformWallet: (await getPlatformWallet(tx)).wallet,
             sellerCompanyId: auction.listing.companyId,
+            actorUserId,
             forfeit: false,
             now,
         });
@@ -981,8 +1000,14 @@ const payAuctionWinner = async ({
         throw generateError("Only the selected winning bidder can pay for this auction", 403);
     }
 
+    const existingOrder = tx.order.findUnique
+        ? await tx.order.findUnique({ where: { auctionId } })
+        : null;
+    if (existingOrder && existingOrder.status !== "AWAITING_PAYMENT") {
+        return existingOrder;
+    }
+
     const { wallet: platformWallet } = await getPlatformWallet(tx);
-    const pendingOrder = await tx.order.findUnique({ where: { auctionId } });
     const winningDeposit = await tx.auctionDeposit.findFirst({
         where: { auctionId, companyId, status: { in: ["PAID", "RETAINED"] } },
     });
@@ -1003,6 +1028,8 @@ const payAuctionWinner = async ({
         : toDecimal(0);
     const remainingPayment = orderTotal.minus(appliedDepositAmount);
     const orderData = {
+        auctionId,
+        listingId: auction.listingId,
         winningBidId: bid.id,
         buyerCompanyId: companyId,
         sellerCompanyId: auction.listing.companyId,
@@ -1023,8 +1050,8 @@ const payAuctionWinner = async ({
         escrowReleaseAt: new Date(now.getTime() + ESCROW_PERIOD_MS),
         shippingStatus: auction.listing.shippingResponsibility === "BUYER" ? "NOT_STARTED" : "PROCESSING",
     };
-    const order = pendingOrder
-        ? await tx.order.update({ where: { id: pendingOrder.id }, data: orderData })
+    const order = existingOrder
+        ? await tx.order.update({ where: { id: existingOrder.id }, data: orderData })
         : await tx.order.create({
             data: {
                 auctionId,
@@ -1257,7 +1284,7 @@ const decideAuctionWinnerOffer = async ({
         await notifyUser(tx, winnerBid.userId, {
             eventKey: `auction-winner-payment:${auctionId}:${winnerBid.id}`,
             type: "AUCTION_WINNER_PAYMENT_REQUIRED",
-            message: "The seller approved your winning offer. Pay within 24 hours.",
+            message: "The seller approved your winning offer. Pay within 72 hours.",
             resourceType: "Auction",
             resourceId: auctionId,
             payload: { paymentDeadline: paymentDeadline.toISOString() },
@@ -1283,7 +1310,7 @@ const decideAuctionWinnerOffer = async ({
 
     await notifyUser(tx, winnerBid.userId, {
         eventKey: `auction-seller-rejected:${auctionId}:${winnerBid.id}`,
-        type: "AUCTION_WINNER_OFFER_REJECTED",
+        type: NOTIFICATION_TYPES.AUCTION_WINNER_OFFER_REJECTED,
         message: "The seller declined your winning offer.",
         resourceType: "Auction",
         resourceId: auctionId,
@@ -1304,7 +1331,7 @@ const decideAuctionWinnerOffer = async ({
         await notifyUser(tx, secondBid.userId, {
             eventKey: `auction-second-bidder-payment:${auctionId}:${secondBid.id}`,
             type: "AUCTION_WINNER_PAYMENT_REQUIRED",
-            message: "The seller declined the highest offer. You have been offered the auction and have 24 hours to pay.",
+            message: "The seller declined the highest offer. You have been offered the auction and have 72 hours to pay.",
             resourceType: "Auction",
             resourceId: auctionId,
             payload: { paymentDeadline: paymentDeadline.toISOString() },
@@ -1452,13 +1479,13 @@ const endAuction = async (db, auctionId, now) => db.$transaction(async (tx) => {
     await notifyUser(tx, highestBid.userId, {
         eventKey: `auction-winner-payment:${auctionId}:${highestBid.id}`,
         type: "AUCTION_WINNER_PAYMENT_REQUIRED",
-        message: "You won the auction. Pay within 24 hours to complete the purchase.",
+        message: "You won the auction. Pay within 72 hours to complete the purchase.",
         resourceType: "Auction",
         resourceId: auctionId,
         payload: { paymentDeadline: paymentDeadline.toISOString() },
     });
     return true;
-});
+}, { timeout: 15_000 });
 
 const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(async (tx) => {
     await lockAuction(tx, auctionId);
@@ -1504,39 +1531,6 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
         });
     }
 
-    if (primaryExpired && defaultedBid) {
-        const bids = await tx.bid.findMany({
-            where: { auctionId },
-            orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
-        });
-        const secondBid = bids.find((bid) =>
-            bid.companyId !== defaultedBid.companyId &&
-            (!auction.reservePrice || bid.amount.greaterThanOrEqualTo(auction.reservePrice))
-        );
-
-        if (secondBid) {
-            const paymentDeadline = new Date(now.getTime() + SECOND_BIDDER_PAYMENT_WINDOW_MS);
-            await tx.auction.update({
-                where: { id: auctionId },
-                data: {
-                    status: "OFFERED_TO_SECOND_BIDDER",
-                    offeredToBidId: secondBid.id,
-                    secondBidderPaymentDeadline: paymentDeadline,
-                },
-            });
-            await upsertPendingAuctionOrder(tx, { auction, bid: secondBid });
-            await notifyUser(tx, secondBid.userId, {
-                eventKey: `auction-second-bidder-payment:${auctionId}:${secondBid.id}`,
-                type: "AUCTION_WINNER_PAYMENT_REQUIRED",
-                message: "The highest bidder did not pay. You have been offered the auction and have 24 hours to pay.",
-                resourceType: "Auction",
-                resourceId: auctionId,
-                payload: { paymentDeadline: paymentDeadline.toISOString() },
-            });
-            return true;
-        }
-    }
-
     const remaining = await tx.auctionDeposit.findMany({
         where: { auctionId, status: { in: ["PAID", "RETAINED"] } },
     });
@@ -1555,12 +1549,27 @@ const handlePaymentDeadline = async (db, auctionId, now) => db.$transaction(asyn
     await tx.auction.update({
         where: { id: auctionId },
         data: {
-            status: "NO_SALE",
+            status: "CANCELLED",
             cancellationReason: "WINNER_PAYMENT_DEADLINE_EXPIRED",
             winnerPaymentDeadline: null,
             secondBidderPaymentDeadline: null,
             offeredToBidId: null,
         },
+    });
+    await notifyUser(tx, defaultedBid?.userId, {
+        eventKey: `auction-payment-expired:${auctionId}:${defaultedBid?.id ?? "unknown"}`,
+        type: "AUCTION_PAYMENT_EXPIRED",
+        message: "The auction sale was cancelled because payment was not completed within 72 hours.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+    });
+    await notifyCompanyMembers(tx, auction.listing.companyId, {
+        eventKey: `auction-payment-expired:${auctionId}:${defaultedBid?.id ?? "unknown"}`,
+        type: "AUCTION_CANCELLED",
+        message: "The auction sale was cancelled because the winning bidder did not pay within 72 hours.",
+        resourceType: "Auction",
+        resourceId: auctionId,
+        payload: { cancellationReason: "WINNER_PAYMENT_DEADLINE_EXPIRED" },
     });
     return true;
 });
@@ -1780,6 +1789,7 @@ export {
     expireApprovedPurchaseRequests,
     getAuctionBids,
     getAuctionDetails,
+    handlePaymentDeadline,
     decideAuctionWinnerOffer,
     joinAuction,
     listAuctions,

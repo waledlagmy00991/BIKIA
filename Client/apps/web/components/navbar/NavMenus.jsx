@@ -42,6 +42,7 @@ function Menu({
   tipEnd = true,
   extra,
   avatar = '',
+  hasUnread = false,
 }) {
   const wrap = useRef(null);
   const focusFirst = useRef(false);
@@ -51,7 +52,7 @@ function Menu({
   }, [open]);
   return (
     <div className={styles.menuWrap} data-dropdown ref={wrap}>
-      <FlairButton type="button" id={`${id}-trigger`} className={`${styles.bubble} ${triggerClass || ''}`} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={label} data-open={open || undefined} onClick={() => onToggle(open ? null : id)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); focusFirst.current = true; onToggle(id); } }}>
+      <FlairButton type="button" id={`${id}-trigger`} className={`${styles.bubble} ${triggerClass || ''}`} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={label} data-open={open || undefined} data-notifications-unread={hasUnread || undefined} onClick={() => onToggle(open ? null : id)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); focusFirst.current = true; onToggle(id); } }}>
         {avatar ? <img className={styles.triggerAvatar} src={avatar} alt="" /> : <Icon name={icon} />}
         {extra}
         <span className={`${styles.tip} ${tipEnd ? styles.tipEnd : ''}`} aria-hidden>
@@ -117,13 +118,22 @@ export function NotificationsBody({ items = [], onSelect, onMarkAll, markAllPend
   }, [items]);
 
   return (
-    <>
-      <div className={styles.panelHead}>
-        <b>{t('nav.notifications')}</b>
+    <div className={styles.notificationsBody}>
+      <div className={styles.notificationsHeader}>
+        <div>
+          <div className={styles.notificationsTitle}>
+            <b>{t('ntf.title')}</b>
+            <span className={styles.unreadCount} aria-label={`${unreadCount} ${t('ntf.unread')}`}>
+              {unreadCount}
+            </span>
+          </div>
+          <p>{t('ntf.subtitle')}</p>
+        </div>
         {unreadCount > 0 && onMarkAll && (
           <button
             type="button"
-            className={styles.notifMarkAll}
+            role="menuitem"
+            className={styles.markAllRead}
             disabled={markAllPending}
             onClick={onMarkAll}
           >
@@ -173,12 +183,16 @@ export function NotificationsBody({ items = [], onSelect, onMarkAll, markAllPend
                   </button>
                 ) : n.href ? (
                   <Link href={n.href} role="menuitem" className={styles.notifItem} onClick={() => onSelect?.(n)}>
+                    <span className={styles.notificationIcon}><Icon name="bell" size={18} /></span>
                     {inner}
+                    {n.unread && <span className={styles.notificationDot} aria-label={t('ntf.newBadge')} />}
                   </Link>
                 ) : (
-                  <div role="menuitem" tabIndex={-1} className={styles.notifItem} onClick={() => onSelect?.(n)}>
+                  <button type="button" role="menuitem" className={styles.notifItem} onClick={() => onSelect?.(n)}>
+                    <span className={styles.notificationIcon}><Icon name="bell" size={18} /></span>
                     {inner}
-                  </div>
+                    {n.unread && <span className={styles.notificationDot} aria-label={t('ntf.newBadge')} />}
+                  </button>
                 )}
               </li>
             );
@@ -186,15 +200,38 @@ export function NotificationsBody({ items = [], onSelect, onMarkAll, markAllPend
         </ul>
         </div>
       )}
-    </>
+      <Link href="/dashboard?section=notifications" role="menuitem" className={styles.viewAllNotifications}>
+        {t('ntf.viewAll')}
+        <Icon name="chevron" size={16} />
+      </Link>
+    </div>
   );
 }
 
 export function NotificationsMenu({ open, onToggle, items = [], extra = null, onSelect, onMarkAll, markAllPending = false, unreadCount = 0 }) {
   const { t } = usePreferences();
+  const label = unreadCount
+    ? `${t('nav.notifications')}: ${unreadCount} ${t('ntf.unread')}`
+    : t('nav.notifications');
   return (
-    <Menu id="notifications-menu" open={open} onToggle={onToggle} label={t('nav.notifications')} icon="bell" panelClass={styles.panelWide} extra={extra}>
-      <NotificationsBody items={items} onSelect={onSelect} onMarkAll={onMarkAll} markAllPending={markAllPending} unreadCount={unreadCount} />
+    <Menu
+      id="notifications-menu"
+      open={open}
+      onToggle={onToggle}
+      label={label}
+      icon="bell"
+      triggerClass={styles.notificationTrigger}
+      hasUnread={unreadCount > 0}
+      panelClass={styles.panelWide}
+      extra={extra}
+    >
+      <NotificationsBody
+        items={items}
+        onSelect={onSelect}
+        onMarkAll={onMarkAll}
+        markAllPending={markAllPending}
+        unreadCount={unreadCount}
+      />
     </Menu>
   );
 }

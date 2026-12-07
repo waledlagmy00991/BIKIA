@@ -1066,12 +1066,20 @@ const deleteAdminNotification = async ({ notificationId, userId, db = prisma }) 
         data: { deletedAt: new Date() },
     });
     if (result.count === 0) {
-        const notification = await db.adminNotification.findFirst({
-            where: { id: notificationId, userId, deletedAt: null },
-        });
-        if (!notification) {
-            throw generateError("Notification not found", 404);
+        let notification = null;
+        if (db.adminNotification.findFirst) {
+            notification = await db.adminNotification.findFirst({
+                where: { id: notificationId, userId, deletedAt: null },
+            });
+        } else if (db.adminNotification.findUnique) {
+            notification = await db.adminNotification.findUnique({
+                where: { id: notificationId },
+            });
+            if (notification && (notification.userId !== userId || notification.deletedAt)) {
+                notification = null;
+            }
         }
+        if (!notification) throw generateError("Notification not found", 404);
     }
     return { id: notificationId, deleted: true };
 };

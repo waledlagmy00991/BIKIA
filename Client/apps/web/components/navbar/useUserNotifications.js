@@ -166,6 +166,15 @@ export function useUserNotifications(lang) {
     return Promise.resolve();
   }, [load]);
 
+  const invalidateInFlightLoad = useCallback((userId) => {
+    if (!inFlightRef.current) return;
+    const requestId = ++requestIdRef.current;
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = null;
+    inFlightRef.current = null;
+    dispatch({ type: 'load-invalidated', userId, requestId });
+  }, []);
+
   useEffect(() => {
     const onRefresh = () => {
       void refresh();
@@ -233,15 +242,17 @@ export function useUserNotifications(lang) {
             signal,
             isAdmin: isAdminRef.current,
           }),
-        (result, userId) =>
+        (result, userId) => {
+          invalidateInFlightLoad(userId);
           dispatch({
             type: 'mark-read',
             userId,
             notificationId,
             readAt: result?.data?.readAt ?? new Date().toISOString(),
-          }),
+          });
+        },
       ),
-    [runMutation],
+    [invalidateInFlightLoad, runMutation],
   );
 
   const markAllRead = useCallback(
@@ -253,14 +264,16 @@ export function useUserNotifications(lang) {
             signal,
             isAdmin: isAdminRef.current,
           }),
-        (_result, userId) =>
+        (_result, userId) => {
+          invalidateInFlightLoad(userId);
           dispatch({
             type: 'mark-all-read',
             userId,
             readAt: new Date().toISOString(),
-          }),
+          });
+        },
       ),
-    [runMutation],
+    [invalidateInFlightLoad, runMutation],
   );
 
   const remove = useCallback(
@@ -272,9 +285,12 @@ export function useUserNotifications(lang) {
             signal,
             isAdmin: isAdminRef.current,
           }),
-        (_result, userId) => dispatch({ type: 'delete', userId, notificationId }),
+        (_result, userId) => {
+          invalidateInFlightLoad(userId);
+          dispatch({ type: 'delete', userId, notificationId });
+        },
       ),
-    [runMutation],
+    [invalidateInFlightLoad, runMutation],
   );
 
   return {

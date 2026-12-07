@@ -181,6 +181,37 @@ test('mark one, mark all, and delete keep unread count consistent', () => {
   assert.equal(state.total, 1);
 });
 
+test('notification mutations invalidate an in-flight stale list response', () => {
+  let state = createNotificationState(USER_A);
+  state = apply(state, 'load-start', { requestId: 1 });
+  state = apply(state, 'load-success', {
+    requestId: 1,
+    items: [{ id: NOTIFICATION_ID, readAt: null }],
+    unreadCount: 1,
+    total: 1,
+    page: 1,
+    limit: 20,
+  });
+  state = apply(state, 'load-start', { requestId: 2 });
+  state = apply(state, 'load-invalidated', { requestId: 3 });
+  state = apply(state, 'mark-read', {
+    notificationId: NOTIFICATION_ID,
+    readAt: '2026-12-01T01:00:00.000Z',
+  });
+
+  state = apply(state, 'load-success', {
+    requestId: 2,
+    items: [{ id: NOTIFICATION_ID, readAt: null }],
+    unreadCount: 1,
+    total: 1,
+    page: 1,
+    limit: 20,
+  });
+  assert.ok(state.items[0].readAt);
+  assert.equal(state.unreadCount, 0);
+  assert.equal(state.status, 'ready');
+});
+
 test('notification pagination appends later pages without duplicate rows', () => {
   let state = createNotificationState(USER_A);
   state = apply(state, 'load-start', { requestId: 1 });
@@ -244,6 +275,10 @@ test('logout and account switching clear notifications and ignore stale response
 test('notification translations and navigation respect locale and valid resources', () => {
   assert.equal(translate('en', 'ntf.retry'), 'Retry');
   assert.equal(translate('ar', 'ntf.retry'), 'إعادة المحاولة');
+  assert.equal(translate('en', 'ntf.viewAll'), 'View all notifications');
+  assert.equal(translate('ar', 'ntf.viewAll'), 'عرض كل الإشعارات');
+  assert.equal(translate('en', 'ntf.unreadCountLabel'), 'unread');
+  assert.equal(translate('ar', 'ntf.unreadCountLabel'), 'غير مقروء');
   assert.equal(DIRS.en, 'ltr');
   assert.equal(DIRS.ar, 'rtl');
   assert.ok(formatNotificationDate('2026-12-04T12:00:00.000Z', 'ar'));

@@ -1,6 +1,6 @@
 import { prisma } from "../src/config/db.js";
 import bcryptjs from "bcryptjs";
-import { calculateBidIncrement } from "../src/features/auction/auction.service.js";
+import { calculateBidIncrement, calculateDeposit } from "../src/features/auction/auction.service.js";
 
 /**
  * Full-project test seed (idempotent: every row has a deterministic id, so you can re-run it safely).
@@ -131,9 +131,63 @@ const main = async () => {
         });
     }
 
+    const requestedOwner = await prisma.user.findUnique({
+        where: { email: "eslamnajm577@gmail.com" },
+        include: { company: true, roles: true },
+    });
+    const requestedWinner = await prisma.user.findUnique({
+        where: { email: "bca26945@gmail.com" },
+        include: { company: true, roles: true },
+    });
+    if (!requestedOwner || !requestedWinner) {
+        throw new Error("The requested auction owner and winner accounts must already exist.");
+    }
+    if (
+        requestedOwner.status !== "ACTIVE" ||
+        requestedOwner.company.isPlatformAccount ||
+        requestedOwner.company.verificationStatus !== "VERIFIED" ||
+        !requestedOwner.roles.some(({ name }) => ["OWNER", "ADMIN"].includes(name))
+    ) {
+        throw new Error("The requested auction owner must be an active owner/admin of a verified company.");
+    }
+    if (
+        requestedWinner.status !== "ACTIVE" ||
+        requestedWinner.company.isPlatformAccount ||
+        requestedWinner.company.verificationStatus !== "VERIFIED" ||
+        !requestedWinner.roles.some(({ name }) => ["BUYER", "ADMIN", "OWNER"].includes(name))
+    ) {
+        throw new Error("The requested winner must be an active auction participant in a verified company.");
+    }
+    if (requestedOwner.companyId === requestedWinner.companyId) {
+        throw new Error("The requested winner cannot bid on their own company's auction.");
+    }
+    for (const [auctionNumber, expectedBidIds, expectedDepositIds] of [
+        [18, [uid(G.bid, 1800)], [uid(G.deposit, 1800)]],
+        [19, [], []],
+    ]) {
+        const existing = await prisma.auction.findUnique({
+            where: { id: uid(G.auction, auctionNumber) },
+            include: { bids: { select: { id: true } }, deposits: { select: { id: true } } },
+        });
+        if (
+            existing &&
+            (
+                existing.status !== "ACTIVE" ||
+                existing.listingId !== uid(G.listing, 100 + auctionNumber) ||
+                existing.winnerBidId !== null ||
+                existing.offeredToBidId !== null ||
+                existing.bids.some(({ id }) => !expectedBidIds.includes(id)) ||
+                existing.deposits.some(({ id }) => !expectedDepositIds.includes(id))
+            )
+        ) {
+            throw new Error(`Requested auction fixture ${auctionNumber} has real activity; refusing to overwrite it.`);
+        }
+    }
+
     const BUY = Object.fromEntries(
         ["buyerA", "buyerB", "buyerC", "buyerD", "buyerE"].map((k) => [k, { c: C[k], u: U[k] }]),
     );
+    BUY.requestedWinner = { c: requestedWinner.company, u: requestedWinner };
 
     // ───────────────────────── Support team (separate table) ─────────────────────────
     const ST = {};
@@ -218,14 +272,15 @@ const main = async () => {
         wallets[C[key].id] = { id: w.id, balance: 0, locked: 0 };
     }
     let wtxSeq = 0;
-    const ledger = async (companyId, type, amount, balanceDelta, lockedDelta, links = {}, description = null, actorUserId = null) => {
+    const ledger = async (companyId, type, amount, balanceDelta, lockedDelta, links = {}, description = null, actorUserId = null, stableId = null) => {
         const w = wallets[companyId];
         w.balance += balanceDelta;
         w.locked += lockedDelta;
-        const n = ++wtxSeq;
+        const n = stableId ?? ++wtxSeq;
         await put("walletTransaction", uid(G.wtx, n), {
             walletId: w.id, type, amount, balanceAfter: w.balance, lockedBalanceAfter: w.locked,
-            idempotencyKey: `seed:wtx:${n}`, description, actorUserId, ...links,
+            idempotencyKey: stableId ? `seed:requested-auction:${stableId}` : `seed:wtx:${n}`,
+            description, actorUserId, ...links,
         });
     };
 
@@ -264,6 +319,17 @@ const main = async () => {
         main: { company: C.main, creator: U.owner, manager: U.seller, loc: { governorate: "Assiut", city: "Assiut", fullAddress: "Industrial Zone, Assiut, Egypt" } },
         delta: { company: C.delta, creator: U.deltaSeller, manager: U.deltaOwner, loc: { governorate: "Cairo", city: "10th of Ramadan", fullAddress: "Heavy Industrial Zone B2, 10th of Ramadan, Cairo" } },
         nile: { company: C.nile, creator: U.nileSeller, manager: U.nileOwner, loc: { governorate: "Alexandria", city: "Borg El Arab", fullAddress: "Borg El Arab Industrial City, Alexandria" } },
+        requestedOwner: {
+            company: requestedOwner.company,
+            creator: requestedOwner,
+            manager: requestedOwner,
+            loc: {
+                governorate: requestedOwner.company.city,
+                city: requestedOwner.company.city,
+                fullAddress: [requestedOwner.company.street, requestedOwner.company.city, requestedOwner.company.country]
+                    .filter(Boolean).join(", "),
+            },
+        },
     };
     const LM = {}; // listing meta by n
 
@@ -407,6 +473,22 @@ const main = async () => {
         { n: 16, seller: "main", cat: "Wood", img: "wood", title: "Live Pallet Wood Auction", total: 900, start: 30000, reserve: 32000, status: "ACTIVE", startsAt: ago(HOUR), endsAt: ahead(47 * HOUR),
             bids: [["buyerA", 31000, 30 * MIN], ["buyerB", 33000, 10 * MIN]], deposits: [["buyerA", "PAID"], ["buyerB", "PAID"]] },
         { n: 17, seller: "main", cat: "Glass", img: "glass", title: "Ended Glass Cullet Auction (No Sale)", total: 2200, start: 9000, reserve: 12000, status: "NO_SALE", ...ended(2), bids: [], deposits: [] },
+        {
+            n: 18, seller: "requestedOwner", cat: "Metals", img: "metal",
+            title: "Copper Scrap Auction - Requested Winner",
+            total: 1000, start: 10000, reserve: 12000, inc: 100, status: "ACTIVE",
+            startsAt: ago(HOUR), endInMinutes: 5,
+            depositAmount: calculateDeposit(10000), chargeWallet: true,
+            bids: [["requestedWinner", 12000, MIN]],
+            deposits: [["requestedWinner", "PAID"]],
+        },
+        {
+            n: 19, seller: "requestedOwner", cat: "Plastics", img: "plastic",
+            title: "PET Flakes Auction - Ready for Bidding",
+            total: 1000, start: 5000, reserve: null, inc: 100, status: "ACTIVE",
+            startsAt: ago(HOUR), endInMinutes: 10,
+            bids: [], deposits: [],
+        },
     ];
 
     for (const a of auctionDefs) {
@@ -416,16 +498,19 @@ const main = async () => {
             salesMethod: "AUCTION", status: a.listingStatus ?? "PUBLISHED",
             available: a.listingStatus === "SOLD" ? 0 : a.total, img: a.img,
         });
-        const deposit = Math.round(a.start * 0.075);
+        const deposit = a.depositAmount ?? Math.round(a.start * 0.075);
         const auctionId = uid(G.auction, a.n);
+        const endsAt = a.endInMinutes
+            ? new Date(Date.now() + a.endInMinutes * MIN)
+            : a.endsAt ?? null;
         await put("auction", auctionId, {
             listingId, startingPrice: a.start, reservePrice: a.reserve ?? null,
             minimumBidIncrement: calculateBidIncrement(a.start),
             durationDays: a.durationDays ?? 2,
             depositPercentage: 7.5, depositAmount: deposit, startsAt: a.startsAt ?? null,
             startedAt: a.startedAt ?? (a.status === "SCHEDULED" ? null : a.startsAt ?? null),
-            endsAt: a.endsAt ?? null,
-            originalEndsAt: a.originalEndsAt ?? a.endsAt ?? null, status: a.status, cancellationReason: a.cancel ?? null,
+            endsAt,
+            originalEndsAt: a.originalEndsAt ?? endsAt, status: a.status, cancellationReason: a.cancel ?? null,
             winnerPaymentDeadline: a.winnerDeadline ?? null, secondBidderPaymentDeadline: a.secondDeadline ?? null,
         });
 
@@ -436,12 +521,75 @@ const main = async () => {
             const wasPaid = ["PAID", "REFUNDED", "FORFEITED"].includes(status);
             await put("auctionDeposit", depId, {
                 auctionId, userId: b.u.id, companyId: b.c.id, amount: deposit, status,
-                paymentReference: wasPaid ? `seed:dep:${a.n}:${buyerKey}` : null,
-                paidAt: wasPaid ? ago(4 * DAY) : null,
+                paymentReference: a.chargeWallet && status === "PAID"
+                    ? `wallet:${depId}`
+                    : wasPaid ? `seed:dep:${a.n}:${buyerKey}` : null,
+                paidAt: wasPaid ? ago(a.chargeWallet ? MIN : 4 * DAY) : null,
                 refundedAt: status === "REFUNDED" ? ago(DAY) : null,
                 forfeitedAt: status === "FORFEITED" ? ago(DAY) : null,
             });
-            if (wasPaid) await ledger(b.c.id, "DEPOSIT_PAYMENT", deposit, -deposit, deposit, { auctionDepositId: depId }, "Auction deposit");
+            if (a.chargeWallet && status === "PAID") {
+                const buyerWallet = wallets[b.c.id];
+                if (buyerWallet) {
+                    if (buyerWallet.balance < deposit) {
+                        throw new Error(`The requested winner's seeded wallet needs at least ${deposit} BAME for the auction deposit.`);
+                    }
+                    await ledger(
+                        b.c.id, "DEPOSIT_PAYMENT", deposit, -deposit, 0,
+                        { auctionDepositId: depId }, "Requested auction participation deposit",
+                        b.u.id, 90000 + a.n * 10 + i,
+                    );
+                } else {
+                    const idempotencyKey = `seed:requested-auction:${a.n}:buyer-deposit`;
+                    await prisma.$transaction(async (tx) => {
+                        const existing = await tx.walletTransaction.findUnique({ where: { idempotencyKey } });
+                        if (existing) {
+                            const wallet = await tx.wallet.findUnique({ where: { companyId: b.c.id } });
+                            if (
+                                !wallet ||
+                                existing.walletId !== wallet.id ||
+                                existing.type !== "DEPOSIT_PAYMENT" ||
+                                Number(existing.amount) !== Number(deposit)
+                            ) {
+                                throw new Error("The existing requested-auction deposit transaction does not match this seed.");
+                            }
+                            return;
+                        }
+
+                        const wallet = await tx.wallet.findUnique({ where: { companyId: b.c.id } });
+                        if (!wallet) {
+                            throw new Error("The requested winner's company must have a wallet before seeding a paid deposit.");
+                        }
+                        const debit = await tx.wallet.updateMany({
+                            where: { id: wallet.id, balance: { gte: deposit } },
+                            data: { balance: { decrement: deposit } },
+                        });
+                        if (debit.count !== 1) {
+                            throw new Error(`The requested winner's wallet needs at least ${deposit} BAME for the auction deposit.`);
+                        }
+                        const updatedWallet = await tx.wallet.findUnique({ where: { id: wallet.id } });
+                        await tx.walletTransaction.create({
+                            data: {
+                                id: uid(G.wtx, 90000 + a.n * 10 + i),
+                                walletId: updatedWallet.id,
+                                type: "DEPOSIT_PAYMENT",
+                                amount: deposit,
+                                balanceAfter: updatedWallet.balance,
+                                idempotencyKey,
+                                description: "Requested auction participation deposit",
+                                actorUserId: b.u.id,
+                                auctionDepositId: depId,
+                            },
+                        });
+                    });
+                }
+                await ledger(
+                    C.platform.id, "ESCROW_LOCK", deposit, 0, deposit,
+                    { auctionDepositId: depId }, "Lock requested auction participation deposit",
+                    b.u.id, 91000 + a.n * 10 + i,
+                );
+            }
+            if (wasPaid && !a.chargeWallet) await ledger(b.c.id, "DEPOSIT_PAYMENT", deposit, -deposit, deposit, { auctionDepositId: depId }, "Auction deposit");
             if (status === "REFUNDED") await ledger(b.c.id, "DEPOSIT_REFUND", deposit, deposit, -deposit, { auctionDepositId: depId }, "Deposit refunded");
             if (status === "FORFEITED") await ledger(b.c.id, "DEPOSIT_FORFEITURE", deposit, 0, -deposit, { auctionDepositId: depId }, "Winner failed to pay");
         }
@@ -692,6 +840,14 @@ const main = async () => {
     // ───────────────────────── Persist final wallet balances ─────────────────────────
     for (const w of Object.values(wallets)) {
         await prisma.wallet.update({ where: { id: w.id }, data: { balance: w.balance, lockedBalance: w.locked } });
+    }
+
+    for (const [auctionNumber, minutes] of [[18, 5], [19, 10]]) {
+        const endsAt = new Date(Date.now() + minutes * MIN);
+        await prisma.auction.update({
+            where: { id: uid(G.auction, auctionNumber) },
+            data: { endsAt, originalEndsAt: endsAt },
+        });
     }
 
     // ───────────────────────── Summary ─────────────────────────

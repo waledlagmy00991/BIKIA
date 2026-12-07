@@ -28,6 +28,15 @@ All documented accounts use the password in [SEED_CREDENTIALS.md](./SEED_CREDENT
 
 The legacy fixture `owner.test@example.com` remains in `BIKIA Test Company` so existing local logins keep seeing the seeded listings.
 
+## Requested auction fixtures
+
+The seed also uses the existing `eslamnajm577@gmail.com` account and its company as seller; it does not change that user's profile or credentials. It creates two active auctions:
+
+- The first ends five minutes after the seed finishes and has one qualifying bid from `bca26945@gmail.com`. Its paid participation deposit is debited from that buyer company's wallet and locked in the platform wallet. The seed fails explicitly if the account/company is not eligible or the wallet cannot cover the deposit. The auction lifecycle worker selects the highest qualifying bid when the auction ends.
+- The second ends ten minutes after the seed finishes and has no bids or pre-paid deposit, so a buyer can join and bid normally. A company cannot bid on its own auction.
+
+The seed creates these fixtures only when both existing accounts are active, their companies are verified, and their companies differ. It refuses to overwrite either fixture after non-seed bids or lifecycle activity have been recorded. Since the winner's deposit affects a real wallet, review `Server/.env` and the target database before running `npm run seed`.
+
 ## Categories and listings
 
 The seed creates eight allowed categories: Metals, Plastics, Paper & Cardboard, Glass, Leather, Wood, Industrial Equipment, and Others.

@@ -4,7 +4,7 @@ import { PrismaClient } from "../generated/prisma/client.ts";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
-  max: Number(process.env.DB_POOL_MAX ?? 5),
+  max: Number(process.env.DB_POOL_MAX ?? 2),
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 10_000,
 }, {

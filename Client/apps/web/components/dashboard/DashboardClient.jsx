@@ -37,6 +37,7 @@ import DeliveryPickup from '../../../Dashboard/components/shared/sections/Delive
 import DashboardChats from '../chat/DashboardChats';
 import FavoritesGrid from '../../../Dashboard/components/shared/sections/Favourites/Favourites';
 import AdminAddresses from '../../../Dashboard/components/shared/sections/AdminAddresses/AdminAddresses';
+import NotificationsSection from './NotificationsSection';
 import PermissionsSection from '../../../Dashboard/components/shared/sections/Permissions/Permissions';
 import CompanyVerification from '../../../Dashboard/components/shared/sections/CompanyVerification/CompanyVerification';
 import { ConfirmDialog, Modal, Toast } from '../../../Dashboard/components/shared/sections/Orders/components/Feedback';
@@ -48,8 +49,8 @@ import SupportTicketsSection from '../../../Dashboard/components/roles/SupportDa
 import SupportInbox from '../../../Dashboard/components/roles/SupportDashboard/SupportInbox';
 import { SupportReviewAuctions, SupportReviewListings } from '../../../Dashboard/components/roles/SupportDashboard/SupportReviews';
 import BuyerSellerDashboard, { BuyerSellerOrdersView } from './BuyerSellerDashboard';
-import NotificationsSection from './NotificationsSection';
 import OrderPaymentGate from '@/components/orders/OrderPaymentGate';
+import { getBuyerAuctionSourceId, getBuyerOrderAction } from './buyer-order-utils';
 
 async function authHeaders() {
   const token = await ensureAccessToken();
@@ -796,12 +797,11 @@ const orderShipping = (request) => ({
 });
 
 function buildBuyerOrders(requests = [], auctionOrders = []) {
-  const auctionOrderIds = new Set(
-    auctionOrders.map((order) => String(order.sourceId ?? order.id ?? '')),
-  );
+  const auctionOrderIds = new Set(auctionOrders.map(getBuyerAuctionSourceId));
   const listingOrders = requests
     .filter((request) => !(request.auctionId && auctionOrderIds.has(String(request.auctionId))))
     .map((request) => {
+    const { kind, sourceId } = getBuyerOrderAction(request);
     const listingId = request.listingId ?? request.listing?.id ?? '';
     const quantity = request.acceptedQuantity ?? request.requestedQuantity ?? request.quantity;
     const unitPrice = request.acceptedUnitPrice
@@ -810,8 +810,8 @@ function buildBuyerOrders(requests = [], auctionOrders = []) {
       ?? request.listingPriceAtRequest;
     return {
       id: `order-${request.id}`,
-      sourceId: request.id,
-      kind: request.orderKind ?? 'listing',
+      sourceId,
+      kind,
       title: request.listingTitle ?? request.listing?.title ?? '',
       href: request.auctionId
         ? `/auctions/${encodeURIComponent(request.auctionId)}`
@@ -831,13 +831,14 @@ function buildBuyerOrders(requests = [], auctionOrders = []) {
     };
   });
   const wonAuctions = auctionOrders.map((order) => {
+    const auctionId = getBuyerAuctionSourceId(order);
     const record = requests.find(
-      (request) => request.auctionId && String(request.auctionId) === String(order.sourceId ?? order.id),
+      (request) => request.auctionId && String(request.auctionId) === auctionId,
     );
     return {
       ...order,
-      id: `auction-${order.sourceId ?? order.id}`,
-      sourceId: order.sourceId ?? order.id,
+      id: `auction-${auctionId}`,
+      sourceId: auctionId,
       kind: 'auction',
       status: String(order.status ?? '').toLowerCase(),
       image: order.image ?? record?.image ?? null,
@@ -2719,8 +2720,6 @@ function navItemsForRole(role) {
   return SUPPORT_NAV_ITEMS;
 }
 
-const EMPTY_SECTIONS = {};
-
 function isActive(item, pathname, activeSection) {
   if (item.section) return activeSection === item.section;
   const targets = item.match ?? [item.href];
@@ -2885,7 +2884,6 @@ export default function DashboardClient({
   const activeSection = navItems.some((item) => item.section === requestedSection)
     ? requestedSection
     : defaultSection;
-  const emptySection = EMPTY_SECTIONS[activeSection];
   const kind = roleKind(activeRole);
   const canEditBusiness = ['COMPANY_OWNER', 'OWNER_COMPANY', 'COMPANY_ADMIN', 'ADMIN_COMPANY'].includes(String(activeRole).trim().toUpperCase());
   const accountSettings = useMemo(() => {
@@ -3216,6 +3214,7 @@ export default function DashboardClient({
             {kind === 'SUPPORT' ? <SupportInbox t={t} language={lang} /> : <DashboardChats />}
           </DashboardView>
         )}
+        {activeSection === 'notifications' && <NotificationsSection />}
         {activeSection === 'profile' && (
           <DashboardView>
             <ProfileClient />
@@ -3231,17 +3230,9 @@ export default function DashboardClient({
             <PermissionsSection t={t} data={{ permissions: { members } }} showAdmins={showPermissionAdmins} currentUserId={clientProfile?.id ?? ''} loading={membersLoading} notice={permissionNotice} onRemoveMember={removeMember} onInviteMember={inviteMember} />
           </DashboardView>
         )}
-        {activeSection === 'notifications' && <NotificationsSection />}
         {activeSection === 'verification' && OWNER_ROLES.includes(activeRole) && (
           <DashboardView title={t('dash.nav.verification')}>
             <CompanyVerification lang={lang} hideTitle />
-          </DashboardView>
-        )}
-        {emptySection && (
-          <DashboardView title={t(emptySection)}>
-            <div className="db-centeredEmpty">
-              <EmptySection title={t(emptySection)} message={t('dash.common.noData')} t={t} />
-            </div>
           </DashboardView>
         )}
       </div>

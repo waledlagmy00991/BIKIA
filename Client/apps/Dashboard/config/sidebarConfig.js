@@ -52,6 +52,7 @@ const DASHBOARD_GROUPS = [
     sections: [
       section('overview', 'bd.nav.home', 'overview', SUPPORT_MENU_ROLES),
       section('tickets', 'sup.nav.tickets', 'tickets', SUPPORT_MENU_ROLES),
+      section('interests', 'sup.nav.interests', 'interests', SUPPORT_MENU_ROLES),
       section('mgmtUsers', 'sup.nav.mgmtUsers', 'users', SUPPORT_MENU_ROLES),
       section('mgmtCompanies', 'sup.nav.mgmtCompanies', 'companies', SUPPORT_MENU_ROLES),
       section('mgmtListings', 'sup.nav.mgmtListings', 'listings', SUPPORT_MENU_ROLES),

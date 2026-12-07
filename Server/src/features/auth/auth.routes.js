@@ -20,6 +20,12 @@ import updateProfileController from "./profile/update.profile.controller.js";
 import uploadAvatarController from "./profile/upload.avatar.controller.js";
 import { updateProfileSchema } from "./profile/profile.validator.js";
 import {
+  getProfileInterestsController,
+  requestProfileInterestController,
+  updateProfileInterestsController,
+} from "./profile/interests.controller.js";
+import { requestInterestSchema, updateInterestsSchema } from "./profile/interests.validator.js";
+import {
   listAddresses,
   createAddress,
   updateAddress,
@@ -55,6 +61,9 @@ router.get("/refresh-token", generateAccessTokenFromRefreshToken);
 router.get("/verify-email", verifyMailToken);
 router.get("/me", verifyAccessToken, meController);
 router.patch("/profile", verifyAccessToken, validateSchema(updateProfileSchema), updateProfileController);
+router.get("/profile/interests", verifyAccessToken, getProfileInterestsController);
+router.patch("/profile/interests", verifyAccessToken, validateSchema(updateInterestsSchema), updateProfileInterestsController);
+router.post("/profile/interests/requests", verifyAccessToken, validateSchema(requestInterestSchema), requestProfileInterestController);
 router.post(
   "/profile/avatar",
   verifyAccessToken,

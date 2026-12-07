@@ -31,6 +31,18 @@ export function updateProfile(payload) {
   return patch('/auth/profile', payload);
 }
 
+export function getProfileInterests() {
+  return get('/auth/profile/interests');
+}
+
+export function updateProfileInterests(payload) {
+  return patch('/auth/profile/interests', payload);
+}
+
+export function requestProfileInterest(name) {
+  return post('/auth/profile/interests/requests', { name });
+}
+
 export function updateCompanyProfile(payload) {
   return patch('/auth/company/profile', payload);
 }

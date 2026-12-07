@@ -400,6 +400,8 @@ export const ModelName = {
   Company: 'Company',
   CompanyDocument: 'CompanyDocument',
   User: 'User',
+  UserInterest: 'UserInterest',
+  InterestRequest: 'InterestRequest',
   Address: 'Address',
   Role: 'Role',
   Invitation: 'Invitation',
@@ -447,7 +449,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "companyDocument" | "user" | "address" | "role" | "invitation" | "listing" | "auction" | "bid" | "auctionDeposit" | "wallet" | "coinPurchase" | "walletTransaction" | "walletTransfer" | "inspectionRequest" | "order" | "conversation" | "chatMessage" | "orderDispute" | "supportTicket" | "supportTicketMessage" | "supportReport" | "disputeEvidence" | "supportNote" | "adminAuditLog" | "adminNotification" | "userNotification" | "listingHistory" | "listingMedia" | "purchaseRequest" | "listingDocument" | "supportTeam" | "listingReview" | "shippingRate" | "materialCategory"
+    modelProps: "company" | "companyDocument" | "user" | "userInterest" | "interestRequest" | "address" | "role" | "invitation" | "listing" | "auction" | "bid" | "auctionDeposit" | "wallet" | "coinPurchase" | "walletTransaction" | "walletTransfer" | "inspectionRequest" | "order" | "conversation" | "chatMessage" | "orderDispute" | "supportTicket" | "supportTicketMessage" | "supportReport" | "disputeEvidence" | "supportNote" | "adminAuditLog" | "adminNotification" | "userNotification" | "listingHistory" | "listingMedia" | "purchaseRequest" | "listingDocument" | "supportTeam" | "listingReview" | "shippingRate" | "materialCategory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -670,6 +672,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserInterest: {
+      payload: Prisma.$UserInterestPayload<ExtArgs>
+      fields: Prisma.UserInterestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserInterestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserInterestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>
+        }
+        findFirst: {
+          args: Prisma.UserInterestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserInterestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>
+        }
+        findMany: {
+          args: Prisma.UserInterestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>[]
+        }
+        create: {
+          args: Prisma.UserInterestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>
+        }
+        createMany: {
+          args: Prisma.UserInterestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserInterestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>[]
+        }
+        delete: {
+          args: Prisma.UserInterestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>
+        }
+        update: {
+          args: Prisma.UserInterestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserInterestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserInterestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserInterestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserInterestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserInterestPayload>
+        }
+        aggregate: {
+          args: Prisma.UserInterestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserInterest>
+        }
+        groupBy: {
+          args: Prisma.UserInterestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserInterestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserInterestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserInterestCountAggregateOutputType> | number
+        }
+      }
+    }
+    InterestRequest: {
+      payload: Prisma.$InterestRequestPayload<ExtArgs>
+      fields: Prisma.InterestRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InterestRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InterestRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.InterestRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InterestRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>
+        }
+        findMany: {
+          args: Prisma.InterestRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>[]
+        }
+        create: {
+          args: Prisma.InterestRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>
+        }
+        createMany: {
+          args: Prisma.InterestRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InterestRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.InterestRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>
+        }
+        update: {
+          args: Prisma.InterestRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.InterestRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InterestRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InterestRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.InterestRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterestRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.InterestRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInterestRequest>
+        }
+        groupBy: {
+          args: Prisma.InterestRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterestRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InterestRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterestRequestCountAggregateOutputType> | number
         }
       }
     }
@@ -3141,6 +3291,32 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const UserInterestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  categoryId: 'categoryId',
+  createdAt: 'createdAt'
+} as const
+
+export type UserInterestScalarFieldEnum = (typeof UserInterestScalarFieldEnum)[keyof typeof UserInterestScalarFieldEnum]
+
+
+export const InterestRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  status: 'status',
+  categoryId: 'categoryId',
+  reviewNote: 'reviewNote',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterestRequestScalarFieldEnum = (typeof InterestRequestScalarFieldEnum)[keyof typeof InterestRequestScalarFieldEnum]
+
+
 export const AddressScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -3837,6 +4013,20 @@ export type ListEnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'InterestRequestStatus'
+ */
+export type EnumInterestRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterestRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'InterestRequestStatus[]'
+ */
+export type ListEnumInterestRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InterestRequestStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -4381,6 +4571,8 @@ export type GlobalOmitConfig = {
   company?: Prisma.CompanyOmit
   companyDocument?: Prisma.CompanyDocumentOmit
   user?: Prisma.UserOmit
+  userInterest?: Prisma.UserInterestOmit
+  interestRequest?: Prisma.InterestRequestOmit
   address?: Prisma.AddressOmit
   role?: Prisma.RoleOmit
   invitation?: Prisma.InvitationOmit

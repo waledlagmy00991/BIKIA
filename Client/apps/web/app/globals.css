@@ -2198,3 +2198,60 @@ html[lang="ar"] .brand-run-ar { display: block }
 
 /* end reduced motion */
 /* end responsive */
+
+.lf-interests {
+    margin-bottom: 14px
+}
+
+.lf-interests .lf-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--ink)
+}
+
+.lf-interest-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.lf-chip {
+    height: 36px;
+    padding-inline: 14px;
+    border-radius: 999px;
+    border: 1px solid var(--field-line);
+    background: var(--field-bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s
+}
+
+.lf-chip:hover:not(:disabled) {
+    border-color: var(--field-line-hover)
+}
+
+.lf-chip-on {
+    border-color: var(--neon);
+    background: rgba(111, 207, 63, .14);
+    color: var(--neon)
+}
+
+.lf-chip:disabled {
+    opacity: .6;
+    cursor: default
+}
+
+.lf-interests input[type=text] {
+    margin-top: 10px;
+    padding-inline: 14px
+}
+
+.lf-interests .lf-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--ink-soft, #7d8fb3)
+}

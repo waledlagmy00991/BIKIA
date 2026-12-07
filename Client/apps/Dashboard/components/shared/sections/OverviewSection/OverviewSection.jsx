@@ -275,6 +275,128 @@ function OverviewPerformanceChart({ stats, t, language }) {
   );
 }
 
+const DONUT_R = 58;
+const DONUT_C = 2 * Math.PI * DONUT_R;
+const DONUT_SIZE = 190;
+const DONUT_CENTER = DONUT_SIZE / 2;
+
+const DONUT_SEGMENTS = [
+  { key: 'pending', statuses: ['pending'], color: '#d9a84e', labelKey: 'bd.status.pending' },
+  { key: 'processing', statuses: ['accepted'], color: '#6ba7e8', labelKey: 'bd.status.processing' },
+  { key: 'completed', statuses: ['paid'], color: '#4cae7f', labelKey: 'bd.status.completed' },
+  { key: 'rejected', statuses: ['rejected'], color: '#e0655f', labelKey: 'bd.status.rejected' },
+  { key: 'cancelled', statuses: ['cancelled', 'expired'], color: '#9aa5b8', labelKey: 'bd.status.cancelled' },
+];
+
+function buildDonutSegments(stats) {
+  const requests = [...(stats?.buyerRequests ?? []), ...(stats?.sellerRequests ?? [])];
+  const counts = Object.fromEntries(DONUT_SEGMENTS.map((seg) => [seg.key, 0]));
+  for (const request of requests) {
+    const status = String(request?.status ?? '');
+    const segment = DONUT_SEGMENTS.find((seg) => seg.statuses.includes(status));
+    if (segment) counts[segment.key] += 1;
+  }
+  const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+  if (total === 0) return { segments: [], total: 0 };
+  let offset = 0;
+  const segments = DONUT_SEGMENTS
+    .filter((seg) => counts[seg.key] > 0)
+    .map((seg) => {
+      const fraction = counts[seg.key] / total;
+      const item = {
+        ...seg,
+        count: counts[seg.key],
+        pct: Math.round(fraction * 1000) / 10,
+        dash: `${fraction * DONUT_C} ${DONUT_C}`,
+        offset: -offset * DONUT_C,
+      };
+      offset += fraction;
+      return item;
+    });
+  return { segments, total };
+}
+
+function OrderStatusDonut({ stats, t, language }) {
+  const { segments, total } = useMemo(() => buildDonutSegments(stats), [stats]);
+  const locale = language === 'ar' ? 'ar-EG' : 'en-US';
+  const pctFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const countFmt = new Intl.NumberFormat(locale);
+  const available = Boolean(
+    stats?.availability?.orders || stats?.availability?.buyerOrders || stats?.availability?.sellerOrders,
+  );
+
+  return (
+    <section className="seller-panel bikia-donut" aria-label={t('bd.donut.title')}>
+      <div className="bikia-ov-chartHead">
+        <div>
+          <h2>{t('bd.donut.title')}</h2>
+          <p>{t('bd.donut.sub')}</p>
+        </div>
+      </div>
+      {!available || total === 0 ? (
+        <p className="bikia-ov-empty">{t('bd.donut.empty')}</p>
+      ) : (
+        <div className="bikia-donutBody">
+          <div dir="ltr" className="bikia-donutChart">
+            <svg viewBox={`0 0 ${DONUT_SIZE} ${DONUT_SIZE}`} role="img" aria-label={t('bd.donut.title')}>
+              <circle
+                cx={DONUT_CENTER}
+                cy={DONUT_CENTER}
+                r={DONUT_R}
+                fill="none"
+                stroke="var(--line, #e5e9f2)"
+                strokeWidth="14"
+              />
+              <g transform={`rotate(-90 ${DONUT_CENTER} ${DONUT_CENTER})`}>
+                {segments.map((seg) => (
+                  <circle
+                    key={seg.key}
+                    cx={DONUT_CENTER}
+                    cy={DONUT_CENTER}
+                    r={DONUT_R}
+                    fill="none"
+                    stroke={seg.color}
+                    strokeWidth="14"
+                    strokeDasharray={seg.dash}
+                    strokeDashoffset={seg.offset}
+                    strokeLinecap="butt"
+                  />
+                ))}
+              </g>
+              <text
+                x={DONUT_CENTER}
+                y={DONUT_CENTER - 4}
+                textAnchor="middle"
+                className="bikia-donutTotal"
+              >
+                {countFmt.format(total)}
+              </text>
+              <text
+                x={DONUT_CENTER}
+                y={DONUT_CENTER + 16}
+                textAnchor="middle"
+                className="bikia-donutLabel"
+              >
+                {t('bd.donut.total')}
+              </text>
+            </svg>
+          </div>
+          <ul className="bikia-donutLegend">
+            {segments.map((seg) => (
+              <li key={seg.key}>
+                <i style={{ background: seg.color }} aria-hidden="true" />
+                <span className="bikia-donutName">{t(seg.labelKey)}</span>
+                <b>{countFmt.format(seg.count)}</b>
+                <span className="bikia-donutPct">{pctFmt.format(seg.pct)}%</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function OverviewSection({ t, role = 'SELLER', data = null, stats: propStats = null, language = 'en', onSelectCard }) {
   const initialStats = propStats ?? data?.overview?.statsData ?? (data?.orders ? data : null);
   const [liveStats, setLiveStats] = useState(initialStats);
@@ -357,7 +479,10 @@ export default function OverviewSection({ t, role = 'SELLER', data = null, stats
           />
         )}
       </section>
-      <OverviewPerformanceChart stats={liveStats} t={t} language={language} />
+      <div className="bikia-ov-bottom">
+        <OverviewPerformanceChart stats={liveStats} t={t} language={language} />
+        <OrderStatusDonut stats={liveStats} t={t} language={language} />
+      </div>
     </div>
   );
 }

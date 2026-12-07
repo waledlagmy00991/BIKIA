@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ACCOUNT_FIELDS, COMPANY_FIELDS, firstErrors, registerSchema } from '@/lib/auth/auth-schema';
 import { registerAccount } from '@/lib/auth/auth-service';
+import { getCategories } from '@/api/listings';
 import { acceptInvitation, completeInvitation } from '@/api/invitations';
 import { setAccessToken } from '@/api/client';
 import { writeProfileUpdate } from '@/lib/profile-update';
@@ -65,6 +66,8 @@ const EMPTY = {
   city: '',
   street: '',
   description: '',
+  interestIds: [],
+  customInterest: '',
 };
 
 export default function RegisterForm({ lang = 'en', onBack }) {
@@ -91,6 +94,8 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
     city: useRef(null),
     street: useRef(null),
     description: useRef(null),
+    interestIds: useRef(null),
+    customInterest: useRef(null),
   };
   const id = useId();
   const [v, setV] = useState(EMPTY);
@@ -101,6 +106,7 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
   const [formError, setFormError] = useState(null);
   const [status, setStatus] = useState('idle');
   const [invite, setInvite] = useState(null);
+  const [categories, setCategories] = useState([]);
   const doneRef = useRef(null);
   const busy = status !== 'idle';
   const inviteMode = invite?.status === 'ready';
@@ -115,6 +121,33 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
   }, [v, submitted, step]);
 
   const t = (key) => translate(lang, key);
+
+  useEffect(() => {
+    let alive = true;
+    getCategories()
+      .then((res) => {
+        if (alive && Array.isArray(res?.data)) setCategories(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const toggleInterest = (categoryId) => {
+    setV((prev) => {
+      const current = Array.isArray(prev.interestIds) ? prev.interestIds : [];
+      const next = current.includes(categoryId)
+        ? current.filter((id) => id !== categoryId)
+        : [...current, categoryId];
+      return { ...prev, interestIds: next };
+    });
+    setServer((prev) => ({ ...prev, interestIds: undefined, customInterest: undefined }));
+    setFormError(null);
+  };
+
+  const [otherOpen, setOtherOpen] = useState(false);
+  const otherSelected = otherOpen || Boolean(v.customInterest?.trim());
 
   useEffect(() => {
     let token = new URLSearchParams(window.location.search).get('invitation');
@@ -196,7 +229,7 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
 
     if (bad) {
       setSubmitted(true);
-      refs[bad].current?.focus();
+      refs[bad]?.current?.focus();
       return;
     }
     setFormError(null);
@@ -213,7 +246,7 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
     const bad = inviteMode ? null : COMPANY_FIELDS.find((k) => local[k]);
 
     if (bad) {
-      refs[bad].current?.focus();
+      refs[bad]?.current?.focus();
       return;
     }
 
@@ -420,6 +453,61 @@ export function RegisterFormBody({ onDone, onBack, lang = 'en' }) {
             <TextField id={`${id}-ci`} name="address-level2" label={t('register.city')} icon="pin" placeholder={t('register.ph.city')} autoComplete="address-level2" autoCapitalize="words" lang={lang} {...field('city')} />
             <TextField id={`${id}-st`} name="address-line1" label={t('register.street')} icon="road" placeholder={t('register.ph.street')} autoComplete="address-line1" autoCapitalize="words" lang={lang} {...field('street')} />
             <TextAreaField id={`${id}-de`} name="description" label={t('register.description')} placeholder={t('register.ph.description')} {...field('description')} />
+
+            <div className="lf-interests" ref={refs.interestIds} tabIndex={-1}>
+              <span className="lf-label">{t('register.interests')}</span>
+              <div className="lf-interest-chips" role="group" aria-label={t('register.interests')}>
+                {categories.map((cat) => {
+                  const selected = (v.interestIds ?? []).includes(cat.id);
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`lf-chip${selected ? ' lf-chip-on' : ''}`}
+                      aria-pressed={selected}
+                      disabled={busy}
+                      onClick={() => toggleInterest(cat.id)}
+                    >
+                      {cat.name}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  className={`lf-chip${otherSelected ? ' lf-chip-on' : ''}`}
+                  aria-pressed={otherSelected}
+                  disabled={busy}
+                  onClick={() => {
+                    setOtherOpen((open) => {
+                      const next = !open;
+                      if (!next) set('customInterest')('');
+                      else setTimeout(() => refs.customInterest.current?.focus(), 0);
+                      return next;
+                    });
+                  }}
+                >
+                  {t('register.interestOther')}
+                </button>
+              </div>
+              {otherSelected && (
+                <input
+                  ref={refs.customInterest}
+                  className="lf-input"
+                  type="text"
+                  value={v.customInterest}
+                  onChange={(e) => set('customInterest')(e.target.value)}
+                  onBlur={blur('customInterest')}
+                  maxLength={120}
+                  placeholder={t('register.interestOtherPh')}
+                  disabled={busy}
+                  lang={lang}
+                />
+              )}
+              {(shown('interestIds') || shown('customInterest')) && (
+                <span className="lf-err" role="alert">{shown('interestIds') || shown('customInterest')}</span>
+              )}
+              <p className="lf-hint">{t('register.interestsHint')}</p>
+            </div>
 
             <div className="lf-step-actions">
               <FlairButton type="button" className="lf-submit lf-back" onClick={() => { setFormError(null); setStep(1); }} disabled={busy}>

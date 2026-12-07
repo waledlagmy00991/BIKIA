@@ -4,6 +4,7 @@ import { sectionEmptyMessage } from '../../../config/dashboardConfig';
 import { ManagementPanel } from '../WebsiteAdminDashboard/WebsiteAdminDashboard';
 import SupportOverview from './SupportOverview';
 import SupportTickets from './SupportTickets';
+import SupportInterests from './SupportInterests';
 import './support.css';
 
 const MGMT_SECTIONS = {
@@ -33,6 +34,14 @@ export default function SupportDashboard({ title, activeSection, t, language, on
           focusTicket={focusTicket}
           onFocusHandled={() => setFocusTicket(null)}
         />
+      </DashboardSection>
+    );
+  }
+
+  if (activeSection === 'interests') {
+    return (
+      <DashboardSection title={title}>
+        <SupportInterests t={t} language={language} />
       </DashboardSection>
     );
   }

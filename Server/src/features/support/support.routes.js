@@ -43,6 +43,11 @@ import {
     addSupportTicketInternalNoteController,
 } from "./support.controller.js";
 
+import {
+    listInterestRequestsController,
+    reviewInterestRequestController,
+} from "../interests/interest.controller.js";
+
 const router = Router();
 router.use(verifyAccessToken);
 
@@ -96,6 +101,9 @@ staffRouter.get("/reports", listSupportReportsController);
 staffRouter.patch("/reports/:reportId/review", reviewSupportReportController);
 staffRouter.post("/reports/:reportId/escalate", escalateReportController);
 staffRouter.post("/reports/:reportId/notes", addReportNoteController);
+
+staffRouter.get("/interest-requests", listInterestRequestsController);
+staffRouter.post("/interest-requests/:id/review", reviewInterestRequestController);
 
 staffRouter.get("/users/:userId", getSupportUserController);
 staffRouter.get("/companies/:companyId", getSupportCompanyController);

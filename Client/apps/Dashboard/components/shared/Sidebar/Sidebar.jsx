@@ -38,6 +38,8 @@ const ICON_PATHS = {
     "M9 11l3 3 8-8 M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9",
   verification:
     "M12 3 4 6v6c0 4.6 3.4 8 8 9 4.6-1 8-4.4 8-9V6l-8-3z M9 12l2 2 4-4",
+  interests:
+    "M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z M7.5 7.5h.01",
 };
 
 function SidebarIcon({ name, size = 20 }) {
@@ -72,6 +74,7 @@ const ICONS = {
   notifications: "notifications",
   permissions: "permissions",
   tickets: "tickets",
+  interests: "interests",
   users: "users",
   companies: "companies",
   requests: "requests",

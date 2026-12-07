@@ -9,6 +9,15 @@
 * 🟢 You can import this file directly.
 */
 
+export const InterestRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type InterestRequestStatus = (typeof InterestRequestStatus)[keyof typeof InterestRequestStatus]
+
+
 export const CompanyDocumentType = {
   COMMERCIAL_REGISTRATION: 'COMMERCIAL_REGISTRATION',
   TAX_REGISTRATION: 'TAX_REGISTRATION'

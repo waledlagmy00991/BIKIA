@@ -54,6 +54,8 @@ export const ModelName = {
   Company: 'Company',
   CompanyDocument: 'CompanyDocument',
   User: 'User',
+  UserInterest: 'UserInterest',
+  InterestRequest: 'InterestRequest',
   Address: 'Address',
   Role: 'Role',
   Invitation: 'Invitation',
@@ -163,6 +165,32 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const UserInterestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  categoryId: 'categoryId',
+  createdAt: 'createdAt'
+} as const
+
+export type UserInterestScalarFieldEnum = (typeof UserInterestScalarFieldEnum)[keyof typeof UserInterestScalarFieldEnum]
+
+
+export const InterestRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  status: 'status',
+  categoryId: 'categoryId',
+  reviewNote: 'reviewNote',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterestRequestScalarFieldEnum = (typeof InterestRequestScalarFieldEnum)[keyof typeof InterestRequestScalarFieldEnum]
 
 
 export const AddressScalarFieldEnum = {

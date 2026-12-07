@@ -18,6 +18,7 @@ export function getNotificationHref(notification) {
   if (resourceType === 'listing') return `/listings/${id}`;
   if (resourceType === 'company') return `/companies/${id}`;
   if (resourceType === 'order' && type === 'chat_message_received') return `/dashboard/chats/${id}`;
+  if (type === 'interest_approved' || type === 'interest_rejected') return '/dashboard?section=profile';
   if (['order', 'orderdispute', 'purchaserequest', 'inspectionrequest', 'dispute'].includes(resourceType)) {
     return '/dashboard?section=orders';
   }

@@ -63,6 +63,18 @@ const templates = Object.freeze({
         ar: { title: "تقرير الفحص جاهز", message: "أصبح تقرير الفحص متاحًا لك." },
         en: { title: "Inspection report ready", message: "Your inspection report is now available." },
     },
+    INTEREST_REQUEST_CREATED: {
+        ar: { title: "طلب اهتمام جديد", message: "قام أحد المستخدمين بطلب إضافة اهتمام جديد يحتاج إلى مراجعة." },
+        en: { title: "New interest request", message: "A user requested a new interest that needs review." },
+    },
+    INTEREST_APPROVED: {
+        ar: { title: "تمت الموافقة على اهتمامك", message: "وافقت الإدارة على اهتمامك وأصبح متاحًا في المنصة." },
+        en: { title: "Interest approved", message: "Your interest was approved and is now available on the platform." },
+    },
+    INTEREST_REJECTED: {
+        ar: { title: "تم رفض طلب الاهتمام", message: "لم تتم الموافقة على الاهتمام الذي طلبته." },
+        en: { title: "Interest request rejected", message: "Your requested interest was not approved." },
+    },
 });
 
 const getNotificationTemplate = (type, language = "en") => {

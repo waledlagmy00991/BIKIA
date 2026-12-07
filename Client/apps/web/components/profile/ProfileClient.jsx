@@ -7,6 +7,7 @@ import FlairButton from '@bikia/ui/FlairButton';
 import { ensureAccessToken } from '@/api/client';
 import {
   getAddresses,
+  getProfileInterests,
   getSession,
   setDefaultAddress,
   updateCompanyProfile,
@@ -18,6 +19,7 @@ import { governoratesFor } from '@bikia/i18n/dictionaries';
 import { writeProfileUpdate } from '@/lib/profile-update';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import ActivityHeatmap from './ActivityHeatmap';
+import InterestsManager from './InterestsManager';
 import {
   AboutSection,
   fmtDate,
@@ -59,6 +61,7 @@ export default function ProfileClient() {
   const [notice, setNotice] = useState({ kind: '', text: '' });
   const [companyNotice, setCompanyNotice] = useState({ kind: '', text: '' });
   const [addresses, setAddresses] = useState([]);
+  const [interestNames, setInterestNames] = useState('');
   const [addressBusy, setAddressBusy] = useState(false);
   const fileRef = useRef(null);
 
@@ -68,11 +71,15 @@ export default function ProfileClient() {
       router.replace('/login?next=/dashboard?section=profile');
       return;
     }
-    Promise.all([getSession(), getMyProfileSummary().catch(() => null)])
-      .then(([sessionRes, summaryRes]) => {
+    Promise.all([getSession(), getMyProfileSummary().catch(() => null), getProfileInterests().catch(() => null)])
+      .then(([sessionRes, summaryRes, interestsRes]) => {
         const user = sessionRes?.data?.user ?? sessionRes?.data ?? null;
         const comp = sessionRes?.data?.company ?? user?.company ?? null;
         const summary = summaryRes?.data ?? null;
+        const interestCats = interestsRes?.data?.categories;
+        if (Array.isArray(interestCats) && interestCats.length) {
+          setInterestNames(interestCats.map((item) => item.name).join('، '));
+        }
         setState({ status: 'done', me: user, company: comp, summary });
         if (user) {
           setForm({
@@ -228,7 +235,6 @@ export default function ProfileClient() {
       await updateProfile({
         name: form.name.trim(),
         bio: form.bio.trim(),
-        interests: form.interests.trim(),
       });
       setState((st) => ({
         ...st,
@@ -237,7 +243,6 @@ export default function ProfileClient() {
               ...st.me,
               name: form.name.trim(),
               bio: form.bio.trim() || null,
-              interests: form.interests.trim() || null,
             }
           : st.me,
       }));
@@ -285,7 +290,8 @@ export default function ProfileClient() {
   const teamMembers = summary?.teamMembers ?? [];
   const heatmap = summary?.activityHeatmap ?? [];
   const locationText = [company?.city, company?.country].filter(Boolean).join(', ');
-  const interests = String(me.interests ?? '')
+  const interestsSource = interestNames || String(me.interests ?? '');
+  const interests = interestsSource
     .split(/[،,]/)
     .map((i) => i.trim())
     .filter(Boolean);
@@ -456,7 +462,7 @@ export default function ProfileClient() {
                   </label>
                   <label className="seller-field">
                     <span>{t('prof.interests')}</span>
-                    <input type="text" value={form.interests} onChange={set('interests')} maxLength={300} placeholder={t('prof.interestsPh')} />
+                    <InterestsManager t={t} onChange={setInterestNames} />
                   </label>
                 </div>
                 <label className="seller-field">

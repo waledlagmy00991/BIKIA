@@ -70,6 +70,8 @@ export const COMPANY_FIELDS = [
   'city',
   'street',
   'description',
+  'interestIds',
+  'customInterest',
 ];
 
 const phone = (what) =>
@@ -96,8 +98,14 @@ export const registerSchema = z
     city: requiredText('city', 60),
     street: requiredText('street', 160),
     description: z.string().trim().max(1000, 'That description is too long.').optional().default(''),
+    interestIds: z.array(z.string()).optional().default([]),
+    customInterest: z.string().trim().max(120, 'That interest is too long.').optional().default(''),
   })
-  .refine(matching, mismatch);
+  .refine(matching, mismatch)
+  .refine((data) => data.interestIds.length > 0 || data.customInterest.trim().length >= 2, {
+    path: ['interestIds'],
+    message: 'Select at least one interest.',
+  });
 
 export const forgotSchema = z.object({ email });
 

@@ -80,6 +80,7 @@ function notifKind(notification) {
   const value = String(notification?.type ?? '').toUpperCase();
   const resourceType = String(notification?.resourceType ?? '').toLowerCase();
   if (value.includes('CHAT')) return 'chat';
+  if (value.startsWith('INTEREST_REQUEST')) return 'support';
   if (notification?.support || value.includes('SUPPORT') || ['supportticket', 'supportreport'].includes(resourceType)) return 'support';
   if (value.includes('AUCTION')) return 'auction';
   if (value.includes('SHIPPING') || value.includes('DELIVERY')) return 'shipping';

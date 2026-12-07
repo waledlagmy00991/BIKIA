@@ -17,6 +17,8 @@ const COLUMNS = [
     links: [
       { href: '/listings', label: 'nav.listings' },
       { href: '/auctions', label: 'nav.auctions' },
+      { href: '/terms-and-conditions', label: 'terms.footerLink' },
+      { href: '/privacy-policy', label: 'privacy.footerLink' },
     ],
   },
 ];

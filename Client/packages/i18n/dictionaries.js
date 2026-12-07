@@ -1,5 +1,10 @@
+import { termsMessages } from './terms-messages.js';
+import { privacyMessages } from './privacy-messages.js';
+
 export const dictionaries = {
   en: {
+    ...termsMessages.en,
+    ...privacyMessages.en,
     'common.loading': 'Loading…',
     'common.refresh': 'Refresh data',
     'nav.main': 'Main navigation',
@@ -2371,6 +2376,8 @@ export const dictionaries = {
     'sup.rv.auctionStatus.CANCELLED': 'Cancelled',
   },
   ar: {
+    ...termsMessages.ar,
+    ...privacyMessages.ar,
     'common.loading': 'جاري التحميل…',
     'common.refresh': 'تحديث البيانات',
     'nav.main': 'التنقل الرئيسي',

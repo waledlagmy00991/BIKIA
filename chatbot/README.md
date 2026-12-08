@@ -11,6 +11,11 @@ python run_service.py
 
 Listens on `127.0.0.1:8080` by default.
 
+No install step: Python 3.10+ and the standard library only.
+
+`ffmpeg` is needed only for video listings. It is resolved from `PATH`; when it is missing,
+videos are marked unverified instead of failing the request. Photo listings need nothing.
+
 ## Configuration
 
 Nothing has to be set to run it: both key files are committed in this repository and every URL has a default.
@@ -45,6 +50,9 @@ POST /listing/publish   {"user_id", "draft_id", "token", "access_token"}
 
 `account` carries the signed-in user: `{"user_id", "roles", "company_id", "token"}`. The token
 is used per call and never stored.
+
+No CORS headers are sent, so calls have to come from the platform server, not from a browser
+page.
 
 This folder is the runtime only: no tests, no training scripts, no fixtures. The test suite and the
 measurement scripts live outside it.

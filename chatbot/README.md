@@ -11,6 +11,11 @@ python run_service.py
 
 Listens on `127.0.0.1:8080` by default.
 
+No install step: Python 3.10+ and the standard library only.
+
+`ffmpeg` is needed only for video listings. It is resolved from `PATH`; when it is missing,
+videos are marked unverified instead of failing the request. Photo listings need nothing.
+
 ## Configuration
 
 Only the two key files are required. Every URL has a default, so nothing else has to be set.
@@ -32,7 +37,20 @@ Only the two key files are required. Every URL has a default, so nothing else ha
 
 The bot talks to their backend at `BIKIA_API_URL` and every route sits under `/api` (`/api/listings`, `/api/chats`, and so on). If their Server runs on another port, set `PORT` there and `BIKIA_API_URL` here to the same number.
 
-Keys are read from files at runtime and are never part of this repository.
+Both key variables take an absolute path to a file whose whole content is the single key line.
+There is no default path and no folder is scanned. Example values:
+
+```
+AI_API_KEY_FILE=C:\barter\keys\ai.key
+LLM_API_KEY_FILE=C:\barter\keys\llm.key
+```
+
+`AI_API_KEY_FILE` enables the listing image check and semantic listing search.
+`LLM_API_KEY_FILE` enables model-written phrasing; without it replies come from the built-in
+templates.
+
+Keys are read from files at runtime and are never part of this repository, which ignores only
+`.env` and `.env.*`. The key files belong outside it.
 
 ## Endpoints
 
@@ -45,6 +63,9 @@ POST /listing/publish   {"user_id", "draft_id", "token", "access_token"}
 
 `account` carries the signed-in user: `{"user_id", "roles", "company_id", "token"}`. The token
 is used per call and never stored.
+
+No CORS headers are sent, so calls have to come from the platform server, not from a browser
+page.
 
 This folder is the runtime only: no tests, no training scripts, no fixtures. The test suite and the
 measurement scripts live outside it.

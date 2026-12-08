@@ -1,0 +1,3379 @@
+{
+  "version": 2,
+  "generated_from": {
+    "repo": "es1amnagm/BIKIA",
+    "branch": "bikia-mern",
+    "read_at": "2026-12-08",
+    "read_with": "github get-file-content and search-code through the connected GitHub account",
+    "files": [
+      "Server/src/app.js",
+      "Server/src/features/auth/auth.routes.js",
+      "Server/src/features/auth/me/me.controller.js",
+      "Server/src/features/Listing/listing.routes.js",
+      "Server/src/features/Listing/create/listing.validator.js",
+      "Server/src/features/Listing/create/listing.service.js",
+      "Server/src/features/Listing/read/listing.read.service.js",
+      "Server/src/features/purchaseRequest/purchase.request.routes.js",
+      "Server/src/features/invitation/invitation.routes.js",
+      "Server/src/features/admin/admin.routes.js",
+      "Server/src/features/admin/category/material.category.routes.js",
+      "Server/prisma/schema.prisma"
+    ],
+    "not_mounted": [],
+    "absent": [
+      "no seller-facing route pauses a listing: the only writer of ListingStatus.PAUSED is the admin review route with decision REQUEST_CHANGES, and nothing un-pauses a listing",
+      "pay_purchase_request exists on bikia-mern (PATCH /api/purchase-requests/{requestId}/pay) but is deliberately not a bot action: it moves money",
+      "auction routes are mounted on bikia-mern (app.js mounts /api/auctions) and are out of scope for this registry, which is scoped to buyers, sellers and company owners",
+      "no route edits a listing's media after creation, so an update cannot swap photos or videos"
+    ]
+  },
+  "roles": [
+    "BUYER",
+    "SELLER",
+    "ADMIN",
+    "OWNER",
+    "SUPPORT_TEAM",
+    "SITE_ADMIN"
+  ],
+  "actions": [
+    {
+      "name": "whoami",
+      "summary_ar": "يعرض بيانات الحساب والشركة والأدوار",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/auth/auth.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [],
+      "effects_ar": "قراءة بيانات الحساب"
+    },
+    {
+      "name": "list_categories",
+      "summary_ar": "يعرض تصنيفات الخامات المتاحة للإعلانات",
+      "method": "GET",
+      "path": "/api/listings/categories",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route, no token needed",
+        "returns only categories whose eligibility is ALLOWED and that are active"
+      ],
+      "effects_ar": "قراءة التصنيفات"
+    },
+    {
+      "name": "create_listing",
+      "summary_ar": "ينشئ إعلان خامة جديد",
+      "method": "POST",
+      "path": "/api/listings",
+      "write": true,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "required": [
+        "title",
+        "description",
+        "type",
+        "price",
+        "totalQuantity",
+        "unit",
+        "condition",
+        "governorate",
+        "city",
+        "fullAddress",
+        "shippingResponsibility",
+        "categoryName"
+      ],
+      "optional": [
+        "minimumOrderQuantity",
+        "storageRequirements",
+        "defects",
+        "specifications",
+        "salesMethod"
+      ],
+      "any_of": [],
+      "params": {
+        "title": {
+          "type": "text",
+          "ar": "عنوان الإعلان",
+          "ask_ar": "عنوان الإعلان إيه؟"
+        },
+        "description": {
+          "type": "text",
+          "ar": "الوصف",
+          "min_length": 30,
+          "ask_ar": "اكتب وصف للخامة (٣٠ حرف على الأقل)؟"
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "FIXED",
+            "DYNAMIC"
+          ],
+          "ar": "نوع الإعلان",
+          "ask_ar": "الإعلان سعر ثابت ولا سعر متغير؟"
+        },
+        "price": {
+          "type": "number",
+          "min": 0.01,
+          "ar": "السعر",
+          "ask_ar": "السعر كام؟"
+        },
+        "totalQuantity": {
+          "type": "number",
+          "min": 0.01,
+          "ar": "الكمية الكلية",
+          "ask_ar": "الكمية الكلية قد إيه؟"
+        },
+        "minimumOrderQuantity": {
+          "type": "number",
+          "min": 0.01,
+          "ar": "أقل كمية للطلب",
+          "ask_ar": "أقل كمية للطلب قد إيه؟"
+        },
+        "unit": {
+          "type": "text",
+          "ar": "الوحدة",
+          "ask_ar": "الوحدة إيه (طن، كجم، متر)؟"
+        },
+        "condition": {
+          "type": "text",
+          "ar": "حالة الخامة",
+          "ask_ar": "حالة الخامة إيه (جديد، مستعمل، سكراب)؟"
+        },
+        "governorate": {
+          "type": "text",
+          "ar": "المحافظة",
+          "ask_ar": "المحافظة إيه؟"
+        },
+        "city": {
+          "type": "text",
+          "ar": "المدينة",
+          "ask_ar": "المدينة إيه؟"
+        },
+        "fullAddress": {
+          "type": "text",
+          "ar": "العنوان",
+          "ask_ar": "العنوان بالتفصيل؟"
+        },
+        "shippingResponsibility": {
+          "type": "enum",
+          "values": [
+            "SELLER",
+            "BUYER",
+            "ANY",
+            "PLATFORM"
+          ],
+          "ar": "مسؤولية الشحن",
+          "ask_ar": "الشحن على مين: البائع، المشتري، ولا أي حد؟"
+        },
+        "storageRequirements": {
+          "type": "text",
+          "ar": "شروط التخزين",
+          "ask_ar": "فيه شروط تخزين؟"
+        },
+        "defects": {
+          "type": "text",
+          "ar": "العيوب",
+          "ask_ar": "فيه عيوب أسجلها؟"
+        },
+        "categoryName": {
+          "type": "text",
+          "ar": "التصنيف",
+          "ask_ar": "التصنيف إيه؟"
+        },
+        "salesMethod": {
+          "type": "enum",
+          "values": [
+            "FIXED_PRICE",
+            "AUCTION"
+          ],
+          "ar": "طريقة البيع",
+          "ask_ar": "البيع بسعر ثابت ولا مزاد؟"
+        },
+        "specifications": {
+          "type": "text",
+          "ar": "المواصفات",
+          "ask_ar": "فيه مواصفات أسجلها؟"
+        }
+      },
+      "resolve": {
+        "categoryName": {
+          "route": "/api/admin/categories",
+          "field": "name",
+          "into": "categoryId"
+        }
+      },
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "server_rules": [
+        "3 to 10 images and 1 to 2 videos are required on create (validate.listing.files.js); this JSON action cannot carry them, so the bot refuses it and the chat listing flow (listing/flow.py, POST /listing/message) owns creation instead",
+        "salesMethod must be FIXED_PRICE on this route; anything else is refused with 'Use the auction endpoint to create an auction listing'",
+        "minimumOrderQuantity is required for DYNAMIC and refused for FIXED",
+        "description is at least 30 characters",
+        "the company must be VERIFIED and the platform company is refused",
+        "the new listing is saved as PENDING_AI_REVIEW, so it is not public until an admin approves it"
+      ],
+      "bot_blocked": "media_upload",
+      "effects_ar": "إنشاء إعلان جديد (عن طريق مسار الشات اللي بيشيل الصور والفيديو)"
+    },
+    {
+      "name": "update_listing",
+      "summary_ar": "يعدل بيانات إعلان موجود (سعر، كمية، وصف...)",
+      "method": "PATCH",
+      "path": "/api/listings/{listingId}",
+      "write": true,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "required": [
+        "listingId"
+      ],
+      "optional": [
+        "title",
+        "description",
+        "price",
+        "totalQuantity",
+        "minimumOrderQuantity",
+        "unit",
+        "condition",
+        "storageRequirements",
+        "defects",
+        "governorate",
+        "city",
+        "fullAddress",
+        "shippingResponsibility"
+      ],
+      "any_of": [
+        "title",
+        "description",
+        "price",
+        "totalQuantity",
+        "minimumOrderQuantity",
+        "unit",
+        "condition",
+        "storageRequirements",
+        "defects",
+        "governorate",
+        "city",
+        "fullAddress",
+        "shippingResponsibility"
+      ],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "الإعلان",
+          "ask_ar": "رقم الإعلان اللي أعدله إيه؟"
+        },
+        "title": {
+          "type": "text",
+          "ar": "العنوان",
+          "ask_ar": "العنوان الجديد إيه؟"
+        },
+        "description": {
+          "type": "text",
+          "ar": "الوصف",
+          "ask_ar": "الوصف الجديد إيه؟"
+        },
+        "price": {
+          "type": "number",
+          "min": 0.01,
+          "ar": "السعر",
+          "ask_ar": "السعر الجديد كام؟"
+        },
+        "totalQuantity": {
+          "type": "number",
+          "min": 0.01,
+          "ar": "الكمية الكلية",
+          "ask_ar": "الكمية الجديدة قد إيه؟"
+        },
+        "minimumOrderQuantity": {
+          "type": "number",
+          "min": 0.01,
+          "ar": "أقل كمية للطلب",
+          "ask_ar": "أقل كمية للطلب تبقى كام؟"
+        },
+        "unit": {
+          "type": "text",
+          "ar": "الوحدة",
+          "ask_ar": "الوحدة الجديدة إيه؟"
+        },
+        "condition": {
+          "type": "text",
+          "ar": "حالة الخامة",
+          "ask_ar": "الحالة الجديدة إيه؟"
+        },
+        "storageRequirements": {
+          "type": "text",
+          "ar": "شروط التخزين",
+          "ask_ar": "شروط التخزين تبقى إيه؟"
+        },
+        "defects": {
+          "type": "text",
+          "ar": "العيوب",
+          "ask_ar": "العيوب تبقى إيه؟"
+        },
+        "governorate": {
+          "type": "text",
+          "ar": "المحافظة",
+          "ask_ar": "المحافظة الجديدة إيه؟"
+        },
+        "city": {
+          "type": "text",
+          "ar": "المدينة",
+          "ask_ar": "المدينة الجديدة إيه؟"
+        },
+        "fullAddress": {
+          "type": "text",
+          "ar": "العنوان",
+          "ask_ar": "العنوان الجديد إيه؟"
+        },
+        "shippingResponsibility": {
+          "type": "enum",
+          "values": [
+            "SELLER",
+            "BUYER",
+            "ANY",
+            "PLATFORM"
+          ],
+          "ar": "مسؤولية الشحن",
+          "ask_ar": "الشحن يبقى على مين؟"
+        }
+      },
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "server_rules": [
+        "UNVERIFIED: their PATCH route runs upload.fields for images and videos, and I have not confirmed that the update service accepts a call carrying no media files at all. Treat this action as unconfirmed until someone calls it once; it is here from the route read, not from a tested call.",
+        "the route guard allows OWNER, ADMIN and SELLER, then the service allows only OWNER, ADMIN or the listing's creator",
+        "type and categoryId cannot be changed after creation",
+        "a FIXED listing's price cannot change while it has approved or paid purchase requests",
+        "the listing must keep 3 to 10 images and 1 to 2 videos, so an update that would drop media fails",
+        "an update that needs review sets the status back to PENDING_AI_REVIEW"
+      ],
+      "effects_ar": "تعديل بيانات الإعلان"
+    },
+    {
+      "name": "archive_listing",
+      "summary_ar": "يأرشف إعلان (حالته تتحول لـ ARCHIVED)",
+      "method": "DELETE",
+      "path": "/api/listings/{listingId}",
+      "write": true,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "required": [
+        "listingId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "الإعلان",
+          "ask_ar": "رقم الإعلان اللي أأرشفه إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "server_rules": [
+        "this is a soft delete: the service sets status to ARCHIVED",
+        "the service allows only OWNER, ADMIN or the listing's creator",
+        "refused while the listing has approved or paid purchase requests",
+        "on bikia-mern POST /api/listings/{listingId}/unarchive restores it, which is a separate action here"
+      ],
+      "effects_ar": "أرشفة الإعلان (مش هيتعرض للمشتري، ومفيش طريق في الـ API يرجعه)"
+    },
+    {
+      "name": "create_purchase_request",
+      "summary_ar": "يعمل طلب شراء على إعلان",
+      "method": "POST",
+      "path": "/api/purchase-requests",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [
+        "listingId",
+        "requestedQuantity"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "الإعلان",
+          "ask_ar": "الإعلان اللي عايز تشتري منه رقمه إيه؟"
+        },
+        "requestedQuantity": {
+          "type": "number",
+          "min": 0.01,
+          "ar": "الكمية المطلوبة",
+          "ask_ar": "الكمية اللي عايزها قد إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/purchaseRequest/purchase.request.routes.js",
+      "route_guard": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "server_rules": [],
+      "effects_ar": "إنشاء طلب شراء"
+    },
+    {
+      "name": "approve_purchase_request",
+      "summary_ar": "يوافق على طلب شراء",
+      "method": "PATCH",
+      "path": "/api/purchase-requests/{requestId}/approve",
+      "write": true,
+      "allowed_roles": [
+        "SELLER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [
+        "requestId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "requestId": {
+          "type": "uuid",
+          "ar": "طلب الشراء",
+          "ask_ar": "رقم طلب الشراء إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/purchaseRequest/purchase.request.routes.js",
+      "route_guard": [
+        "SELLER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "server_rules": [],
+      "effects_ar": "الموافقة على طلب شراء (بيعمل التزام على الشركة)"
+    },
+    {
+      "name": "cancel_purchase_request",
+      "summary_ar": "يلغي طلب شراء",
+      "method": "PATCH",
+      "path": "/api/purchase-requests/{requestId}/cancel",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [
+        "requestId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "requestId": {
+          "type": "uuid",
+          "ar": "طلب الشراء",
+          "ask_ar": "رقم طلب الشراء اللي ألغيه إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/purchaseRequest/purchase.request.routes.js",
+      "route_guard": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "server_rules": [],
+      "effects_ar": "إلغاء طلب شراء"
+    },
+    {
+      "name": "invite_member",
+      "summary_ar": "يبعت دعوة عضو جديد للشركة",
+      "method": "POST",
+      "path": "/api/invitations",
+      "write": true,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN"
+      ],
+      "required": [
+        "email",
+        "roleName"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "email": {
+          "type": "email",
+          "ar": "إيميل المدعو",
+          "ask_ar": "إيميل الشخص اللي هدعوه إيه؟"
+        },
+        "roleName": {
+          "type": "enum",
+          "values": [
+            "BUYER",
+            "SELLER",
+            "ADMIN",
+            "OWNER",
+            "SUPPORT_TEAM",
+            "SITE_ADMIN"
+          ],
+          "ar": "الدور",
+          "ask_ar": "هديه دور إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/invitation/invitation.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN"
+      ],
+      "server_rules": [
+        "the validator only requires a non-empty roleName string; the API decides which role names it accepts"
+      ],
+      "effects_ar": "إرسال دعوة بالبريد"
+    },
+    {
+      "name": "create_category",
+      "summary_ar": "يضيف تصنيف خامة",
+      "method": "POST",
+      "path": "/api/admin/categories",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "description",
+        "eligibility",
+        "parentCategoryId"
+      ],
+      "any_of": [],
+      "params": {
+        "name": {
+          "type": "text",
+          "ar": "اسم التصنيف",
+          "ask_ar": "اسم التصنيف إيه؟"
+        },
+        "description": {
+          "type": "text",
+          "ar": "الوصف",
+          "ask_ar": "وصف التصنيف إيه؟"
+        },
+        "eligibility": {
+          "type": "enum",
+          "values": [
+            "ALLOWED",
+            "RESTRICTED"
+          ],
+          "ar": "الأهلية",
+          "ask_ar": "التصنيف مسموح ولا مقيد؟"
+        },
+        "parentCategoryId": {
+          "type": "uuid",
+          "ar": "التصنيف الأب",
+          "ask_ar": "رقم التصنيف الأب إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/category/material.category.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "guarded on bikia-mern: admin.routes.js does router.use(verifyAccessToken) then router.use(allowedTo('SITE_ADMIN','SUPPORT_TEAM')), and mounts /categories behind allowedTo('SITE_ADMIN')",
+        "on main this guard was commented out, so the route answered without a token there"
+      ],
+      "effects_ar": "إضافة تصنيف"
+    },
+    {
+      "name": "update_category",
+      "summary_ar": "يعدل تصنيف خامة",
+      "method": "PATCH",
+      "path": "/api/admin/categories/{id}",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "id"
+      ],
+      "optional": [
+        "name",
+        "description",
+        "eligibility",
+        "parentCategoryId",
+        "isActive"
+      ],
+      "any_of": [
+        "name",
+        "description",
+        "eligibility",
+        "parentCategoryId",
+        "isActive"
+      ],
+      "params": {
+        "id": {
+          "type": "uuid",
+          "ar": "التصنيف",
+          "ask_ar": "رقم التصنيف إيه؟"
+        },
+        "name": {
+          "type": "text",
+          "ar": "الاسم",
+          "ask_ar": "الاسم الجديد إيه؟"
+        },
+        "description": {
+          "type": "text",
+          "ar": "الوصف",
+          "ask_ar": "الوصف الجديد إيه؟"
+        },
+        "eligibility": {
+          "type": "enum",
+          "values": [
+            "ALLOWED",
+            "RESTRICTED"
+          ],
+          "ar": "الأهلية",
+          "ask_ar": "الأهلية تبقى إيه؟"
+        },
+        "parentCategoryId": {
+          "type": "uuid",
+          "ar": "التصنيف الأب",
+          "ask_ar": "رقم التصنيف الأب إيه؟"
+        },
+        "isActive": {
+          "type": "boolean",
+          "ar": "مفعّل",
+          "ask_ar": "أخليه مفعّل ولا لأ؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/category/material.category.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "guarded on bikia-mern: admin.routes.js does router.use(verifyAccessToken) then router.use(allowedTo('SITE_ADMIN','SUPPORT_TEAM')), and mounts /categories behind allowedTo('SITE_ADMIN')",
+        "on main this guard was commented out, so the route answered without a token there"
+      ],
+      "effects_ar": "تعديل تصنيف"
+    },
+    {
+      "name": "delete_category",
+      "summary_ar": "يحذف تصنيف خامة",
+      "method": "DELETE",
+      "path": "/api/admin/categories/{id}",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "id"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "id": {
+          "type": "uuid",
+          "ar": "التصنيف",
+          "ask_ar": "رقم التصنيف اللي أحذفه إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/category/material.category.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "guarded on bikia-mern: admin.routes.js does router.use(verifyAccessToken) then router.use(allowedTo('SITE_ADMIN','SUPPORT_TEAM')), and mounts /categories behind allowedTo('SITE_ADMIN')",
+        "on main this guard was commented out, so the route answered without a token there"
+      ],
+      "effects_ar": "حذف تصنيف"
+    },
+    {
+      "name": "toggle_category_status",
+      "summary_ar": "يفعّل أو يوقف تصنيف",
+      "method": "PATCH",
+      "path": "/api/admin/categories/{id}/status",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "id"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "id": {
+          "type": "uuid",
+          "ar": "التصنيف",
+          "ask_ar": "رقم التصنيف إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/category/material.category.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "guarded on bikia-mern: admin.routes.js does router.use(verifyAccessToken) then router.use(allowedTo('SITE_ADMIN','SUPPORT_TEAM')), and mounts /categories behind allowedTo('SITE_ADMIN')",
+        "on main this guard was commented out, so the route answered without a token there"
+      ],
+      "effects_ar": "تغيير حالة تصنيف"
+    },
+    {
+      "name": "get_listing",
+      "summary_ar": "يعرض إعلان منشور برقمه",
+      "method": "GET",
+      "path": "/api/listings/{listingId}",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "listingId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "الإعلان",
+          "ask_ar": "رقم الإعلان إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route, no token needed",
+        "only PUBLISHED listings are readable this way"
+      ],
+      "effects_ar": "قراءة إعلان"
+    },
+    {
+      "name": "list_my_listings",
+      "summary_ar": "إعلانات شركتي أنا بس",
+      "method": "GET",
+      "path": "/api/listings/mine",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token only",
+        "returns the listings of the account's own company, optionally filtered to the ones the user created with scope=personal"
+      ],
+      "effects_ar": "قراءة إعلانات الشركة"
+    },
+    {
+      "name": "get_my_listing",
+      "summary_ar": "يعرض إعلان من إعلانات شركتي برقمه",
+      "method": "GET",
+      "path": "/api/listings/mine/{listingId}",
+      "write": false,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "required": [
+        "listingId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "الإعلان",
+          "ask_ar": "رقم الإعلان إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "server_rules": [
+        "scoped to the caller's company by companyId, userId and roles"
+      ],
+      "effects_ar": "قراءة إعلان من إعلانات الشركة"
+    },
+    {
+      "name": "list_archived_listings",
+      "summary_ar": "يعرض إعلانات شركتي المؤرشفة",
+      "method": "GET",
+      "path": "/api/listings/archived",
+      "write": false,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "server_rules": [
+        "scoped to the caller's company"
+      ],
+      "effects_ar": "قراءة الإعلانات المؤرشفة"
+    },
+    {
+      "name": "unarchive_listing",
+      "summary_ar": "يرجع إعلان مؤرشف للمنصة",
+      "method": "POST",
+      "path": "/api/listings/{listingId}/unarchive",
+      "write": true,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "required": [
+        "listingId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "الإعلان",
+          "ask_ar": "رقم الإعلان اللي أرجعه إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "server_rules": [
+        "the service allows only OWNER, ADMIN or the listing's creator"
+      ],
+      "effects_ar": "إرجاع إعلان مؤرشف (مش نشر: بيرجع لحالة المراجعة)"
+    },
+    {
+      "name": "list_purchase_requests",
+      "summary_ar": "يعرض طلبات الشراء",
+      "method": "GET",
+      "path": "/api/purchase-requests",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/purchaseRequest/purchase.request.routes.js",
+      "route_guard": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "server_rules": [
+        "returns the requests the account's side can see"
+      ],
+      "effects_ar": "قراءة طلبات الشراء"
+    },
+    {
+      "name": "reject_purchase_request",
+      "summary_ar": "يرفض طلب شراء",
+      "method": "PATCH",
+      "path": "/api/purchase-requests/{requestId}/reject",
+      "write": true,
+      "allowed_roles": [
+        "SELLER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [
+        "requestId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "requestId": {
+          "type": "uuid",
+          "ar": "طلب الشراء",
+          "ask_ar": "رقم طلب الشراء اللي أرفضه إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/purchaseRequest/purchase.request.routes.js",
+      "route_guard": [
+        "SELLER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "server_rules": [],
+      "effects_ar": "رفض طلب شراء"
+    },
+    {
+      "name": "purchase_request_pay_quote",
+      "summary_ar": "يعرض ملخص دفع طلب شراء مقبول",
+      "method": "GET",
+      "path": "/api/purchase-requests/{requestId}/pay-quote",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [
+        "requestId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "requestId": {
+          "type": "uuid",
+          "ar": "طلب الشراء",
+          "ask_ar": "رقم طلب الشراء إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/purchaseRequest/purchase.request.routes.js",
+      "route_guard": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "server_rules": [
+        "read only: it quotes the payment, it does not pay"
+      ],
+      "effects_ar": "قراءة ملخص الدفع"
+    },
+    {
+      "name": "list_marketplace_filters",
+      "summary_ar": "يعرض فلاتر السوق المتاحة",
+      "method": "GET",
+      "path": "/api/listings/filters",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/Listing/listing.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route, no token needed",
+        "returns the filter values the marketplace and the listing form use"
+      ],
+      "effects_ar": "قراءة فلاتر السوق"
+    },
+    {
+      "name": "list_auctions",
+      "summary_ar": "يعرض المزادات المتاحة",
+      "method": "GET",
+      "path": "/api/auctions",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/auction/auction.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route",
+        "optional status filter, validated by validateAuctionStatus"
+      ],
+      "effects_ar": "قراءة المزادات"
+    },
+    {
+      "name": "list_my_auctions",
+      "summary_ar": "يعرض مزادات شركتي",
+      "method": "GET",
+      "path": "/api/auctions/mine",
+      "write": false,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/auction/auction.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "SELLER"
+      ],
+      "server_rules": [
+        "needs a token",
+        "scoped to the account's own company"
+      ],
+      "effects_ar": "قراءة مزادات الشركة"
+    },
+    {
+      "name": "get_auction",
+      "summary_ar": "يعرض مزاد واحد",
+      "method": "GET",
+      "path": "/api/auctions/{auctionId}",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "auctionId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "auctionId": {
+          "type": "uuid",
+          "ar": "المزاد",
+          "ask_ar": "رقم المزاد إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/auction.routes.js",
+      "route_guard": "authenticated_optional",
+      "server_rules": [
+        "optional token: an anonymous caller sees the public shape"
+      ],
+      "effects_ar": "قراءة مزاد"
+    },
+    {
+      "name": "list_auction_bids",
+      "summary_ar": "يعرض مزايدات مزاد",
+      "method": "GET",
+      "path": "/api/auctions/{auctionId}/bids",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "auctionId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "auctionId": {
+          "type": "uuid",
+          "ar": "المزاد",
+          "ask_ar": "رقم المزاد إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/auction.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route"
+      ],
+      "effects_ar": "قراءة المزايدات"
+    },
+    {
+      "name": "auction_pay_quote",
+      "summary_ar": "يعرض المبلغ المطلوب لدفع المزاد",
+      "method": "GET",
+      "path": "/api/auctions/{auctionId}/pay-quote",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "auctionId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "auctionId": {
+          "type": "uuid",
+          "ar": "المزاد",
+          "ask_ar": "رقم المزاد إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/auction.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token",
+        "returns what the platform would charge; it charges nothing"
+      ],
+      "effects_ar": "قراءة عرض سعر المزاد"
+    },
+    {
+      "name": "whoami_profile_summary",
+      "summary_ar": "ملخص بروفايلي",
+      "method": "GET",
+      "path": "/api/users/me/profile-summary",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/users/user.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token",
+        "returns the signed-in user's own summary"
+      ],
+      "effects_ar": "قراءة ملخص البروفايل"
+    },
+    {
+      "name": "get_company_public_profile",
+      "summary_ar": "بروفايل شركة عام",
+      "method": "GET",
+      "path": "/api/users/companies/{id}",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "id"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "id": {
+          "type": "uuid",
+          "ar": "id",
+          "ask_ar": "id إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/users/user.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route, no token needed"
+      ],
+      "effects_ar": "قراءة بروفايل شركة"
+    },
+    {
+      "name": "get_user_profile",
+      "summary_ar": "بروفايل مستخدم",
+      "method": "GET",
+      "path": "/api/users/{id}/profile",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "id"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "id": {
+          "type": "uuid",
+          "ar": "id",
+          "ask_ar": "id إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/users/user.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token"
+      ],
+      "effects_ar": "قراءة بروفايل مستخدم"
+    },
+    {
+      "name": "list_my_orders",
+      "summary_ar": "أوامري",
+      "method": "GET",
+      "path": "/api/orders",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/auction/order.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token",
+        "the controller decides which side's orders the account sees"
+      ],
+      "effects_ar": "قراءة الأوامر"
+    },
+    {
+      "name": "get_order",
+      "summary_ar": "أمر واحد",
+      "method": "GET",
+      "path": "/api/orders/{orderId}",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "orderId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/order.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token"
+      ],
+      "effects_ar": "قراءة أمر"
+    },
+    {
+      "name": "get_company_wallet",
+      "summary_ar": "محفظة شركتي أنا بس (رصيد الكوينز)",
+      "method": "GET",
+      "path": "/api/coin-purchases/wallet",
+      "write": false,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "BUYER",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/payment/coinPurchase/coin.purchase.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "BUYER",
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "roles OWNER, ADMIN, BUYER plus SITE_ADMIN",
+        "read only: no coins are bought here"
+      ],
+      "effects_ar": "قراءة رصيد المحفظة"
+    },
+    {
+      "name": "get_coin_purchase_status",
+      "summary_ar": "حالة شراء كوينز",
+      "method": "GET",
+      "path": "/api/coin-purchases/{id}",
+      "write": false,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "BUYER"
+      ],
+      "required": [
+        "id"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "id": {
+          "type": "uuid",
+          "ar": "id",
+          "ask_ar": "id إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/payment/coinPurchase/coin.purchase.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "BUYER"
+      ],
+      "server_rules": [
+        "roles OWNER, ADMIN, BUYER"
+      ],
+      "effects_ar": "قراءة حالة عملية شراء"
+    },
+    {
+      "name": "lookup_transfer_recipient",
+      "summary_ar": "بحث عن مستلم تحويل",
+      "method": "GET",
+      "path": "/api/wallet-transfers/lookup",
+      "write": false,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "BUYER"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/payment/walletTransfer/wallet.transfer.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "BUYER"
+      ],
+      "server_rules": [
+        "roles OWNER, ADMIN, BUYER",
+        "read only: transfers are not wired"
+      ],
+      "effects_ar": "قراءة بيانات مستلم"
+    },
+    {
+      "name": "list_wallet_transfers",
+      "summary_ar": "تحويلات المحفظة",
+      "method": "GET",
+      "path": "/api/wallet-transfers",
+      "write": false,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN",
+        "BUYER"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/payment/walletTransfer/wallet.transfer.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN",
+        "BUYER"
+      ],
+      "server_rules": [
+        "roles OWNER, ADMIN, BUYER"
+      ],
+      "effects_ar": "قراءة التحويلات"
+    },
+    {
+      "name": "list_my_previews",
+      "summary_ar": "طلبات المعاينة اللي شركتي طلبتها بس",
+      "method": "GET",
+      "path": "/api/previews/mine",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/preview/preview.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token"
+      ],
+      "effects_ar": "قراءة المعاينات"
+    },
+    {
+      "name": "list_preview_requests",
+      "summary_ar": "طلبات المعاينة",
+      "method": "GET",
+      "path": "/api/previews/admin/requests",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/preview/preview.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة طلبات المعاينة"
+    },
+    {
+      "name": "get_preview_listing",
+      "summary_ar": "إعلان للمعاينة",
+      "method": "GET",
+      "path": "/api/previews/admin/listings/{listingId}",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "listingId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "listingId",
+          "ask_ar": "listingId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/preview/preview.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة إعلان في سياق المعاينة"
+    },
+    {
+      "name": "list_notifications",
+      "summary_ar": "إشعاراتي أنا بس",
+      "method": "GET",
+      "path": "/api/notifications",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/notifications/notification.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token",
+        "scoped to the signed-in user"
+      ],
+      "effects_ar": "قراءة الإشعارات"
+    },
+    {
+      "name": "count_unread_notifications",
+      "summary_ar": "عدد إشعاراتي اللي لسه مقروءتش",
+      "method": "GET",
+      "path": "/api/notifications/unread-count",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/notifications/notification.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token"
+      ],
+      "effects_ar": "قراءة العدد"
+    },
+    {
+      "name": "list_conversations",
+      "summary_ar": "محادثاتي",
+      "method": "GET",
+      "path": "/api/chats",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/chat/chat.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token"
+      ],
+      "effects_ar": "قراءة المحادثات"
+    },
+    {
+      "name": "get_order_conversation",
+      "summary_ar": "محادثة أمر",
+      "method": "GET",
+      "path": "/api/chats/orders/{orderId}",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "orderId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/chat/chat.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "needs a token"
+      ],
+      "effects_ar": "قراءة محادثة"
+    },
+    {
+      "name": "track_shipment",
+      "summary_ar": "تتبع شحنة",
+      "method": "GET",
+      "path": "/api/shipping/track/{token}",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "token"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "token": {
+          "type": "text",
+          "ar": "token",
+          "ask_ar": "token إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/shipping/shipping.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route, keyed by the tracking token"
+      ],
+      "effects_ar": "قراءة حالة شحنة"
+    },
+    {
+      "name": "get_platform_stats",
+      "summary_ar": "أرقام المنصة العامة المتاحة للجميع",
+      "method": "GET",
+      "path": "/api/stats",
+      "write": false,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/stats/platform.stats.routes.js",
+      "route_guard": null,
+      "server_rules": [
+        "public route",
+        "this is the platform-level numbers endpoint, not the admin dashboard"
+      ],
+      "effects_ar": "قراءة إحصائيات المنصة"
+    },
+    {
+      "name": "admin_dashboard",
+      "summary_ar": "داشبورد الإدارة: أرقام وإحصائيات كل المنصة (للمشرفين بس)",
+      "method": "GET",
+      "path": "/api/admin/dashboard",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة أرقام الداشبورد"
+    },
+    {
+      "name": "admin_list_users",
+      "summary_ar": "كل مستخدمي المنصة (للمشرفين بس)",
+      "method": "GET",
+      "path": "/api/admin/users",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة قائمة المستخدمين"
+    },
+    {
+      "name": "admin_get_user",
+      "summary_ar": "مستخدم واحد",
+      "method": "GET",
+      "path": "/api/admin/users/{userId}",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "userId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "userId": {
+          "type": "uuid",
+          "ar": "userId",
+          "ask_ar": "userId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة مستخدم"
+    },
+    {
+      "name": "admin_list_companies",
+      "summary_ar": "شركات المنصة",
+      "method": "GET",
+      "path": "/api/admin/companies",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة قائمة الشركات"
+    },
+    {
+      "name": "admin_get_company",
+      "summary_ar": "شركة واحدة",
+      "method": "GET",
+      "path": "/api/admin/companies/{companyId}",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "companyId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "companyId": {
+          "type": "uuid",
+          "ar": "companyId",
+          "ask_ar": "companyId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة شركة"
+    },
+    {
+      "name": "admin_get_company_document",
+      "summary_ar": "مستند شركة",
+      "method": "GET",
+      "path": "/api/admin/companies/{companyId}/documents/{documentId}",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "companyId",
+        "documentId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "companyId": {
+          "type": "uuid",
+          "ar": "companyId",
+          "ask_ar": "companyId إيه؟"
+        },
+        "documentId": {
+          "type": "uuid",
+          "ar": "documentId",
+          "ask_ar": "documentId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة مستند توثيق"
+    },
+    {
+      "name": "admin_list_listings",
+      "summary_ar": "كل إعلانات المنصة اللي مستنية مراجعة (للمشرفين بس)",
+      "method": "GET",
+      "path": "/api/admin/listings",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة كل الإعلانات"
+    },
+    {
+      "name": "admin_get_listing",
+      "summary_ar": "إعلان واحد",
+      "method": "GET",
+      "path": "/api/admin/listings/{listingId}",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "listingId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "listingId",
+          "ask_ar": "listingId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة إعلان"
+    },
+    {
+      "name": "admin_list_auctions",
+      "summary_ar": "مزادات المنصة",
+      "method": "GET",
+      "path": "/api/admin/auctions",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة المزادات"
+    },
+    {
+      "name": "admin_list_orders",
+      "summary_ar": "أوامر المنصة",
+      "method": "GET",
+      "path": "/api/admin/orders",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة الأوامر"
+    },
+    {
+      "name": "admin_get_order",
+      "summary_ar": "أمر واحد",
+      "method": "GET",
+      "path": "/api/admin/orders/{orderId}",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "orderId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة أمر"
+    },
+    {
+      "name": "admin_list_purchase_requests",
+      "summary_ar": "طلبات الشراء",
+      "method": "GET",
+      "path": "/api/admin/purchase-requests",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة طلبات الشراء"
+    },
+    {
+      "name": "admin_list_disputes",
+      "summary_ar": "النزاعات",
+      "method": "GET",
+      "path": "/api/admin/disputes",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة النزاعات"
+    },
+    {
+      "name": "admin_list_shipping_orders",
+      "summary_ar": "شحنات المنصة",
+      "method": "GET",
+      "path": "/api/admin/shipping/orders",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة الشحنات"
+    },
+    {
+      "name": "admin_list_shipping_rates",
+      "summary_ar": "أسعار الشحن",
+      "method": "GET",
+      "path": "/api/admin/shipping/rates",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only",
+        "read only: the rate write is money policy and stays out"
+      ],
+      "effects_ar": "قراءة أسعار الشحن"
+    },
+    {
+      "name": "admin_list_notifications",
+      "summary_ar": "إشعارات الإدارة",
+      "method": "GET",
+      "path": "/api/admin/notifications",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة إشعارات الإدارة"
+    },
+    {
+      "name": "admin_finance",
+      "summary_ar": "الملخص المالي للمنصة كلها (للمشرفين بس)",
+      "method": "GET",
+      "path": "/api/admin/finance",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "site admins only"
+      ],
+      "effects_ar": "قراءة ملخص مالي"
+    },
+    {
+      "name": "admin_list_wallets",
+      "summary_ar": "المحافظ",
+      "method": "GET",
+      "path": "/api/admin/wallets",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "site admins only"
+      ],
+      "effects_ar": "قراءة المحافظ"
+    },
+    {
+      "name": "admin_list_wallet_transactions",
+      "summary_ar": "حركات المحافظ",
+      "method": "GET",
+      "path": "/api/admin/wallet-transactions",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "site admins only"
+      ],
+      "effects_ar": "قراءة حركات المحافظ"
+    },
+    {
+      "name": "admin_list_audit_logs",
+      "summary_ar": "سجل المراجعة",
+      "method": "GET",
+      "path": "/api/admin/audit-logs",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "site admins only"
+      ],
+      "effects_ar": "قراءة سجل المراجعة"
+    },
+    {
+      "name": "admin_list_inspections",
+      "summary_ar": "كل طلبات المعاينة على المنصة (للمشرفين بس)",
+      "method": "GET",
+      "path": "/api/admin/inspections",
+      "write": false,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only"
+      ],
+      "effects_ar": "قراءة المعاينات"
+    },
+    {
+      "name": "mark_all_notifications_read",
+      "summary_ar": "يعلّم كل إشعاراتي مقروءة",
+      "method": "PATCH",
+      "path": "/api/notifications/read-all",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/notifications/notification.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "no body",
+        "scoped to the signed-in user"
+      ],
+      "effects_ar": "تعليم كل الإشعارات كمقروءة"
+    },
+    {
+      "name": "mark_notification_read",
+      "summary_ar": "يعلّم إشعار مقروء",
+      "method": "PATCH",
+      "path": "/api/notifications/{notificationId}/read",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "notificationId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "notificationId": {
+          "type": "uuid",
+          "ar": "notificationId",
+          "ask_ar": "notificationId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/notifications/notification.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "no body",
+        "the service only touches a notification that belongs to the account"
+      ],
+      "effects_ar": "تعليم إشعار كمقروء"
+    },
+    {
+      "name": "delete_notification",
+      "summary_ar": "يمسح إشعار",
+      "method": "DELETE",
+      "path": "/api/notifications/{notificationId}",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "notificationId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "notificationId": {
+          "type": "uuid",
+          "ar": "notificationId",
+          "ask_ar": "notificationId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/notifications/notification.routes.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "no body",
+        "the service only touches a notification that belongs to the account"
+      ],
+      "effects_ar": "مسح إشعار"
+    },
+    {
+      "name": "admin_mark_all_notifications_read",
+      "summary_ar": "يعلّم إشعارات الإدارة مقروءة",
+      "method": "PATCH",
+      "path": "/api/admin/notifications/read-all",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only",
+        "no body"
+      ],
+      "effects_ar": "تعليم إشعارات الإدارة كمقروءة"
+    },
+    {
+      "name": "admin_mark_notification_read",
+      "summary_ar": "يعلّم إشعار إدارة مقروء",
+      "method": "PATCH",
+      "path": "/api/admin/notifications/{notificationId}/read",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "notificationId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "notificationId": {
+          "type": "uuid",
+          "ar": "notificationId",
+          "ask_ar": "notificationId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only",
+        "no body"
+      ],
+      "effects_ar": "تعليم إشعار إدارة كمقروء"
+    },
+    {
+      "name": "admin_delete_notification",
+      "summary_ar": "يمسح إشعار إدارة",
+      "method": "DELETE",
+      "path": "/api/admin/notifications/{notificationId}",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "notificationId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "notificationId": {
+          "type": "uuid",
+          "ar": "notificationId",
+          "ask_ar": "notificationId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "server_rules": [
+        "staff only",
+        "no body"
+      ],
+      "effects_ar": "مسح إشعار إدارة"
+    },
+    {
+      "name": "remove_company_member",
+      "summary_ar": "يشيل عضو من الشركة",
+      "method": "DELETE",
+      "path": "/api/auth/company/members/{memberId}",
+      "write": true,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN"
+      ],
+      "required": [
+        "memberId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "memberId": {
+          "type": "uuid",
+          "ar": "memberId",
+          "ask_ar": "memberId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/auth.routes.js",
+      "route_guard": [
+        "OWNER",
+        "ADMIN"
+      ],
+      "server_rules": [
+        "roles OWNER and ADMIN",
+        "no body",
+        "removes that member's access to the company"
+      ],
+      "effects_ar": "إزالة عضو من الشركة"
+    },
+    {
+      "name": "admin_review_listing",
+      "summary_ar": "يراجع إعلان: موافقة أو رفض",
+      "method": "PATCH",
+      "path": "/api/admin/listings/{listingId}/review",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "listingId",
+        "decision",
+        "reason"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "listingId": {
+          "type": "uuid",
+          "ar": "listingId",
+          "ask_ar": "listingId إيه؟"
+        },
+        "decision": {
+          "type": "enum",
+          "values": [
+            "APPROVE",
+            "REJECT"
+          ],
+          "ar": "القرار",
+          "ask_ar": "أوافق ولا أرفض؟"
+        },
+        "reason": {
+          "type": "text",
+          "ar": "السبب",
+          "ask_ar": "سبب الرفض إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/admin.routes.js",
+      "route_guard": [
+        "SITE_ADMIN"
+      ],
+      "server_rules": [
+        "site admins only",
+        "decision is APPROVE or REJECT (SUPPORT may also send REQUEST_CHANGES, SITE_ADMIN may not)",
+        "reason is required for REJECT",
+        "APPROVE sets the listing to PUBLISHED and publishes it for real; REJECT sets REJECTED",
+        "the same call also writes the review row, the admin audit entry and the company notification"
+      ],
+      "effects_ar": "مراجعة إعلان (APPROVE ينشره، REJECT يرفضه)"
+    },
+    {
+      "name": "create_address",
+      "summary_ar": "يضيف عنوان شحن محفوظ في حسابي (مش عنوان الشركة في الملف التعريفي)",
+      "method": "POST",
+      "path": "/api/auth/addresses",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "gov",
+        "city",
+        "street",
+        "building",
+        "details",
+        "phone"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "gov": {
+          "type": "number",
+          "ar": "رقم المحافظة (0 لـ 26)",
+          "ask_ar": "رقم المحافظة كام؟",
+          "min": 0,
+          "max": 26
+        },
+        "city": {
+          "type": "text",
+          "ar": "المدينة",
+          "ask_ar": "المدينة إيه؟"
+        },
+        "street": {
+          "type": "text",
+          "ar": "الشارع",
+          "ask_ar": "الشارع إيه؟"
+        },
+        "building": {
+          "type": "text",
+          "ar": "رقم العمارة",
+          "ask_ar": "رقم العمارة كام؟"
+        },
+        "details": {
+          "type": "text",
+          "ar": "تفاصيل العنوان",
+          "min_length": 8,
+          "ask_ar": "تفاصيل العنوان إيه؟"
+        },
+        "phone": {
+          "type": "text",
+          "ar": "الموبايل",
+          "ask_ar": "رقم الموبايل إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/addresses/address.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "body read from address.validator.js: gov is an integer 0..26, city, street, building and details are required, details at least 8 characters",
+        "phone must match an Egyptian mobile number",
+        "landmark, latitude, longitude and isDefault are optional"
+      ],
+      "effects_ar": "إضافة عنوان للمستخدم"
+    },
+    {
+      "name": "update_address",
+      "summary_ar": "يعدل عنوان شحن محفوظ في حسابي",
+      "method": "PATCH",
+      "path": "/api/auth/addresses/{addressId}",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "gov",
+        "city",
+        "street",
+        "building",
+        "details",
+        "phone",
+        "addressId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "addressId": {
+          "type": "uuid",
+          "ar": "addressId",
+          "ask_ar": "addressId إيه؟"
+        },
+        "gov": {
+          "type": "number",
+          "ar": "رقم المحافظة (0 لـ 26)",
+          "ask_ar": "رقم المحافظة كام؟",
+          "min": 0,
+          "max": 26
+        },
+        "city": {
+          "type": "text",
+          "ar": "المدينة",
+          "ask_ar": "المدينة إيه؟"
+        },
+        "street": {
+          "type": "text",
+          "ar": "الشارع",
+          "ask_ar": "الشارع إيه؟"
+        },
+        "building": {
+          "type": "text",
+          "ar": "رقم العمارة",
+          "ask_ar": "رقم العمارة كام؟"
+        },
+        "details": {
+          "type": "text",
+          "ar": "تفاصيل العنوان",
+          "min_length": 8,
+          "ask_ar": "تفاصيل العنوان إيه؟"
+        },
+        "phone": {
+          "type": "text",
+          "ar": "الموبايل",
+          "ask_ar": "رقم الموبايل إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/addresses/address.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "body is the create schema made partial, and at least one field must be present",
+        "same field rules as create"
+      ],
+      "effects_ar": "تعديل عنوان"
+    },
+    {
+      "name": "set_default_address",
+      "summary_ar": "يخلي عنوان شحن محفوظ هو الافتراضي في حسابي",
+      "method": "PATCH",
+      "path": "/api/auth/addresses/{addressId}/default",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "addressId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "addressId": {
+          "type": "uuid",
+          "ar": "addressId",
+          "ask_ar": "addressId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/addresses/address.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "no body",
+        "the address must belong to the account"
+      ],
+      "effects_ar": "تعيين العنوان الافتراضي"
+    },
+    {
+      "name": "delete_address",
+      "summary_ar": "يمسح عنوان شحن محفوظ في حسابي",
+      "method": "DELETE",
+      "path": "/api/auth/addresses/{addressId}",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "addressId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "addressId": {
+          "type": "uuid",
+          "ar": "addressId",
+          "ask_ar": "addressId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/addresses/address.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "no body",
+        "the address must belong to the account"
+      ],
+      "effects_ar": "مسح عنوان"
+    },
+    {
+      "name": "update_interests",
+      "summary_ar": "يعدل اهتماماتي",
+      "method": "PATCH",
+      "path": "/api/auth/profile/interests",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [],
+      "any_of": [],
+      "params": {},
+      "route_source": "Server/src/features/auth/profile/interests.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "body read from interests.validator.js: categoryIds is an optional array of up to 30 uuids, customInterest an optional string up to 120 characters, and at least one of the two must be present"
+      ],
+      "effects_ar": "تعديل اهتمامات المستخدم"
+    },
+    {
+      "name": "request_interest",
+      "summary_ar": "يطلب اهتمام جديد للمراجعة",
+      "method": "POST",
+      "path": "/api/auth/profile/interests/requests",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "name"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "name": {
+          "type": "text",
+          "ar": "اسم الاهتمام",
+          "min_length": 2,
+          "ask_ar": "اسم الاهتمام إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/profile/interests.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "body read from interests.validator.js: name is required, 2 to 120 characters",
+        "the request goes to the support team and site admins for review, and creates a notification for them"
+      ],
+      "effects_ar": "طلب إضافة اهتمام جديد"
+    },
+    {
+      "name": "send_order_message",
+      "summary_ar": "يبعت رسالة في محادثة أمر",
+      "method": "POST",
+      "path": "/api/chats/orders/{orderId}/messages",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "orderId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/chat/chat.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "body read from chat.validator.js: body is required, 1 to 2000 characters, and the schema is strict so no other field is accepted",
+        "this sends words to another person as the account: the confirmation must show the exact text before it is sent"
+      ],
+      "effects_ar": "إرسال رسالة للمشتري أو البايع في الأمر"
+    },
+    {
+      "name": "update_profile",
+      "summary_ar": "يعدل بياناتي الشخصية: الاسم أو النبذة أو الاهتمامات",
+      "method": "PATCH",
+      "path": "/api/auth/profile",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [],
+      "optional": [
+        "name",
+        "bio",
+        "interests"
+      ],
+      "any_of": [],
+      "params": {
+        "name": {
+          "type": "text",
+          "ar": "الاسم",
+          "min_length": 2,
+          "max_length": 120,
+          "ask_ar": "الاسم الجديد إيه؟"
+        },
+        "bio": {
+          "type": "text",
+          "ar": "النبذة",
+          "max_length": 600,
+          "ask_ar": "النبذة الجديدة إيه؟"
+        },
+        "interests": {
+          "type": "text",
+          "ar": "الاهتمامات",
+          "max_length": 300,
+          "ask_ar": "الاهتمامات إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/profile/profile.validator.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "body read from profile.validator.js: name 2..120 characters after trim, bio up to 600, interests up to 300, every field optional",
+        "at least one field must be present, otherwise the route answers 'Nothing to update'"
+      ],
+      "effects_ar": "تعديل بيانات المستخدم الشخصية"
+    },
+    {
+      "name": "open_order_dispute",
+      "summary_ar": "يفتح نزاع على أمر",
+      "method": "POST",
+      "path": "/api/orders/{orderId}/disputes",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SUPPORT_TEAM",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "orderId",
+        "reason"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        },
+        "reason": {
+          "type": "text",
+          "ar": "السبب",
+          "min_length": 1,
+          "max_length": 2000,
+          "ask_ar": "سبب النزاع إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/order.controller.js",
+      "route_guard": "authenticated",
+      "server_rules": [
+        "no validator file: the body is read in openOrderDisputeController, reason is a trimmed string of 1..2000 characters",
+        "opens a dispute on that order for the caller's company"
+      ],
+      "effects_ar": "فتح نزاع على أمر"
+    },
+    {
+      "name": "update_order_shipping",
+      "summary_ar": "يحدث شحن أمر (قيد التجهيز أو تم الشحن)",
+      "method": "PATCH",
+      "path": "/api/orders/{orderId}/shipping",
+      "write": true,
+      "allowed_roles": [
+        "SELLER",
+        "ADMIN",
+        "OWNER",
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "orderId",
+        "shippingStatus"
+      ],
+      "optional": [
+        "carrier",
+        "trackingNumber",
+        "trackingUrl"
+      ],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        },
+        "shippingStatus": {
+          "type": "text",
+          "ar": "حالة الشحن",
+          "values": [
+            "PROCESSING",
+            "SHIPPED"
+          ],
+          "ask_ar": "حالة الشحن إيه؟"
+        },
+        "carrier": {
+          "type": "text",
+          "ar": "شركة الشحن",
+          "max_length": 120,
+          "ask_ar": "شركة الشحن إيه؟"
+        },
+        "trackingNumber": {
+          "type": "text",
+          "ar": "رقم التتبع",
+          "max_length": 200,
+          "ask_ar": "رقم التتبع إيه؟"
+        },
+        "trackingUrl": {
+          "type": "text",
+          "ar": "رابط التتبع",
+          "max_length": 2048,
+          "ask_ar": "رابط التتبع إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/order.controller.js",
+      "route_guard": "SELLER, ADMIN, OWNER, SITE_ADMIN",
+      "server_rules": [
+        "body read in updateOrderShippingController: shippingStatus must be PROCESSING or SHIPPED",
+        "carrier at most 120 characters, trackingNumber at most 200, trackingUrl must be an https URL of at most 2048 characters with no credentials"
+      ],
+      "effects_ar": "تحديث حالة شحن الأمر"
+    },
+    {
+      "name": "confirm_order_delivery",
+      "summary_ar": "يأكد استلام الأمر",
+      "method": "PATCH",
+      "path": "/api/orders/{orderId}/delivery/confirm",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [
+        "orderId"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/order.controller.js",
+      "route_guard": "BUYER, ADMIN, OWNER",
+      "server_rules": [
+        "no request body: the controller confirms delivery for the caller's company on that order"
+      ],
+      "effects_ar": "تأكيد استلام الأمر"
+    },
+    {
+      "name": "report_order_not_received",
+      "summary_ar": "يبلّغ أن الأمر موصلش",
+      "method": "POST",
+      "path": "/api/orders/{orderId}/not-received",
+      "write": true,
+      "allowed_roles": [
+        "BUYER",
+        "ADMIN",
+        "OWNER"
+      ],
+      "required": [
+        "orderId",
+        "reason"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "orderId": {
+          "type": "uuid",
+          "ar": "orderId",
+          "ask_ar": "orderId إيه؟"
+        },
+        "reason": {
+          "type": "text",
+          "ar": "السبب",
+          "min_length": 1,
+          "max_length": 2000,
+          "ask_ar": "سبب الإبلاغ إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auction/order.controller.js",
+      "route_guard": "BUYER, ADMIN, OWNER",
+      "server_rules": [
+        "no validator file: reason is read in reportOrderNotReceivedController as a trimmed string of 1..2000 characters",
+        "hands the order to the support service (support.service.js reportOrderNotReceived)"
+      ],
+      "effects_ar": "الإبلاغ إن الأمر موصلش"
+    },
+    {
+      "name": "admin_update_user_status",
+      "summary_ar": "يوقف أو ينشّط حساب مستخدم (للمشرفين بس)",
+      "method": "PATCH",
+      "path": "/api/admin/users/{userId}/status",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "userId",
+        "status"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "userId": {
+          "type": "uuid",
+          "ar": "userId",
+          "ask_ar": "userId إيه؟"
+        },
+        "status": {
+          "type": "text",
+          "ar": "الحالة",
+          "values": [
+            "ACTIVE",
+            "INACTIVE"
+          ],
+          "ask_ar": "الحالة إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/site.admin.service.js",
+      "route_guard": "SITE_ADMIN, SUPPORT_TEAM",
+      "server_rules": [
+        "updateAdminUserStatus: status must be ACTIVE or INACTIVE",
+        "a user cannot deactivate their own account, and the service refuses the change when the account is already in that state",
+        "deactivating also clears the stored refresh token"
+      ],
+      "effects_ar": "تغيير حالة حساب مستخدم على المنصة"
+    },
+    {
+      "name": "admin_review_company_verification",
+      "summary_ar": "يقبل أو يرفض توثيق شركة (للمشرفين بس)",
+      "method": "PATCH",
+      "path": "/api/admin/companies/{companyId}/verification",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN",
+        "SUPPORT_TEAM"
+      ],
+      "required": [
+        "companyId",
+        "decision"
+      ],
+      "optional": [
+        "reason"
+      ],
+      "any_of": [],
+      "params": {
+        "companyId": {
+          "type": "uuid",
+          "ar": "companyId",
+          "ask_ar": "companyId إيه؟"
+        },
+        "decision": {
+          "type": "text",
+          "ar": "القرار",
+          "values": [
+            "APPROVE",
+            "REJECT"
+          ],
+          "ask_ar": "قرارك إيه؟"
+        },
+        "reason": {
+          "type": "text",
+          "ar": "السبب",
+          "max_length": 1000,
+          "ask_ar": "سبب الرفض إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/site.admin.service.js",
+      "route_guard": "SITE_ADMIN, SUPPORT_TEAM",
+      "server_rules": [
+        "reviewCompanyVerification: decision must be APPROVE or REJECT",
+        "on REJECT a reason is required and at most 1000 characters",
+        "APPROVE sets the company VERIFIED and the document APPROVED; REJECT sets the company REJECTED and records reviewNotes"
+      ],
+      "effects_ar": "قرار توثيق شركة"
+    },
+    {
+      "name": "admin_cancel_auction",
+      "summary_ar": "يلغي مزاد (للمشرفين بس)",
+      "method": "POST",
+      "path": "/api/admin/auctions/{auctionId}/cancel",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "auctionId",
+        "reason"
+      ],
+      "optional": [],
+      "any_of": [],
+      "params": {
+        "auctionId": {
+          "type": "uuid",
+          "ar": "auctionId",
+          "ask_ar": "auctionId إيه؟"
+        },
+        "reason": {
+          "type": "text",
+          "ar": "سبب الإلغاء",
+          "min_length": 1,
+          "ask_ar": "سبب الإلغاء إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/site.admin.service.js",
+      "route_guard": "SITE_ADMIN",
+      "server_rules": [
+        "cancelAdminAuction requires a non-empty trimmed reason",
+        "cancels inside a transaction and writes an AUCTION_CANCELLED audit entry"
+      ],
+      "effects_ar": "إلغاء مزاد"
+    },
+    {
+      "name": "admin_assign_inspection",
+      "summary_ar": "يسند طلب معاينة لفرد من فريق الدعم (للمشرفين بس)",
+      "method": "PATCH",
+      "path": "/api/admin/inspections/{inspectionId}/assign",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "inspectionId",
+        "assigneeId"
+      ],
+      "optional": [
+        "scheduledAt"
+      ],
+      "any_of": [],
+      "params": {
+        "inspectionId": {
+          "type": "uuid",
+          "ar": "inspectionId",
+          "ask_ar": "inspectionId إيه؟"
+        },
+        "assigneeId": {
+          "type": "uuid",
+          "ar": "assigneeId",
+          "ask_ar": "assigneeId إيه؟"
+        },
+        "scheduledAt": {
+          "type": "text",
+          "ar": "ميعاد المعاينة",
+          "ask_ar": "الميعاد إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/site.admin.controller.js",
+      "route_guard": "SITE_ADMIN",
+      "server_rules": [
+        "controller needs a string assigneeId and, if given, a scheduledAt that parses as a date",
+        "service refuses unless the inspection is PAID and not CANCELLED, and the assignee is an active SUPPORT_TEAM user",
+        "sets the inspection ASSIGNED and writes an INSPECTION_ASSIGNED audit entry"
+      ],
+      "effects_ar": "إسناد طلب معاينة"
+    },
+    {
+      "name": "admin_update_inspection_report",
+      "summary_ar": "يسجل نتيجة معاينة (للمشرفين بس)",
+      "method": "PATCH",
+      "path": "/api/admin/inspections/{inspectionId}/report",
+      "write": true,
+      "allowed_roles": [
+        "SITE_ADMIN"
+      ],
+      "required": [
+        "inspectionId",
+        "result"
+      ],
+      "optional": [
+        "internalNotes"
+      ],
+      "any_of": [],
+      "params": {
+        "inspectionId": {
+          "type": "uuid",
+          "ar": "inspectionId",
+          "ask_ar": "inspectionId إيه؟"
+        },
+        "result": {
+          "type": "text",
+          "ar": "نتيجة المعاينة",
+          "min_length": 1,
+          "max_length": 10000,
+          "ask_ar": "النتيجة إيه؟"
+        },
+        "internalNotes": {
+          "type": "text",
+          "ar": "ملاحظات داخلية",
+          "max_length": 10000,
+          "ask_ar": "ملاحظات داخلية؟"
+        }
+      },
+      "route_source": "Server/src/features/admin/site.admin.controller.js",
+      "route_guard": "SITE_ADMIN",
+      "server_rules": [
+        "result is a trimmed string of 1..10000 characters, internalNotes at most 10000",
+        "service refuses unless the inspection is PAID and ASSIGNED or IN_PROGRESS",
+        "sets the inspection COMPLETED and writes an INSPECTION_REPORT_COMPLETED audit entry"
+      ],
+      "effects_ar": "تسجيل نتيجة معاينة"
+    },
+    {
+      "name": "update_company_profile",
+      "summary_ar": "يعدل بيانات الشركة (المالك بس)",
+      "method": "PATCH",
+      "path": "/api/auth/company/profile",
+      "write": true,
+      "allowed_roles": [
+        "OWNER"
+      ],
+      "required": [],
+      "optional": [
+        "name",
+        "description",
+        "country",
+        "city",
+        "street",
+        "phone"
+      ],
+      "any_of": [],
+      "params": {
+        "name": {
+          "type": "text",
+          "ar": "اسم الشركة",
+          "min_length": 2,
+          "ask_ar": "اسم الشركة الجديد إيه؟"
+        },
+        "description": {
+          "type": "text",
+          "ar": "وصف الشركة",
+          "ask_ar": "وصف الشركة إيه؟"
+        },
+        "country": {
+          "type": "text",
+          "ar": "البلد",
+          "ask_ar": "البلد إيه؟"
+        },
+        "city": {
+          "type": "text",
+          "ar": "المدينة",
+          "ask_ar": "المدينة إيه؟"
+        },
+        "street": {
+          "type": "text",
+          "ar": "الشارع",
+          "ask_ar": "الشارع إيه؟"
+        },
+        "phone": {
+          "type": "text",
+          "ar": "التليفون",
+          "ask_ar": "التليفون إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/company/company.profile.controller.js",
+      "route_guard": "OWNER",
+      "server_rules": [
+        "no validator file: updateCompanyProfile keeps only the fields it considers valid",
+        "name must be at least 2 characters after trim, country/city/street/phone must be non-empty strings, description may be cleared",
+        "at least one valid field is required, otherwise it answers 'No valid company fields provided'",
+        "the controller does not cap lengths; the database may"
+      ],
+      "effects_ar": "تعديل بيانات الشركة"
+    },
+    {
+      "name": "update_company_member",
+      "summary_ar": "يعدل بيانات أو صلاحيات عضو في الشركة",
+      "method": "PATCH",
+      "path": "/api/auth/company/members/{memberId}",
+      "write": true,
+      "allowed_roles": [
+        "OWNER",
+        "ADMIN"
+      ],
+      "required": [
+        "memberId"
+      ],
+      "optional": [
+        "name",
+        "email",
+        "roles"
+      ],
+      "any_of": [],
+      "params": {
+        "memberId": {
+          "type": "uuid",
+          "ar": "memberId",
+          "ask_ar": "memberId إيه؟"
+        },
+        "name": {
+          "type": "text",
+          "ar": "الاسم",
+          "min_length": 1,
+          "max_length": 120,
+          "ask_ar": "الاسم إيه؟"
+        },
+        "email": {
+          "type": "text",
+          "ar": "الإيميل",
+          "ask_ar": "الإيميل إيه؟"
+        },
+        "roles": {
+          "type": "text",
+          "ar": "الصلاحيات",
+          "ask_ar": "الصلاحيات إيه؟"
+        }
+      },
+      "route_source": "Server/src/features/auth/company/company.members.controller.js",
+      "route_guard": "OWNER, ADMIN",
+      "server_rules": [
+        "name must be 1..120 characters and email must be a valid address",
+        "roles are validated by role.policy.js: an OWNER may assign SELLER, BUYER or ADMIN; an ADMIN may assign SELLER or BUYER only",
+        "refused: changing your own permissions, touching a member with SITE_ADMIN or SUPPORT_TEAM, touching an OWNER, and an ADMIN managing an ADMIN",
+        "an email that already belongs to another account is refused with 409"
+      ],
+      "effects_ar": "تعديل عضو في الشركة"
+    }
+  ]
+}

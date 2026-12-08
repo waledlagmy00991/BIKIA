@@ -20,6 +20,7 @@ import supportRoutes from './features/support/support.routes.js';
 import previewRoutes from './features/preview/preview.routes.js';
 import notificationRoutes from './features/notifications/notification.routes.js';
 import chatRoutes from './features/chat/chat.routes.js';
+import botRoutes from './features/bot/bot.routes.js';
 import platformStatsRoutes from './features/stats/platform.stats.routes.js';
 import shippingRoutes from './features/shipping/shipping.routes.js';
 dotenv.config();
@@ -87,6 +88,7 @@ app.use('/api/support', supportRoutes);
 app.use('/api/previews', previewRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/chats', chatRoutes);
+app.use('/api/bot', botRoutes);
 app.use('/api/shipping', shippingRoutes);
 app.use('/api/stats', platformStatsRoutes);
 
@@ -117,3 +119,4 @@ app.use('/api/stats', platformStatsRoutes);
 
 
     export default app;
+

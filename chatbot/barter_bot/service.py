@@ -30,7 +30,7 @@ from .retrieval import PriceRetriever
 
 ROOT = Path(__file__).resolve().parent.parent
 # Defaults so the service starts with only the two key files in place.
-DEFAULT_BIKIA_API_URL = "http://localhost:5000"
+DEFAULT_BIKIA_API_URL = "http://localhost:3000"
 DEFAULT_AI_SERVICE_URL = ("https://bikia-ai.livelyplant-d5aa6c4e.francecentral.azurecontainerapps.io")
 
 SESSION_TTL = 1800
@@ -88,43 +88,64 @@ class Engine:
         self.actions = actions
         self.listing = listing
         self.sessions = {}
-        self.lock = threading.Lock()
+        self.lock = threading.Lock()          # guards the dicts below, never a network call
+        self._locks = {}                      # one lock per session, so a slow turn blocks only itself
         self._tokens = {}                 # user_id -> access token, this process only
         self._categories_cache = []
         self._categories_at = 0.0
 
+    def _turn_lock(self, key):
+        """The lock for one session. Held across a whole turn, so a session stays in order."""
+        with self.lock:
+            lock = self._locks.get(key)
+            if lock is None:
+                if len(self._locks) >= MAX_SESSIONS:
+                    for k in [k for k, v in self._locks.items() if not v.locked()]:
+                        del self._locks[k]
+                        if len(self._locks) < MAX_SESSIONS // 2:
+                            break
+                lock = self._locks[key] = threading.Lock()
+            return lock
+
     def action_flow(self):
         """Built on first use, so a run with no accounts never pays for the registry."""
         if self.actions is None:
-            from .actions.flow import ActionFlow
-            self.actions = ActionFlow.from_env()
+            with self.lock:
+                if self.actions is None:
+                    from .actions.flow import ActionFlow
+                    self.actions = ActionFlow.from_env()
         return self.actions
 
     def listing_flow(self):
         """Built on first use, and only when both service URLs are configured."""
         if self.listing is None:
-            base = (os.environ.get("BIKIA_API_URL") or DEFAULT_BIKIA_API_URL).strip().rstrip("/")
-            ai = (os.environ.get("AI_SERVICE_URL") or DEFAULT_AI_SERVICE_URL).strip().rstrip("/")
-            if not base or not ai:
-                return None
-            from .listing import draft as draft_mod
-            from .listing import flow as listing_flow
-            from .listing import publish as publish_mod
-            from .listing import vision as vision_mod
-
-            key_file = (os.environ.get("AI_API_KEY_FILE") or "").strip()
-            key = None
-            if key_file:
-                with open(key_file, encoding="utf-8") as handle:
-                    key = handle.read().strip() or None
-            self.listing = listing_flow.ListingFlow(
-                draft_mod.DraftStore(),
-                vision_mod.ImageVerdictClient(ai, api_key=key),
-                publish_mod.PublishClient(base),
-                categories=self._categories,
-                token_for=self._token_for,
-            )
+            with self.lock:
+                if self.listing is None:
+                    self._build_listing_flow()
         return self.listing
+
+    def _build_listing_flow(self):
+        base = (os.environ.get("BIKIA_API_URL") or DEFAULT_BIKIA_API_URL).strip().rstrip("/")
+        ai = (os.environ.get("AI_SERVICE_URL") or DEFAULT_AI_SERVICE_URL).strip().rstrip("/")
+        if not base or not ai:
+            return None
+        from .listing import draft as draft_mod
+        from .listing import flow as listing_flow
+        from .listing import publish as publish_mod
+        from .listing import vision as vision_mod
+
+        key_file = (os.environ.get("AI_API_KEY_FILE") or "").strip()
+        key = None
+        if key_file:
+            with open(key_file, encoding="utf-8") as handle:
+                key = handle.read().strip() or None
+        self.listing = listing_flow.ListingFlow(
+            draft_mod.DraftStore(),
+            vision_mod.ImageVerdictClient(ai, api_key=key),
+            publish_mod.PublishClient(base),
+            categories=self._categories,
+            token_for=self._token_for,
+        )
 
     def _listing_turn(self, actor, text, button):
         """A seller in the listing context goes to the listing flow, and nowhere else.
@@ -233,7 +254,7 @@ class Engine:
         videos_media = [self._media_item(row) for row in (videos or [])]
         if access_token:
             self._remember_token(user_id, access_token)
-        with self.lock:
+        with self._turn_lock("listing:" + user_id):
             return flow.step(user_id, text, media, videos_media)
 
     def handle_listing_publish(self, user_id, draft_id, token, access_token=None):
@@ -244,7 +265,7 @@ class Engine:
             raise ValueError("user_id and draft_id are required")
         if access_token:
             self._remember_token(user_id, access_token)
-        with self.lock:
+        with self._turn_lock("listing:" + user_id):
             result = flow.confirm(user_id, draft_id, str(token or ""))
             if result.get("ok"):
                 self._tokens.pop(user_id, None)
@@ -252,6 +273,10 @@ class Engine:
 
     def _session(self, sid):
         now = time.time()
+        with self.lock:
+            return self._session_locked(sid, now)
+
+    def _session_locked(self, sid, now):
         if len(self.sessions) >= MAX_SESSIONS:
             for k in [k for k, v in self.sessions.items() if now - v.touched > SESSION_TTL]:
                 del self.sessions[k]
@@ -268,17 +293,19 @@ class Engine:
             raise ValueError("session_id must be a non-empty string up to 128 chars")
         if not isinstance(text, str) or (button is not None and not isinstance(button, str)):
             raise ValueError("text and button must be strings")
+        lock = self._turn_lock(session_id)
         if account is not None:
             from .actions.registry import Account
             actor = Account.from_dict(account) if isinstance(account, dict) else account
-            listing = self._listing_turn(actor, text, button)
+            with lock:
+                listing = self._listing_turn(actor, text, button)
+                answered = None if listing is not None else self.action_flow().handle(
+                    actor, session_id, text, button)
             if listing is not None:
                 return listing
-            with self.lock:
-                answered = self.action_flow().handle(actor, session_id, text, button)
             if answered is not None:
                 return answered
-        with self.lock:
+        with lock:
             return self.bot.handle(self._session(session_id), text, button).to_dict()
 
 

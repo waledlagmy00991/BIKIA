@@ -19,7 +19,7 @@ Only the two key files are required. Every URL has a default, so nothing else ha
 | --- | --- | --- |
 | `AI_API_KEY_FILE` | required | path to a one-line file holding the AI service bearer key |
 | `LLM_API_KEY_FILE` | optional | path to a one-line file holding the model key; without it replies come from the built-in templates and routing uses rules only |
-| `BIKIA_API_URL` | `http://localhost:5000` | base URL of the platform API, no `/api` suffix |
+| `BIKIA_API_URL` | `http://localhost:3000` | base URL of the platform API, no `/api` suffix (their Server listens on `PORT`, which is 3000 in `Server/.env.example`) |
 | `AI_SERVICE_URL` | `https://bikia-ai.livelyplant-d5aa6c4e.francecentral.azurecontainerapps.io` | AI service, used for the listing image check |
 | `AI_SEARCH_URL` | `https://bikia-ai.livelyplant-d5aa6c4e.francecentral.azurecontainerapps.io` | AI service, used for semantic listing search |
 | `LLM_PROVIDER` | `groq` | model provider |
@@ -29,6 +29,8 @@ Only the two key files are required. Every URL has a default, so nothing else ha
 | `BARTER_BOT_PORT` | `8080` | bind port |
 | `DEMAND_ALERT_ENABLED` | off | demand alerts, off unless set |
 | `DEMAND_ALERT_URL` | unset | where demand alerts are posted |
+
+The bot talks to their backend at `BIKIA_API_URL` and every route sits under `/api` (`/api/listings`, `/api/chats`, and so on). If their Server runs on another port, set `PORT` there and `BIKIA_API_URL` here to the same number.
 
 Keys are read from files at runtime and are never part of this repository.
 

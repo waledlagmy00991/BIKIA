@@ -76,7 +76,7 @@ def _detail(payload: Any) -> str:
     return ""
 
 
-DEFAULT_BIKIA_API_URL = "http://localhost:5000"
+DEFAULT_BIKIA_API_URL = "http://localhost:3000"
 
 
 class Executor:

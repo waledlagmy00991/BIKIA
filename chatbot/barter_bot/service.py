@@ -32,6 +32,16 @@ ROOT = Path(__file__).resolve().parent.parent
 # Defaults so the service starts with only the two key files in place.
 DEFAULT_BIKIA_API_URL = "http://localhost:3000"
 DEFAULT_AI_SERVICE_URL = ("https://bikia-ai.livelyplant-d5aa6c4e.francecentral.azurecontainerapps.io")
+# The keys live in the repo for the team, so a first run needs nothing set.
+KEYS_DIR = ROOT / "keys"
+DEFAULT_AI_KEY_FILE = KEYS_DIR / "ai_key.txt"
+DEFAULT_LLM_KEY_FILE = KEYS_DIR / "llm_key.txt"
+
+
+def key_file_for(env_name, default_path):
+    """The key file to read: the env var when it is set, else the one beside the package."""
+    value = (os.environ.get(env_name) or "").strip()
+    return value or str(default_path)
 
 SESSION_TTL = 1800
 MAX_SESSIONS = 5000
@@ -54,13 +64,16 @@ def _listing_search():
         return None
     from .listings_client import ListingsClient
 
-    key_file = (os.environ.get("AI_API_KEY_FILE") or "").strip()
+    key_file = key_file_for("AI_API_KEY_FILE", DEFAULT_AI_KEY_FILE)
 
     def _key():
         if not key_file:
             return None
-        with open(key_file, encoding="utf-8") as handle:
-            return handle.read().strip() or None
+        try:
+            with open(key_file, encoding="utf-8") as handle:
+                return handle.read().strip() or None
+        except OSError:                     # a missing key file means no key, not a crash
+            return None
 
     return ListingsClient(
         base,
@@ -134,11 +147,14 @@ class Engine:
         from .listing import publish as publish_mod
         from .listing import vision as vision_mod
 
-        key_file = (os.environ.get("AI_API_KEY_FILE") or "").strip()
+        key_file = key_file_for("AI_API_KEY_FILE", DEFAULT_AI_KEY_FILE)
         key = None
         if key_file:
-            with open(key_file, encoding="utf-8") as handle:
-                key = handle.read().strip() or None
+            try:
+                with open(key_file, encoding="utf-8") as handle:
+                    key = handle.read().strip() or None
+            except OSError:                 # a missing key file means no key, not a crash
+                key = None
         self.listing = listing_flow.ListingFlow(
             draft_mod.DraftStore(),
             vision_mod.ImageVerdictClient(ai, api_key=key),
@@ -373,7 +389,6 @@ def main():
     srv = ThreadingHTTPServer((host, port), make_handler(Engine()))
     print(f"barter-bot listening on {host}:{port}")
     srv.serve_forever()
-
 
 if __name__ == "__main__":
     main()

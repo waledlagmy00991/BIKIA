@@ -11,19 +11,14 @@ python run_service.py
 
 Listens on `127.0.0.1:8080` by default.
 
-No install step: Python 3.10+ and the standard library only.
-
-`ffmpeg` is needed only for video listings. It is resolved from `PATH`; when it is missing,
-videos are marked unverified instead of failing the request. Photo listings need nothing.
-
 ## Configuration
 
-Only the two key files are required. Every URL has a default, so nothing else has to be set.
+Nothing has to be set to run it: both key files are committed in this repository and every URL has a default.
 
 | variable | default | what it is |
 | --- | --- | --- |
-| `AI_API_KEY_FILE` | required | path to a one-line file holding the AI service bearer key |
-| `LLM_API_KEY_FILE` | optional | path to a one-line file holding the model key; without it replies come from the built-in templates and routing uses rules only |
+| `AI_API_KEY_FILE` | `keys/ai_key.txt` | path to a one-line file holding the AI service bearer key; set it to override the committed file |
+| `LLM_API_KEY_FILE` | `keys/llm_key.txt` | path to a one-line file holding the model key; set it to override the committed file, and without a key at all replies come from the built-in templates and routing uses rules only |
 | `BIKIA_API_URL` | `http://localhost:3000` | base URL of the platform API, no `/api` suffix (their Server listens on `PORT`, which is 3000 in `Server/.env.example`) |
 | `AI_SERVICE_URL` | `https://bikia-ai.livelyplant-d5aa6c4e.francecentral.azurecontainerapps.io` | AI service, used for the listing image check |
 | `AI_SEARCH_URL` | `https://bikia-ai.livelyplant-d5aa6c4e.francecentral.azurecontainerapps.io` | AI service, used for semantic listing search |
@@ -37,20 +32,7 @@ Only the two key files are required. Every URL has a default, so nothing else ha
 
 The bot talks to their backend at `BIKIA_API_URL` and every route sits under `/api` (`/api/listings`, `/api/chats`, and so on). If their Server runs on another port, set `PORT` there and `BIKIA_API_URL` here to the same number.
 
-Both key variables take an absolute path to a file whose whole content is the single key line.
-There is no default path and no folder is scanned. Example values:
-
-```
-AI_API_KEY_FILE=C:\barter\keys\ai.key
-LLM_API_KEY_FILE=C:\barter\keys\llm.key
-```
-
-`AI_API_KEY_FILE` enables the listing image check and semantic listing search.
-`LLM_API_KEY_FILE` enables model-written phrasing; without it replies come from the built-in
-templates.
-
-Keys are read from files at runtime and are never part of this repository, which ignores only
-`.env` and `.env.*`. The key files belong outside it.
+Both key files are committed in this repository (`chatbot/keys/ai_key.txt` and `chatbot/keys/llm_key.txt`) so the team needs no setup; the two variables above only override them. Because the keys are in the repository, rotate both of them if anyone leaves the team, and rotate them again if this repository is ever shared or made public.
 
 ## Endpoints
 
@@ -63,9 +45,6 @@ POST /listing/publish   {"user_id", "draft_id", "token", "access_token"}
 
 `account` carries the signed-in user: `{"user_id", "roles", "company_id", "token"}`. The token
 is used per call and never stored.
-
-No CORS headers are sent, so calls have to come from the platform server, not from a browser
-page.
 
 This folder is the runtime only: no tests, no training scripts, no fixtures. The test suite and the
 measurement scripts live outside it.

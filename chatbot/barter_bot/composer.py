@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 import re
 import urllib.error
 import urllib.request
@@ -291,7 +292,9 @@ class Composer:
         provider = (os.environ.get("LLM_PROVIDER") or DEFAULT_PROVIDER).strip().lower()
         model = (os.environ.get("LLM_MODEL") or DEFAULT_MODELS.get(provider, "")).strip()
         key = (os.environ.get("LLM_API_KEY") or "").strip()
-        key_file = (os.environ.get("LLM_API_KEY_FILE") or "").strip()
+        # Committed beside the package, so a first run needs nothing set; the env var overrides.
+        key_file = ((os.environ.get("LLM_API_KEY_FILE") or "").strip()
+                    or str(Path(__file__).resolve().parent.parent / "keys" / "llm_key.txt"))
         if not key and key_file:
             try:
                 with open(key_file, encoding="utf-8") as fh:
@@ -322,7 +325,6 @@ class Composer:
         if not ok:
             return Composed("\n".join(template), [], "template", reason)
         return Composed(strip_ids(text, used_ids).strip(), used_ids, "model")
-
 
 def _parse_reply(text: Any) -> tuple[str, list[str]] | None:
     """Pull {"reply", "used_ids"} out of the model's text, tolerating a code fence."""

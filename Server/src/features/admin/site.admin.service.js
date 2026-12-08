@@ -8,6 +8,7 @@ import {
 } from "../auction/auction.lifecycle.service.js";
 import { notifySiteAdmins, writeAdminAudit } from "./admin.audit.service.js";
 import { notifyCompanyMembers } from "../notifications/user.notification.service.js";
+import { notifyInterestedUsers } from "../notifications/listing.interest.notification.service.js";
 import { normalizeMoney } from "../auction/money.js";
 import { DEFAULT_RATE_KEY } from "../shipping/shipping.fee.service.js";
 
@@ -667,6 +668,11 @@ const reviewListing = async ({
                 ...(reason?.trim() && { reason: reason.trim() }),
             },
         });
+        // Buyers whose saved interests match this listing hear about it once it is live. Same
+        // transaction as the status change, so a rolled-back publish leaves no notification.
+        if (publishedAt) {
+            await notifyInterestedUsers(tx, updated);
+        }
         return updated;
     });
 };

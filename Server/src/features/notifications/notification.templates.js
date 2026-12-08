@@ -71,6 +71,10 @@ const templates = Object.freeze({
         ar: { title: "تقرير الفحص جاهز", message: "أصبح تقرير الفحص متاحًا لك." },
         en: { title: "Inspection report ready", message: "Your inspection report is now available." },
     },
+    LISTING_PUBLISHED_INTEREST: {
+        ar: { title: "إعلان جديد في تصنيف يهمك", message: "تم نشر إعلان جديد في تصنيف يهمك." },
+        en: { title: "A new listing in a category you follow", message: "A new listing was published in a category you follow." },
+    },
     INTEREST_REQUEST_CREATED: {
         ar: { title: "طلب اهتمام جديد", message: "قام أحد المستخدمين بطلب إضافة اهتمام جديد يحتاج إلى مراجعة." },
         en: { title: "New interest request", message: "A user requested a new interest that needs review." },

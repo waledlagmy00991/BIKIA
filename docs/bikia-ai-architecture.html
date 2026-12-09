@@ -6,6 +6,15 @@
   <title>BIKIA — AI System Architecture</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+        :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #10b981;
+      --primary-foreground: #ffffff;
+    }
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -35,17 +44,17 @@
       transition: all 180ms ease;
     }
     .flow-btn.active {
-      background: var(--primary, #10b981);
-      color: var(--primary-foreground, #ffffff);
-      border-color: var(--primary, #10b981);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
     }
   </style>
 </head>
-<body class="bg-[var(--background, #f8fafc)] text-[var(--foreground, #0f172a)] antialiased p-0 m-0">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
   <div class="max-w-[1380px] mx-auto px-4 py-4 space-y-3">
 
     <!-- Top Header & Interactive Flow Controls -->
-    <header class="bg-[var(--card, #ffffff)] border border-[var(--border, #e2e8f0)] rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(16, 185, 129, 0.14); color: #10b981;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -54,26 +63,26 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-tight">BIKIA · AI System Architecture</h1>
-          <p class="text-xs text-[var(--muted-foreground, #64748b)]">Azure Container Apps (FastAPI) · Custom NLP, 3-Stage CV, Whisper, Embeddings &amp; LLM Fallback</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Azure Container Apps (FastAPI) · Custom NLP, 3-Stage CV, Whisper, Embeddings &amp; LLM Fallback</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <div id="flowTabs" class="flex flex-wrap items-center gap-1.5">
-          <button data-flow="all" class="flow-btn active text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border, #e2e8f0)] cursor-pointer">Full Architecture</button>
-          <button data-flow="search" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border, #e2e8f0)] bg-[var(--background, #f8fafc)] text-[var(--foreground, #0f172a)] cursor-pointer">Text &amp; Voice Search</button>
-          <button data-flow="vision" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border, #e2e8f0)] bg-[var(--background, #f8fafc)] text-[var(--foreground, #0f172a)] cursor-pointer">3-Stage Image Search</button>
-          <button data-flow="listing" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border, #e2e8f0)] bg-[var(--background, #f8fafc)] text-[var(--foreground, #0f172a)] cursor-pointer">Create &amp; AI Review</button>
-          <button data-flow="chatbot" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border, #e2e8f0)] bg-[var(--background, #f8fafc)] text-[var(--foreground, #0f172a)] cursor-pointer">AI Chatbot</button>
+          <button data-flow="all" class="flow-btn active text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] cursor-pointer">Full Architecture</button>
+          <button data-flow="search" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">Text &amp; Voice Search</button>
+          <button data-flow="vision" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">3-Stage Image Search</button>
+          <button data-flow="listing" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">Create &amp; AI Review</button>
+          <button data-flow="chatbot" class="flow-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">AI Chatbot</button>
         </div>
 
-        <div class="h-5 w-px bg-[var(--border, #e2e8f0)] mx-1 hidden sm:block"></div>
+        <div class="h-5 w-px bg-[var(--border)] mx-1 hidden sm:block"></div>
 
-        <button id="exportPngBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border, #e2e8f0)] bg-[var(--background, #f8fafc)] hover:opacity-80 cursor-pointer flex items-center gap-1.5" title="Export high-resolution PNG for slides">
+        <button id="exportPngBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 cursor-pointer flex items-center gap-1.5" title="Export high-resolution PNG for slides">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           PNG (HD)
         </button>
-        <button id="exportSvgBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border, #e2e8f0)] bg-[var(--background, #f8fafc)] hover:opacity-80 cursor-pointer flex items-center gap-1.5" title="Export crisp vector SVG">
+        <button id="exportSvgBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 cursor-pointer flex items-center gap-1.5" title="Export crisp vector SVG">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           SVG
         </button>
@@ -81,12 +90,12 @@
     </header>
 
     <!-- Live Flow Caption Bar -->
-    <div id="flowCaption" class="bg-[var(--card, #ffffff)] border border-[var(--border, #e2e8f0)] rounded-xl px-4 py-2 flex items-center justify-between gap-4 text-xs">
+    <div id="flowCaption" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2 flex items-center justify-between gap-4 text-xs">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full shrink-0" style="background:#10b981;"></span>
-        <span id="captionText" class="text-[var(--foreground, #0f172a)] font-medium truncate">Complete panoramic view — Click any flow tab above to trace a specific pipeline step-by-step.</span>
+        <span id="captionText" class="text-[var(--foreground)] font-medium truncate">Complete panoramic view — Click any flow tab above to trace a specific pipeline step-by-step.</span>
       </div>
-      <div class="flex items-center gap-4 shrink-0 text-[var(--muted-foreground, #64748b)]">
+      <div class="flex items-center gap-4 shrink-0 text-[var(--muted-foreground)]">
         <span class="flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 rounded" style="background:#10b981;"></span> Primary</span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-5 border-t-2 border-dashed" style="border-color:#f59e0b;"></span> Fallback</span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 rounded" style="background:#3b82f6;"></span> Vector / Data</span>
@@ -94,7 +103,7 @@
     </div>
 
     <!-- Main Vector Architecture Canvas -->
-    <div class="bg-[var(--card, #ffffff)] border border-[var(--border, #e2e8f0)] rounded-2xl p-3 overflow-x-auto">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 overflow-x-auto">
       <svg id="archSvg" viewBox="0 0 1280 790" width="100%" class="block min-w-[960px]" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <!-- Subtle Grid Pattern -->
@@ -140,7 +149,7 @@
         </defs>
 
         <!-- Background Canvas -->
-        <rect x="0" y="0" width="1280" height="790" rx="16" fill="var(--background, #f8fafc)" />
+        <rect x="0" y="0" width="1280" height="790" rx="16" fill="var(--background)" />
         <rect x="0" y="0" width="1280" height="790" rx="16" fill="url(#dotGrid)" />
 
         <!-- ======================================================= -->
@@ -148,10 +157,10 @@
         <!-- ======================================================= -->
 
         <!-- Zone 1 Header: Client -->
-        <text x="24" y="34" font-size="11" font-weight="700" letter-spacing="1.2" fill="var(--muted-foreground, #64748b)">01 · NEXT.JS CLIENT</text>
+        <text x="24" y="34" font-size="11" font-weight="700" letter-spacing="1.2" fill="var(--muted-foreground)">01 · NEXT.JS CLIENT</text>
 
         <!-- Zone 2 Header: Platform -->
-        <text x="252" y="34" font-size="11" font-weight="700" letter-spacing="1.2" fill="var(--muted-foreground, #64748b)">02 · PLATFORM</text>
+        <text x="252" y="34" font-size="11" font-weight="700" letter-spacing="1.2" fill="var(--muted-foreground)">02 · PLATFORM</text>
 
         <!-- Zone 3: Azure FastAPI Container -->
         <g class="arch-node" data-flows="all,search,vision,listing,chatbot">
@@ -165,19 +174,19 @@
 
         <!-- Lane Sub-Containers inside Azure -->
         <!-- Lane A: Speech & NLP -->
-        <rect class="arch-node" data-flows="all,search,listing,chatbot" x="448" y="72" width="596" height="156" rx="16" fill="var(--card, #ffffff)" fill-opacity="0.55" stroke="var(--border, #e2e8f0)" stroke-width="1" />
+        <rect class="arch-node" data-flows="all,search,listing,chatbot" x="448" y="72" width="596" height="156" rx="16" fill="var(--card)" fill-opacity="0.55" stroke="var(--border)" stroke-width="1" />
         <text class="arch-node" data-flows="all,search,listing,chatbot" x="464" y="92" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#10b981">SPEECH &amp; NLP NER CASCADE</text>
 
         <!-- Lane B: Embedding & Vector Search -->
-        <rect class="arch-node" data-flows="all,search,vision,listing,chatbot" x="448" y="244" width="596" height="106" rx="16" fill="var(--card, #ffffff)" fill-opacity="0.55" stroke="var(--border, #e2e8f0)" stroke-width="1" />
+        <rect class="arch-node" data-flows="all,search,vision,listing,chatbot" x="448" y="244" width="596" height="106" rx="16" fill="var(--card)" fill-opacity="0.55" stroke="var(--border)" stroke-width="1" />
         <text class="arch-node" data-flows="all,search,vision,listing,chatbot" x="464" y="264" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#3b82f6">EMBEDDING &amp; SEMANTIC RETRIEVAL</text>
 
         <!-- Lane C: 3-Stage Computer Vision -->
-        <rect class="arch-node" data-flows="all,vision,listing,chatbot" x="448" y="366" width="596" height="162" rx="16" fill="var(--card, #ffffff)" fill-opacity="0.55" stroke="var(--border, #e2e8f0)" stroke-width="1" />
+        <rect class="arch-node" data-flows="all,vision,listing,chatbot" x="448" y="366" width="596" height="162" rx="16" fill="var(--card)" fill-opacity="0.55" stroke="var(--border)" stroke-width="1" />
         <text class="arch-node" data-flows="all,vision,listing,chatbot" x="464" y="386" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#8b5cf6">3-STAGE COMPUTER VISION CASCADE</text>
 
         <!-- Lane D: Verification & Orchestrator -->
-        <rect class="arch-node" data-flows="all,listing,chatbot" x="448" y="544" width="596" height="210" rx="16" fill="var(--card, #ffffff)" fill-opacity="0.55" stroke="var(--border, #e2e8f0)" stroke-width="1" />
+        <rect class="arch-node" data-flows="all,listing,chatbot" x="448" y="544" width="596" height="210" rx="16" fill="var(--card)" fill-opacity="0.55" stroke="var(--border)" stroke-width="1" />
         <text class="arch-node" data-flows="all,listing,chatbot" x="464" y="564" font-size="10.5" font-weight="700" letter-spacing="0.9" fill="#06b6d4">DECISION GATE &amp; CHATBOT ORCHESTRATOR</text>
 
         <!-- Zone 4 Header: External Fallback -->
@@ -261,57 +270,57 @@
 
         <!-- 1. Voice Search -->
         <g class="arch-node" data-flows="all,search" filter="url(#cardShadow)">
-          <rect x="24" y="68" width="186" height="78" rx="14" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)" stroke-width="1.2"/>
+          <rect x="24" y="68" width="186" height="78" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
           <rect x="38" y="85" width="42" height="42" rx="11" fill="#10b981" fill-opacity="0.14"/>
           <g transform="translate(49,96)" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <rect x="7" y="1" width="6" height="11" rx="3"/><path d="M3 10a7 7 0 0 0 14 0"/><path d="M10 17v3"/>
           </g>
-          <text x="90" y="102" font-size="13" font-weight="700" fill="var(--foreground, #0f172a)">Voice Search</text>
-          <text x="90" y="120" font-size="11" fill="var(--muted-foreground, #64748b)">Live Mic Audio</text>
+          <text x="90" y="102" font-size="13" font-weight="700" fill="var(--foreground)">Voice Search</text>
+          <text x="90" y="120" font-size="11" fill="var(--muted-foreground)">Live Mic Audio</text>
         </g>
 
         <!-- 2. Text Search -->
         <g class="arch-node" data-flows="all,search" filter="url(#cardShadow)">
-          <rect x="24" y="164" width="186" height="78" rx="14" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)" stroke-width="1.2"/>
+          <rect x="24" y="164" width="186" height="78" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
           <rect x="38" y="181" width="42" height="42" rx="11" fill="#10b981" fill-opacity="0.14"/>
           <g transform="translate(49,192)" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="9" cy="9" r="7"/><path d="m19 19-4.3-4.3"/>
           </g>
-          <text x="90" y="198" font-size="13" font-weight="700" fill="var(--foreground, #0f172a)">Text Search</text>
-          <text x="90" y="216" font-size="11" fill="var(--muted-foreground, #64748b)">Arabic · English</text>
+          <text x="90" y="198" font-size="13" font-weight="700" fill="var(--foreground)">Text Search</text>
+          <text x="90" y="216" font-size="11" fill="var(--muted-foreground)">Arabic · English</text>
         </g>
 
         <!-- 3. Image Search -->
         <g class="arch-node" data-flows="all,vision" filter="url(#cardShadow)">
-          <rect x="24" y="404" width="186" height="78" rx="14" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)" stroke-width="1.2"/>
+          <rect x="24" y="404" width="186" height="78" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
           <rect x="38" y="421" width="42" height="42" rx="11" fill="#8b5cf6" fill-opacity="0.14"/>
           <g transform="translate(49,432)" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 7a2 2 0 0 1 2-2h2l1.5-2h5L14 5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/><circle cx="10" cy="11.5" r="3"/>
           </g>
-          <text x="90" y="438" font-size="13" font-weight="700" fill="var(--foreground, #0f172a)">Image Search</text>
-          <text x="90" y="456" font-size="11" fill="var(--muted-foreground, #64748b)">Photo Upload</text>
+          <text x="90" y="438" font-size="13" font-weight="700" fill="var(--foreground)">Image Search</text>
+          <text x="90" y="456" font-size="11" fill="var(--muted-foreground)">Photo Upload</text>
         </g>
 
         <!-- 4. Create Listing -->
         <g class="arch-node" data-flows="all,listing" filter="url(#cardShadow)">
-          <rect x="24" y="544" width="186" height="82" rx="14" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)" stroke-width="1.2"/>
+          <rect x="24" y="544" width="186" height="82" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
           <rect x="38" y="563" width="42" height="42" rx="11" fill="#06b6d4" fill-opacity="0.14"/>
           <g transform="translate(49,574)" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="2" width="16" height="16" rx="3"/><path d="M10 6v8"/><path d="M6 10h8"/>
           </g>
-          <text x="90" y="580" font-size="13" font-weight="700" fill="var(--foreground, #0f172a)">Create Listing</text>
-          <text x="90" y="598" font-size="11" fill="var(--muted-foreground, #64748b)">Text · Photos · Video</text>
+          <text x="90" y="580" font-size="13" font-weight="700" fill="var(--foreground)">Create Listing</text>
+          <text x="90" y="598" font-size="11" fill="var(--muted-foreground)">Text · Photos · Video</text>
         </g>
 
         <!-- 5. AI Chatbot -->
         <g class="arch-node" data-flows="all,chatbot" filter="url(#cardShadow)">
-          <rect x="24" y="664" width="186" height="82" rx="14" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)" stroke-width="1.2"/>
+          <rect x="24" y="664" width="186" height="82" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
           <rect x="38" y="683" width="42" height="42" rx="11" fill="#06b6d4" fill-opacity="0.14"/>
           <g transform="translate(49,694)" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 2l1.8 4.2L16 8l-4.2 1.8L10 14l-1.8-4.2L4 8l4.2-1.8L10 2z"/><path d="M16 14l.9 2.1L19 17l-2.1.9L16 20l-.9-2.1L13 17l2.1-.9L16 14z"/>
           </g>
-          <text x="90" y="700" font-size="13" font-weight="700" fill="var(--foreground, #0f172a)">AI Chatbot</text>
-          <text x="90" y="718" font-size="11" fill="var(--muted-foreground, #64748b)">Chat · Actions · Media</text>
+          <text x="90" y="700" font-size="13" font-weight="700" fill="var(--foreground)">AI Chatbot</text>
+          <text x="90" y="718" font-size="11" fill="var(--muted-foreground)">Chat · Actions · Media</text>
         </g>
 
 
@@ -327,29 +336,29 @@
             <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/>
             <line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
           </g>
-          <text x="322" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="var(--foreground, #0f172a)">Node.js API</text>
-          <text x="322" y="295" text-anchor="middle" font-size="11" fill="var(--muted-foreground, #64748b)">Express Gateway</text>
+          <text x="322" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="var(--foreground)">Node.js API</text>
+          <text x="322" y="295" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">Express Gateway</text>
 
           <!-- Clean Mini Capability Pills -->
-          <rect x="270" y="320" width="104" height="24" rx="12" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)"/>
-          <text x="322" y="336" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground, #0f172a)">Auth &amp; RBAC</text>
+          <rect x="270" y="320" width="104" height="24" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="322" y="336" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Auth &amp; RBAC</text>
 
-          <rect x="270" y="352" width="104" height="24" rx="12" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)"/>
-          <text x="322" y="368" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground, #0f172a)">Listings &amp; Bids</text>
+          <rect x="270" y="352" width="104" height="24" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="322" y="368" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Listings &amp; Bids</text>
 
-          <rect x="270" y="384" width="104" height="24" rx="12" fill="var(--card, #ffffff)" stroke="var(--border, #e2e8f0)"/>
-          <text x="322" y="400" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground, #0f172a)">Demand Alerts</text>
+          <rect x="270" y="384" width="104" height="24" rx="12" fill="var(--card)" stroke="var(--border)"/>
+          <text x="322" y="400" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Demand Alerts</text>
         </g>
 
         <!-- PostgreSQL + Vector DB -->
         <g class="arch-node" data-flows="all,search,vision,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="252" y="592" width="140" height="154" rx="18" fill="var(--card, #ffffff)" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1.4"/>
+          <rect x="252" y="592" width="140" height="154" rx="18" fill="var(--card)" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1.4"/>
           <rect x="299" y="612" width="46" height="46" rx="12" fill="#3b82f6" fill-opacity="0.14"/>
           <g transform="translate(310,623)" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
           </g>
-          <text x="322" y="682" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground, #0f172a)">DB + Vectors</text>
-          <text x="322" y="700" text-anchor="middle" font-size="11" fill="var(--muted-foreground, #64748b)">PostgreSQL</text>
+          <text x="322" y="682" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">DB + Vectors</text>
+          <text x="322" y="700" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">PostgreSQL</text>
           <rect x="268" y="712" width="108" height="22" rx="11" fill="#3b82f6" fill-opacity="0.13"/>
           <text x="322" y="727" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">Listing Embeddings</text>
         </g>
@@ -361,38 +370,38 @@
 
         <!-- Whisper STT -->
         <g class="arch-node" data-flows="all,search" filter="url(#cardShadow)">
-          <rect x="464" y="106" width="130" height="104" rx="14" fill="var(--card, #ffffff)" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.3"/>
+          <rect x="464" y="106" width="130" height="104" rx="14" fill="var(--card)" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.3"/>
           <rect x="478" y="118" width="54" height="18" rx="9" fill="#10b981" fill-opacity="0.15"/>
           <text x="505" y="131" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">AZURE</text>
           <g transform="translate(556,118)" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round">
             <path d="M2 10v4"/><path d="M6 6v12"/><path d="M10 3v18"/><path d="M14 7v10"/><path d="M18 10v4"/>
           </g>
-          <text x="478" y="166" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">Whisper STT</text>
-          <text x="478" y="185" font-size="11" fill="var(--muted-foreground, #64748b)">Audio → Text</text>
+          <text x="478" y="166" font-size="13.5" font-weight="700" fill="var(--foreground)">Whisper STT</text>
+          <text x="478" y="185" font-size="11" fill="var(--muted-foreground)">Audio → Text</text>
         </g>
 
         <!-- Tier 1: Custom spaCy NER -->
         <g class="arch-node" data-flows="all,search,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="636" y="106" width="158" height="104" rx="14" fill="var(--card, #ffffff)" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.4"/>
+          <rect x="636" y="106" width="158" height="104" rx="14" fill="var(--card)" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.4"/>
           <rect x="650" y="118" width="90" height="18" rx="9" fill="#10b981" fill-opacity="0.16"/>
           <text x="695" y="131" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">TIER 1 · SCRATCH</text>
           <g transform="translate(760,118)" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
           </g>
-          <text x="650" y="166" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">spaCy NER</text>
-          <text x="650" y="185" font-size="11" fill="var(--muted-foreground, #64748b)">Fast Local Entities</text>
+          <text x="650" y="166" font-size="13.5" font-weight="700" fill="var(--foreground)">spaCy NER</text>
+          <text x="650" y="185" font-size="11" fill="var(--muted-foreground)">Fast Local Entities</text>
         </g>
 
         <!-- Tier 2: Fine-Tuned Transformer NER -->
         <g class="arch-node" data-flows="all,search,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="856" y="106" width="170" height="104" rx="14" fill="var(--card, #ffffff)" stroke="#0ea5e9" stroke-opacity="0.55" stroke-width="1.4"/>
+          <rect x="856" y="106" width="170" height="104" rx="14" fill="var(--card)" stroke="#0ea5e9" stroke-opacity="0.55" stroke-width="1.4"/>
           <rect x="870" y="118" width="108" height="18" rx="9" fill="#0ea5e9" fill-opacity="0.16"/>
           <text x="924" y="131" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284c7">TIER 2 · FINE-TUNED</text>
           <g transform="translate(992,118)" stroke="#0ea5e9" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/>
           </g>
-          <text x="870" y="166" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">Transformer NER</text>
-          <text x="870" y="185" font-size="11" fill="var(--muted-foreground, #64748b)">Deep Context NER</text>
+          <text x="870" y="166" font-size="13.5" font-weight="700" fill="var(--foreground)">Transformer NER</text>
+          <text x="870" y="185" font-size="11" fill="var(--muted-foreground)">Deep Context NER</text>
         </g>
 
 
@@ -402,25 +411,25 @@
 
         <!-- Embedding Model -->
         <g class="arch-node" data-flows="all,search,vision,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="464" y="276" width="280" height="62" rx="14" fill="var(--card, #ffffff)" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1.3"/>
+          <rect x="464" y="276" width="280" height="62" rx="14" fill="var(--card)" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1.3"/>
           <rect x="478" y="287" width="40" height="40" rx="10" fill="#3b82f6" fill-opacity="0.14"/>
           <g transform="translate(487,296)" stroke="#3b82f6" stroke-width="1.9" fill="none" stroke-linecap="round">
             <rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/>
             <rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/>
           </g>
-          <text x="530" y="303" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">Embedding Model</text>
-          <text x="530" y="321" font-size="11" fill="var(--muted-foreground, #64748b)">Listings &amp; Queries → Vectors</text>
+          <text x="530" y="303" font-size="13.5" font-weight="700" fill="var(--foreground)">Embedding Model</text>
+          <text x="530" y="321" font-size="11" fill="var(--muted-foreground)">Listings &amp; Queries → Vectors</text>
         </g>
 
         <!-- Semantic Matcher -->
         <g class="arch-node" data-flows="all,search,vision,chatbot" filter="url(#cardShadow)">
-          <rect x="816" y="276" width="210" height="62" rx="14" fill="var(--card, #ffffff)" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1.3"/>
+          <rect x="816" y="276" width="210" height="62" rx="14" fill="var(--card)" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1.3"/>
           <rect x="830" y="287" width="40" height="40" rx="10" fill="#3b82f6" fill-opacity="0.14"/>
           <g transform="translate(839,296)" stroke="#3b82f6" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="3"/><path d="M10 2v2"/><path d="M10 16v2"/>
           </g>
-          <text x="882" y="303" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">Semantic Match</text>
-          <text x="882" y="321" font-size="11" fill="var(--muted-foreground, #64748b)">Vector Top-K Rank</text>
+          <text x="882" y="303" font-size="13.5" font-weight="700" fill="var(--foreground)">Semantic Match</text>
+          <text x="882" y="321" font-size="11" fill="var(--muted-foreground)">Vector Top-K Rank</text>
         </g>
 
 
@@ -430,40 +439,40 @@
 
         <!-- CV 1: Google SigLIP -->
         <g class="arch-node" data-flows="all,vision,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="464" y="400" width="160" height="112" rx="14" fill="var(--card, #ffffff)" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.4"/>
+          <rect x="464" y="400" width="160" height="112" rx="14" fill="var(--card)" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.4"/>
           <rect x="478" y="413" width="76" height="18" rx="9" fill="#8b5cf6" fill-opacity="0.16"/>
           <text x="516" y="426" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7c3aed">CV 1 · GOOGLE</text>
           <g transform="translate(590,413)" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="10" cy="10" r="2.8"/>
           </g>
-          <text x="478" y="460" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">SigLIP Vision</text>
-          <text x="478" y="479" font-size="11" fill="var(--muted-foreground, #64748b)">Material Family</text>
+          <text x="478" y="460" font-size="13.5" font-weight="700" fill="var(--foreground)">SigLIP Vision</text>
+          <text x="478" y="479" font-size="11" fill="var(--muted-foreground)">Material Family</text>
           <text x="478" y="497" font-size="10" fill="#7c3aed" font-weight="600">Metal · Wood · Plastic</text>
         </g>
 
         <!-- CV 2: Metal Type Classifier -->
         <g class="arch-node" data-flows="all,vision,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="670" y="400" width="158" height="112" rx="14" fill="var(--card, #ffffff)" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.4"/>
+          <rect x="670" y="400" width="158" height="112" rx="14" fill="var(--card)" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.4"/>
           <rect x="684" y="413" width="84" height="18" rx="9" fill="#8b5cf6" fill-opacity="0.16"/>
           <text x="726" y="426" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7c3aed">CV 2 · METALS</text>
           <g transform="translate(794,413)" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 2L2 6l8 4 8-4-8-4z"/><path d="M2 14l8 4 8-4"/><path d="M2 10l8 4 8-4"/>
           </g>
-          <text x="684" y="460" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">Metal Classifier</text>
-          <text x="684" y="479" font-size="11" fill="var(--muted-foreground, #64748b)">Exact Metal Type</text>
+          <text x="684" y="460" font-size="13.5" font-weight="700" fill="var(--foreground)">Metal Classifier</text>
+          <text x="684" y="479" font-size="11" fill="var(--muted-foreground)">Exact Metal Type</text>
           <text x="684" y="497" font-size="10" fill="#7c3aed" font-weight="600">Iron · Copper · Al</text>
         </g>
 
         <!-- CV 3: Metal Grade / Subtype Model -->
         <g class="arch-node" data-flows="all,vision,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="874" y="400" width="154" height="112" rx="14" fill="var(--card, #ffffff)" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.4"/>
+          <rect x="874" y="400" width="154" height="112" rx="14" fill="var(--card)" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.4"/>
           <rect x="888" y="413" width="84" height="18" rx="9" fill="#8b5cf6" fill-opacity="0.16"/>
           <text x="930" y="426" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7c3aed">CV 3 · SUBTYPE</text>
           <g transform="translate(994,413)" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="10" cy="10" r="8"/><path d="M10 10l4-4"/><path d="M10 6v1"/>
           </g>
-          <text x="888" y="460" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">Metal Grade</text>
-          <text x="888" y="479" font-size="11" fill="var(--muted-foreground, #64748b)">Subtype &amp; State</text>
+          <text x="888" y="460" font-size="13.5" font-weight="700" fill="var(--foreground)">Metal Grade</text>
+          <text x="888" y="479" font-size="11" fill="var(--muted-foreground)">Subtype &amp; State</text>
           <text x="888" y="497" font-size="10" fill="#7c3aed" font-weight="600">Scrap · Rust · Form</text>
         </g>
 
@@ -474,13 +483,13 @@
 
         <!-- AI Listing Verification Gate -->
         <g class="arch-node" data-flows="all,listing,chatbot" filter="url(#cardShadow)">
-          <rect x="464" y="578" width="334" height="156" rx="16" fill="var(--card, #ffffff)" stroke="#06b6d4" stroke-opacity="0.55" stroke-width="1.4"/>
+          <rect x="464" y="578" width="334" height="156" rx="16" fill="var(--card)" stroke="#06b6d4" stroke-opacity="0.55" stroke-width="1.4"/>
           <rect x="478" y="592" width="34" height="34" rx="9" fill="#06b6d4" fill-opacity="0.15"/>
           <g transform="translate(485,599)" stroke="#0891b2" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 2L3 5v5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V5l-7-3z"/><path d="m7 10 2 2 4-4"/>
           </g>
-          <text x="522" y="608" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">AI Listing Verification Gate</text>
-          <text x="522" y="624" font-size="11" fill="var(--muted-foreground, #64748b)">Matches Text Entities vs. Photos &amp; Video</text>
+          <text x="522" y="608" font-size="13.5" font-weight="700" fill="var(--foreground)">AI Listing Verification Gate</text>
+          <text x="522" y="624" font-size="11" fill="var(--muted-foreground)">Matches Text Entities vs. Photos &amp; Video</text>
 
           <!-- 3 Decision Badges -->
           <!-- 1. Published -->
@@ -501,13 +510,13 @@
 
         <!-- Chatbot Orchestrator -->
         <g class="arch-node" data-flows="all,chatbot" filter="url(#cardShadow)">
-          <rect x="854" y="578" width="174" height="156" rx="16" fill="var(--card, #ffffff)" stroke="#06b6d4" stroke-opacity="0.55" stroke-width="1.4"/>
+          <rect x="854" y="578" width="174" height="156" rx="16" fill="var(--card)" stroke="#06b6d4" stroke-opacity="0.55" stroke-width="1.4"/>
           <rect x="918" y="594" width="46" height="46" rx="12" fill="#06b6d4" fill-opacity="0.15"/>
           <g transform="translate(929,605)" stroke="#0891b2" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="8" width="18" height="11" rx="3"/><path d="M12 3v5"/><circle cx="9" cy="13.5" r="1"/><circle cx="15" cy="13.5" r="1"/>
           </g>
-          <text x="941" y="664" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--foreground, #0f172a)">Chatbot Agent</text>
-          <text x="941" y="681" text-anchor="middle" font-size="11" fill="var(--muted-foreground, #64748b)">Strict Guardrails</text>
+          <text x="941" y="664" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--foreground)">Chatbot Agent</text>
+          <text x="941" y="681" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">Strict Guardrails</text>
 
           <rect x="870" y="694" width="142" height="24" rx="12" fill="#06b6d4" fill-opacity="0.14"/>
           <text x="941" y="710" text-anchor="middle" font-size="10" font-weight="700" fill="#0891b2">NLP · CV · Search · Tools</text>
@@ -526,21 +535,21 @@
             <path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2z"/>
           </g>
 
-          <text x="1176" y="274" text-anchor="middle" font-size="15" font-weight="800" fill="var(--foreground, #0f172a)">LLM API</text>
+          <text x="1176" y="274" text-anchor="middle" font-size="15" font-weight="800" fill="var(--foreground)">LLM API</text>
           <text x="1176" y="294" text-anchor="middle" font-size="11" font-weight="600" fill="#d97706">Smart Fallback</text>
 
           <!-- 4 Clean Role Chips -->
-          <rect x="1112" y="324" width="128" height="32" rx="10" fill="var(--card, #ffffff)" stroke="#f59e0b" stroke-opacity="0.35"/>
-          <text x="1176" y="344" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground, #0f172a)">Unseen Entities</text>
+          <rect x="1112" y="324" width="128" height="32" rx="10" fill="var(--card)" stroke="#f59e0b" stroke-opacity="0.35"/>
+          <text x="1176" y="344" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Unseen Entities</text>
 
-          <rect x="1112" y="368" width="128" height="32" rx="10" fill="var(--card, #ffffff)" stroke="#f59e0b" stroke-opacity="0.35"/>
-          <text x="1176" y="388" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground, #0f172a)">Unknown Vision</text>
+          <rect x="1112" y="368" width="128" height="32" rx="10" fill="var(--card)" stroke="#f59e0b" stroke-opacity="0.35"/>
+          <text x="1176" y="388" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Unknown Vision</text>
 
-          <rect x="1112" y="412" width="128" height="32" rx="10" fill="var(--card, #ffffff)" stroke="#f59e0b" stroke-opacity="0.35"/>
-          <text x="1176" y="432" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground, #0f172a)">Pro Proposals</text>
+          <rect x="1112" y="412" width="128" height="32" rx="10" fill="var(--card)" stroke="#f59e0b" stroke-opacity="0.35"/>
+          <text x="1176" y="432" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Pro Proposals</text>
 
-          <rect x="1112" y="456" width="128" height="32" rx="10" fill="var(--card, #ffffff)" stroke="#f59e0b" stroke-opacity="0.35"/>
-          <text x="1176" y="476" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground, #0f172a)">Chat Reasoning</text>
+          <rect x="1112" y="456" width="128" height="32" rx="10" fill="var(--card)" stroke="#f59e0b" stroke-opacity="0.35"/>
+          <text x="1176" y="476" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)">Chat Reasoning</text>
         </g>
 
       </svg>
@@ -567,9 +576,9 @@
         const active = btn.dataset.flow === flow;
         btn.classList.toggle('active', active);
         if (!active) {
-          btn.classList.add('bg-[var(--background, #f8fafc)]', 'text-[var(--foreground, #0f172a)]');
+          btn.classList.add('bg-[var(--background)]', 'text-[var(--foreground)]');
         } else {
-          btn.classList.remove('bg-[var(--background, #f8fafc)]', 'text-[var(--foreground, #0f172a)]');
+          btn.classList.remove('bg-[var(--background)]', 'text-[var(--foreground)]');
         }
       });
 
@@ -597,11 +606,11 @@
       const clone = svg.cloneNode(true);
       const cs = getComputedStyle(document.documentElement);
       const vars = {
-        'var(--background, #f8fafc)': cs.getPropertyValue('--background').trim() || '#f8fafc',
-        'var(--card, #ffffff)': cs.getPropertyValue('--card').trim() || '#ffffff',
-        'var(--border, #e2e8f0)': cs.getPropertyValue('--border').trim() || '#e2e8f0',
-        'var(--foreground, #0f172a)': cs.getPropertyValue('--foreground').trim() || '#0f172a',
-        'var(--muted-foreground, #64748b)': cs.getPropertyValue('--muted-foreground').trim() || '#64748b',
+        'var(--background)': cs.getPropertyValue('--background').trim() || '#f8fafc',
+        'var(--card)': cs.getPropertyValue('--card').trim() || '#ffffff',
+        'var(--border)': cs.getPropertyValue('--border').trim() || '#e2e8f0',
+        'var(--foreground)': cs.getPropertyValue('--foreground').trim() || '#0f172a',
+        'var(--muted-foreground)': cs.getPropertyValue('--muted-foreground').trim() || '#64748b',
       };
       clone.setAttribute('width', '1280');
       clone.setAttribute('height', '790');

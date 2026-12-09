@@ -2,11 +2,13 @@ import generateError from "../../../utils/generate.error.js";
 import { checkExists } from "../../../utils/check.model.existence.js";
 import prisma from "../../../config/db.js";
 import { notifySiteAdmins } from "../../admin/admin.audit.service.js";
+import { notifyInterestedUsers } from "../../notifications/listing.interest.notification.service.js";
 const createListingService = async ({
     data,
     userId,
     companyId,
     media = { images: [], videos: [] },
+    aiReview = null,
     tx
 }) => {
     if (!tx) {
@@ -16,6 +18,7 @@ const createListingService = async ({
                 userId,
                 companyId,
                 media,
+                aiReview,
                 tx: transaction,
             })
         );
@@ -79,11 +82,21 @@ const createListingService = async ({
         }))
     ];
 
+    const finalStatus = aiReview?.listingStatus || "PENDING_AI_REVIEW";
+    const originalTitle = data.title;
+    const originalDescription = data.description;
+    const finalTitle = finalStatus === "PUBLISHED" && aiReview?.proposal?.title ? aiReview.proposal.title : data.title;
+    const finalDescription =
+        finalStatus === "PUBLISHED" && aiReview?.proposal?.description ? aiReview.proposal.description : data.description;
+
     // Create listing
     const listing = await db.listing.create({
         data: {
             ...data,
-            status: "PENDING_AI_REVIEW",
+            title: finalTitle,
+            description: finalDescription,
+            status: finalStatus,
+            publishedAt: finalStatus === "PUBLISHED" ? new Date() : null,
             availableQuantity: data.totalQuantity,
             shippingResponsibility: data.shippingResponsibility,
 
@@ -92,26 +105,54 @@ const createListingService = async ({
             managerId: userId,
             categoryId: category.id,
 
-
             // Create related media
             media: {
                 create: mediaRecords,
             },
         },
         include: {
-            media: true
+            media: true,
+            category: { select: { id: true, name: true } },
         }
     });
 
-    await notifySiteAdmins(db, {
-        eventKey: `listing-submitted:${listing.id}`,
-        type: "LISTING_SUBMITTED",
-        message: "A listing was submitted for review.",
-        resourceType: "Listing",
-        resourceId: listing.id,
-    });
+    if (aiReview) {
+        await db.listingReview.create({
+            data: {
+                listingId: listing.id,
+                type: "AI",
+                status: aiReview.reviewStatus || "FLAGGED",
+                reason: aiReview.reason || null,
+                findings: aiReview.findings || null,
+            },
+        });
+    }
 
-    return listing;
+    if (finalStatus === "PUBLISHED") {
+        await notifyInterestedUsers(db, listing);
+    } else if (finalStatus === "PENDING_MANUAL_REVIEW" || finalStatus === "PENDING_AI_REVIEW") {
+        await notifySiteAdmins(db, {
+            eventKey: `listing-submitted:${listing.id}`,
+            type: "LISTING_SUBMITTED",
+            message: `Listing "${listing.title}" requires manual review.`,
+            resourceType: "Listing",
+            resourceId: listing.id,
+        });
+    }
+
+    return {
+        ...listing,
+        aiReview: aiReview
+            ? {
+                  status: finalStatus,
+                  reviewStatus: aiReview.reviewStatus,
+                  reason: aiReview.reason,
+                  proposalGenerated: Boolean(aiReview.proposal),
+                  originalTitle,
+                  originalDescription,
+              }
+            : null,
+    };
 };
 
 export { createListingService };

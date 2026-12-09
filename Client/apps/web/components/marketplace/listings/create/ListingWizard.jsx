@@ -155,7 +155,7 @@ export default function ListingWizard() {
         return;
       }
       setDone(STEP_COUNT);
-      setSubmitted(buildPendingListing(form));
+      setSubmitted(body.data);
       requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
     } catch (err) {
       if (err?.status === 401) {
@@ -247,24 +247,155 @@ export default function ListingWizard() {
           </ol>
         </div>
 
-        {submitted ? (
-          <section className={`${s.card} ${s.success}`} role="status">
-            <span className={s.successIcon}>
-              <Check />
-            </span>
-            <h2>{t('listings.new.success.title')}</h2>
-            <p>{t('listings.new.success.msg1')}</p>
-            <p>{t('listings.new.success.msg2')}</p>
-            <p className={s.hint}>{t('listings.new.success.note')}</p>
-            <p className={s.badgeRow}>
-              <span>{t('listings.new.status.label')}</span>
-              <b className={s.badge}>{t('listings.new.status.pending')}</b>
-            </p>
-            <FlairButton href="/listings" className={s.primary}>
-              {t('listings.new.success.back')}
-            </FlairButton>
-          </section>
-        ) : (
+        {submitted ? (() => {
+          const isAr = lang === 'ar';
+          const status = String(submitted.status || 'PENDING_MANUAL_REVIEW').toUpperCase();
+          const isPublished = status === 'PUBLISHED';
+          const isRejected = status === 'REJECTED';
+          const aiReason = submitted.aiReview?.reason || '';
+          const proposalRtl = /[\u0600-\u06FF]/.test(`${submitted.title || ''} ${submitted.description || ''}`);
+
+          const badgeBg = isPublished ? '#e8f5e9' : isRejected ? '#ffebee' : '#fff8e1';
+          const badgeColor = isPublished ? '#1b5e20' : isRejected ? '#b71c1c' : '#8d5500';
+          const statusLabel = isPublished
+            ? (isAr ? 'تم النشر (موافقة تلقائية)' : 'PUBLISHED (AI Approved)')
+            : isRejected
+              ? (isAr ? 'مرفوض (عدم تطابق)' : 'REJECTED (AI Mismatch)')
+              : (isAr ? 'قيد المراجعة اليدوية' : 'PENDING MANUAL REVIEW');
+
+          const heading = isPublished
+            ? (isAr ? 'تم التحقق من الصور ونشر عرضك الاحترافي!' : 'Verified & Published with a Professional Proposal!')
+            : isRejected
+              ? (isAr ? 'تم رفض الإعلان لعدم مطابقة الصور للبيانات' : 'Listing Rejected — Photos Do Not Match Details')
+              : (isAr ? 'تم تحويل إعلانك للمراجعة اليدوية' : 'Your Listing Needs Manual Review');
+
+          return (
+            <section className={`${s.card} ${s.success}`} role="status">
+              <span
+                className={s.successIcon}
+                style={{
+                  background: badgeBg,
+                  color: badgeColor,
+                }}
+              >
+                {isPublished ? <Check /> : isRejected ? <span style={{ fontSize: '1.35rem', fontWeight: 800 }}>✕</span> : <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>!</span>}
+              </span>
+
+              <h2>{heading}</h2>
+
+              <p className={s.badgeRow}>
+                <span>{t('listings.new.status.label')}</span>
+                <b className={s.badge} style={{ background: badgeBg, color: badgeColor }}>
+                  {statusLabel}
+                </b>
+              </p>
+
+              {aiReason && (
+                <div
+                  dir={/[\u0600-\u06FF]/.test(aiReason) ? 'rtl' : 'ltr'}
+                  style={{
+                    width: '100%',
+                    maxWidth: '640px',
+                    padding: '14px 18px',
+                    borderRadius: '14px',
+                    background: badgeBg,
+                    color: badgeColor,
+                    fontSize: '0.94rem',
+                    lineHeight: 1.65,
+                    textAlign: /[\u0600-\u06FF]/.test(aiReason) ? 'right' : 'left',
+                    border: `1px solid ${badgeColor}33`,
+                  }}
+                >
+                  {aiReason}
+                </div>
+              )}
+
+              {isPublished && (
+                <div
+                  dir={proposalRtl ? 'rtl' : 'ltr'}
+                  style={{
+                    width: '100%',
+                    maxWidth: '640px',
+                    marginTop: '14px',
+                    padding: '22px 24px',
+                    borderRadius: '18px',
+                    background: '#f8fbf9',
+                    border: '1px solid #cfe3d5',
+                    textAlign: proposalRtl ? 'right' : 'left',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                  }}
+                >
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#2e7d32' }}>
+                    {isAr ? 'العرض التجاري الاحترافي المنشور' : 'Published B2B Listing Proposal'}
+                  </div>
+
+                  <h3 style={{ margin: 0, fontSize: '1.22rem', color: '#14331f', lineHeight: 1.4 }}>
+                    {submitted.title}
+                  </h3>
+
+                  <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.75, color: '#26382c', fontSize: '0.95rem' }}>
+                    {submitted.description}
+                  </p>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                      gap: '10px',
+                      marginTop: '6px',
+                      paddingTop: '12px',
+                      borderTop: '1px solid #d9e8de',
+                      fontSize: '0.88rem',
+                    }}
+                  >
+                    <div>
+                      <span style={{ color: '#5c7264', display: 'block', fontSize: '0.78rem' }}>{isAr ? 'السعر' : 'Price'}</span>
+                      <strong>{Number(submitted.price).toLocaleString()} SPX / {submitted.unit}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: '#5c7264', display: 'block', fontSize: '0.78rem' }}>{isAr ? 'الكمية المتاحة' : 'Quantity'}</span>
+                      <strong>{Number(submitted.totalQuantity).toLocaleString()} {submitted.unit}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: '#5c7264', display: 'block', fontSize: '0.78rem' }}>{isAr ? 'الحالة' : 'Condition'}</span>
+                      <strong>{submitted.condition}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: '#5c7264', display: 'block', fontSize: '0.78rem' }}>{isAr ? 'الموقع' : 'Location'}</span>
+                      <strong>{[submitted.city, submitted.governorate].filter(Boolean).join('، ')}</strong>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginTop: '18px' }}>
+                {isPublished && submitted.id && (
+                  <FlairButton href={`/listings/${submitted.id}`} className={s.primary}>
+                    {isAr ? 'عرض الإعلان المنشور' : 'View Published Listing'}
+                  </FlairButton>
+                )}
+                {isRejected && (
+                  <FlairButton
+                    type="button"
+                    className={s.primary}
+                    onClick={() => {
+                      setSubmitted(null);
+                      setDone(STEP_COUNT - 1);
+                      goto(1);
+                    }}
+                  >
+                    {isAr ? 'تعديل البيانات وإعادة التقديم' : 'Edit Details & Resubmit'}
+                  </FlairButton>
+                )}
+                <FlairButton href="/listings" className={isPublished || isRejected ? s.prevFlair : s.primary}>
+                  {t('listings.new.success.back')}
+                </FlairButton>
+              </div>
+            </section>
+          );
+        })() : (
           <section className={s.card} aria-labelledby="lc-step-title">
             <p className={s.stepOf}>{t('listings.new.stepOf').replace('{n}', step).replace('{total}', STEP_COUNT)}</p>
             <h2 id="lc-step-title" className={s.stepTitle}>

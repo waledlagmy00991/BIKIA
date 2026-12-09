@@ -1,3 +1,4 @@
+import path from 'node:path';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
@@ -21,6 +22,7 @@ import previewRoutes from './features/preview/preview.routes.js';
 import notificationRoutes from './features/notifications/notification.routes.js';
 import chatRoutes from './features/chat/chat.routes.js';
 import botRoutes from './features/bot/bot.routes.js';
+import demandRoutes from './features/demands/demand.routes.js';
 import platformStatsRoutes from './features/stats/platform.stats.routes.js';
 import shippingRoutes from './features/shipping/shipping.routes.js';
 dotenv.config();
@@ -58,6 +60,7 @@ app.use(
 app.use(cookieParser())
 
 app.use(express.json());
+app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
 app.get('/api/health', (req, res) => {
     res.json({ message: 'Hello World!', });
@@ -89,6 +92,7 @@ app.use('/api/previews', previewRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/chats', chatRoutes);
 app.use('/api/bot', botRoutes);
+app.use('/api/demands', demandRoutes);
 app.use('/api/shipping', shippingRoutes);
 app.use('/api/stats', platformStatsRoutes);
 

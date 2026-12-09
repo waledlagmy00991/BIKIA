@@ -32,6 +32,12 @@ prisma.txt
 explainForThem.js
 Docs/
 
+# Local runtime uploads & generated agent rules
+Server/uploads/
+Client/apps/web/AGENTS.md
+__pycache__/
+*.pyc
+
 # Seed documentation requested for the backend development fixtures
 !Server/docs/
 Server/docs/*

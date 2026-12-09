@@ -47,3 +47,11 @@ export function uploadSearchImage(file) {
 export function searchImageUrl(id) {
   return `${BACKEND_URL}/listings/search-image/${encodeURIComponent(id)}`;
 }
+
+export function createDemandAlert(payload) {
+  return post('/demands', payload);
+}
+
+export function parseDemandQuery(query) {
+  return get(`/demands/parse?q=${encodeURIComponent(query)}`, { auth: false });
+}

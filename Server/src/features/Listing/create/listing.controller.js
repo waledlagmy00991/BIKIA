@@ -1,4 +1,6 @@
 import { createListingService } from "./listing.service.js";
+import { runListingAiReview } from "./listing.ai.review.service.js";
+import prisma from "../../../config/db.js";
 import asyncWrapper from "../../../middlewares/async.wrapper.js";
 import uploadToCloudinary from "../../../utils/upload.to.cloudinary.js";
 import validateListingMedia from "../../../utils/validate.listing.media.js"
@@ -25,7 +27,19 @@ const createListingController = asyncWrapper(async (req, res) => {
         uploadedFiles.push(...uploadedImages, ...uploadedVideos);
 
 
-        // Create listing
+        // Run AI image verification + professional proposal generation before DB transaction
+        const categoryRow = await prisma.materialCategory.findUnique({
+            where: { id: listingData.categoryId },
+            select: { name: true },
+        });
+        const aiReview = await runListingAiReview({
+            data: listingData,
+            categoryName: categoryRow?.name ?? "Others",
+            rawImages: images,
+            rawVideos: videos,
+        });
+
+        // Create listing with AI review outcome & professional proposal
         const listing = await createListingService({
             data: listingData,
             userId,
@@ -34,6 +48,7 @@ const createListingController = asyncWrapper(async (req, res) => {
                 images: uploadedImages,
                 videos: uploadedVideos,
             },
+            aiReview,
         });
 
 

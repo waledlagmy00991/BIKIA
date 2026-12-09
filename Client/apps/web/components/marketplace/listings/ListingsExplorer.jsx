@@ -268,7 +268,7 @@ export default function ListingsExplorer({
 
       <div className={styles.results} aria-busy={loading}>
         {activeFilters.length > 0 && <ActiveFilters items={activeFilters} label={t('listings.filter.active')} />}
-        {loading ? <ListingSkeletons count={8} /> : <ListingsResults results={results} filtered={filtered} />}
+        {loading ? <ListingSkeletons count={8} /> : <ListingsResults results={results} filtered={filtered} filters={f} />}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import prisma from "../../../config/db.js";
 import generateError from "../../../utils/generate.error.js";
 import { getAllCategoriesService } from "../../admin/category/material.category.service.js";
+import { aiImageSearchListings, aiTextSearchListings } from "./ai.search.client.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_CONDITIONS = ["new", "used", "scrap"];
@@ -112,6 +113,7 @@ function parseNumber(value) {
 
 export async function getMarketplaceListingsService(query = {}) {
   const q = String(query.q ?? "").trim();
+  const image = String(query.image ?? "").trim();
   const categoryId = String(query.categoryId ?? "").trim();
   const typeRaw = String(query.type ?? "").trim().toUpperCase();
   const minPrice = parseNumber(query.minPrice);
@@ -127,15 +129,6 @@ export async function getMarketplaceListingsService(query = {}) {
   };
 
   const andClauses = [];
-
-  if (q) {
-    andClauses.push({
-      OR: [
-        { title: { contains: q, mode: "insensitive" } },
-        { description: { contains: q, mode: "insensitive" } },
-      ],
-    });
-  }
 
   if (categoryId) {
     if (UUID_PATTERN.test(categoryId)) {
@@ -190,7 +183,33 @@ export async function getMarketplaceListingsService(query = {}) {
     orderBy,
   });
 
-  return rows.map(serializeListing);
+  const serialized = rows.map(serializeListing);
+
+  if (image) {
+    const aiImageResults = await aiImageSearchListings(
+      image,
+      { city, governorate, condition, minPrice, maxPrice },
+      serialized
+    );
+    if (Array.isArray(aiImageResults)) {
+      return aiImageResults;
+    }
+  }
+
+  if (q) {
+    const aiTextResults = await aiTextSearchListings(q, serialized);
+    if (Array.isArray(aiTextResults)) {
+      return aiTextResults;
+    }
+    const lowerQ = q.toLowerCase();
+    return serialized.filter(
+      (item) =>
+        String(item.title ?? "").toLowerCase().includes(lowerQ) ||
+        String(item.description ?? "").toLowerCase().includes(lowerQ)
+    );
+  }
+
+  return serialized;
 }
 
 export async function getMarketplaceFiltersService() {

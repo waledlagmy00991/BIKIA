@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { DIRS } from '@bikia/i18n/config';
+import { getAccessToken, post } from '@/api/client';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import styles from './BikiaChatBot.module.css';
 
@@ -31,7 +32,7 @@ const COPY = {
       { href: '/dashboard?section=profile', label: 'Profile' },
     ],
     fallbackReply:
-      'Great question! My AI brain is ready to be connected to the AI team endpoint. Meanwhile, you can explore Listings, Auctions, or verify your company from your profile.',
+      'Sorry, Bikia AI is temporarily busy right now. Please try again in a moment.',
   },
   ar: {
     askButton: 'Ask',
@@ -54,9 +55,105 @@ const COPY = {
       { href: '/dashboard?section=profile', label: 'الملف الشخصي' },
     ],
     fallbackReply:
-      'سؤال ممتاز! المساعد الذكي جاهز للربط مع سيرفر الـ AI الخاص بالفريق. حالياً تقدر تتصفح الإعلانات والمزادات أو توثق شركتك من حسابك.',
+      'عذراً، مساعد بيكيا مشغول مؤقتاً الآن. يرجى المحاولة مرة أخرى بعد لحظات.',
   },
 };
+
+const ARABIC_RE = /[\u0600-\u06FF]/;
+
+function isArabicText(text) {
+  return ARABIC_RE.test(String(text || ''));
+}
+
+function renderInline(line, onNavigate) {
+  // Parse **bold** and [label](/path) inline tokens cleanly without raw markdown
+  const tokenRe = /(\*\*[^*]+\*\*|\[[^\]]+\]\(\/[^)\s]+\))/g;
+  const parts = String(line).split(tokenRe);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={i} style={{ fontWeight: 700, color: '#14331f' }}>
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    const linkMatch = part.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      return (
+        <button
+          key={i}
+          type="button"
+          onClick={() => onNavigate(href)}
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            color: '#1f6f43',
+            fontWeight: 600,
+            textDecoration: 'underline',
+            cursor: 'pointer',
+            font: 'inherit',
+          }}
+        >
+          {label}
+        </button>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+function FormattedMessage({ text, isUser, onNavigate }) {
+  const rtl = isArabicText(text);
+  if (isUser) {
+    return (
+      <div dir={rtl ? 'rtl' : 'ltr'} style={{ textAlign: rtl ? 'right' : 'left', lineHeight: 1.55 }}>
+        {text}
+      </div>
+    );
+  }
+
+  const lines = String(text || '').split('\n');
+  return (
+    <div
+      dir={rtl ? 'rtl' : 'ltr'}
+      style={{
+        textAlign: rtl ? 'right' : 'left',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '5px',
+        lineHeight: 1.6,
+        fontSize: '0.9rem',
+      }}
+    >
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} style={{ height: '4px' }} />;
+
+        const bulletMatch = line.match(/^[-*•]\s+(.*)$/);
+        if (bulletMatch) {
+          return (
+            <div
+              key={idx}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '7px',
+                paddingInlineStart: '2px',
+              }}
+            >
+              <span style={{ color: '#2e7d32', fontWeight: 700, lineHeight: 1.5 }}>•</span>
+              <span style={{ flex: 1 }}>{renderInline(bulletMatch[1], onNavigate)}</span>
+            </div>
+          );
+        }
+
+        return <div key={idx}>{renderInline(line, onNavigate)}</div>;
+      })}
+    </div>
+  );
+}
 
 function RobotBot() {
   return (
@@ -78,13 +175,47 @@ function RobotBot() {
   );
 }
 
-async function askBikiaAI(_prompt, fallback) {
-  await new Promise((resolve) => window.setTimeout(resolve, 600));
-  return fallback;
+function getOrCreateSessionId() {
+  if (typeof window === 'undefined') return 'bikia-web-session';
+  try {
+    const existing = window.sessionStorage.getItem('bikia_bot_session_id');
+    if (existing) return existing;
+    const next =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `bikia-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    window.sessionStorage.setItem('bikia_bot_session_id', next);
+    return next;
+  } catch {
+    return `bikia-${Date.now()}`;
+  }
+}
+
+async function askBikiaAI({ sessionId, text, button, locale, fallback }) {
+  try {
+    const hasToken = Boolean(getAccessToken());
+    const response = await post(
+      '/bot/message',
+      {
+        sessionId,
+        text: text || '',
+        ...(button ? { button } : {}),
+        locale,
+      },
+      { auth: hasToken },
+    );
+    const data = response?.data ?? response ?? {};
+    const replies = Array.isArray(data.replies) && data.replies.length > 0 ? data.replies : [fallback];
+    const buttons = Array.isArray(data.buttons) ? data.buttons : [];
+    return { replies, buttons };
+  } catch {
+    return { replies: [fallback], buttons: [] };
+  }
 }
 
 export default function BikiaChatBot() {
   const pathname = usePathname();
+  const router = useRouter();
   const { lang } = usePreferences();
   const locale = lang === 'ar' ? 'ar' : 'en';
   const t = COPY[locale];
@@ -93,11 +224,15 @@ export default function BikiaChatBot() {
   const [open, setOpen] = useState(false);
   const [walking, setWalking] = useState(false);
   const [singlePane, setSinglePane] = useState(false);
-  const [messages, setMessages] = useState(() => [{ id: 'welcome', from: 'bot', text: COPY.en.welcome }]);
+  const [messages, setMessages] = useState(() => [{ id: 'welcome', from: 'bot', text: COPY.en.welcome, buttons: [] }]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
+  const [attachedMedia, setAttachedMedia] = useState([]);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const listRef = useRef(null);
   const walkTimer = useRef(null);
+  const sessionIdRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => () => clearTimeout(walkTimer.current), []);
 
@@ -124,19 +259,82 @@ export default function BikiaChatBot() {
 
   if (hidden) return null;
 
-  const sendText = async (raw) => {
-    const text = raw.trim();
-    if (!text || typing) return;
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, from: 'user', text }]);
+  const sendText = async (raw, buttonId = null) => {
+    const text = String(raw ?? '').trim();
+    if ((!text && !buttonId) || typing) return;
+    if (!sessionIdRef.current) sessionIdRef.current = getOrCreateSessionId();
+
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, from: 'user', text: text || buttonId }]);
     setInput('');
     setTyping(true);
-    const reply = await askBikiaAI(text, t.fallbackReply);
+
+    const { replies, buttons } = await askBikiaAI({
+      sessionId: sessionIdRef.current,
+      text,
+      button: buttonId || undefined,
+      locale,
+      fallback: t.fallbackReply,
+    });
+
     setTyping(false);
-    setMessages((prev) => [...prev, { id: `b-${Date.now()}`, from: 'bot', text: reply }]);
+    const now = Date.now();
+    setMessages((prev) => [
+      ...prev,
+      ...replies.map((replyText, idx) => ({
+        id: `b-${now}-${idx}`,
+        from: 'bot',
+        text: replyText,
+        buttons: idx === replies.length - 1 ? buttons : [],
+      })),
+    ]);
+  };
+
+  const handleAttachFiles = async (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+    if (!sessionIdRef.current) sessionIdRef.current = getOrCreateSessionId();
+
+    const formData = new FormData();
+    formData.append('sessionId', sessionIdRef.current);
+    const previews = [];
+    for (const file of files) {
+      if (file.type.startsWith('video/')) {
+        formData.append('videos', file);
+        previews.push({ id: `${file.name}-${Date.now()}-${Math.random()}`, name: file.name, kind: 'video', url: URL.createObjectURL(file) });
+      } else if (file.type.startsWith('image/')) {
+        formData.append('images', file);
+        previews.push({ id: `${file.name}-${Date.now()}-${Math.random()}`, name: file.name, kind: 'image', url: URL.createObjectURL(file) });
+      }
+    }
+    if (!previews.length) return;
+
+    setUploadingMedia(true);
+    try {
+      await post('/bot/media', formData, { auth: Boolean(getAccessToken()) });
+      setAttachedMedia((prev) => [...prev, ...previews].slice(0, 12));
+    } catch {
+      previews.forEach((p) => URL.revokeObjectURL(p.url));
+    } finally {
+      setUploadingMedia(false);
+    }
+  };
+
+  const clearAttached = async () => {
+    attachedMedia.forEach((p) => URL.revokeObjectURL(p.url));
+    setAttachedMedia([]);
+    if (sessionIdRef.current) {
+      const base = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+      fetch(`${base}/bot/media/${encodeURIComponent(sessionIdRef.current)}`, { method: 'DELETE' }).catch(() => {});
+    }
   };
 
   const onSubmit = (event) => {
     event.preventDefault();
+    if (!input.trim() && attachedMedia.length > 0) {
+      sendText(locale === 'ar' ? `رفعت ${attachedMedia.length} ملف (صور/فيديو) للإعلان` : `Attached ${attachedMedia.length} photo/video file(s) for the listing`);
+      return;
+    }
     sendText(input);
   };
 
@@ -187,8 +385,68 @@ export default function BikiaChatBot() {
 
                 <div className={styles.messages} ref={listRef}>
                   {messages.map((msg) => (
-                    <div key={msg.id} className={msg.from === 'user' ? styles.bubbleUser : styles.bubbleBot}>
-                      {msg.text}
+                    <div
+                      key={msg.id}
+                      className={msg.from === 'user' ? styles.bubbleUser : styles.bubbleBot}
+                    >
+                      <FormattedMessage
+                        text={msg.text}
+                        isUser={msg.from === 'user'}
+                        onNavigate={(href) => {
+                          setOpen(false);
+                          router.push(href);
+                        }}
+                      />
+                      {Array.isArray(msg.buttons) && msg.buttons.length > 0 && (
+                        <div
+                          dir={isArabicText(msg.text) ? 'rtl' : 'ltr'}
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: '6px',
+                            marginTop: '10px',
+                            paddingTop: '8px',
+                            borderTop: '1px solid rgba(31, 111, 67, 0.12)',
+                          }}
+                        >
+                          {msg.buttons.map((btn) => {
+                            const btnId = Array.isArray(btn) ? btn[0] : btn?.id ?? String(btn);
+                            const btnLabel = Array.isArray(btn) ? btn[1] : btn?.label ?? String(btn);
+                            const btnHref = !Array.isArray(btn) ? btn?.href : null;
+                            return (
+                              <button
+                                key={btnId}
+                                type="button"
+                                disabled={typing}
+                                onClick={() => {
+                                  if (btnHref) {
+                                    setOpen(false);
+                                    router.push(btnHref);
+                                  } else {
+                                    sendText(btnLabel, btnId);
+                                  }
+                                }}
+                                style={{
+                                  padding: '6px 13px',
+                                  borderRadius: '999px',
+                                  border: '1px solid rgba(31, 111, 67, 0.35)',
+                                  background: btnHref ? '#eef7f1' : '#ffffff',
+                                  color: '#175432',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                }}
+                              >
+                                <span>{btnLabel}</span>
+                                {btnHref && <span aria-hidden="true">↗</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   ))}
                   {typing && (
@@ -210,9 +468,96 @@ export default function BikiaChatBot() {
                   ))}
                 </div>
 
+                {attachedMedia.length > 0 && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 12px',
+                      overflowX: 'auto',
+                      borderTop: '1px solid rgba(31, 111, 67, 0.12)',
+                      background: '#f5faf6',
+                    }}
+                  >
+                    {attachedMedia.map((m) => (
+                      <span
+                        key={m.id}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '2px 6px',
+                          borderRadius: '8px',
+                          background: '#ffffff',
+                          border: '1px solid #cfe3d5',
+                          fontSize: '0.75rem',
+                          color: '#175432',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {m.kind === 'image' ? (
+                          <img src={m.url} alt="" style={{ width: 22, height: 22, objectFit: 'cover', borderRadius: 4 }} />
+                        ) : (
+                          <span>🎬</span>
+                        )}
+                        <span style={{ maxWidth: 70, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
+                      </span>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={clearAttached}
+                      title={locale === 'ar' ? 'مسح المرفقات' : 'Clear attachments'}
+                      style={{
+                        marginInlineStart: 'auto',
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#b71c1c',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        fontSize: '0.8rem',
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+
                 <form className={styles.form} onSubmit={onSubmit}>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    hidden
+                    onChange={handleAttachFiles}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingMedia || typing}
+                    title={locale === 'ar' ? 'إرفاق صور أو فيديو للإعلان' : 'Attach photos or video for a listing'}
+                    aria-label={locale === 'ar' ? 'إرفاق صور أو فيديو' : 'Attach photos or video'}
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: '50%',
+                      border: '1px solid rgba(31, 111, 67, 0.25)',
+                      background: attachedMedia.length > 0 ? '#e8f5e9' : '#ffffff',
+                      color: '#1f6f43',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                    </svg>
+                  </button>
                   <input type="text" className={styles.input} value={input} onChange={(event) => setInput(event.target.value)} placeholder={t.placeholder} aria-label={t.placeholder} />
-                  <button type="submit" className={styles.sendBtn} disabled={!input.trim() || typing} aria-label={t.sendLabel}>
+                  <button type="submit" className={styles.sendBtn} disabled={(!input.trim() && attachedMedia.length === 0) || typing || uploadingMedia} aria-label={t.sendLabel}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2">
                       <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
